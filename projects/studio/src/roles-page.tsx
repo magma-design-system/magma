@@ -1,3 +1,4 @@
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs';
 import {
@@ -7,7 +8,7 @@ import {
 } from '@maggioli-design-system/design-tokens/semantic.config';
 import { COLOR_MODES } from '@maggioli-design-system/design-tokens/src/lib/theme-manifest.mjs';
 import { applyFrame, type Scheme } from './frame.js';
-import { washBounds, type WashBound } from './gate.js';
+import { washBounds, type WashBound, type WashBounds } from './gate.js';
 import { msg, useT, type T } from './i18n.js';
 import { Field, Range, Select } from './magma.js';
 import { alphasOf, measurePage, rolesMarkup, ROLES, type RoleId } from './roles.js';
@@ -26,11 +27,12 @@ import './roles.css';
 
   The wash of that theme is tuned here ("After this part" of #1472, decided by vittorio on
   2026-11-20): the intensity, and the roles grouped by category, each a multiplier of its
-  calibrated alpha (wash.ts). They are choices of the theme, kept with the others of the Themes
+  calibrated alpha (wash.ts), light and dark apart, as Semantic surface lays out its levels: a row
+  per value, a column per mode. They are choices of the theme, kept with the others of the Themes
   page: the export writes them, the frames paint them through it, the gate judges them. The top of
-  each range is what the gate allows (`washBounds`, gate.ts): the highest value at which the text on
-  the band holds its floors, in every mode the theme is used in, the other values where they are;
-  under the range, the pair that fails first beyond it.
+  each range is what the gate allows in its mode (`washBounds`, gate.ts): the highest value at which
+  the text on the band holds its floors, the other values where they are; under the range, the
+  pair that fails first beyond it.
 */
 
 const ROLE_IDS: RoleId[] = ['band', 'track'];
@@ -140,33 +142,40 @@ function boundText(t: T, bound: WashBound): string {
       });
 }
 
+/** The name of a mode over its column. */
+const MODE_LABELS = { light: msg('Light'), dark: msg('Dark') } as const;
+
 /**
- * A range of the wash: its name and value, the range up to the bound the gate allows, the custom
- * properties it writes, and what bounds it. A value set over the bound (the configuration changed
+ * A range of the wash in one mode: its value, the range up to the bound the gate allows, the custom
+ * property it writes, and what bounds it. A value set over the bound (the configuration changed
  * since) is said, and the range shows the bound until it is moved.
  */
 function WashRange({
   id,
+  mode,
   label,
   value,
   bound,
-  properties,
+  property,
   onValue,
 }: {
   id: string;
+  mode: Scheme;
+  /** The accessible name: the value and the mode. */
   label: string;
   value: number;
   bound?: WashBound;
-  /** The custom properties the value writes, with their values. */
-  properties: string;
+  /** The custom property the value writes, with its value. */
+  property: string;
   onValue: (value: number) => void;
 }) {
   const t = useT();
   const max = bound?.max ?? WASH_RANGE.max;
   return (
-    <div class="roles-wash" data-wash={id}>
-      <mds-text typography="caption" tag="p">
-        {t('{name}: {value}', { name: label, value: times(value) })}
+    <div class="roles-wash" data-wash={id} data-mode={mode}>
+      {/* the value alone: the head of the column names the mode */}
+      <mds-text typography="caption" tag="p" class="roles-wash-value">
+        {times(value)}
       </mds-text>
       <Range
         value={Math.min(value, max)}
@@ -178,7 +187,7 @@ function WashRange({
         disabled={max === WASH_RANGE.min}
       />
       <mds-text typography="caption" tag="p" class="studio-muted roles-properties">
-        <code>{properties}</code>
+        <code>{property}</code>
       </mds-text>
       {bound && (
         <mds-text typography="caption" tag="p" class="studio-muted roles-bound">
@@ -192,6 +201,79 @@ function WashRange({
           })}
         </mds-text>
       )}
+    </div>
+  );
+}
+
+/** One value of the wash, a row of the grid: how it is read, written and set in each mode. */
+interface WashRow {
+  id: string;
+  label: string;
+  value: (mode: Scheme) => number;
+  /** The custom property and its value in a mode; none where the row has no value there. */
+  property: (mode: Scheme) => string | undefined;
+  set: (mode: Scheme, value: number) => void;
+  /** Why a mode has no range, where it has none. */
+  none?: string;
+}
+
+/**
+ * The values of the wash as Semantic surface lays out its levels: a row per value, a column per
+ * mode the theme is used in, so light and dark are tuned apart (vittorio, 2026-11-20).
+ */
+function WashGrid({
+  rows,
+  modes,
+  bounds,
+  scope,
+}: {
+  rows: WashRow[];
+  modes: readonly Scheme[];
+  bounds: WashBounds | null;
+  /** What remounts the ranges: the theme, whose values they show. */
+  scope: string;
+}) {
+  const t = useT();
+  return (
+    <div class="roles-wash-grid" style={`--roles-wash-modes: ${modes.length}`}>
+      <span class="roles-wash-corner" />
+      {modes.map((mode) => (
+        <mds-text typography="caption" tag="p" class="roles-wash-head">
+          {t(MODE_LABELS[mode])}
+        </mds-text>
+      ))}
+      {rows.map((row) => (
+        <Fragment key={row.id}>
+          <mds-text typography="detail" tag="p" class="roles-wash-name" data-wash={row.id}>
+            {row.label}
+          </mds-text>
+          {modes.map((mode) => {
+            const property = row.property(mode);
+            return property === undefined ? (
+              <mds-text
+                typography="caption"
+                tag="p"
+                class="studio-muted roles-wash-none"
+                data-wash={row.id}
+                data-mode={mode}
+              >
+                {row.none}
+              </mds-text>
+            ) : (
+              <WashRange
+                key={`${scope}/${row.id}/${mode}`}
+                id={row.id}
+                mode={mode}
+                label={`${row.label}, ${t(MODE_NAMES[mode])}`}
+                value={row.value(mode)}
+                bound={bounds?.[mode]?.[row.id]}
+                property={property}
+                onValue={(value) => row.set(mode, value)}
+              />
+            );
+          })}
+        </Fragment>
+      ))}
     </div>
   );
 }
@@ -215,13 +297,28 @@ export function RolesPreview({ config }: { config: MagmaConfig }) {
     [config, choices, theme?.name],
   );
   const alphas = alphasOf(role, wash);
-  const percent = (value: number) => `${Number(value.toFixed(2))}%`;
-  /** The alpha a role writes, in each mode of the theme it has one in. */
-  const alphasLine = (id: string) =>
-    `--${alphaProperty(id)}: ${modesOfRole(id, modes)
-      .map((mode) => `${percent(alphaAt(id, mode, wash.roles[id])!)} (${t(MODE_NAMES[mode])})`)
-      .join(' · ')}`;
+  const decimals = (value: number) => String(Number(value.toFixed(2)));
   const baseName = themes.find((one) => one.family === semantic.tint)?.name ?? '';
+  const intensity: WashRow = {
+    id: 'intensity',
+    label: t('Wash intensity'),
+    value: (mode) => wash[mode].intensity,
+    property: (mode) => `--${WASH_INTENSITY}: ${decimals(wash[mode].intensity)}`,
+    set: (mode, value) => updateWash(family, { mode, intensity: value }),
+  };
+  const roleRows = ROLES[role].roles
+    .filter(({ id }) => modesOfRole(id, modes).length > 0)
+    .map(({ id, label }): WashRow => ({
+      id,
+      label: t(label),
+      value: (mode) => wash[mode].roles[id],
+      property: (mode) => {
+        const alpha = alphaAt(id, mode, wash[mode].roles[id]);
+        return alpha === undefined ? undefined : `--${alphaProperty(id)}: ${decimals(alpha)}%`;
+      },
+      set: (mode, value) => updateWash(family, { mode, role: id, multiplier: value }),
+      none: t('The white chip of surface-overlay: no alpha in this mode.'),
+    }));
 
   return (
     <div class="roles">
@@ -232,7 +329,7 @@ export function RolesPreview({ config }: { config: MagmaConfig }) {
       </mds-text>
       <mds-text typography="detail" tag="p" class="studio-muted">
         {t(
-          'The wash of the theme: the intensity multiplies every alpha, and each role is a multiple of its calibrated alpha, 1 the value of Magma. Each range stops where the text on the band would fall under its floor; the theme exports them.',
+          'The wash of the theme, light and dark apart: the intensity multiplies every alpha, and each role is a multiple of its calibrated alpha, 1 the value of Magma. Each range stops where the text on the band would fall under its floor in its mode; the theme exports them.',
         )}
       </mds-text>
       <div class="roles-controls">
@@ -245,14 +342,6 @@ export function RolesPreview({ config }: { config: MagmaConfig }) {
             />
           </Field>
         )}
-        <WashRange
-          id="intensity"
-          label={t('Wash intensity')}
-          value={wash.intensity}
-          bound={bounds?.intensity}
-          properties={`--${WASH_INTENSITY}: ${Number(wash.intensity.toFixed(2))}`}
-          onValue={(intensity) => updateWash(family, { intensity })}
-        />
         {setsWash(own) && (
           <mds-button
             type="button"
@@ -269,6 +358,7 @@ export function RolesPreview({ config }: { config: MagmaConfig }) {
           ></mds-button>
         )}
       </div>
+      <WashGrid rows={[intensity]} modes={modes} bounds={bounds} scope={family} />
       <mds-tab
         aria-label={t('Category')}
         onmdsTabChange={(event: CustomEvent<{ id: number; value?: string }>) => {
@@ -286,25 +376,13 @@ export function RolesPreview({ config }: { config: MagmaConfig }) {
         ))}
       </mds-tab>
       <div class="roles-category" data-role={role}>
-        {ROLES[role].roles
-          .filter(({ id }) => modesOfRole(id, modes).length > 0)
-          .map(({ id, label }) => (
-            <WashRange
-              key={`${family}/${id}`}
-              id={id}
-              label={t(label)}
-              value={wash.roles[id]}
-              bound={bounds?.[id]}
-              properties={alphasLine(id)}
-              onValue={(multiplier) => updateWash(family, { role: id, multiplier })}
-            />
-          ))}
+        <WashGrid rows={roleRows} modes={modes} bounds={bounds} scope={family} />
       </div>
       <mds-text typography="detail" tag="p" class="roles-about" data-role={role}>
         {t(ROLES[role].about, {
-          alpha: percent(alphas.light),
-          dark: percent(alphas.dark),
-          selected: percent(alphas.selected ?? 0),
+          alpha: `${decimals(alphas.light)}%`,
+          dark: `${decimals(alphas.dark)}%`,
+          selected: `${decimals(alphas.selected ?? 0)}%`,
         })}
       </mds-text>
       <div class="roles-frames">

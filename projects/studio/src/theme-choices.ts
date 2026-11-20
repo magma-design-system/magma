@@ -59,21 +59,23 @@ export function updateThemeChoices(update: (previous: ThemeChoices) => ThemeChoi
 }
 
 /**
- * Sets what the theme of a family takes of its wash: the intensity, or the multiplier of a role;
- * `undefined` forgets every value the theme sets, so it follows the base theme again.
+ * Sets what the theme of a family takes of its wash in one mode: the intensity, or the multiplier
+ * of a role; `undefined` forgets every value the theme sets, so it follows the base theme again.
  */
 export function updateWash(
   family: string,
-  set?: { intensity: number } | { role: string; multiplier: number },
+  set?:
+    { mode: ColorMode; intensity: number } | { mode: ColorMode; role: string; multiplier: number },
 ): void {
   updateThemeChoices((previous) => {
     const { [family]: own, ...others } = previous.wash;
     if (!set) return { ...previous, wash: others };
+    const mode = own?.[set.mode];
     const next =
       'intensity' in set
-        ? { ...own, intensity: set.intensity }
-        : { ...own, roles: { ...own?.roles, [set.role]: set.multiplier } };
-    return { ...previous, wash: { ...others, [family]: next } };
+        ? { ...mode, intensity: set.intensity }
+        : { ...mode, roles: { ...mode?.roles, [set.role]: set.multiplier } };
+    return { ...previous, wash: { ...others, [family]: { ...own, [set.mode]: next } } };
   });
 }
 

@@ -1,7 +1,7 @@
 /*
-  The page Band and track (roles-page.tsx, #1472): the controls on a row (the theme, the wash
-  intensity), the categories, the ranges of the roles of the one chosen, the text that says the
-  alphas of the role, then its frames, light and dark side by side where the page is wide enough,
+  The page Band and track (roles-page.tsx, #1472): the controls on a row (the theme, the reset),
+  the wash intensity, the categories, the ranges of the roles of the one chosen, light and dark in
+  columns, the text that says the alphas of the role, then its frames, light and dark side by side where the page is wide enough,
   one under the other where it is not.
 */
 
@@ -23,13 +23,11 @@
   min-inline-size: calc(var(--spacing) * 5000);
 }
 
-/* a range of the wash: its name and value, the range, the properties it writes, its bound */
+/* a range of the wash in one mode: its value, the range, the property it writes, its bound */
 .roles-wash {
   display: grid;
-  flex: 1 1 calc(var(--spacing) * 6000);
   gap: var(--magma-rhythm-inline);
-  max-inline-size: calc(var(--spacing) * 12000);
-  min-inline-size: min(100%, calc(var(--spacing) * 6000));
+  min-inline-size: 0;
 }
 
 .roles-wash code {
@@ -41,11 +39,36 @@
   color: var(--magma-danger-text-default);
 }
 
-/* the roles of the category, side by side where the page has the room */
-.roles-category {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--magma-rhythm-inline) var(--magma-rhythm-between-fields);
+/*
+  The values of the wash as Semantic surface lays out its levels: the name, then a column per mode
+  the theme is used in (--roles-wash-modes), so light and dark line up; where the page is narrow
+  the name goes over its ranges, the head of the names away. 48rem: the name takes one part of five
+  of the row and each range two, so a range keeps about 18rem, the measure its bound reads in on
+  two lines; narrower, the name column would squeeze them.
+*/
+.roles-wash-grid {
+  align-items: start;
+  display: grid;
+  gap: var(--magma-rhythm-label-control) var(--magma-rhythm-between-fields);
+  grid-template-columns: minmax(0, 1fr) repeat(var(--roles-wash-modes), minmax(0, 2fr));
+}
+
+.roles-wash-head {
+  color: var(--magma-text-muted);
+}
+
+@container roles-page (width < 48rem) {
+  .roles-wash-grid {
+    grid-template-columns: repeat(var(--roles-wash-modes), minmax(0, 1fr));
+  }
+
+  .roles-wash-grid > .roles-wash-name {
+    grid-column: 1 / -1;
+  }
+
+  .roles-wash-grid > .roles-wash-corner {
+    display: none;
+  }
 }
 
 .roles-frames {

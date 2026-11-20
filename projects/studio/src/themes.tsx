@@ -203,8 +203,15 @@ export function themesExportCss(
           ...(scale && { scale }),
         }),
       );
-      // the wash it sets, in the modes it is used in (wash.ts, #1472)
-      const wash = washCss(name, `[data-theme-name='${name}']`, choices.wash[family], modes);
+      // the wash it sets, in the modes it is used in, the mode it leaves from the base theme
+      // (wash.ts, #1472)
+      const wash = washCss(
+        name,
+        `[data-theme-name='${name}']`,
+        choices.wash[family],
+        modes,
+        choices.wash[semantic.tint],
+      );
       return [css, wash].filter(Boolean).join('\n\n');
     } catch (error) {
       return `/* ${name}: ${error instanceof Error ? error.message : String(error)} */`;

@@ -168,14 +168,14 @@ export const ROLES: Record<
 };
 
 /**
- * The alphas of a category in each mode, in percent, at the multipliers of a wash (wash.ts): the
- * calibrated values of the layer with none.
+ * The alphas of a category in each mode, in percent, at the multipliers of a wash in that mode
+ * (wash.ts): the calibrated values of the layer with none.
  */
 export function alphasOf(
   role: RoleId,
   wash: Wash = washOf(undefined),
 ): { light: number; dark: number; selected?: number } {
-  const at = (id: string, mode: 'light' | 'dark') => alphaAt(id, mode, wash.roles[id] ?? 1);
+  const at = (id: string, mode: 'light' | 'dark') => alphaAt(id, mode, wash[mode].roles[id] ?? 1);
   const selected = role === 'band' ? at('band-selected', 'dark') : undefined;
   return {
     light: at(role, 'light') ?? 0,

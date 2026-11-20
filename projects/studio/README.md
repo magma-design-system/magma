@@ -486,32 +486,36 @@ frame, which a frame out of view never runs.
 
 The page tunes the **wash** of that theme ("After this part" of #1472, decided by vittorio on
 2026-11-20, `src/wash.ts`): the wash intensity, above the categories, and the roles of the category
-chosen (Band: the band and the selected option; Track: the track), each a range of a multiplier of
-its calibrated alpha (`semantic.transparent` of design-tokens): 1 is the value of Magma, 0 no ink,
-2 twice it, relative as `--magma-wash-intensity` is, so a value means the same in every mode. The
-selected option has an alpha in dark only (in light it is the white chip), so a theme of light only
-has no range for it. Under each range, the custom properties it writes and what bounds it.
+chosen (Band: the band and the selected option; Track: the track), each a multiplier of its
+calibrated alpha (`semantic.transparent` of design-tokens): 1 is the value of Magma, 0 no ink, 2
+twice it. Light and dark have values of their own, as the levels of Semantic surface do: a row per
+value, a column per mode the theme is used in, so a change made for one mode never moves the other,
+whose consequences the person would not see. The selected option has an alpha in dark only (in
+light it is the white chip), so its light cell says so. Under each range, the custom property it
+writes and what bounds it.
 
-- **Where the values live**: with the choices of the theme (`wash` of `src/theme-choices.ts`, kept
-  in the storage of the studio beside the names, the accents and the modes). What a theme leaves
-  alone follows the base theme, then the layer, as an accent does.
+- **Where the values live**: with the choices of the theme, mode by mode (`wash` of
+  `src/theme-choices.ts`, kept in the storage of the studio beside the names, the accents and the
+  modes). What a theme leaves alone follows the base theme, then the layer, as an accent does.
 - **What the export writes**: the alphas the multipliers give, rounded to hundredths
   (`--magma-band-alpha: 4.96%`), and the intensity, in the CSS of the theme (`themesExportCss`):
   the base theme on `:root`, which every theme reads, the others in their block, the dark alphas on
-  the selectors the dark palette flips on (`darkScheme`). Every alpha a theme sets is written in
-  each of its modes: a sheet loaded outside the layers of Magma, as the frames load it, would
-  otherwise give dark the value of light. The frames paint the page through that CSS, so they show
-  what the theme exports.
-- **The bounds**: the top of each range is what the gate allows (`washBounds` of `src/gate.ts`): the
-  highest value at which the text on the band (category `text-on-band`) holds its floors in every
-  mode the theme is used in, with more contrast too, against the baseline, the other values where
-  they are; found by halving to the step of the range, the gate itself measuring each candidate.
-  Under the range, the pair that fails first beyond it. The band and the track themselves have no
-  floor, so the floor of every range is 0 and the track goes up to the top of the range, 2. On the
-  configuration Magma builds with, the band of `business` stops between x1.25 and x1.30, where
-  `text-muted` on the band over the page, in light, falls under Lc 75. A value set over its bound
-  (the configuration changed since) is said under the range, and the gate fails it until the range
-  is moved.
+  the selectors the dark palette flips on (`darkScheme`), the intensity of dark with them. A value a
+  theme sets in one mode is written in each of its modes, the other from the base theme or the
+  layer: a sheet loaded outside the layers of Magma, as the frames load it, would otherwise give
+  dark the value of light. The frames paint the page through that CSS, so they show what the theme
+  exports. The gate takes one intensity for both modes, so the studio folds the intensity of each
+  mode into the alphas it measures, as the browser multiplies them.
+- **The bounds**: the top of each range is what the gate allows in its mode (`washBounds` of
+  `src/gate.ts`): the highest value at which the text on the band (category `text-on-band`) holds
+  its floors, with more contrast too, against the baseline, the other values where they are; found
+  by halving to the step of the range, the gate itself measuring each candidate. Under the range,
+  the pair that fails first beyond it. The band and the track themselves have no floor, so the
+  floor of every range is 0 and the track goes up to the top of the range, 2. On the configuration
+  Magma builds with, the band of `business` in light stops between x1.25 and x1.30, where
+  `text-muted` on the band over the page falls under Lc 75; in dark every range reaches 2. A value
+  set over its bound (the configuration changed since) is said under the range, and the gate fails
+  it until the range is moved.
 
 The engine generates the tokens once per configuration for the gate, the frames and the bounds
 (`src/tokens.ts`): a range of the wash changes no palette, and it emits at every step of a drag.

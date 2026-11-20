@@ -153,42 +153,58 @@ test('the page shows a role in both modes, the ranges of its category, and the w
   }
   expect(root.querySelector('.roles-about')!.textContent).toContain('4.51%')
 
-  // the intensity of the theme, then the roles of the category: the band and the selected option
-  const wash = (id: string) => root.querySelector<HTMLElement>(`.roles-wash[data-wash="${id}"]`)!
-  expect(wash('intensity').closest('.roles-controls')).not.toBeNull()
-  expect([...root.querySelectorAll<HTMLElement>('.roles-category .roles-wash')].map((one) => one.dataset.wash)).toEqual([
+  // the intensity of the theme, then the roles of the category: the band and the selected option,
+  // each a row with a range per mode, as the levels of Semantic surface
+  const wash = (id: string, mode: string) =>
+    root.querySelector<HTMLElement>(`.roles-wash[data-wash="${id}"][data-mode="${mode}"]`)!
+  const rangeOf = (id: string, mode: string) => wash(id, mode).querySelector('mds-input-range')!
+  expect([...root.querySelectorAll('.roles-wash-head')].map((head) => head.textContent)).toEqual([
+    'Light',
+    'Dark',
+    'Light',
+    'Dark',
+  ])
+  expect(wash('intensity', 'light').closest('.roles-category')).toBeNull()
+  expect([...root.querySelectorAll<HTMLElement>('.roles-category .roles-wash-name')].map((one) => one.dataset.wash)).toEqual([
     'band',
     'band-selected',
   ])
-  // each range stops where the gate fails the text on the band, and says which pair
-  const band = wash('band')
-  const max = Number(band.querySelector('mds-input-range')!.getAttribute('max'))
+  // the selected option has no alpha in light: the white chip
+  expect(wash('band-selected', 'light')).toBeNull()
+  expect(root.querySelector('.roles-wash-none[data-wash="band-selected"][data-mode="light"]')!.textContent).toBe(
+    'The white chip of surface-overlay: no alpha in this mode.',
+  )
+  // each range stops where the gate fails the text on the band in its mode, and says which pair
+  const max = Number(rangeOf('band', 'light').getAttribute('max'))
   expect(max).toBeGreaterThanOrEqual(1.25)
   expect(max).toBeLessThan(1.3)
-  expect(band.querySelector('.roles-bound')!.textContent).toMatch(
+  expect(wash('band', 'light').querySelector('.roles-bound')!.textContent).toMatch(
     /^Up to ×1\.2\d: beyond it, text-muted on band@default in light falls to Lc 7\d\.\d, under 75\.$/,
   )
-  expect(band.querySelector('.roles-properties')!.textContent).toBe(
-    '--magma-band-alpha: 4.51% (light) · 3.33% (dark)',
-  )
-  expect(wash('band-selected').querySelector('.roles-properties')!.textContent).toBe(
-    '--magma-band-selected-alpha: 8.82% (dark)',
+  expect(rangeOf('band', 'dark').getAttribute('max')).toBe('2')
+  expect(wash('band', 'light').querySelector('.roles-properties')!.textContent).toBe('--magma-band-alpha: 4.51%')
+  expect(wash('band', 'dark').querySelector('.roles-properties')!.textContent).toBe('--magma-band-alpha: 3.33%')
+  expect(wash('band-selected', 'dark').querySelector('.roles-properties')!.textContent).toBe(
+    '--magma-band-selected-alpha: 8.82%',
   )
 
-  // a multiplier is a choice of the theme: the export writes it, the frames paint it
-  emit(band.querySelector('mds-input-range')!, 'mdsInputRangeChange', 1.1)
-  expect(themeChoices().wash).toEqual({ neutral: { roles: { band: 1.1 } } })
-  expect(wash('band').querySelector('mds-text')!.textContent).toBe('Band: ×1.10')
+  // a multiplier is a choice of the theme in its mode: the export writes it, the frames paint it,
+  // and dark keeps its own value
+  emit(rangeOf('band', 'light'), 'mdsInputRangeChange', 1.1)
+  expect(themeChoices().wash).toEqual({ neutral: { light: { roles: { band: 1.1 } } } })
+  expect(wash('band', 'light').querySelector('.roles-wash-value')!.textContent).toBe('×1.10')
+  expect(wash('band', 'dark').querySelector('.roles-wash-value')!.textContent).toBe('×1.00')
   for (const index of [0, 1]) {
     expect(css(index)).toContain(':root {\n  --magma-band-alpha: 4.96%;\n}')
-    expect(css(index)).toContain('--magma-band-alpha: 3.66%;')
+    expect(css(index)).toContain('--magma-band-alpha: 3.33%;')
   }
   expect(root.querySelector('.roles-about')!.textContent).toContain('4.96%')
-  // the intensity has less room under a stronger band
-  expect(Number(wash('intensity').querySelector('mds-input-range')!.getAttribute('max'))).toBeLessThan(max)
-  emit(wash('intensity').querySelector('mds-input-range')!, 'mdsInputRangeChange', 0.8)
-  expect(themeChoices().wash.neutral).toEqual({ intensity: 0.8, roles: { band: 1.1 } })
-  expect(css(0)).toContain('--magma-wash-intensity: 0.8;')
+  // the intensity of light has less room under a stronger band; the one of dark none less
+  expect(Number(rangeOf('intensity', 'light').getAttribute('max'))).toBeLessThan(max)
+  expect(rangeOf('intensity', 'dark').getAttribute('max')).toBe('2')
+  emit(rangeOf('intensity', 'dark'), 'mdsInputRangeChange', 0.8)
+  expect(themeChoices().wash.neutral).toEqual({ light: { roles: { band: 1.1 } }, dark: { intensity: 0.8 } })
+  expect(css(1)).toContain('--magma-wash-intensity: 0.8;')
 
   // back to the calibrated values: the theme sets nothing, the button goes
   const reset = root.querySelector('.roles-reset')!
@@ -207,12 +223,14 @@ test('the page shows a role in both modes, the ranges of its category, and the w
     'Track on its grounds, dark mode',
   ])
   expect(html(0).querySelectorAll('#roles .roles-slot > mds-progress')).toHaveLength(GROUNDS.length)
-  expect([...root.querySelectorAll<HTMLElement>('.roles-category .roles-wash')].map((one) => one.dataset.wash)).toEqual([
+  expect([...root.querySelectorAll<HTMLElement>('.roles-category .roles-wash-name')].map((one) => one.dataset.wash)).toEqual([
     'track',
   ])
-  expect(wash('track').querySelector('mds-input-range')!.getAttribute('max')).toBe('2')
-  expect(wash('track').querySelector('.roles-bound')!.textContent).toBe(
-    'Up to ×2.00, the top of the range: no text on it falls under its floor.',
-  )
+  for (const mode of ['light', 'dark']) {
+    expect(rangeOf('track', mode).getAttribute('max')).toBe('2')
+    expect(wash('track', mode).querySelector('.roles-bound')!.textContent).toBe(
+      'Up to ×2.00, the top of the range: no text on it falls under its floor.',
+    )
+  }
   expect(root.querySelector('.roles-about')!.textContent).toContain('10.39%')
 })
