@@ -339,7 +339,9 @@ judges the themes of the configuration it edits, as the Themes page defines and 
 theme is the base layer of the gate, every other one a theme of the gate with its family, its ramp
 and the accents it repoints, keyed `<theme>:<pair>` as the CLI keys it, so the baseline accepts
 the same offenders. An accent the base theme repoints reaches the themes that leave it alone, as
-`:root` does in the CSS the page exports. On the configuration Magma builds with the studio
+`:root` does in the CSS the page exports. Each theme is measured at the wash it paints (the page
+Band and track, below): the themes of one wash in one run of `gatePairs`, the band, the selected
+option and the track at the alphas the export writes. On the configuration Magma builds with the studio
 measures the base and `editorial` exactly as the CLI does (`test/gate.test.mts` holds it).
 
 Every pair is measured in both modes, and judged in the modes its theme is used in: a theme of one
@@ -396,10 +398,12 @@ flowchart LR
     API["magma-api.ts<br/>the variant and tone of each component"]
     SITE["site.ts<br/>the static site, dist-site/"]
     SCENE["scene.html, states.html, hero.html, roles.html<br/>the pages the frames show"]
-    ROLES["src/roles-page.tsx, src/roles.ts<br/>Band and track"]
+    ROLES["src/roles-page.tsx, src/roles.ts, src/wash.ts<br/>Band and track, the wash of a theme"]
     SHELL --> APP
     APP --> ROLES
     ROLES --> SCENE
+    ROLES --> GATE
+    ROLES --> SURF
     SHELL --> SCENE
     SHELL --> GATE
     APP --> SURF
@@ -411,7 +415,7 @@ flowchart LR
   DT -->|"createColorTokens, themeOf, namedThemeCss, gradeRamps"| APP
   DT -->|"gatePairs, applyBaseline, contrast-baseline.json"| GATE
   DT -->|"darkScheme, the mark of the dark mode"| SHELL
-  DT -->|"semantic.transparent, the alphas of band and track"| ROLES
+  DT -->|"semantic.transparent, alphaProperty, darkScheme"| ROLES
   MCP -->|"stylesheetImports, loaderOf, fileOf"| VEN
   MCP -->|"fileOf, loaderOf, slugFiles"| SITE
   WC -->|"the lazy loader"| VEN
@@ -475,12 +479,42 @@ role: the real components of the band (`mds-tab`, `mds-filter`, `mds-paginator`)
 (`mds-progress`, `mds-input-range`, `mds-radial-progress`, `mds-stepper-bar`) on the page, a card, a
 well and a coloured fill, light and dark side by side, each mode a frame of its own (`roles.html`),
 with the distance (OKLab L x 100) and the WCAG ratio of the role to its ground under each, as on the
-board of the tracks. It paints the theme chosen in the configuration edited, and its range writes
-`--magma-wash-intensity` on the frames: every alpha follows at once. The measure reads the colour
-the frame computes (a mix comes back as `oklab(... / alpha)`), lays it over the ground as the
+board of the tracks. It paints the theme chosen in the configuration edited. The measure reads the
+colour the frame computes (a mix comes back as `oklab(... / alpha)`), lays it over the ground as the
 browser composites it, and runs once the transitions of the components end, with no animation
-frame, which a frame out of view never runs. How the studio tunes the roles by category, with a
-relative intensity bounded by the gate, is the next part of #1472.
+frame, which a frame out of view never runs.
+
+The page tunes the **wash** of that theme ("After this part" of #1472, decided by vittorio on
+2026-11-20, `src/wash.ts`): the wash intensity, above the categories, and the roles of the category
+chosen (Band: the band and the selected option; Track: the track), each a range of a multiplier of
+its calibrated alpha (`semantic.transparent` of design-tokens): 1 is the value of Magma, 0 no ink,
+2 twice it, relative as `--magma-wash-intensity` is, so a value means the same in every mode. The
+selected option has an alpha in dark only (in light it is the white chip), so a theme of light only
+has no range for it. Under each range, the custom properties it writes and what bounds it.
+
+- **Where the values live**: with the choices of the theme (`wash` of `src/theme-choices.ts`, kept
+  in the storage of the studio beside the names, the accents and the modes). What a theme leaves
+  alone follows the base theme, then the layer, as an accent does.
+- **What the export writes**: the alphas the multipliers give, rounded to hundredths
+  (`--magma-band-alpha: 4.96%`), and the intensity, in the CSS of the theme (`themesExportCss`):
+  the base theme on `:root`, which every theme reads, the others in their block, the dark alphas on
+  the selectors the dark palette flips on (`darkScheme`). Every alpha a theme sets is written in
+  each of its modes: a sheet loaded outside the layers of Magma, as the frames load it, would
+  otherwise give dark the value of light. The frames paint the page through that CSS, so they show
+  what the theme exports.
+- **The bounds**: the top of each range is what the gate allows (`washBounds` of `src/gate.ts`): the
+  highest value at which the text on the band (category `text-on-band`) holds its floors in every
+  mode the theme is used in, with more contrast too, against the baseline, the other values where
+  they are; found by halving to the step of the range, the gate itself measuring each candidate.
+  Under the range, the pair that fails first beyond it. The band and the track themselves have no
+  floor, so the floor of every range is 0 and the track goes up to the top of the range, 2. On the
+  configuration Magma builds with, the band of `business` stops between x1.25 and x1.30, where
+  `text-muted` on the band over the page, in light, falls under Lc 75. A value set over its bound
+  (the configuration changed since) is said under the range, and the gate fails it until the range
+  is moved.
+
+The engine generates the tokens once per configuration for the gate, the frames and the bounds
+(`src/tokens.ts`): a range of the wash changes no palette, and it emits at every step of a drag.
 
 On the Palette a reference (a variant: `variant.primary` points at `brand.maggioli`) edits only
 its name, its source, its export groups and Disabled. An info banner at the top of its editor says

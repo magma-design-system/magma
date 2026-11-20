@@ -1,5 +1,6 @@
 /*
-  The page Band and track (roles-page.tsx, #1472): the controls on a row, the text that says the
+  The page Band and track (roles-page.tsx, #1472): the controls on a row (the theme, the wash
+  intensity), the categories, the ranges of the roles of the one chosen, the text that says the
   alphas of the role, then its frames, light and dark side by side where the page is wide enough,
   one under the other where it is not.
 */
@@ -22,10 +23,29 @@
   min-inline-size: calc(var(--spacing) * 5000);
 }
 
-.roles-intensity {
+/* a range of the wash: its name and value, the range, the properties it writes, its bound */
+.roles-wash {
   display: grid;
+  flex: 1 1 calc(var(--spacing) * 6000);
   gap: var(--magma-rhythm-inline);
-  min-inline-size: calc(var(--spacing) * 6000);
+  max-inline-size: calc(var(--spacing) * 12000);
+  min-inline-size: min(100%, calc(var(--spacing) * 6000));
+}
+
+.roles-wash code {
+  overflow-wrap: anywhere;
+}
+
+/* a value over its bound: the gate fails it until the range is moved */
+.roles-over {
+  color: var(--magma-danger-text-default);
+}
+
+/* the roles of the category, side by side where the page has the room */
+.roles-category {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--magma-rhythm-inline) var(--magma-rhythm-between-fields);
 }
 
 .roles-frames {

@@ -20,6 +20,7 @@ import {
 import { RESERVED_GROUPS, SurfaceCanvas } from './surfaces.js';
 import { Field, Select, TextInput, type Option } from './magma.js';
 import { type ThemeChoices, updateThemeChoices, useThemeChoices } from './theme-choices.js';
+import { washCss } from './wash.js';
 import type { ExportAction } from './contrast.js';
 import type { GateReport, GateTheme } from './gate.js';
 import { msg, rich, translator, useT, type T } from './i18n.js';
@@ -171,7 +172,8 @@ export const givenNamesOf = (extras: string[], choices: ThemeChoices): Record<st
  * then the block of each other theme, expanded and printed by the code that writes themes.css
  * (design-tokens semantic.model.ts): the tint block of the family with its ramp, each reassigned
  * accent, the theme's own contrast blocks and, for a theme of one mode, `--magma-color-modes`
- * first. A family whose name is no theme name (the model refuses it) says why instead.
+ * first; after it the wash the theme sets on the page Band and track (`washCss`, #1472), the base
+ * theme's on `:root`. A family whose name is no theme name (the model refuses it) says why instead.
  */
 export function themesExportCss(
   extras: string[],
@@ -192,14 +194,18 @@ export function themesExportCss(
     );
     try {
       const scale = scaleOf(family);
-      return namedThemeCss(
+      const modes = modesOfTheme(family, choices);
+      const css = namedThemeCss(
         themeOf(name, {
           surface: family,
           accents: accentOverrides,
-          modes: modesOfTheme(family, choices),
+          modes,
           ...(scale && { scale }),
         }),
       );
+      // the wash it sets, in the modes it is used in (wash.ts, #1472)
+      const wash = washCss(name, `[data-theme-name='${name}']`, choices.wash[family], modes);
+      return [css, wash].filter(Boolean).join('\n\n');
     } catch (error) {
       return `/* ${name}: ${error instanceof Error ? error.message : String(error)} */`;
     }
@@ -221,7 +227,17 @@ export function themesExportCss(
     if (variant !== semantic.accents[role]) lines.push(...accentTintOverride(role, variant));
   });
   const defaultAccentCss = lines.length ? [':root {', ...lines, '}'].join('\n') : '';
-  return [defaultAccentCss, baseModesCss, ...extras.map(themeCss)].filter(Boolean).join('\n\n');
+  // the wash the base theme sets, on :root as its accents: every theme that sets nothing of its own
+  // reads it, so it is written for both modes whatever the modes of the base theme (wash.ts)
+  const baseWashCss = washCss(
+    nameOfTheme(semantic.tint, choices),
+    '',
+    choices.wash[semantic.tint],
+    COLOR_MODES,
+  );
+  return [defaultAccentCss, baseModesCss, baseWashCss, ...extras.map(themeCss)]
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 interface ThemesManagerProps {
