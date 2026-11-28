@@ -147,6 +147,7 @@ no dependency: Claude Code runs the plugin from its copy of this repository.
 | `skills/<name>/` | the skills, generated from the templates: do not edit them |
 | `scripts/skills.ts` | the generator and its check |
 | `scripts/skill-files.ts` | which template writes which file of a skill, the rules every path of a skill follows, read from `docs/agents/mistakes.md`, and the table need -> component of each category, read from the usage files of the components |
+| `evals/` | the eval suite of the component choice and its place, by model and by build (`claude plugin eval`, run by hand, never in CI): its [README](evals/README.md) and [RESULTS](evals/RESULTS.md) |
 
 ## Changing a skill
 
