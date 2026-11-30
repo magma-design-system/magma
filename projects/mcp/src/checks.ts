@@ -60,6 +60,7 @@ const DATA_RULES: Record<string, Array<keyof ToolContext['settings']>> = {
   'magma/no-internal-tokens': ['root', 'documentation'],
   'magma/no-raw-color': ['root', 'documentation'],
   'magma/no-raw-palette-classes': ['root', 'tokens', 'consumption'],
+  'magma/rhythm-relations': ['root', 'tokens', 'consumption'],
 };
 
 /** A Stylelint config whose data rules read the data of the context, as the ESLint rules read `settings.magma`. */
@@ -84,7 +85,7 @@ export const checkMarkup = (context: ToolContext): Tool => ({
   name: 'check_markup',
   title: 'Check a snippet with the Magma lint',
   description:
-    'Run the Magma lint on a snippet before writing it: prop values outside their union, "false" booleans, icon-only controls without a name, raw palette classes (templates and @apply), raw colours and prefers-color-scheme queries (CSS). Uses the ESLint, Stylelint and parsers the project installed; strict preset by default, so every finding is shown.',
+    'Run the Magma lint on a snippet before writing it: prop values outside their union, "false" booleans, icon-only controls without a name, raw palette classes and numeric spacing steps where a relation of the rhythm belongs (templates and @apply), raw colours and prefers-color-scheme queries (CSS). Uses the ESLint, Stylelint and parsers the project installed; strict preset by default, so every finding is shown.',
   inputSchema: {
     type: 'object',
     properties: {

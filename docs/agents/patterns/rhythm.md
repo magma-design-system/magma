@@ -96,8 +96,9 @@ always-true:
   - id: ladder-only
     rule: "Every space between the elements of a composition is the step of its relation: 100 between markers, 300, 400 between containers only, 600, 1000, 1600 at the standard density. No other value, no Tailwind t-shirt name (gap-lg)."
     serves: [intuitive, flexible]
-    checked-by: review
-    note: "check.patterns will hold the previews to it (#1189, the previews redone on the rules)"
+    checked-by: lint
+    lint: magma/rhythm-relations
+    note: "a numeric step of a gap or a padding, on the ladder or off it; check.patterns holds the previews to it"
 
 open-choices: []
 
@@ -174,7 +175,7 @@ These hold in every product: a product layer cannot change them.
 | `step-ratio` | Between relations with no boundary, each step is at least 1.5 times the step it contains: an element stands nearer to what it belongs to than to its neighbour. | intuitive | the guide | review |
 | `shared-inset` | The regions of a container share its inset: the title, the content and the actions of a card stand inside one p-600, their paddings never add up. | intuitive | `mds-card`, `mds-banner` | review |
 | `media-bleed` | The media of a container (the image of a card) reaches the edges of the container it touches and stands from the other regions as they stand from each other: the inset keeps text away from the edge, and an image has no text to keep away. | intuitive | `mds-card` | review |
-| `ladder-only` | Every space between the elements of a composition is the step of its relation: 100 between markers, 300, 400 between containers only, 600, 1000, 1600 at the standard density. No other value, no Tailwind t-shirt name (gap-lg). | intuitive, flexible | the guide | review; check.patterns will hold the previews to it (#1189, the previews redone on the rules) |
+| `ladder-only` | Every space between the elements of a composition is the step of its relation: 100 between markers, 300, 400 between containers only, 600, 1000, 1600 at the standard density. No other value, no Tailwind t-shirt name (gap-lg). | intuitive, flexible | the guide | lint `magma/rhythm-relations`; a numeric step of a gap or a padding, on the ladder or off it; check.patterns holds the previews to it |
 
 ## Situations
 
@@ -203,9 +204,6 @@ Situations every application has, each with its case: they give the examples, th
 - `mds-banner` draws its 600 (the inset, the space between its body and its actions) with
   `--spacing(600)`, not with the roles: a density theme does not move it (`inset`,
   `content-actions`).
-- The previews of the patterns use other steps (300 between fields, 200 between actions): they
-  are redone on these rules (#1189, "The previews and the Layout of the blocks redone on the
-  rules").
 
 ## Decisions
 
@@ -223,3 +221,4 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-11-02 | The row of actions that closes a container stands 600 from its content, a relation of its own (`content-actions`), as the row of a form and the actions of the window of a dialog. | The actions act on the whole container, not on its last line: at 300 the footer of a card stood nearer to the last row of data than the rows to each other (`step-ratio`). Rejected: one gap of 300 between every region of a card. Chosen live on cards with rows of data and with an image (#1201). https://github.com/magma-design-system/magma/issues/1189#issuecomment-6571508481 |
 | 2026-11-05 | The kind of the domain is `design-language`, no longer `foundation`. | Named after what the file is, a domain of the design language, not after the item of the docs site that holds it: Foundation there is the umbrella of the decisions Magma stands on (principles, accessibility, color, typography, illustration, content), and the design language is one group of it. The design language, the building blocks and the patterns together are Behavior, as the header of the studio names them (#1253). |
 | 2026-11-30 | Small marks side by side in one group stand 100 apart, a relation of its own (`between-markers`): the ladder of the relations with no boundary gets a step below `inline`, 100, 300, 600, 1000, 1600, and `step-ratio` holds (300 / 100 = 3); `inline` (300) stays for controls side by side (the actions of a row, a field and its button). | Reviewing the redesign of the studio, the maintainer replaced `gap-inline` with `gap-100` between the swatches of a theme on its home, and the rule "an agent writes the relation, never its step" (2026-10-30) asks for a name. The name is the maintainer's, like `between-fields`: a marker is the size group of the small elements in the dimension axis of the themes (#691). https://github.com/magma-design-system/magma/issues/1626 |
+| 2026-11-30 | `ladder-only` is held by the lint, `magma/rhythm-relations`: a numeric step of a gap, of the space between children or of a padding is reported, a step of a relation with each relation that takes it and what it is for, a step off the ladder with the ladder; a warning in `recommended`, an error in `strict`, which holds the previews through `check.patterns`. The margins are not read. | The rule of 2026-10-30, "an agent writes the relation, never its step", had nothing to catch a step: the maintainer wrote `gap-100` between the swatches of the studio (#1626). Chosen by the maintainer from four questions: the previews held, not exempt; the candidates with what each is for, not their names alone; the steps off the ladder too, as the rule says "No other value"; a warning for a product that already exists, as the palette. https://github.com/magma-design-system/magma/issues/1630 |

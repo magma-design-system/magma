@@ -56,12 +56,14 @@
 - **Set text with the semantic typography utilities (`text-title-h3`,
   `text-info-detail`), never composed from `font-*` and `text-*` primitives**; see
   [`typography.md`](typography.md).
-- **Write the Magma spacing steps in full: `p-400` is 1rem, while Tailwind's `p-4` is
-  0.01rem.** A step is its number times `--spacing` (0.0025rem): write `p-600`,
-  `gap-400` ([`assets.md`](assets.md)).
-- **Space two elements by the step of their relation, never by a value picked by eye**:
-  the domain [`rhythm`](patterns/rhythm.md) of the design language gives the step of each
-  relation.
+- **Space two elements, or a container and its content, with the relation of the rhythm
+  (`gap-inline`, `gap-between-fields`, `p-inset`), never with a numeric step or a value
+  picked by eye**: the domain [`rhythm`](patterns/rhythm.md) of the design language names
+  each relation and its step. `magma/rhythm-relations` catches a numeric step of a gap or a
+  padding.
+- **Write the other Magma steps in full: `h-400` is 1rem, while Tailwind's `h-4` is
+  0.01rem.** A step is its number times `--spacing` (0.0025rem): a width or a height
+  (`w-900`, `h-600`), the padding of a control of your own ([`assets.md`](assets.md)).
 - **Reference an icon by a slug of the sets the project serves, never an inline `<svg>`
   or an imported icon package** ([`conventions.md`](conventions.md), "Icons").
 - **Keep Magma's focus styles (`focus-bounce`, `focus-zoom`), never hand-rolled ones.**

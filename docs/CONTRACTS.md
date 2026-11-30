@@ -96,11 +96,15 @@ keep in step.
 - **Read by**: the token tools of the MCP server (`projects/mcp/src/tokens.ts`: the value
   is `cssValue`, else the DTCG value by its type), the lint core (the raw palette steps; the
   custom properties a domain of the design language names as carriers, `css` of the tokens that
-  are not internal and of the `cssOnly` entries), the DTCG globals of styles (their aliases), the
-  docs site.
+  are not internal and of the `cssOnly` entries; the relations of the rhythm of
+  `rhythm-relations`, the tokens of `magma.rhythm` with their `$description` and their value,
+  the alias followed to its dimension in px or rem), the DTCG globals of styles (their
+  aliases), the docs site.
 - **Held by**: the design-tokens build fails on a group with no `$description` or a stale one
   (`describeGroups`, `staleDescriptions`); the lint tests run every value of the built data
-  when it is there.
+  when it is there, and hold every relation of `magma.rhythm` to a step equal to the `size` it
+  names and to a meaning read from its description (`rhythm/<id>: <what it is for> (<its
+  class>).`).
 
 ## The DTCG globals and the consumption map of styles
 
@@ -110,11 +114,14 @@ keep in step.
 - **Produced by**: the styles build.
 - **Contract**: [`projects/styles/README.md`](../projects/styles/README.md), "Token data" and
   "consumption.json"; [`projects/styles/SPEC.md`](../projects/styles/SPEC.md).
-- **Read by**: the lint core (the colour utilities of `no-raw-palette-classes`), the token tools
+- **Read by**: the lint core (the colour utilities of `no-raw-palette-classes`; the spacing
+  multiplier, the spacing utilities and the keys of the spacing namespace of
+  `rhythm-relations`, `spacing.value`, `spacing.utilities` and `spacing.keys`), the token tools
   of the MCP server (`explain_class`; `suggest_role`, whose `USE_OF_UTILITY` says what each
   colour utility paints), the docs site.
 - **Held by**: the lint tests hold `USE_OF_UTILITY` to the roots of the `--color` namespace, in
-  the fixtures and in the built map.
+  the fixtures and in the built map, and the relations of the rhythm to a key of the spacing
+  namespace each, with the gap and padding utilities among `spacing.utilities`.
 
 ## `typography.css` (design-tokens)
 
