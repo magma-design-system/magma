@@ -59,7 +59,7 @@ import './colours.css';
   group beside Add color and an icon beside each group to its place in Groups; the inherited value
   on a line under its field; the settings of the preset are in Groups (question 13 of the model).
 
-  The layout decided on 2026-11-30 (.claude/research/studio-colours-layout.md, the five questions,
+  The layout decided on 2026-11-30 (.claude/research/studio-studio-workspace.md, the five questions,
   all as proposed): from the desktop of Magma (--container-desktop of src/tailwind.css, measured
   on the view) three regions, the list | the controls of the family, a column of a form that
   scrolls | the scene, the widest, fixed while the controls scroll. The ramps stand in the controls,
@@ -306,9 +306,9 @@ export function ColoursPage() {
 
   // the container of the layout, apart from its grid: a container cannot query itself
   return (
-    <div class="@container/colours h-full">
+    <div class="@container/workspace h-full">
       <div
-        class="colours-layout grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]"
+        class="studio-workspace grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]"
         data-region={palette ? 'palette' : region}
       >
         <FamilyList
@@ -326,7 +326,7 @@ export function ColoursPage() {
         />
         {palette ? (
           <main
-            class="min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/colours:col-span-2"
+            class="min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/workspace:col-span-2"
             aria-labelledby="colours-palette-title"
             data-colours-region="palette"
           >
@@ -359,8 +359,8 @@ export function ColoursPage() {
               <main
                 class={
                   shows('edit')
-                    ? 'relative grid min-h-0 content-start gap-between-sections overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections'
-                    : 'relative grid min-h-0 content-start gap-between-sections overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @max-desktop/colours:hidden'
+                    ? 'relative grid min-h-0 content-start gap-between-sections overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/workspace:pe-300'
+                    : 'relative grid min-h-0 content-start gap-between-sections overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/workspace:pe-300 @max-desktop/workspace:hidden'
                 }
                 aria-labelledby={FAMILY_TITLE}
                 data-colours-region="edit"
@@ -479,8 +479,8 @@ export function ColoursPage() {
               <aside
                 class={
                   shows('scene')
-                    ? 'min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/colours:ps-0'
-                    : 'min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/colours:ps-0 @max-desktop/colours:hidden'
+                    ? 'min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/workspace:ps-300'
+                    : 'min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/workspace:ps-300 @max-desktop/workspace:hidden'
                 }
                 aria-labelledby="colours-scene-title"
                 data-colours-region="scene"
@@ -500,7 +500,7 @@ export function ColoursPage() {
       </div>
       {/* the regions of a narrow window, one at a time: the bar stands fixed at the bottom of the
           window (mds-tab-bar), the layout keeps its height free (colours.css) */}
-      <div class="@min-desktop/colours:hidden">
+      <div class="@min-desktop/workspace:hidden">
         <mds-tab-bar>
           {REGIONS.map((one) => (
             <mds-tab-bar-item
@@ -563,8 +563,8 @@ function FamilyList({
       id="colours-list"
       class={
         narrow
-          ? 'grid min-h-0 content-start gap-between-fields overflow-y-auto px-(--magma-width-page-gutter) py-inset @min-desktop/colours:border-e @min-desktop/colours:border-border-muted'
-          : 'grid min-h-0 content-start gap-between-fields overflow-y-auto px-(--magma-width-page-gutter) py-inset @min-desktop/colours:border-e @min-desktop/colours:border-border-muted @max-desktop/colours:hidden'
+          ? 'grid min-h-0 content-start gap-between-fields overflow-y-auto px-(--magma-width-page-gutter) py-inset @min-desktop/workspace:border-e @min-desktop/workspace:border-border-muted'
+          : 'grid min-h-0 content-start gap-between-fields overflow-y-auto px-(--magma-width-page-gutter) py-inset @min-desktop/workspace:border-e @min-desktop/workspace:border-border-muted @max-desktop/workspace:hidden'
       }
       aria-label={t('The families of the preset')}
       data-colours-region="list"

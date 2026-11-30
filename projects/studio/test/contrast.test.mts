@@ -197,12 +197,19 @@ test('Themes says the verdict of each theme per mode, and the CSS of the themes 
   const report = gateReport(failing())
   await openOn(failing(), 'themes')
   const base = report.themes[0]
-  // in the list beside, and again under the name of the theme at the centre
-  for (const scope of ['#themes-list', 'main'])
-    expect(themeVerdicts(base.name, scope).map((badge) => badge.getAttribute('label')), scope).toEqual([
-      `light: ${base.failing.light} below target`,
-      `dark: ${base.failing.dark} below target`,
-    ])
+  const verdicts = [`light: ${base.failing.light} below target`, `dark: ${base.failing.dark} below target`]
+  // on all the themes, the first state of the stage (2026-11-30), on the banner of the theme
+  expect(themeVerdicts(base.name, 'main').map((badge) => badge.getAttribute('label'))).toEqual(verdicts)
+  // the list warns of it instead, how many and in which mode, the verdict per mode out of it
+  expect(themeVerdicts(base.name, '#themes-list')).toEqual([])
+  const pairs = (count: number) => (count === 1 ? `${count} pair under its floor` : `${count} pairs under their floor`)
+  expect(
+    root.querySelector(`#themes-list mds-entity[data-theme="${base.name}"] mds-button[data-warning]`)?.getAttribute('aria-label'),
+  ).toBe(`Light: ${pairs(base.failing.light)}; Dark: ${pairs(base.failing.dark)}`)
+  // and again under the name of the theme, once open
+  location.hash = `#/themes/${base.name}`
+  await vi.waitFor(() => expect(root.querySelector('#themes-theme-title')?.textContent).toBe(base.name))
+  expect(themeVerdicts(base.name, 'main header').map((badge) => badge.getAttribute('label'))).toEqual(verdicts)
   // the CSS of the themes leaves from the menu of the exit (#1404), through the gate like the rest
   await runAction('themes')
   expect(document.querySelector('mds-modal')?.textContent).toContain(

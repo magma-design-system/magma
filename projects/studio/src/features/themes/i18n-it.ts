@@ -5,8 +5,6 @@
   of the studio, which the engine reads too.
 */
 export const IT_THEMES: Record<string, string> = {
-  'The tint, the accents and the modes of a theme, judged on the scene.':
-    'La tinta, gli accenti e le modalità di un tema, giudicati sulla scena.',
   'The preset generates no theme': 'Il preset non genera nessun tema',
   'Ready themes': 'Temi pronti',
   'Themes of the product': 'Temi del prodotto',
@@ -23,6 +21,15 @@ export const IT_THEMES: Record<string, string> = {
   ready: 'pronto',
   'The themes of the preset': 'I temi del preset',
   'New theme': 'Nuovo tema',
+  // the workspace of 2026-11-30: all the themes first, the list of entities, the two sections
+  'All the themes': 'Tutti i temi',
+  'The themes of the preset, with their colours and the verdict in every mode. Choose one to adjust it.':
+    'I temi del preset, con i loro colori e il verdetto in ogni modalità. Scegline uno per regolarlo.',
+  'Open {theme}': 'Apri {theme}',
+  'Full-screen preview': 'Anteprima a tutto schermo',
+  '{mode}: {count} pair under its floor': '{mode}: {count} coppia sotto la soglia',
+  '{mode}: {count} pairs under their floor': '{mode}: {count} coppie sotto la soglia',
+  'The theme': 'Il tema',
   'A theme of the product, from a ready theme or a brand colour: it joins the work that is open, with its changes.':
     'Un tema del prodotto, da un tema pronto o da un colore di brand: entra nel lavoro aperto, con le sue modifiche.',
   'Not painted until it has a name it can use':

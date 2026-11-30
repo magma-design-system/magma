@@ -2,7 +2,7 @@ import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/
 import type { ColorMode } from '@maggioli-design-system/design-tokens/src/lib/theme-manifest.mjs';
 import { semantic } from '@maggioli-design-system/design-tokens/semantic.config';
 import { nearestColorName } from './color-names.js';
-import { hexOf, type ThemeSets } from './theme-list.js';
+import { themeColours, type RoleSwatch, type ThemeSets } from './theme-list.js';
 import type { ThemeChoices } from './theme-choices.js';
 import { ACCENT_ROLES, SHIPPED_BY_FAMILY } from './themes.js';
 
@@ -46,45 +46,22 @@ export const READY_THEMES: readonly ReadyTheme[] = [...SHIPPED_BY_FAMILY.entries
 
 type Family = MagmaConfig['colors'][number];
 
-/** A colour of a theme by the role that paints it: data, drawn as a swatch. */
-export interface RoleSwatch {
-  /** The role, as the token names it without `--magma-`: `surface-default`, `accent-emphasis`. */
-  role: string;
-  hex: string;
-}
-
-/** The roles a card of a ready theme shows, from the lightest ground to the strongest text. */
-const GROUND_ROLES = ['overlay', 'default', 'sunken'] as const;
-const TEXT_ROLES = ['muted', 'default'] as const;
+export type { RoleSwatch };
 
 /**
  * The colours of a ready theme by role, in light, as the generator makes them on a preset
- * (themeSetsOf of theme-list.ts): its grounds and its texts, the surfaces and the text roles of its
- * tint; its accents, the solid fill and the base wash of the variant each accent role points at
- * (the ready theme repoints some, semantic.config.ts the rest). The cards of the starts draw them
- * (decided on 2026-11-30, "the ready themes as cards with their colours by role").
+ * (themeColours of theme-list.ts, its accents those it repoints over the ones of the base). The
+ * banners of the starts draw them (decided on 2026-11-30, "the ready themes as cards with their
+ * colours by role").
  */
 export function readyThemeColours(
   sets: ThemeSets,
   ready: ReadyTheme,
 ): { grounds: RoleSwatch[]; accents: RoleSwatch[] } {
-  const surfaces = sets.surfaces[ready.tint]?.light;
-  const texts = sets.texts[ready.tint]?.light;
-  const accents = ACCENT_ROLES.flatMap((role) => {
-    const variant = (ready.accents[role] ?? semantic.accents[role]).replace('variant-', '');
-    const ramp = sets.variants[variant]?.light;
-    return [
-      { role: `${role}-emphasis`, hex: hexOf(ramp, 'emphasis') },
-      { role: `${role}-surface`, hex: hexOf(ramp, 'wash') },
-    ];
-  });
-  return {
-    grounds: [
-      ...GROUND_ROLES.map((role) => ({ role: `surface-${role}`, hex: hexOf(surfaces, role) })),
-      ...TEXT_ROLES.map((role) => ({ role: `text-${role}`, hex: hexOf(texts, role) })),
-    ],
-    accents,
-  };
+  const accents = Object.fromEntries(
+    ACCENT_ROLES.map((role) => [role, ready.accents[role] ?? semantic.accents[role]]),
+  );
+  return themeColours(sets, ready.tint, accents);
 }
 
 /** The family of a configuration by its short name (`bisque` -> `tone.bisque`), if it has one. */

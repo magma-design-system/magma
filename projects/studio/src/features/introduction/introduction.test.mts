@@ -268,7 +268,7 @@ test('the introduction uses the lists of Magma where they hold what it writes', 
 test('the hero opens Magma\'s preset when the work has no draft, and resumes the draft when it has one', () => {
   motion(true)
   render(page(), root)
-  const action = () => [...hero().querySelectorAll('header mds-button')]
+  const action = () => [...hero().querySelectorAll<HTMLElement>('header mds-button')]
   expect(action().map((one) => textOf(one))).toEqual(["Open Magma's preset"])
   expect(hero().querySelector('[data-draft]')).toBeNull()
   updateConfig(studio, (draft) => {

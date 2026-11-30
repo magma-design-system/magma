@@ -8,7 +8,8 @@ import './theme-scene.css';
   palette and the themes of the preset (scene-css.ts) as the Theme section paints it (frame.ts), in
   one mode and one contrast. The stage Themes shows the theme at its centre beside its fields, the
   full review the theme and the mode it judges (studio.object-model.md, section 4, "Prove": the scene
-  of the stage and its conditions). A theme of one mode is shown in that mode only, and the caller
+  of the stage and its conditions). In the workspace of Themes (2026-11-30) it fills its region
+  (`fluid`), capped at the width of a phone on request (`phone`). A theme of one mode is shown in that mode only, and the caller
   says so.
 */
 
@@ -19,6 +20,8 @@ export function ThemeScene({
   scheme,
   contrast = false,
   title,
+  fluid = false,
+  phone = false,
 }: {
   /** The name of the theme, as `data-theme-name` writes it. */
   theme: string;
@@ -31,6 +34,13 @@ export function ThemeScene({
   contrast?: boolean;
   /** The name of the frame, for assistive technologies. */
   title: string;
+  /**
+   * As wide and as tall as its region, not small as a phone: the scene of a workspace (Themes,
+   * decided on 2026-11-30).
+   */
+  fluid?: boolean;
+  /** Capped at the width of a phone held upright, in the middle of its region (with `fluid`). */
+  phone?: boolean;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(0);
@@ -46,6 +56,8 @@ export function ThemeScene({
     <iframe
       ref={frame}
       class="theme-scene"
+      data-fluid={fluid ? '' : undefined}
+      data-phone={phone ? '' : undefined}
       src="scene.html"
       title={t(scheme === 'light' ? '{title}, light mode' : '{title}, dark mode', { title })}
       onLoad={() => setLoaded((count) => count + 1)}

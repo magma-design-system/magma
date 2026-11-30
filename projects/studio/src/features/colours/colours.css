@@ -14,33 +14,6 @@
   stroke-width: calc(var(--spacing) * 25);
 }
 
-/* ---- the regions (colours.tsx) ---- */
-
-/* from the desktop of Magma (--container-desktop of tailwind.css: a container query reads no
-   var()) three regions: the list as wide as today (15rem), the controls a column of a form, never
-   more than 45% of what the list leaves, and the scene the rest, so it is the widest at every
-   width of a desktop (decided on 2026-11-30, question 1). The whole palette takes the two last */
-
-@container colours (width >= 64rem) {
-  .colours-layout {
-    grid-template-columns:
-      calc(var(--spacing) * 6000)
-      minmax(0, min(var(--magma-width-form), calc((100% - var(--spacing) * 6000) * 0.45)))
-      minmax(0, 1fr);
-  }
-}
-
-/* under the desktop one region at a time, chosen from the mds-tab-bar fixed at the bottom of the
-   window: the layout ends above it, so the end of each region scrolls into view over the bar. The
-   bar is an item tall: its padding (--spacing(200) on each side), its icon (--spacing(600)), the
-   gap (--spacing(100)) and the line of its label, a tip: 58px measured, under the 64px kept free */
-
-@container colours (width < 64rem) {
-  .colours-layout {
-    padding-block-end: calc(var(--spacing) * 1600);
-  }
-}
-
 /* ---- the ramps of the family (ramps.tsx) ---- */
 
 /* each ramp a row of its steps, on the background it is solved against, white for light and black

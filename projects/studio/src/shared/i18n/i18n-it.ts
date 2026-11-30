@@ -43,6 +43,11 @@ export const IT_SHELL: Record<string, string> = {
   // the scene beside a stage and its conditions (Weights, Themes, the full review)
   'The scene of the product': 'La scena del prodotto',
   'The conditions of the scene': 'Le condizioni della scena',
+  // the workspace of a stage (Colours, Themes, 2026-11-30): its scene, its condition of a phone, the
+  // tab bar of a narrow window
+  Scene: 'Scena',
+  'Phone width': 'Larghezza telefono',
+  Edit: 'Modifica',
   'More contrast': 'Più contrasto',
   Colors: 'Colori',
   Theme: 'Tema',

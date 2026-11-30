@@ -14,7 +14,8 @@ proposed):
 - **Three regions** from the desktop of Magma (`--container-desktop` of `src/tailwind.css`, 64rem,
   measured on the view, which spans the window): the list of the families (15rem, as before), the
   controls of the family (a column of a form, never more than 45% of what the list leaves, that
-  scrolls) and the scene, the rest and the widest, fixed while the controls scroll (`colours.css`).
+  scrolls) and the scene, the rest and the widest, fixed while the controls scroll
+  (`.studio-workspace` of `src/style.css`, the workspace Themes shares since 2026-11-30).
 - **The whole palette is the first state**: **The whole palette** stands at the top of the list,
   after Add color and New group, and Colours opens on it; controls and scene give way to a matrix
   as wide as the two of them (`palette.tsx`): a row per family, by group, in the order of the

@@ -16,8 +16,6 @@ export const IT_COLOURS: Record<string, string> = {
   '{family} {step}, {value}, contrast {ratio}:1': '{family} {step}, {value}, contrasto {ratio}:1',
   'The columns are the steps by number: a step has no fixed role. The weights place the surfaces and the borders by lightness between the steps, and each text takes the step that meets its target, family by family.':
     'Le colonne sono i gradini per numero: un gradino non ha un ruolo fisso. I pesi mettono le superfici e i bordi tra i gradini per luminosità, e ogni testo prende il gradino che raggiunge il suo obiettivo, famiglia per famiglia.',
-  Edit: 'Modifica',
-  Scene: 'Scena',
   'Ramp and contrast': 'Rampa e contrasto',
   Output: 'Uscita',
   'The {mode} ramp': 'La rampa in {mode}',
@@ -43,7 +41,6 @@ export const IT_COLOURS: Record<string, string> = {
   Text: 'Testo',
   'A message painted with this step.': 'Un messaggio dipinto con questo gradino.',
   'A line of text painted with this step.': 'Una riga di testo dipinta con questo gradino.',
-  'Phone width': 'Larghezza telefono',
   '{name} paints nothing in the theme {theme}: the page shows the theme as it is.':
     "{name} non dipinge nulla nel tema {theme}: la pagina mostra il tema così com'è.",
   'New group': 'Nuovo gruppo',

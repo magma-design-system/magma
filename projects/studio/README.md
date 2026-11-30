@@ -25,10 +25,11 @@ one page each in `docs/`: #1403 and #1404 replaced the pages of the Colors secti
 the old addresses open the view that took their place ([The shell](docs/shell.md)). The side of a
 view (the states of a sample, the scene) stands beside its fields from 60rem of the view
 (`--container-side` of `src/tailwind.css`); narrower, Scale shows its states under the fields,
-Weights, Themes and the full review no scene: a page as tall as a phone would push the work down.
-Colours stands in three regions from the desktop of Magma (`--container-desktop`, the layout of
-2026-11-30): the list, the controls, the scene, the widest; under it one region at a time, chosen
-from a tab bar at the bottom ([colours.md](docs/colours.md)).
+Weights and the full review no scene: a page as tall as a phone would push the work down.
+Colours and Themes stand in the workspace (`.studio-workspace` of `src/style.css`, the layouts of
+2026-11-30): three regions from the desktop of Magma (`--container-desktop`), the list, the
+controls, the scene, the widest; under it one region at a time, chosen from a tab bar at the
+bottom ([colours.md](docs/colours.md), [themes.md](docs/themes.md)).
 
 | View | Address | What it is for | Page |
 | --- | --- | --- | --- |
@@ -39,7 +40,7 @@ from a tab bar at the bottom ([colours.md](docs/colours.md)).
 | Scale | `#/colours/scale/<formula>/<name>` | a contrast scale at the centre, beside Colours | [scale.md](docs/scale.md) |
 | Groups | `#/groups` | what the families inherit, and the export groups; outside the stages | [groups.md](docs/groups.md) |
 | 2. Weights | `#/weights` | the weights of the preset, one mode at a time | [weights.md](docs/weights.md) |
-| 3. Themes | `#/themes`, `#/themes/<name>` | the tint, the accents and the modes of a theme, on the scene | [themes.md](docs/themes.md) |
+| 3. Themes | `#/themes` (all the themes), `#/themes/<name>` | the tint, the accents and the modes of a theme, on the scene | [themes.md](docs/themes.md) |
 | 4. Exceptions | `#/exceptions` | a page that says the stage comes after Magma 3 | [exceptions.md](docs/exceptions.md) |
 | Full review | `#/full-review`, `#/full-review/<theme>/<mode>` | every theme in every mode, looked at before the exit | [full-review.md](docs/full-review.md) |
 | Theme section | `#/theme`, `#/theme/<theme>/<mode>` | the theme on a scene, the whole section, its axes and the preview; outside the stages | [theme-section.md](docs/theme-section.md) |

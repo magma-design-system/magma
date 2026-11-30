@@ -75,7 +75,7 @@ const matrix = () => root.querySelector<HTMLTableElement>('table.colours-matrix'
 /** A region of the layout: the list, the palette, the controls or the scene of the family. */
 const region = (id: string) => root.querySelector(`[data-colours-region="${id}"]`)
 /** Whether a narrow window hides the region: the class it takes under the desktop of Magma. */
-const hiddenNarrow = (id: string) => region(id)?.classList.contains('@max-desktop/colours:hidden')
+const hiddenNarrow = (id: string) => region(id)?.classList.contains('@max-desktop/workspace:hidden')
 /** The items of the tab bar of a narrow window. */
 const tabItems = () => [...root.querySelectorAll('mds-tab-bar mds-tab-bar-item')]
 const tabItem = (id: string) => root.querySelector(`mds-tab-bar-item[data-region="${id}"]`)!
@@ -214,7 +214,7 @@ test('on a narrow window the tab bar shows one region at a time: the list, the c
   magmaButton('The whole palette', list())!.click()
   await vi.waitFor(() => expect(matrix()).not.toBeNull())
   expect(hiddenNarrow('list')).toBe(true)
-  expect(region('palette')?.classList.contains('@max-desktop/colours:hidden')).toBe(false)
+  expect(region('palette')?.classList.contains('@max-desktop/workspace:hidden')).toBe(false)
   await vi.waitFor(() => expect(selected()).toEqual(['list']))
   emit(tabItem('edit'), 'mdsTabBarItemSelect', 'edit')
   await vi.waitFor(() => expect(heading()).toBe('status.info'))

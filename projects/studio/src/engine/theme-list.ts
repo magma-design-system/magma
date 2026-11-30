@@ -164,6 +164,65 @@ export function themeSetsOf(config: MagmaConfig): {
   }
 }
 
+/** A colour of a theme by the role that paints it: data, drawn as a swatch. */
+export interface RoleSwatch {
+  /** The role, as the token names it without `--magma-`: `surface-default`, `accent-emphasis`. */
+  role: string;
+  hex: string;
+}
+
+/** The grounds and the texts a theme is shown by, from the lightest ground to the strongest text. */
+const GROUND_ROLES = ['overlay', 'default', 'sunken'] as const;
+const TEXT_ROLES = ['muted', 'default'] as const;
+
+/**
+ * The colours of a theme by role in a mode, as the generator makes them (decided on 2026-11-30,
+ * the themes as banners with their colours by role, in the starts and in Themes): its grounds and
+ * its texts, the surfaces and the text roles of its tint (`family`, by its short name); its accents,
+ * the solid fill and the base wash of the variant each accent role points at (`accents`, role ->
+ * `variant-<name>`), what --magma-accent-emphasis and --magma-accent-surface name.
+ */
+export function themeColours(
+  sets: ThemeSets,
+  family: string,
+  accents: Record<string, string>,
+  mode: Mode = 'light',
+): { grounds: RoleSwatch[]; accents: RoleSwatch[] } {
+  const surfaces = sets.surfaces[family]?.[mode];
+  const texts = sets.texts[family]?.[mode];
+  return {
+    grounds: [
+      ...GROUND_ROLES.map((role) => ({ role: `surface-${role}`, hex: hexOf(surfaces, role) })),
+      ...TEXT_ROLES.map((role) => ({ role: `text-${role}`, hex: hexOf(texts, role) })),
+    ],
+    accents: Object.entries(accents).flatMap(([role, variant]) => {
+      const ramp = sets.variants[variant.replace('variant-', '')]?.[mode];
+      return [
+        { role: `${role}-emphasis`, hex: hexOf(ramp, 'emphasis') },
+        { role: `${role}-surface`, hex: hexOf(ramp, 'wash') },
+      ];
+    }),
+  };
+}
+
+/**
+ * The colours a theme is told by at a glance, in its list (decided on 2026-11-30): its background,
+ * its text, the fill of each accent.
+ */
+export function keyColours(
+  sets: ThemeSets,
+  family: string,
+  accents: Record<string, string>,
+  mode: Mode = 'light',
+): RoleSwatch[] {
+  const { grounds, accents: filled } = themeColours(sets, family, accents, mode);
+  return [
+    grounds.find(({ role }) => role === 'surface-default')!,
+    grounds.find(({ role }) => role === 'text-default')!,
+    ...filled.filter(({ role }) => role.endsWith('-emphasis')),
+  ];
+}
+
 /** APCA Lc as a magnitude: Magma flips the sign per mode, the sample shows the size. */
 export const apcaLc = (fg: string, bg: string): number =>
   Math.abs(APCAcontrast(sRGBtoY(chroma(fg).rgb()), sRGBtoY(chroma(bg).rgb())) as number);

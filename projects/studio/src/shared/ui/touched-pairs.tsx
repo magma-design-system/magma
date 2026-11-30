@@ -33,6 +33,7 @@ export function TouchedPairs({
   mode,
   whole,
   summary: countOnly,
+  opened,
 }: {
   pairs: TouchedPair[] | undefined;
   /** The one mode the pairs were measured in; both when none. */
@@ -44,6 +45,8 @@ export function TouchedPairs({
   whole?: boolean;
   /** The count and the verdict alone, with no list of the pairs. */
   summary?: boolean;
+  /** The detail open: Themes opens a theme with its pairs in view (2026-11-30). */
+  opened?: boolean;
 }) {
   const t = useT();
   if (!pairs)
@@ -99,7 +102,7 @@ export function TouchedPairs({
       </p>
     );
   return (
-    <mds-details data-touched={summary.pairs}>
+    <mds-details id="touched-pairs" data-touched={summary.pairs} opened={opened}>
       <span slot="title" class="flex flex-wrap items-center gap-inline">
         {badge}
         <mds-text typography="detail" tag="span">

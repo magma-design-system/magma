@@ -43,7 +43,7 @@
 */
 
 @theme {
-  /* a view with its list beside (Themes #1404, the full review): the list stands beside the page while
+  /* a view with its list beside (the full review, #1404): the list stands beside the page while
      the page keeps the room of the row of actions of its head (--container-actions of Magma,
      23.75rem) inside its gutters (--magma-width-page-gutter, 1.5rem on each side), with the list
      (15rem): 41.75rem of the layout. Under it the list goes above the page, folded into a bar
@@ -57,7 +57,7 @@
   /* the desktop of Magma (--breakpoint-desktop of design-tokens, 1024px), measured on a view that
      spans the window under the bar (the workspace of widths.md): from it Colours stands in three
      regions, the list, the controls and the scene; under it one region at a time, chosen from a
-     tab bar at the bottom (decided on 2026-11-30) */
+     tab bar at the bottom (decided on 2026-11-30); Themes takes the same workspace (style.css) */
   --container-desktop: 64rem;
   /* two cards of a set side by side (the starts of the introduction, 2026-11-30): a card holds a
      row of five swatches of --spacing(800) and their gaps (12rem) or a field and its action, in

@@ -12,3 +12,20 @@
   inline-size: 100%;
   max-block-size: 75dvh;
 }
+
+/* the scene of a workspace (Themes, 2026-11-30): as wide as its region and as tall as what is
+   left of it; at the width of a phone held upright on request (390px, the width of a common phone,
+   a step of --spacing), in the middle of the region, as the scene of Colours (colours.css) */
+
+.theme-scene[data-fluid] {
+  aspect-ratio: auto;
+  block-size: 100%;
+  box-sizing: border-box;
+  max-block-size: none;
+  min-block-size: 50dvh;
+}
+
+.theme-scene[data-fluid][data-phone] {
+  justify-self: center;
+  max-inline-size: calc(var(--spacing) * 9750);
+}

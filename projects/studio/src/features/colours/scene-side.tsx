@@ -168,7 +168,7 @@ export function SceneSide({
     <div class="grid h-full min-h-0 grid-rows-[auto_auto_minmax(0,1fr)] gap-between-fields">
       <div class="grid gap-title-content">
         {/* on a narrow window the region stands alone: the family it paints names it */}
-        <mds-text typography="caption" tag="p" class="text-fg-muted @min-desktop/colours:hidden">
+        <mds-text typography="caption" tag="p" class="text-fg-muted @min-desktop/workspace:hidden">
           {family}
         </mds-text>
         <mds-text typography="section" tag="h2" id="colours-scene-title">

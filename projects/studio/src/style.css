@@ -42,6 +42,40 @@
   min-height: 0;
 }
 
+/*
+  The workspace of a stage with a list (decided on 2026-11-30 for Colours, then Themes): the view
+  is the container `workspace` (`@container/workspace` in its classes), its layout the grid
+  `.studio-workspace`. From the desktop of Magma (--container-desktop of tailwind.css, 64rem of the
+  view, which spans the window under the bar; a container query reads no var()) three regions: the
+  list (15rem), the controls a column of a form, never more than 45% of what the list leaves, and
+  the scene the rest, so it is the widest at every width of a desktop; an overview in their place
+  spans the two. Under the desktop one region at a time, chosen from the mds-tab-bar fixed at the
+  bottom of the window: the layout ends above it, so the end of each region scrolls into view over
+  the bar, an item tall (its padding --spacing(200) on each side, its icon --spacing(600), the gap
+  --spacing(100) and the line of its label, a tip: 58px measured, under the 64px kept free).
+
+  Each region scrolls in its own column, which clips what its children draw past its padding box
+  on every side: the ring of the focus, a shadow (mds-entity, --shadow-md-sharp: about 5px on the
+  sides, 9px below), the background of an item selected. So no region starts its content on its
+  edge: the list and the controls keep the gutter of the page on both sides, and where the
+  controls meet the scene each keeps half of it, --spacing(300) (the maintainer, 2026-11-30, after
+  the first render of Themes).
+*/
+@container workspace (width >= 64rem) {
+  .studio-workspace {
+    grid-template-columns:
+      calc(var(--spacing) * 6000)
+      minmax(0, min(var(--magma-width-form), calc((100% - var(--spacing) * 6000) * 0.45)))
+      minmax(0, 1fr);
+  }
+}
+
+@container workspace (width < 64rem) {
+  .studio-workspace {
+    padding-block-end: calc(var(--spacing) * 1600);
+  }
+}
+
 .studio-section[hidden] {
   display: none;
 }

@@ -6,6 +6,8 @@ import { COLOR_MODES_PROPERTY, namedThemeCss, themeOf } from '@maggioli-design-s
 import { semantic } from '@maggioli-design-system/design-tokens/semantic.config'
 import { NO_THEME_CHOICES, moveChoices, type ThemeChoices } from './theme-choices.js'
 import {
+  keyColours,
+  themeColours,
   accentChoices,
   accentSample,
   apcaLc,
@@ -170,4 +172,22 @@ test('an accent the base repoints is a change of :root; the name a person gives 
   const named = themesCssOf(config(), { ...NO_THEME_CHOICES, names: { porcelain: 'cold-desk' } })
   expect(blockOf(named, 'cold-desk')).toContain('--magma-tint-scale-')
   expect(blockOf(named, 'porcelain')).toBe('')
+})
+
+// the colours of a theme by role (2026-11-30): the banners of the starts and of all the themes,
+// and the key colours of a theme in the list of Themes
+test('the colours of a theme by role, and the key colours it is told by in the list', () => {
+  const { sets } = themeSetsOf(config())
+  const accents = { accent: 'variant-secondary', ai: 'variant-ai' }
+  const colours = themeColours(sets!, 'bisque', accents)
+  expect(colours.grounds.map(({ role }) => role)).toEqual([
+    'surface-overlay', 'surface-default', 'surface-sunken', 'text-muted', 'text-default',
+  ])
+  expect(colours.accents.map(({ role }) => role)).toEqual(['accent-emphasis', 'accent-surface', 'ai-emphasis', 'ai-surface'])
+  expect(colours.grounds[1].hex).toBe(sets!.surfaces.bisque.light.default.value)
+  // in dark, the surfaces of dark
+  expect(themeColours(sets!, 'bisque', accents, 'dark').grounds[1].hex).toBe(sets!.surfaces.bisque.dark.default.value)
+  const key = keyColours(sets!, 'bisque', accents)
+  expect(key.map(({ role }) => role)).toEqual(['surface-default', 'text-default', 'accent-emphasis', 'ai-emphasis'])
+  expect(key[2].hex).toBe(colours.accents[0].hex)
 })

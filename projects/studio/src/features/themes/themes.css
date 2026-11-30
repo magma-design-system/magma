@@ -1,19 +1,28 @@
 /*
   The short sheet of Themes (#1404; themes.css of the Colors section until then): what its classes
-  do not write, the colours of the preset its samples paint. The swatch of a theme in the list and
-  of a family under a field, painted with the colour of the family (--themes-swatch, set inline);
+  do not write, the colours of the preset its samples paint. The theme at the centre of the list,
+  its key colours; the swatch of a family under a field, painted with the colour of the family
+  (--themes-swatch, set inline);
   the samples of an accent on the theme, its fill and its wash. Sizes from the steps of --spacing
   and the radii of Magma, colours from the semantic roles.
 */
 
-/* the swatch of a theme in the list: the icon of its button, painted with its tint (the slot of
-   mds-button takes text only, so the colour reaches the icon through its part), a ring of the
-   default border keeping a pale colour visible on the canvas, as in Colours */
+/* the theme at the centre in the list (2026-11-30): the wash of the accent behind its entity,
+   through the public property of mds-entity, as a selected item of Magma takes it */
 
-.themes-swatch::part(icon) {
-  fill: var(--themes-swatch);
-  stroke: rgb(var(--magma-border-default));
-  stroke-width: calc(var(--spacing) * 25);
+.themes-entity[aria-current='true'] {
+  --mds-entity-background: rgb(var(--magma-accent-surface));
+}
+
+/* the colours a theme is told by, in its entity: data, a ring of the muted border keeping a pale
+   colour visible on the canvas */
+
+.themes-key-swatch {
+  block-size: calc(var(--spacing) * 500);
+  border: thin solid rgb(var(--magma-border-muted));
+  border-radius: var(--magma-radius-full);
+  display: inline-block;
+  inline-size: calc(var(--spacing) * 500);
 }
 
 /* the swatch of a family named under a field */

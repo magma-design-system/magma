@@ -485,10 +485,18 @@ partenze, tranne "tutto in linea", la bozza come card e l'ingresso.
   e in quale tema, poi le coppie toccate in un dettaglio chiuso, con il numero e il verdetto nel
   titolo; sotto un campo ereditato, la riga che dice da chi; la scala con il badge e il link a
   Scala; la scena accanto, come oggi.
+- **Lo spazio di lavoro** (persona, 2026-11-30, `.claude/research/studio-colours-layout.md`, le
+  cinque domande come proposte): da desktop tre regioni, l'elenco, i controlli della famiglia, la
+  scena, la regione maggiore, fluida, con "Larghezza telefono"; le rampe orizzontali nei
+  controlli, sotto la testa, e il clic su un gradino apre le sue coppie in un `mds-dropdown`, con un
+  componente dipinto (in testa restano il numero e il verdetto); i campi in tre sezioni, Colore,
+  Rampa e contrasto, Uscita; "Tutta la palette" come primo stato, in testa all'elenco (cambia
+  "neutral selezionata per prima"); su schermo stretto una regione alla volta, da `mds-tab-bar` in
+  basso: Colori, Modifica, Scena.
 - **Mai qui**: pesi, temi, eccezioni; le impostazioni di un gruppo e quelle del preset, che stanno
   in Gruppi (domanda 13).
-- **Ingresso**: Partenza, un elemento toccato sulla scena, o una famiglia in Gruppi. **Uscita**:
-  Scala; Gruppi; il passo dopo, Pesi.
+- **Ingresso**: le partenze dell'Introduzione, un elemento toccato sulla scena, o una famiglia in
+  Gruppi. **Uscita**: Scala; Gruppi; il passo dopo, Pesi.
 
 ### Scala
 
@@ -583,6 +591,24 @@ Fuori dai passi, come la sezione Tema e le Regole; è la pagina Groups di oggi, 
   la riga dice perché. La scena del prodotto accanto, con Chiaro e Scuro e "Più contrasto"; la
   tela delle superfici di oggi esce. Il CSS dei temi si scarica dal menu dell'uscita. Eliminare un
   tema sta nel suo menu, con annulla; il tema di base non si elimina.
+- **Lo spazio di lavoro** (persona, 2026-11-30, `.claude/research/studio-themes-layout.md`, le
+  quattro domande come proposte, poi le note sul primo render): quello di Colori, l'elenco, i
+  controlli, la scena nella regione maggiore, fluida, con Chiaro e Scuro, il contrasto in
+  aumento e "Larghezza telefono"; su schermo stretto Temi, Modifica e Scena da `mds-tab-bar` in
+  basso, e la scena si vede anche su un telefono (cambia "narrower, it is not drawn" dei docs).
+  "Tutti i temi" diventa il primo stato (cambia "si apre la base"): i temi con i loro colori per
+  ruolo, in chiaro e in scuro, come le partenze della home, con il verdetto in chiaro e in scuro
+  e un link secondario "Anteprima a tutto schermo" verso la sezione Tema. I campi in due sezioni,
+  Il tema (nome, tinta, i modi chiaro e scuro) e Accenti (accento e accento AI, con i loro
+  campioni).
+- **L'elenco** (persona, 2026-11-30, dopo il primo render): ogni tema un `mds-entity`, il nome; nel
+  dettaglio i colori che lo distinguono (fondo, testo, accento, accento AI); nelle azioni quella che
+  lo apre e, solo quando il tema ha coppie sotto la soglia, un avviso che dice quante, in chiaro o
+  in scuro, e lo apre con le sue coppie in vista. Il tema aperto ha lo sfondo dell'accento. I badge
+  del verdetto escono dall'elenco: restano nella testa del tema e in "Tutti i temi".
+- **Le colonne che scorrono** (persona, 2026-11-30): una colonna che scorre taglia anche in
+  orizzontale l'anello del focus, l'ombra, lo sfondo di un elemento scelto; ogni colonna tiene un
+  margine interno, e nulla si taglia mentre l'allineamento resta, anche in Colori.
 - **Gli altri temi** (persona, 2026-11-27): un tema che passava all'ultima uscita e una modifica
   rompe lo dice un toast che resta, con il link alla sua voce del Giro completo (`message-placement`,
   caso `action-failed-elsewhere`); nessun toast per il tema al centro di Temi né nel Giro completo.
