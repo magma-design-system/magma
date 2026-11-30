@@ -7,7 +7,10 @@
   - which colour classes are a raw palette step: the DTCG base set of
     @maggioli-design-system/design-tokens (which families are primitives) and the
     consumption map of @maggioli-design-system/styles (the Tailwind key of each token and
-    the utilities that take a colour).
+    the utilities that take a colour);
+  - the relations of the rhythm and the step each one takes: the same DTCG base set
+    (`magma.rhythm`) and the same consumption map (the spacing multiplier, the utilities that
+    take a step, the keys a class names).
   The rules ship inside @maggioli-design-system/magma (dist/lint, built by the stencil
   build), so they read the documentation.json beside them and resolve design-tokens and
   styles, dependencies of magma, from where magma is installed: the data is always the one
@@ -82,6 +85,25 @@ export interface PaletteInfo {
   colorUtilities: string[];
   /** The Tailwind keys of the raw palette steps (`tone-neutral-03`, `surface-neutral-default`). */
   rawKeys: Set<string>;
+}
+
+export interface RhythmRelation {
+  /** The id of the relation (`inline`), the key of its class (`gap-inline`). */
+  id: string;
+  /** The step of its space at the standard density: the number of the numeric class of the same length (300). */
+  step: number;
+  /** What it is for, from the description of its token, without its id and its class. */
+  means: string;
+}
+
+export interface RhythmInfo {
+  /**
+   * The Tailwind utilities that put a space between elements or inside a container, and take
+   * a step of the spacing: `gap`, `gap-x`, `space-y`, `p`, `px`...
+   */
+  utilities: Set<string>;
+  /** The relations of the rhythm a class names, in the order of the tokens. */
+  relations: RhythmRelation[];
 }
 
 const PACKAGE = {
@@ -384,5 +406,99 @@ export const loadPalette = (settings?: MagmaSettings): PaletteInfo => {
       ),
     }),
     `${consumption}|${tokens}`,
+  );
+};
+
+/**
+ * The utilities a relation of the rhythm can stand for, among those that take a step of the
+ * spacing: a gap (`gap`, `gap-x`, `gap-y`), the space between children (`space-x`,
+ * `space-y`) and a padding (`p` and its sides, logical ones included). They are where the
+ * rhythm writes its relations (`gap-<id>`, `p-inset`, `py-between-sections` in the previews,
+ * agents/patterns/rhythm.md). Left out: the margins, a choice of the maintainer (2026-11-30,
+ * #1630); a negative root, which bleeds instead of spacing; `scroll-p*`, where a scroll stops.
+ */
+const RHYTHM_ROOTS = /^(?:gap(?:-[xy])?|space-[xy]|p[xytrblse]?|pb[se])$/;
+
+/**
+ * The CSS initial root font size, which Magma never overrides: a rem of the spacing multiplier
+ * against a px of the tokens, as projects/styles/scripts/properties.ts folds them.
+ */
+const ROOT_FONT_SIZE = 16;
+
+/** A length in px, from a DTCG dimension or a CSS length; undefined in any other unit. */
+const pxOf = (value: unknown): number | undefined => {
+  const { value: amount, unit } =
+    typeof value === 'string'
+      ? (/^(?<value>-?\d*\.?\d+)(?<unit>px|rem)$/.exec(value.trim())?.groups ?? {})
+      : ((value ?? {}) as { value?: unknown; unit?: unknown });
+  const number = Number(amount);
+  if (amount === undefined || Number.isNaN(number)) return undefined;
+  if (unit === 'px') return number;
+  if (unit === 'rem') return number * ROOT_FONT_SIZE;
+  return undefined;
+};
+
+/** The value of a DTCG token, following its aliases (`{size.300}`) in the same set. */
+const resolveDtcg = (base: DtcgNode, value: unknown, seen = new Set<string>()): unknown => {
+  const alias = typeof value === 'string' ? /^\{([^{}]+)\}$/.exec(value)?.[1] : undefined;
+  if (!alias) return value;
+  if (seen.has(alias)) return undefined;
+  seen.add(alias);
+  let node: unknown = base;
+  for (const key of alias.split('.')) node = (node as DtcgNode | undefined)?.[key];
+  return node && typeof node === 'object' && '$value' in node
+    ? resolveDtcg(base, (node as { $value: unknown }).$value, seen)
+    : undefined;
+};
+
+/**
+ * What a relation is for, from the description of its token: role.json of design-tokens writes
+ * `rhythm/<id>: <what it is for> (<its class>).`, and the id and the class are named apart by
+ * the message. A description in another form is kept whole.
+ */
+const meansOf = (id: string, description: unknown): string => {
+  if (typeof description !== 'string') return '';
+  const text = description.trim();
+  const own = new RegExp(`^rhythm/${id}:\\s*(.+?)\\s*\\([^()]*\\)\\.?$`).exec(text)?.[1];
+  return (own ?? text).replace(/\.$/, '');
+};
+
+/**
+ * The relations of the rhythm of the installed version and the utilities they stand for: each
+ * token of `magma.rhythm` in the DTCG base set whose id is a key of the spacing namespace of the
+ * consumption map (so `gap-<id>` is a class), with its step, the length of its value over the
+ * spacing multiplier of the map. A token whose value is no length in px or rem has no step, and
+ * is left out rather than guessed.
+ */
+export const loadRhythm = (settings?: MagmaSettings): RhythmInfo => {
+  const tokens = locate('tokens', settings);
+  const consumption = locate('consumption', settings);
+  const base = readJson(tokens, (json: DtcgNode) => json, `rhythm-base:${tokens}`);
+  return readJson(
+    consumption,
+    (json: { spacing?: { value?: string; utilities?: string[]; keys?: string[] } }) => {
+      const multiplier = pxOf(json.spacing?.value);
+      const keys = new Set(json.spacing?.keys ?? []);
+      const relations: RhythmRelation[] = [];
+      const group = ((base.magma as DtcgNode | undefined)?.rhythm ?? {}) as DtcgNode;
+      for (const [id, token] of Object.entries(group)) {
+        if (id.startsWith('$') || !token || typeof token !== 'object' || !('$value' in token))
+          continue;
+        const px = pxOf(resolveDtcg(base, (token as { $value: unknown }).$value));
+        if (px === undefined || !multiplier || !keys.has(id)) continue;
+        relations.push({
+          id,
+          step: Math.round((px / multiplier) * 100) / 100,
+          means: meansOf(id, (token as { $description?: unknown }).$description),
+        });
+      }
+      return {
+        utilities: new Set(
+          (json.spacing?.utilities ?? []).filter((root) => RHYTHM_ROOTS.test(root)),
+        ),
+        relations,
+      };
+    },
+    `rhythm:${consumption}|${tokens}`,
   );
 };
