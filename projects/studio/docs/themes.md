@@ -12,8 +12,12 @@ Temi"). The list beside holds the themes of the preset (`themeRows` of
 ready themes Magma ships, `editorial`; then **Themes of the product**. Each is a link with its
 swatch, the colour of its tint, and the verdict of the contrast gate per mode, the one at the
 centre marked; a theme whose name cannot be used says it is not painted until it has one.
-**New theme**, the main action of the list, leads to the [opening](opening.md): a new theme is
-born there, from a ready theme or a brand colour. The list stands beside the page as in Colours
+**New theme**, the main action of the list, opens a dialog (`new-theme.tsx`, an `mds-modal`,
+decided on 2026-11-30; it led to the [opening](opening.md) until then) with the two starts of a
+theme, the cards of the introduction (`src/shared/ui/starts.tsx`): the ready themes, with their
+colours by role, and a brand colour. Each adds a theme of the product to the work that is open,
+which keeps its changes (`addThemeFromReady`, `addThemeFromColour` of `src/state/themes.ts`), and
+the stage opens the new theme; Cancel adds nothing. The list stands beside the page as in Colours
 (`--container-list-beside`); narrower, it goes above the page, folded into a bar with the theme at
 the centre (#1311).
 
@@ -39,7 +43,7 @@ Then its fields, each family named with its swatch and a link to Colours, which 
   generating surfaces, the new one starts, and its name, accents and modes go with it, undone from
   a toast (chosen on its renders, vittorio, 2026-11-27). The base and the ready themes say why
   theirs is fixed: the tint of the base is the neutral family of Magma, the tint of a ready theme
-  comes with its file, to open in the opening to make a theme of one's own.
+  comes with its file: a theme of one's own is made from it with New theme.
 - **Accent** and **AI accent**: a select of the variants the role may point at, the one of the
   base marked, and the sample of the accent on the theme in light and in dark (`accentSample`):
   its solid fill with its ink and their APCA Lc, its soft wash with its ink.

@@ -17,7 +17,6 @@ import { ThemesPage } from '../features/themes/themes.js';
 import { FullReviewPage } from '../features/full-review/full-review.js';
 import { ExceptionsPage } from '../features/exceptions/exceptions.js';
 import { IntroductionPage } from '../features/introduction/introduction.js';
-import { OpeningPage } from '../features/opening/opening.js';
 import { forgetOpening, undoOpening } from '../state/opening.js';
 import { forgetUndo, undoLast } from '../state/undo.js';
 import { reasonText } from '../state/draft.js';
@@ -95,7 +94,8 @@ export function Studio({ state, router }: StudioProps = {}) {
     if (!state) void checkSource(studio);
   }, []);
   const route = nav.route.value;
-  // the page of the work, a stage or a page beside one, kept in the draft: the opening resumes it
+  // the page of the work, a stage or a page beside one, kept in the draft: the hero of the
+  // introduction resumes it
   useEffect(() => {
     if (placeOf(route)) studio.workPlace.value = hrefOf(route);
   }, [hrefOf(route)]);
@@ -149,8 +149,9 @@ export function Studio({ state, router }: StudioProps = {}) {
             </div>
           )}
           {route.section === 'exceptions' && <ExceptionsPage />}
-          {route.section === 'introduction' && <IntroductionPage />}
-          {route.section === 'opening' && <OpeningPage onOpen={(next) => nav.navigate(next)} />}
+          {route.section === 'introduction' && (
+            <IntroductionPage at={route.at} onOpen={(next) => nav.navigate(next)} />
+          )}
           {route.section === 'theme' && (
             <ThemePage
               theme={route.theme}

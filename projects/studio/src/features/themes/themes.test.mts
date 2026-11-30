@@ -90,9 +90,56 @@ test('the list holds the ready themes, the base first, then the product\'s, each
     'The contrast gate on editorial',
     'The contrast gate on porcelain',
   ])
-  // a new theme is born in the opening
+  // a new theme is added from a dialog, not from a page of its own
   const born = [...list().querySelectorAll('mds-button')].find((one) => one.getAttribute('label') === 'New theme')
-  expect(born?.getAttribute('href')).toBe('#/opening')
+  expect(born?.hasAttribute('href')).toBe(false)
+})
+
+// New theme (decided on 2026-11-30, the opening it led to went into the introduction): a dialog
+// with the two starts of a theme, which adds one to the work that is open and stays in Themes
+test('New theme opens a dialog with the starts of a theme, and adds one to the work that is open', async () => {
+  await show()
+  const newTheme = () =>
+    [...list().querySelectorAll<HTMLElement>('mds-button')].find((one) => one.getAttribute('label') === 'New theme')!
+  const dialog = () => root.querySelector('mds-modal')
+  expect(dialog()).toBeNull()
+  await act(() => newTheme().click())
+  expect(dialog()?.getAttribute('aria-label')).toBe('New theme')
+  expect(dialog()?.getAttribute('interaction')).toBe('strict')
+  // the cards of the ready themes, with their colours by role, and the one of a brand colour
+  const titles = [...dialog()!.querySelectorAll('mds-card mds-text[tag="h3"]')].map((one) => one.textContent)
+  expect(titles).toEqual(['business', 'editorial', 'A brand colour'])
+  expect(dialog()!.querySelectorAll('[data-role]').length).toBeGreaterThan(0)
+  const before = studio.config.value.colors.length
+  const start = [...dialog()!.querySelectorAll<HTMLElement>('mds-button')].find(
+    (one) => one.getAttribute('label') === 'Start from editorial',
+  )!
+  await act(() => start.click())
+  // the theme added to the work, the stage opening it; the dialog closed
+  expect(studio.themeChoices.value.names).toMatchObject({ myeditorial: 'my-editorial' })
+  expect(studio.config.value.colors).toHaveLength(before + 1)
+  expect(addresses).toEqual(['my-editorial'])
+  expect(dialog()).toBeNull()
+
+  // a brand colour, from its field
+  await act(() => newTheme().click())
+  await emit(dialog()!.querySelector('mds-input[type="color"]')!, 'mdsInputChange', { value: '#aa3311' })
+  const colour = [...dialog()!.querySelectorAll<HTMLElement>('mds-button')].find(
+    (one) => one.getAttribute('label') === 'Start from this colour',
+  )!
+  await act(() => colour.click())
+  expect(addresses).toEqual(['my-editorial', 'my-brand'])
+  expect(studio.config.value.colors.some((one) => one.color === '#aa3311')).toBe(true)
+
+  // Cancel adds nothing
+  await act(() => newTheme().click())
+  const count = studio.config.value.colors.length
+  const cancel = [...dialog()!.querySelectorAll<HTMLElement>('mds-button')].find(
+    (one) => one.getAttribute('label') === 'Cancel',
+  )!
+  await act(() => cancel.click())
+  expect(dialog()).toBeNull()
+  expect(studio.config.value.colors).toHaveLength(count)
 })
 
 test('the theme at the centre is the one the address names, by its name or its family, else the base', async () => {
@@ -164,7 +211,7 @@ test('the tint of a theme of the product is a select of the families; the base a
   await show('editorial')
   expect(field('Tint')).toBeNull()
   expect(root.querySelector('main')!.textContent).toContain(
-    'The tint of a ready theme comes with its file: open it in the opening to make a theme of your own.',
+    'The tint of a ready theme comes with its file: to make a theme of your own from it, create it from New theme.',
   )
   await show()
   expect(root.querySelector('main')!.textContent).toContain('The tint of the base theme is the neutral family of Magma.')
@@ -175,7 +222,7 @@ test('each family the theme takes a colour from links to it in Colours, which sh
   const links = [...root.querySelectorAll('main section mds-link')]
   // editorial points its accent at variant.secondary, as its file says
   expect(links.map((one) => one.closest('mds-text')?.textContent?.trim())).toEqual([
-    'tone.bisque, in Colors The tint of a ready theme comes with its file: open it in the opening to make a theme of your own.',
+    'tone.bisque, in Colors The tint of a ready theme comes with its file: to make a theme of your own from it, create it from New theme.',
     'variant.secondary, in Colors',
     'variant.ai, in Colors',
   ])

@@ -59,6 +59,10 @@
      regions, the list, the controls and the scene; under it one region at a time, chosen from a
      tab bar at the bottom (decided on 2026-11-30) */
   --container-desktop: 64rem;
+  /* two cards of a set side by side (the starts of the introduction, 2026-11-30): a card holds a
+     row of five swatches of --spacing(800) and their gaps (12rem) or a field and its action, in
+     its inset, about 18rem; two of them and their gap, 40rem. Narrower, one under the other */
+  --container-two-cards: 40rem;
   /* an editor of a curve (shared/ui/, hue-shift-editor.tsx, saturation-editor.tsx): its box of the
      two ends and its charts take two columns of its fields from two short fields and their gap,
      56ch (--magma-width-form, --magma-width-reading) and 24px (--magma-rhythm-between-fields) */

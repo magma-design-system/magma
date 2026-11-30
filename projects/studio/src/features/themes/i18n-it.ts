@@ -23,15 +23,15 @@ export const IT_THEMES: Record<string, string> = {
   ready: 'pronto',
   'The themes of the preset': 'I temi del preset',
   'New theme': 'Nuovo tema',
-  'A new theme is born in the opening, from a ready theme or a brand colour':
-    'Un tema nuovo nasce nella Partenza, da un tema pronto o da un colore di brand',
+  'A theme of the product, from a ready theme or a brand colour: it joins the work that is open, with its changes.':
+    'Un tema del prodotto, da un tema pronto o da un colore di brand: entra nel lavoro aperto, con le sue modifiche.',
   'Not painted until it has a name it can use':
     'Non è dipinto finché non ha un nome che si può usare',
   Tint: 'Tinta',
   'The tint of the base theme is the neutral family of Magma.':
     'La tinta del tema di base è la famiglia neutra di Magma.',
-  'The tint of a ready theme comes with its file: open it in the opening to make a theme of your own.':
-    'La tinta di un tema pronto viene con il suo file: aprilo nella Partenza per farne un tema tuo.',
+  'The tint of a ready theme comes with its file: to make a theme of your own from it, create it from New theme.':
+    'La tinta di un tema pronto viene con il suo file: per farne un tema tuo, crealo da Nuovo tema.',
   '{variant} (base)': '{variant} (base)',
   'Light only': 'Solo chiaro',
   'Dark only': 'Solo scuro',

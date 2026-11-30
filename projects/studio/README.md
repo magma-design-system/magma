@@ -33,8 +33,8 @@ from a tab bar at the bottom ([colours.md](docs/colours.md)).
 | View | Address | What it is for | Page |
 | --- | --- | --- | --- |
 | The shell | every page | the bar, the stages in order, the changes, the exit, the toasts and the notices | [shell.md](docs/shell.md) |
-| Introduction | `#/introduction` (`#/start`) | what the studio is for and how the work goes | [introduction.md](docs/introduction.md) |
-| Opening | `#/opening` | the preset to work on, from four starts; where a new theme is born | [opening.md](docs/opening.md) |
+| Introduction | `#/introduction` (`#/start`), `#/introduction/starts` (`#/opening`) | what the studio is for, where the work starts (the draft resumed, Magma's preset, a preset of a project, a ready theme, a brand colour) and how it goes | [introduction.md](docs/introduction.md) |
+| Opening | `#/opening`, an alias of the starts | the view of the starts until 2026-11-30, now in the introduction | [opening.md](docs/opening.md) |
 | 1. Colours | `#/colours` | a family at the centre, to adjust a colour and see what it paints | [colours.md](docs/colours.md) |
 | Scale | `#/colours/scale/<formula>/<name>` | a contrast scale at the centre, beside Colours | [scale.md](docs/scale.md) |
 | Groups | `#/groups` | what the families inherit, and the export groups; outside the stages | [groups.md](docs/groups.md) |
@@ -44,7 +44,7 @@ from a tab bar at the bottom ([colours.md](docs/colours.md)).
 | Full review | `#/full-review`, `#/full-review/<theme>/<mode>` | every theme in every mode, looked at before the exit | [full-review.md](docs/full-review.md) |
 | Theme section | `#/theme`, `#/theme/<theme>/<mode>` | the theme on a scene, the whole section, its axes and the preview; outside the stages | [theme-section.md](docs/theme-section.md) |
 | Rules | `#/behavior/design-language`, `/patterns`, `/blocks` | the design language, the patterns and the blocks of Magma, read only; each page says what it will hold | `src/features/rules/` |
-| The preset in and out | the opening, the exit of the bar | importing, saving and downloading a preset, the draft, the command | [preset.md](docs/preset.md) |
+| The preset in and out | the starts of the introduction, the exit of the bar | importing, saving and downloading a preset, the draft, the command | [preset.md](docs/preset.md) |
 | Languages | the menu of the person | English and Italian, and how a text of the studio is written | [languages.md](docs/languages.md) |
 
 ## The pages in Magma
@@ -256,10 +256,10 @@ flowchart LR
   ID["identity<br/>logo-magma.svg, logo-magma-white.svg"]
   ST["styles<br/>dist/tailwind"]
   subgraph stu["studio<br/>an app, not on npm"]
-    SHELL["src/main.tsx, src/app/, src/theme-section.tsx, src/features/<br/>mount, the bar, the stages, the router, the toasts,<br/>the Theme section, the introduction, the opening, the exceptions, the rules"]
+    SHELL["src/main.tsx, src/app/, src/theme-section.tsx, src/features/<br/>mount, the bar, the stages, the router, the toasts,<br/>the Theme section, the introduction and its starts, the exceptions, the rules"]
     STATE["src/state/<br/>the work in signals, the draft, the actions, undo, the looks"]
     VIEWS["src/features/colours, scale, groups, weights, themes, full-review<br/>Colours, Scale, Groups, Weights, Themes, Full review"]
-    UI["src/shared/ui/<br/>the scene of a theme, the pairs touched, the curves"]
+    UI["src/shared/ui/<br/>the scene of a theme, the pairs touched, the curves, the starts of a theme"]
     GATE["src/engine/gate.ts, src/engine/touched.ts, src/engine/review.ts<br/>the contrast gate, the pairs a change touches,<br/>the themes a change broke, the items of the full review"]
     OUT["src/engine/formats.ts, src/engine/exports.ts, src/engine/theme-list.ts, src/features/groups/batch.tsx<br/>zip, DTCG, CSS, GIMP, config, the CSS of the themes"]
     VEN["build/vendor.ts<br/>serves Magma to the pages"]
@@ -322,7 +322,7 @@ The folders of the studio (#1397; #1399 moved the files into them, #1400 added `
   `favicons.ts`) and the commands (`site.ts`, `cover.ts`).
 - `src/engine/`: what computes and paints, with no Preact and no state: `generator`, `gate`,
   `paints`, `scene-css`, `formats`, `hue-ends`, `color-names`, the changes of the preset
-  (`changes`), what the opening opens (`opening`), the model of the themes
+  (`changes`), what the starts open (`opening`), the model of the themes
   (`themes.ts`), of the theme choices (`theme-choices.ts`), the groups kept for the status
   colours and those with no surfaces (`groups.ts`), and since #1403 a family as Colours and Groups
   read it (`families`), the chromatic order (`colour-order`), the pairs a change touches
@@ -339,7 +339,8 @@ The folders of the studio (#1397; #1399 moved the files into them, #1400 added `
   share: the pairs touched, the editors of the hue shifting and of the saturation; since #1404 the
   scene of a theme, `theme-scene.tsx`, which Themes and the full review show, and the purposes of
   the roles Weights names, `role-purposes.ts`: the canvas of the surfaces went with the Themes
-  page).
+  page; since 2026-11-30 the cards of the starts of a theme, `starts.tsx`, which the introduction
+  and New theme of Themes show).
 - `src/state/`: the work in Preact Signals, one state per studio mounted (`studio.ts`,
   `createStudio`, read through `StudioContext`): the configuration, the scales last loaded, the
   family selected, the theme choices, the looks of the full review, where the work comes from and
@@ -365,7 +366,8 @@ The folders of the studio (#1397; #1399 moved the files into them, #1400 added `
   the pages the frames show (`@source`), which sit at the root of the studio and are written in
   its classes too.
 - `src/features/`: one folder per page: `rules`, the pages of Behavior
-  (#1401); `introduction`, `opening` and `exceptions` (#1402); `colours`, `scale`, `groups` and
+  (#1401); `introduction` and `exceptions` (#1402; `opening` went into the introduction on
+  2026-11-30); `colours`, `scale`, `groups` and
   `weights` (#1403); `themes` and `full-review` (#1404; the Contrast check page of #1401 was
   `contrast-check`). A page is written in the classes of
   Magma; its short sheet keeps what classes do not write, the data its previews paint (the steps of

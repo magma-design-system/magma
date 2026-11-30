@@ -207,8 +207,8 @@ test('the bar follows the window on a page of the work, the column of the page o
 })
 
 // The introduction comes before the stages (features/introduction/, the Start page until #1402):
-// a start with no address opens it, the name of the studio links back to it, and it leads out to
-// the opening
+// a start with no address opens it, the name of the studio links back to it, and it holds the
+// starts of the work (the opening until 2026-11-30, whose address opens them)
 test('a start with no address opens the introduction, which the name of the studio links to', async () => {
   await at('')
   await vi.waitFor(() => expect(location.hash).toBe('#/introduction'))
@@ -218,8 +218,22 @@ test('a start with no address opens the introduction, which the name of the stud
   // no section of the bar is the one on screen; the changes are outlined
   const nav = [...root.querySelectorAll('mds-header-bar > mds-button[slot="nav"]')]
   expect(nav.map((one) => one.getAttribute('tone'))).toEqual(['text', 'text', 'text', 'outline'])
-  // its way out, the opening
-  expect(links(start).find(({ text }) => text === 'Get started')?.href).toBe('#/opening')
+  // its way out: the main action of the hero, Magma's preset on a work with no draft, and the
+  // starts under it
+  expect(start?.querySelector('section#intro-starts')).not.toBeNull()
+  expect(links(start).some(({ href }) => href === '#/opening')).toBe(false)
+})
+
+test('the address of the opening opens the introduction at its starts, its address in place', async () => {
+  await at('#/opening')
+  await vi.waitFor(() => expect(location.hash).toBe('#/introduction/starts'))
+  expect(startPage()?.querySelector('section#intro-starts')).not.toBeNull()
+  // a start opens the work on Colours
+  const open = [...startPage()!.querySelectorAll<HTMLElement>('mds-button')].find(
+    (one) => one.getAttribute('label') === 'Start from business',
+  )!
+  open.click()
+  await vi.waitFor(() => expect(location.hash).toBe('#/colours'))
 })
 
 test('the Theme section shows the theme in a document of its own, its controls in a bar over it', async () => {
@@ -509,10 +523,10 @@ test('a frame follows the theme, the mode and the contrast it is given, not thos
 
 // The opening (#1402): its page at its address; a preset opened over work with changes says so in a
 // toast with Undo, which brings the work back as it stood (confirm-action, act-then-undo)
-test('the opening opens a preset and leads to Colours; over work with changes a toast offers Undo', async () => {
+test('a start of the introduction opens a preset and leads to Colours; over work with changes a toast offers Undo', async () => {
   const studio = createStudio({ api: false })
-  await at('#/opening', studio)
-  expect(root.querySelector('mds-text[tag="h1"]')?.textContent).toBe('Opening')
+  await at('#/introduction/starts', studio)
+  expect(root.querySelector('mds-text[tag="h1"]')?.textContent).toBe(START_TITLE)
   studio.config.value = { ...studio.config.value, smooth: true } as typeof studio.config.value
   const start = await vi.waitFor(() => {
     const found = [...root.querySelectorAll<HTMLElement>('mds-button')].find((one) => textOf(one) === 'Start from editorial')

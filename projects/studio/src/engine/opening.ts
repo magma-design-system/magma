@@ -1,12 +1,14 @@
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs';
 import type { ColorMode } from '@maggioli-design-system/design-tokens/src/lib/theme-manifest.mjs';
+import { semantic } from '@maggioli-design-system/design-tokens/semantic.config';
 import { nearestColorName } from './color-names.js';
+import { hexOf, type ThemeSets } from './theme-list.js';
 import type { ThemeChoices } from './theme-choices.js';
-import { SHIPPED_BY_FAMILY } from './themes.js';
+import { ACCENT_ROLES, SHIPPED_BY_FAMILY } from './themes.js';
 
 /*
-  What the opening opens (#1402, studio.object-model.md, section 5, Opening), pure: no Preact, no
-  state. The opening starts from Magma's preset, a preset of a project, a ready theme or a brand
+  What the starts open (#1402, studio.object-model.md, section 5; the view Opening until
+  2026-11-30, the starts of the introduction since), pure: no Preact, no state. The work starts from Magma's preset, a preset of a project, a ready theme or a brand
   colour; the last two add a theme of the product to Magma's preset (vittorio, 2026-11-27, on the
   renders: "a theme of the product", "a theme from the colour"):
 
@@ -43,6 +45,47 @@ export const READY_THEMES: readonly ReadyTheme[] = [...SHIPPED_BY_FAMILY.entries
 );
 
 type Family = MagmaConfig['colors'][number];
+
+/** A colour of a theme by the role that paints it: data, drawn as a swatch. */
+export interface RoleSwatch {
+  /** The role, as the token names it without `--magma-`: `surface-default`, `accent-emphasis`. */
+  role: string;
+  hex: string;
+}
+
+/** The roles a card of a ready theme shows, from the lightest ground to the strongest text. */
+const GROUND_ROLES = ['overlay', 'default', 'sunken'] as const;
+const TEXT_ROLES = ['muted', 'default'] as const;
+
+/**
+ * The colours of a ready theme by role, in light, as the generator makes them on a preset
+ * (themeSetsOf of theme-list.ts): its grounds and its texts, the surfaces and the text roles of its
+ * tint; its accents, the solid fill and the base wash of the variant each accent role points at
+ * (the ready theme repoints some, semantic.config.ts the rest). The cards of the starts draw them
+ * (decided on 2026-11-30, "the ready themes as cards with their colours by role").
+ */
+export function readyThemeColours(
+  sets: ThemeSets,
+  ready: ReadyTheme,
+): { grounds: RoleSwatch[]; accents: RoleSwatch[] } {
+  const surfaces = sets.surfaces[ready.tint]?.light;
+  const texts = sets.texts[ready.tint]?.light;
+  const accents = ACCENT_ROLES.flatMap((role) => {
+    const variant = (ready.accents[role] ?? semantic.accents[role]).replace('variant-', '');
+    const ramp = sets.variants[variant]?.light;
+    return [
+      { role: `${role}-emphasis`, hex: hexOf(ramp, 'emphasis') },
+      { role: `${role}-surface`, hex: hexOf(ramp, 'wash') },
+    ];
+  });
+  return {
+    grounds: [
+      ...GROUND_ROLES.map((role) => ({ role: `surface-${role}`, hex: hexOf(surfaces, role) })),
+      ...TEXT_ROLES.map((role) => ({ role: `text-${role}`, hex: hexOf(texts, role) })),
+    ],
+    accents,
+  };
+}
 
 /** The family of a configuration by its short name (`bisque` -> `tone.bisque`), if it has one. */
 export const familyByShortName = (config: MagmaConfig, short: string): Family | undefined =>

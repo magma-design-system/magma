@@ -15,12 +15,13 @@ import { msg } from '../i18n/text.js';
   - Theme: the theme full screen, with its controls over it;
   - Behavior: the design language, the patterns and the blocks.
   Before them the introduction (features/introduction/, the Start page until #1402): what the
-  studio is for and the stages in order; the name of the studio at the start of the bar
-  (app-shell, `product`) links to it, and so does a start with no address. Then the opening
-  (features/opening/): the preset to work on. Neither is a page of a menu, so neither has a row in
-  PAGES: their addresses are `#/introduction` and `#/opening`. `#/start`, the address of the Start
-  page, opens the introduction too (GLOSSARY.md, decision 13), and the router writes its address
-  in its place.
+  studio is for, the starts of the work (the preset to work on: the opening until 2026-11-30) and
+  the stages in order; the name of the studio at the start of the bar (app-shell, `product`) links
+  to it, and so does a start with no address. It is no page of a menu, so it has no row in PAGES:
+  its address is `#/introduction`, and `#/introduction/starts` opens it at its starts. `#/start`,
+  the address of the Start page, opens the introduction too (GLOSSARY.md, decision 13), and
+  `#/opening`, the address of the opening, its starts (decided on 2026-11-30): the router writes
+  the address of the page in their place.
 
   The stages of the balancing (#1402, STAGES below) are views of their own since #1403 and #1404;
   the addresses of the pages they replaced open them (ALIASES), so no link written before breaks.
@@ -61,9 +62,11 @@ export type ModeView = (typeof MODE_VIEWS)[number];
  * (vittorio, 2026-11-07), and the address follows the choices made in the section.
  */
 export type Route =
-  | { section: 'introduction' }
-  /** The opening: the preset to work on (#1402). */
-  | { section: 'opening' }
+  /**
+   * The introduction, the home of the studio; `at` the section it opens at: its starts, where the
+   * work begins (the opening until 2026-11-30).
+   */
+  | { section: 'introduction'; at?: 'starts' }
   /** The stage Colours, the family at its centre (#1403, features/colours/). */
   | { section: 'colours' }
   /**
@@ -97,7 +100,6 @@ export type Route =
 export type Section = Exclude<
   Route['section'],
   | 'introduction'
-  | 'opening'
   | 'colours'
   | 'scale'
   | 'groups'
@@ -158,13 +160,19 @@ export const BEHAVIOR_PAGES: MenuItem<BehaviorPage>[] = pagesOf('behavior');
 export const THEME_PAGE: MenuItem<'theme'> = pagesOf('theme')[0];
 
 /**
- * The first page of the studio: the introduction, which says what the studio is for and the
- * stages in order, before the opening. A start with no address opens it.
+ * The first page of the studio: the introduction, which says what the studio is for, holds the
+ * starts of the work and lists the stages in order. A start with no address opens it.
  */
 export const HOME: Route = { section: 'introduction' };
 
+/** The introduction at its starts: where the work begins, and where a new start is chosen. */
+export const STARTS: Route = { section: 'introduction', at: 'starts' };
+
 /** The address of the Start page the introduction was, kept so a link written before opens it. */
 export const START_ALIAS = '#/start';
+
+/** The address of the opening, a view until 2026-11-30: its starts are in the introduction. */
+export const OPENING_ALIAS = '#/opening';
 
 /**
  * The addresses of the pages that went, each opening the view that took its place, whose address
@@ -173,6 +181,7 @@ export const START_ALIAS = '#/start';
  */
 export const ALIASES: Readonly<Record<string, Route>> = {
   [START_ALIAS]: { section: 'introduction' },
+  [OPENING_ALIAS]: STARTS,
   '#/colors/palette': { section: 'colours' },
   '#/colors/contrast-scales': { section: 'scale', formula: 'wcag3', name: 'default' },
   '#/colors/groups': { section: 'groups' },
@@ -187,8 +196,8 @@ export type Formula = (typeof FORMULAS)[number];
 
 /** The address of a page, as a link writes it: `#/colors/palette`. */
 export function hrefOf(route: Route): string {
-  if (route.section === 'introduction') return '#/introduction';
-  if (route.section === 'opening') return '#/opening';
+  if (route.section === 'introduction')
+    return route.at ? `#/introduction/${route.at}` : '#/introduction';
   if (route.section === 'colours') return '#/colours';
   if (route.section === 'groups') return '#/groups';
   if (route.section === 'weights') return '#/weights';
@@ -223,13 +232,11 @@ export function routeOf(hash: string): Route | undefined {
     if (from === undefined) return { section: 'scale', formula: known, name };
     return from === 'from' && group ? { section: 'scale', formula: known, name, group } : undefined;
   }
-  if (
-    section === 'introduction' ||
-    section === 'opening' ||
-    section === 'colours' ||
-    section === 'groups' ||
-    section === 'weights'
-  )
+  if (section === 'introduction') {
+    if (slug === undefined) return { section };
+    return slug === 'starts' && !rest.length ? { section, at: 'starts' } : undefined;
+  }
+  if (section === 'colours' || section === 'groups' || section === 'weights')
     return slug === undefined ? { section } : undefined;
   if (section === 'exceptions') return slug === undefined ? { section } : undefined;
   if (section === 'full-review') {

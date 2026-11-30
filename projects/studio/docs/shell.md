@@ -15,11 +15,12 @@ from, and the mark flips with the roles (the mode in the menu, light, dark or sy
 a theme is locked to).
 
 The studio is one flow, the views of [`studio.object-model.md`](../studio.object-model.md) (section
-5), in order (#1402): the **introduction** (`#/introduction`), the **opening** (`#/opening`), then
-the stages, **Colours**, **Weights**, **Themes**, **Exceptions**, and the **full review**, then the
-exit. A start with no address opens the introduction, and so does `#/start`, the address of the
-Start page it was (the router writes `#/introduction` in its place); the name of the studio at the
-start of the bar links to it.
+5), in order (#1402): the **introduction** (`#/introduction`), which holds the starts of the work
+since 2026-11-30 (the **opening**, `#/opening`, a view until then, opens it at its starts,
+`#/introduction/starts`), then the stages, **Colours**, **Weights**, **Themes**, **Exceptions**,
+and the **full review**, then the exit. A start with no address opens the introduction, and so
+does `#/start`, the address of the Start page it was (the router writes `#/introduction` in its
+place); the name of the studio at the start of the bar links to it.
 
 | Where | What it holds (`src/app/`) |
 | --- | --- |
@@ -58,13 +59,13 @@ name the theme and the mode it opens on, `#/theme/editorial/dark`, and its addre
 choices made there, replaced in place, so a reload or a link shows the same theme in the same
 mode. A hash that does not start with `#/` is left alone: the anchor of a heading of a page that
 hosts the studio. The work is the state's, not a page's (`src/state/`, #1400): a view is mounted
-only while it is shown, and the bar, the Theme section, the introduction and the opening read the
-same state, which keeps where the work was too (`workPlace`, the last stage or page beside one, in
-the draft), so the opening resumes it there. Each view opens with the head of the page-header
+only while it is shown, and the bar, the Theme section and the introduction read the same state,
+which keeps where the work was too (`workPlace`, the last stage or page beside one, in the
+draft), so the hero of the introduction resumes it there. Each view opens with the head of the page-header
 block, the first thing of the region that scrolls: the title with the verdict of the contrast gate
 beside it, then one line of what it holds. No view has a Save or a Reset of its own (they went
 with the Palette, vittorio, 2026-11-27): what takes a preset out is the exit of the bar, what
-brings one in the opening, and the actions are the state's (`src/state/work.ts`,
+brings one in a start of the introduction, and the actions are the state's (`src/state/work.ts`,
 `src/state/exports.ts`, `src/state/opening.ts`), so they work from any page. What keeps the preset
 from loading or saving shows over every page (`WorkNotices` of `src/app/shell.tsx`), and what
 takes work away asks nothing and is undone from a toast (`Toasts`, confirm-action

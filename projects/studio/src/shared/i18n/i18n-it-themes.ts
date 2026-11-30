@@ -12,6 +12,20 @@ export const IT_THEMES: Record<string, string> = {
     '{name} è un tema fornito da Magma: scegli un nome tuo',
   'the theme drawn from {family} is named {name} already':
     'il tema tratto da {family} si chiama già {name}',
+  // the starts of a theme, as cards (shared/ui/starts.tsx): the introduction and New theme of
+  // Themes show them (2026-11-30; the opening until then)
+  '{tint}, accent {accent}; {modes}': '{tint}, accento {accent}; {modes}',
+  'light and dark': 'chiaro e scuro',
+  'light only': 'solo chiaro',
+  'dark only': 'solo scuro',
+  'Backgrounds and text': 'Fondo e testo',
+  Accents: 'Accenti',
+  'Start from {theme}': 'Parti da {theme}',
+  'A brand colour': 'Un colore di brand',
+  'The colour of your brand becomes the accent of a theme of yours.':
+    "Il colore del tuo brand diventa l'accento di un tuo tema.",
+  'Brand colour': 'Colore di brand',
+  'Start from this colour': 'Parti da questo colore',
   // the words the changes of the bar and Groups share with the themes
   Export: 'Esportazione',
   Modes: 'Modalità',

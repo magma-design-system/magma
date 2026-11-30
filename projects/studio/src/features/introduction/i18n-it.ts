@@ -1,5 +1,5 @@
 /*
-  The Italian of the introduction (introduction.tsx, demo.ts; the Start page until #1402), by the
+  The Italian of the introduction (introduction.tsx, starts.tsx, demo.ts; the Start page until #1402), by the
   English text it translates: the page hands it to the translator, which looks here before the
   catalogue of the studio (shared/i18n/i18n-it.ts); the names of the stages are there, with the
   strip of the stages. A key lives in one part only (test/i18n.test.mts).
@@ -28,16 +28,28 @@ export const IT_INTRODUCTION: Record<string, string> = {
   'A banner painted with the configuration Magma builds with, drawn pale: its text pinned to pale steps of its ramp, under the floors of the contrast gate, and the ramp of its accent faded, so its text, its icon and its main action read poorly. Then the studio brings both back step by step, solving the colours again at each one, until every pair the gate judges meets its floor.':
     "Un banner dipinto con la configurazione con cui si compila Magma, resa pallida: il suo testo fissato su gradini chiari della sua rampa, sotto le soglie della verifica del contrasto, e la rampa del suo accento sbiadita, così il testo, l'icona e l'azione principale si leggono male. Poi lo studio li riporta indietro gradino per gradino, risolvendo di nuovo i colori a ogni passo, finché ogni coppia giudicata dalla verifica raggiunge la sua soglia.",
   'How the work goes': 'Come si lavora',
-  // the way out of the introduction, and the stages in order (introduction.tsx, #1402)
-  'Get started': 'Comincia',
+  // the starts of the work, in the hero and under it (starts.tsx, 2026-11-30: the opening until
+  // then), and the stages in order (introduction.tsx, #1402)
+  'Resume the draft': 'Riprendi la bozza',
+  '{count} change, you were on {place}': '{count} modifica, eri a {place}',
+  '{count} changes, you were on {place}': '{count} modifiche, eri a {place}',
+  "Open Magma's preset": 'Apri il preset di Magma',
+  'Where you start': 'Da dove parti',
+  'Open another work: the toast that follows brings your draft back.':
+    'Apri un altro lavoro: il toast che segue ti riporta la bozza.',
+  'Open the preset to work on. Your changes stay in this browser as a draft until you save or download it.':
+    'Apri il preset su cui lavorare. Le modifiche restano in questo browser come bozza, finché non lo salvi o lo scarichi.',
+  "Magma's preset": 'Il preset di Magma',
+  'The one Magma builds with: its families, its weights and its themes.':
+    'Quello con cui si compila Magma: le sue famiglie, i suoi pesi e i suoi temi.',
+  'Or the preset of a project of yours, from its JSON file.':
+    'Oppure il preset di un tuo progetto, dal suo file JSON.',
+  'Import a preset': 'Importa un preset',
   'One stage at a time, in order: each stage works on the one before, and the bar of the stages says where you are.':
     'Un passo alla volta, in ordine: ogni passo lavora su quello prima, e la barra dei passi ti dice dove sei.',
-  'Before the stages': 'Prima dei passi',
   'Stage {number}': 'Passo {number}',
   'After the stages': 'Dopo i passi',
   'Open {view}': 'Apri {view}',
-  "Open the preset to work on: Magma's, a ready theme, a brand colour or your draft.":
-    'Apri il preset su cui lavorare: quello di Magma, un tema pronto, un colore di brand o la tua bozza.',
   'Shape a colour and see what it paints, with its scales and its groups.':
     'Regola un colore e vedi cosa dipinge, con le sue scale e i suoi gruppi.',
   'Balance surfaces, borders, text and transparent roles, one mode at a time.':

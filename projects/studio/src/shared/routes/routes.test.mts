@@ -21,7 +21,7 @@ import {
 
 const pages: Route[] = [
   { section: 'introduction' },
-  { section: 'opening' },
+  { section: 'introduction', at: 'starts' },
   { section: 'colours' },
   { section: 'groups' },
   { section: 'scale', formula: 'wcag3', name: 'tone' },
@@ -43,9 +43,11 @@ test('every page has an address that leads back to it', () => {
 
 test('the addresses read as the menus name the pages', () => {
   expect(hrefOf({ section: 'introduction' })).toBe('#/introduction')
-  expect(hrefOf({ section: 'opening' })).toBe('#/opening')
-  // the address of the Start page the introduction was (GLOSSARY.md, decision 13)
+  expect(hrefOf({ section: 'introduction', at: 'starts' })).toBe('#/introduction/starts')
+  // the address of the Start page the introduction was (GLOSSARY.md, decision 13), and the one of
+  // the opening, whose starts are in the introduction since 2026-11-30
   expect(routeOf('#/start')).toEqual({ section: 'introduction' })
+  expect(routeOf('#/opening')).toEqual({ section: 'introduction', at: 'starts' })
   expect(hrefOf({ section: 'colours' })).toBe('#/colours')
   expect(hrefOf({ section: 'weights' })).toBe('#/weights')
   expect(hrefOf(themeRoute())).toBe('#/themes')
@@ -59,7 +61,7 @@ test('the addresses read as the menus name the pages', () => {
 })
 
 test('an address that names no page is no route', () => {
-  for (const hash of ['', '#', '#/colors', '#/colors/nothing', '#/foundation', '#/start/more', '#/opening/more', '#/introduction/more', '#/colours/more', '#/colours/scale', '#/colours/scale/wcag4/tone', '#/colours/scale/wcag3', '#/colours/scale/wcag3/tone/to/tone', '#/colours/scale/wcag3/tone/from', '#/themes/My-Theme', '#/themes/editorial/dark', '#/full-review/editorial', '#/full-review/editorial/sepia', '#/full-review/editorial/dark/more', '#/exceptions/more'])
+  for (const hash of ['', '#', '#/colors', '#/colors/nothing', '#/foundation', '#/start/more', '#/opening/more', '#/introduction/more', '#/introduction/starts/more', '#/colours/more', '#/colours/scale', '#/colours/scale/wcag4/tone', '#/colours/scale/wcag3', '#/colours/scale/wcag3/tone/to/tone', '#/colours/scale/wcag3/tone/from', '#/themes/My-Theme', '#/themes/editorial/dark', '#/full-review/editorial', '#/full-review/editorial/sepia', '#/full-review/editorial/dark/more', '#/exceptions/more'])
     expect(routeOf(hash)).toBeUndefined()
   // a hash that is no address of the studio: the anchor of a heading of the page that hosts it
   for (const hash of ['#start', '#colors/palette', '#the-colors-of-a-theme'])
@@ -155,7 +157,7 @@ test('a page is a stage, a page beside one, or outside the flow', () => {
   // no stage: the Start page, the Theme section, the rules, the palette against Magma's
   for (const route of [
     HOME,
-    { section: 'opening' },
+    { section: 'introduction', at: 'starts' },
     { section: 'theme' },
     { section: 'theme', theme: 'editorial', mode: 'dark' },
     { section: 'behavior', page: 'patterns' },

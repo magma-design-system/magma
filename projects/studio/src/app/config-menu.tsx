@@ -3,7 +3,8 @@
   or downloaded is the action of the split button, and its menu holds the other ways out of the
   studio, the formats of today: the preset as JSON, the tokens, the Figma tokens, the CSS, a GIMP
   palette, the CSS of the themes (#1404), a copy of the JSON, the build on disk when a command serves the studio. What brings a
-  preset in is the opening's (features/opening/, Import a preset). The actions are the
+  preset in is a start of the introduction (features/introduction/starts.tsx, Import a preset;
+  the opening until 2026-11-30). The actions are the
   state's (state/work.ts, state/exports.ts), each through the contrast gate before anything leaves,
   so the menu works from any page; the bar draws them, in the menu of its split button and in the
   menu of a narrow window. Each says beside its label the format of what it hands over, a badge

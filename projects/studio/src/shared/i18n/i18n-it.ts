@@ -65,7 +65,6 @@ export const IT_SHELL: Record<string, string> = {
   Weights: 'Pesi',
   Exceptions: 'Eccezioni',
   'Full review': 'Giro completo',
-  Opening: 'Partenza',
   // the toast that undoes an opening (app/shell.tsx, state/opening.ts)
   "You opened Magma's preset.": 'Hai aperto il preset di Magma.',
   'You opened a theme of yours from {theme}.': 'Hai aperto un tuo tema da {theme}.',

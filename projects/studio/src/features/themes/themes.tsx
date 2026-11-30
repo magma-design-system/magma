@@ -25,6 +25,7 @@ import { selectFamily } from '../../state/palette.js';
 import { useStudio } from '../../state/studio.js';
 import { setThemeAccent, setThemeModes, setThemeName } from '../../state/theme-choices.js';
 import { deleteTheme, moveTheme } from '../../state/themes.js';
+import { NewThemeDialog } from './new-theme.js';
 import { IT_THEMES } from './i18n-it.js';
 import './themes.css';
 
@@ -35,7 +36,8 @@ import './themes.css';
   product, each with the verdict of the contrast check per mode; the theme at the centre with its
   verdict, its pairs in a closed detail as in Colours, then its fields in line, the tint and the
   accents among the families with their sample and a link to Colours; the scene of the product
-  beside, in a mode and a contrast. A new theme is born in the opening. The other themes speak only
+  beside, in a mode and a contrast. A new theme is added from New theme, a dialog with the two
+  starts of a theme (new-theme.tsx, 2026-11-30; the opening until then). The other themes speak only
   when one breaks: the toast of the shell (app/shell.tsx, BrokenThemes). Built as Magma says today:
   record-detail with the list beside, as Colours, until list and detail (#1262) lands.
 */
@@ -86,6 +88,7 @@ export function ThemesPage({
   const report = studio.report.value;
   const scene = studio.scene.value;
   const [listOpen, setListOpen] = useState(false);
+  const [adding, setAdding] = useState(false);
   const menu = useRef<HTMLMdsDropdownElement>(null);
 
   // the role sets of the families, solved by the real generator on the preset
@@ -137,6 +140,7 @@ export function ThemesPage({
           current={current}
           open={listOpen}
           onOpen={() => setListOpen(false)}
+          onNew={() => setAdding(true)}
         />
         <main
           class={
@@ -248,6 +252,16 @@ export function ThemesPage({
           )}
         </main>
       </div>
+      {adding && (
+        <NewThemeDialog
+          t={t}
+          onAdded={(theme) => {
+            setListOpen(false);
+            onTheme(theme);
+          }}
+          onClose={() => setAdding(false)}
+        />
+      )}
     </div>
   );
 }
@@ -269,6 +283,7 @@ function ThemeList({
   current,
   open,
   onOpen,
+  onNew,
 }: {
   t: T;
   config: MagmaConfig;
@@ -277,6 +292,8 @@ function ThemeList({
   current: ThemeRow | undefined;
   open: boolean;
   onOpen: () => void;
+  /** New theme: the dialog of the starts of a theme. */
+  onNew: () => void;
 }) {
   return (
     <aside
@@ -288,16 +305,17 @@ function ThemeList({
       }
       aria-label={t('The themes of the preset')}
     >
-      {/* a new theme is born in the opening (the model, section 5): the way there, the main
-        action of the list, a part of the page (actions.md, part-primary) */}
+      {/* a new theme, from a ready theme or a brand colour, added in a dialog without leaving the
+        stage (2026-11-30): the main action of the list, a part of the page (actions.md,
+        part-primary) */}
       <mds-button
-        href={hrefOf({ section: 'opening' })}
+        type="button"
         icon="mi/baseline/add"
         variant="primary"
         tone="outline"
         class="w-full"
         label={t('New theme')}
-        title={t('A new theme is born in the opening, from a ready theme or a brand colour')}
+        onClick={onNew}
       ></mds-button>
       {LIST_GROUPS.map((group) => {
         const themes = rows.filter((row) => group.kinds.includes(row.kind));
@@ -421,7 +439,7 @@ function ThemeFields({
               ? t('The tint of the base theme is the neutral family of Magma.')
               : theme.kind === 'ready'
                 ? t(
-                    'The tint of a ready theme comes with its file: open it in the opening to make a theme of your own.',
+                    'The tint of a ready theme comes with its file: to make a theme of your own from it, create it from New theme.',
                   )
                 : undefined
           }

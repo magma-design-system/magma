@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 
 import { setThemeAccent, setThemeName } from './theme-choices.js'
-import { deleteTheme, moveTheme } from './themes.js'
+import { READY_THEMES } from '../engine/opening.js'
+import { addThemeFromColour, addThemeFromReady, deleteTheme, moveTheme } from './themes.js'
 import { undoLast } from './undo.js'
 import { familyOf, quietStudio } from './testing.mjs'
 
@@ -64,4 +65,26 @@ test('the base theme is :root: it is never deleted', () => {
   deleteTheme(studio, 'neutral')
   expect(studio.config.value).toBe(before)
   expect(studio.lastUndo.value).toBeNull()
+})
+
+// New theme, a dialog of Themes since 2026-11-30: a theme added to the work that is open, which
+// keeps its changes, from a ready theme or a brand colour
+test('New theme adds a theme to the work that is open, from a ready theme or a brand colour', () => {
+  const studio = quietStudio()
+  setThemeName(studio, 'bisque', 'warm')
+  const count = studio.config.value.colors.length
+  const editorial = READY_THEMES.find(({ name }) => name === 'editorial')!
+  expect(addThemeFromReady(studio, editorial)).toBe('my-editorial')
+  // the work kept: the name given before stays, the copy of the tint added
+  expect(studio.themeChoices.value.names).toMatchObject({ bisque: 'warm', myeditorial: 'my-editorial' })
+  expect(studio.config.value.colors).toHaveLength(count + 1)
+  expect(familyOf(studio, 'tone.myeditorial')?.surface).toBe(true)
+  expect(studio.selectedName.value).toBe('tone.myeditorial')
+  // a second one from the same ready theme takes a name of its own
+  expect(addThemeFromReady(studio, editorial)).toBe('my-editorial-2')
+  // a brand colour: its family, its variant and a theme of the product
+  expect(addThemeFromColour(studio, '#0a7c86')).toBe('my-brand')
+  expect(studio.selectedName.value).toMatch(/^brand\./)
+  expect(familyOf(studio, studio.selectedName.value)?.color).toBe('#0a7c86')
+  expect(studio.changes.value.length).toBeGreaterThan(0)
 })

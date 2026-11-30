@@ -1,14 +1,19 @@
 # The introduction
 
-The first page of the studio: what the studio is for and how the work goes, with no control of the
-work.
+The first page of the studio, its home: what the studio is for, where the work starts and how
+it goes, with no control of the stages.
 
-Addresses: `#/introduction`, which a start with no address opens; `#/start`, the address of the
-Start page it was, opens it too, the router writing `#/introduction` in its place.
+Addresses: `#/introduction`, which a start with no address opens; `#/introduction/starts`, which
+opens it at its starts; `#/start`, the address of the Start page it was, opens it too, and
+`#/opening`, the address of the opening, opens it at its starts, the router writing the address
+of the page in their place.
 
 The first page of the studio (`src/features/introduction/`, the Start page until #1402) is an
-introduction, not a tool: it says what the studio is for, with no control of the work, in two
-parts, chosen on their renders (2026-11-27):
+introduction, not a tool: it says what the studio is for and holds the starts of the work, with no
+control of the stages. Its rule was "no control of the work" until 2026-11-30, when the starts of
+the [opening](opening.md) came here and the opening went (`.claude/research/studio-home-layout.md`
+of the repository, the four questions, all as proposed): "never here the controls of the stages;
+the starts are here". Three parts, the first and the last chosen on their renders (2026-11-27):
 
 - **the hero**: what the studio is for and what it offers (`FEATURES`, each line with its source
   in the code, an `mds-list`), on a band of the accent, beside a short play. A banner of a product
@@ -37,10 +42,25 @@ parts, chosen on their renders (2026-11-27):
   (`prefers-reduced-motion`) the play does not run by itself and the trays do not move. The
   elastic is a `linear()` curve of `introduction.css`, a light bounce beside it to compare
   (`--intro-ease-tray`); the banner is a document of its own (`applyFrame`), its height read by
-  the hero, which CSS cannot give an iframe. Under the text, **Get started**, the one way out of
-  the introduction, leads to the [opening](opening.md);
-- **how the work goes**: the views in order, from the opening to the full review (`FLOW`), a row
+  the hero, which CSS cannot give an iframe. Under the text, the main action of the page
+  (`HeroAction` of `starts.tsx`): **Resume the draft** when the work has a draft (changes since
+  the last exit), at the stage it was on (`workPlace`), with a line that says how many changes and
+  where ("3 changes, you were on Weights"); else **Open Magma's preset**, on Colours. The draft
+  shows there alone, never also as a card;
+- **where you start** (`starts.tsx`), right under the hero, in the column of the page: the starts
+  as cards (`src/shared/ui/starts.tsx`), two a row where the column holds them
+  (`--container-two-cards`, 40rem), one under the other on a narrow window. **Magma's preset**,
+  with **Import a preset** (the preset of a project from its JSON file; an error shows over the
+  cards), and **Open Magma's preset** too when the hero resumes the draft; **a brand colour**,
+  its field and **Start from this colour**; the **ready themes** Magma ships, each a card with its
+  tint, its accent and its modes and its colours by role in light, as the generator makes them
+  (`readyThemeColours` of `src/engine/opening.ts`): **Backgrounds and text** (three surfaces of
+  its tint and two of its texts) and **Accents** (the fill and the wash of the variant of each
+  accent role), then **Start from** it. What each start opens is said in
+  [opening.md](opening.md); every one leads on to Colours, and over work with changes a toast
+  undoes it;
+- **how the work goes**: the stages in order, from Colours to the full review (`FLOW`), a row
   each with its icon, its place, what it does and the link that opens it, in the primary weak
-  tone, so it reads as an action without competing with Get started; then the line of what is
-  outside the stages, the Theme section and the rules. The list is written in the classes of
-  Magma; the sheet keeps the frame of the page and the hero.
+  tone, so it reads as an action without competing with the main action of the hero; then the
+  line of what is outside the stages, the Theme section and the rules. The list is written in the
+  classes of Magma; the sheet keeps the frame of the page and the hero.

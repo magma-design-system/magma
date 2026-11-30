@@ -392,9 +392,13 @@ Altre relazioni:
 Si va da un passo all'altro **in ordine**, avanti e indietro. (persona)
 
 ```
-Introduzione -> Partenza -> 1. Colori (-> Scala) -> 2. Pesi -> 3. Temi -> 4. Eccezioni -> Giro completo -> uscita
+Introduzione (con le partenze) -> 1. Colori (-> Scala) -> 2. Pesi -> 3. Temi -> 4. Eccezioni -> Giro completo -> uscita
 fuori dai passi: Gruppi, la sezione Tema, le Regole
 ```
+
+Dal 2026-11-30 le partenze stanno nell'Introduzione, la home, centrata per questo tipo di
+contenuti: la vista Partenza esce, il suo indirizzo apre l'Introduzione alle partenze. (persona,
+2026-11-30, `.claude/research/studio-home-layout.md`, le quattro domande come proposte)
 
 Scala è una pagina laterale di Colori, non un passo: l'ordine dei passi non cambia. (persona,
 2026-11-26) Gruppi sta fuori dai passi, come la sezione Tema e le Regole: serve l'opzione
@@ -415,15 +419,31 @@ in una striscia di link, subito sopra il passo (sezione 8, "Passi in ordine").
 ### Introduzione
 
 - **Entità al centro**: nessuna, è un'introduzione. **Scopo**: dire a cosa serve lo studio. È la
-  pagina Start di oggi e resta. (persona)
-- **Mai qui**: controlli del lavoro.
-- **Intorno**: le viste in ordine, dalla Partenza al Giro completo, ognuna con quello che fa e un
-  link che la apre (persona, 2026-11-27); poi ciò che sta fuori dai passi, Gruppi compreso.
-  (proposta, 2026-11-27)
-- **Ingresso**: l'avvio, il nome dello studio nella barra. **Uscita**: Partenza; ogni vista,
-  dall'elenco. (persona, 2026-11-27)
+  pagina Start di oggi e resta. (persona) Dal 2026-11-30 tiene anche le partenze del lavoro.
+  (persona, 2026-11-30)
+- **Mai qui**: i controlli dei passi; qui le partenze. (persona, 2026-11-30; fino ad allora
+  "controlli del lavoro")
+- **Intorno**:
+  - la banda, con la sua azione principale: "Riprendi la bozza", al passo dove era, con una riga
+    che dice quante modifiche e dove, quando il lavoro ha una bozza; altrimenti "Apri il preset di
+    Magma". La bozza compare una volta sola, nell'azione della banda, mai anche come card.
+    (persona, 2026-11-30)
+  - subito sotto la banda, "Da dove parti": il preset di Magma con "Importa un preset" (e "Apri il
+    preset di Magma" quando la banda riprende la bozza), un colore di brand, i temi pronti come
+    card con i loro colori per ruolo (fondo e testo, accenti), chiaro e scuro; due card per riga su
+    desktop, una su schermo stretto, nella colonna centrata della pagina. (persona, 2026-11-30)
+  - le viste in ordine, da Colori al Giro completo, ognuna con quello che fa e un link che la apre
+    (persona, 2026-11-27; la riga della Partenza esce il 2026-11-30); poi ciò che sta fuori dai
+    passi, Gruppi compreso. (proposta, 2026-11-27)
+- **Ingresso**: l'avvio, il nome dello studio nella barra; l'indirizzo della Partenza, alle
+  partenze. **Uscita**: Colori, o il passo della bozza; ogni vista, dall'elenco. (persona,
+  2026-11-30)
 
 ### Partenza
+
+Una vista fino al 2026-11-30: le sue partenze stanno nell'Introduzione, "Da dove parti", e la
+bozza nell'azione della sua banda (persona, 2026-11-30). Quello che segue resta vero delle
+partenze, tranne "tutto in linea", la bozza come card e l'ingresso.
 
 - **Entità al centro**: Preset. **Scopo**: aprire il preset su cui lavorare.
   (persona)
@@ -553,7 +573,9 @@ Fuori dai passi, come la sezione Tema e le Regole; è la pagina Groups di oggi, 
   - le famiglie, con un link a Colori. (persona)
 - **Come si vede** (persona, sui render, 2026-11-27): come Colori, l'elenco accanto, i temi pronti
   e quelli del prodotto, ognuno con il verdetto per modalità, e "Nuovo tema" che porta alla
-  Partenza; al centro il tema, con una riga che dice cos'è, il verdetto e le sue coppie in un
+  Partenza (dal 2026-11-30: apre un dialogo in Temi con le due partenze di un tema, un tema pronto
+  o un colore di brand, che aggiunge un tema al lavoro aperto senza lasciare Temi; persona); al
+  centro il tema, con una riga che dice cos'è, il verdetto e le sue coppie in un
   dettaglio chiuso; poi nome, tinta, accenti con il loro campione in chiaro e in scuro, modalità.
   La tinta di un tema del prodotto si sceglie tra le famiglie, in ordine cromatico, e sceglierla
   sposta il tema sulla famiglia, con annulla; quella del tema di base e dei temi pronti resta, e
@@ -564,7 +586,8 @@ Fuori dai passi, come la sezione Tema e le Regole; è la pagina Groups di oggi, 
   rompe lo dice un toast che resta, con il link alla sua voce del Giro completo (`message-placement`,
   caso `action-failed-elsewhere`); nessun toast per il tema al centro di Temi né nel Giro completo.
 - **Mai qui**: pesi, palette.
-- **Ingresso**: Pesi; un tema nuovo nasce nella Partenza. **Uscita**: Eccezioni.
+- **Ingresso**: Pesi; un tema nuovo nasce da "Nuovo tema", in Temi (persona, 2026-11-30).
+  **Uscita**: Eccezioni.
 
 ### 4. Eccezioni
 
@@ -630,7 +653,7 @@ principio.
 | --- | --- | --- |
 | barra e pagine | `app-shell`, `page-header` | `actions`, `titles`, `widths` |
 | Introduzione | `app-shell` | `surfaces` (la banda che introduce) |
-| Partenza | `page-header` | `surfaces` (un elemento di un insieme), `actions` |
+| Introduzione, le partenze (la Partenza fino al 2026-11-30) | `page-header` | `surfaces` (un elemento di un insieme), `actions` |
 | Colori, Temi | `record-detail` con l'elenco accanto; lacuna: lista e dettaglio (#1262) | `surfaces`, `rhythm` |
 | Scala | `record-detail`; lo stato "compatibile con Magma" come `mds-badge` con la sua etichetta (`record-detail`, `labels-and-values`) | `rhythm` |
 | Gruppi | `list-with-filters`, caso `act-on-many` (una casella per famiglia, le azioni sulle spuntate con quante sono), `page-header`; la scala con il suo `mds-badge` (`labels-and-values`) (proposta, 2026-11-27, da `get_pattern`) | `rhythm` |
