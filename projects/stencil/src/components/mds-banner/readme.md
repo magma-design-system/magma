@@ -21,6 +21,7 @@ The `<mds-banner>` web component is the Magma Design System surface for contextu
 - **Dismissal**: When `dismissible` is true a close button is rendered; activating it emits `mdsBannerClose` and, if the banner sits inside an `mds-modal`, closes that modal.
 - **Localized close button**: The close button title is localized (el/en/es/it) from the host language.
 - **Action slot**: The `action` region is rendered only when a direct `[slot="action"]` child is present, so banners without actions produce no empty container.
+- **Actions at the foot**: with actions, the banner lays out its body and its row of actions as two rows, `minmax(0, 1fr) auto`: when the banner is taller than its content (stretched in a grid, given a height) the body takes the extra height and the actions stay at its foot, so banners of one height line their actions up. Without actions the rows are the default ones, with no empty row and no extra gap.
 
 - **The row of actions stacks when the banner is narrow**: under `--magma-container-actions` of its content (380px) every action of the `action` slot takes the full width, in the order of the row, the main action at the bottom (`actions/stacked`).
 - **Fields take the step below**: a neutral banner paints `surface-overlay`, so a field inside it paints `surface-default` (`--magma-field-fill`); a banner of a status with `tone="strong"` paints a tint, and its fields keep `overlay`.
@@ -135,6 +136,23 @@ Slot `<mds-button>` elements with `slot="action"` to add inline controls. The ac
   <mds-button slot="action" variant="warning" tone="outline">Annulla</mds-button>
   <mds-button slot="action" variant="warning" tone="strong">Rinnova abbonamento</mds-button>
 </mds-banner>
+```
+
+#### Banners of One Height
+
+To lay a set of banners side by side, as the choices of a start, give the grid rows as tall as the tallest (`auto-rows-fr`) and each banner the full height of its row (`h-full`): the body of a banner takes the extra height and its actions stay at its foot, lined up across the row. `variant="light"` keeps a set of static choices silent, with no live region.
+
+```html
+<div class="grid auto-rows-fr grid-cols-2 gap-between-containers">
+  <mds-banner class="h-full" variant="light" icon="mi/baseline/inventory-2" headline="Preset del prodotto">
+    <mds-text typography="detail">Il preset di un tuo progetto, dal suo file JSON.</mds-text>
+    <mds-button slot="action" variant="dark" tone="outline" icon="mi/baseline/upload-file" label="Importa"></mds-button>
+  </mds-banner>
+  <mds-banner class="h-full" variant="light" icon="mi/baseline/colorize" headline="Un colore di brand">
+    <mds-text typography="detail">Il colore del tuo brand diventa l'accento di un tuo tema, con le sue superfici e i suoi testi.</mds-text>
+    <mds-button slot="action" variant="primary" tone="weak" label="Parti da questo colore"></mds-button>
+  </mds-banner>
+</div>
 ```
 
 #### Tone for Visual Emphasis

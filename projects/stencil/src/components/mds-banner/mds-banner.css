@@ -64,6 +64,15 @@
   width: 100%;
 }
 
+/* with actions, the rows of the banner are its body, which takes the height the banner has beyond
+   its content, and the row of its actions, at its foot: in a set of banners of one height (a grid
+   of `auto-rows-fr`, each banner `h-full`) the actions of a row line up. With none the rows stay
+   the implicit ones of the body alone: no empty row, no gap for it */
+
+:host([has-actions]) {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
 .body {
   align-items: flex-start;
   display: flex;
