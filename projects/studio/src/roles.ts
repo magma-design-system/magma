@@ -1,5 +1,5 @@
-import { semantic } from '@maggioli-design-system/design-tokens/semantic.config';
 import { msg, type T } from './i18n.js';
+import { alphaAt, washOf, type Wash } from './wash.js';
 
 /*
   The preview of a transparent role (#1472): the band that holds the options you pick from and the
@@ -76,10 +76,20 @@ export function painted(root: Element | null | undefined): Element | null {
 
 const shadow = (host: Element, selector: string) => host.shadowRoot?.querySelector(selector);
 
-/** The components of each role, as the board drew them. */
-export const ROLES: Record<RoleId, { title: string; about: string; rows: RoleRow[] }> = {
+/**
+ * The categories of the transparent roles, each with its roles (the ones the page tunes, by the
+ * name of the layer, `semantic.transparent`) and its components, as the board drew them.
+ */
+export const ROLES: Record<
+  RoleId,
+  { title: string; about: string; roles: Array<{ id: string; label: string }>; rows: RoleRow[] }
+> = {
   band: {
     title: msg('Band'),
+    roles: [
+      { id: 'band', label: msg('Band') },
+      { id: 'band-selected', label: msg('Selected option') },
+    ],
     about: msg(
       'The band holds the options you pick from: the ink at {alpha} in light and {dark} in dark, times the intensity; the selected option is the white chip in light, the ink at {selected} over the band in dark.',
     ),
@@ -114,6 +124,7 @@ export const ROLES: Record<RoleId, { title: string; about: string; rows: RoleRow
   },
   track: {
     title: msg('Track'),
+    roles: [{ id: 'track', label: msg('Track') }],
     about: msg(
       'The track is the ground of a quantity: the ink at {alpha} in light and {dark} in dark, times the intensity; the fill of the quantity stays opaque.',
     ),
@@ -156,14 +167,19 @@ export const ROLES: Record<RoleId, { title: string; about: string; rows: RoleRow
   },
 };
 
-/** The alphas of a role in each mode, in percent, as the layer declares them. */
-export function alphasOf(role: RoleId): { light: number; dark: number; selected?: number } {
-  const { roles } = semantic.transparent;
-  const own = roles[role].alpha;
-  const selected = role === 'band' ? roles['band-selected']?.alpha.dark : undefined;
+/**
+ * The alphas of a category in each mode, in percent, at the multipliers of a wash in that mode
+ * (wash.ts): the calibrated values of the layer with none.
+ */
+export function alphasOf(
+  role: RoleId,
+  wash: Wash = washOf(undefined),
+): { light: number; dark: number; selected?: number } {
+  const at = (id: string, mode: 'light' | 'dark') => alphaAt(id, mode, wash[mode].roles[id] ?? 1);
+  const selected = role === 'band' ? at('band-selected', 'dark') : undefined;
   return {
-    light: own.light ?? 0,
-    dark: own.dark ?? 0,
+    light: at(role, 'light') ?? 0,
+    dark: at(role, 'dark') ?? 0,
     ...(selected === undefined ? {} : { selected }),
   };
 }

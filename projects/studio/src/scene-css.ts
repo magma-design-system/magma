@@ -1,10 +1,10 @@
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs';
-import { createColorTokens } from '@maggioli-design-system/design-tokens/src/lib/color.mjs';
 import { semantic } from '@maggioli-design-system/design-tokens/semantic.config';
 import type { ColorMode } from '@maggioli-design-system/design-tokens/src/lib/theme-manifest.mjs';
 import { cssRgb } from './formats.js';
 import { RESERVED_GROUPS } from './surfaces.js';
 import { NO_THEME_CHOICES, type ThemeChoices } from './theme-choices.js';
+import { tokensOf } from './tokens.js';
 import {
   SHIPPED_BY_FAMILY,
   givenNamesOf,
@@ -105,7 +105,9 @@ export function sceneStyle(
 ): SceneStyle | null {
   let tokens: Parameters<typeof cssRgb>[0];
   try {
-    tokens = createColorTokens(JSON.parse(JSON.stringify(config))).tokens as typeof tokens;
+    // the tokens of the last configuration, shared with the gate: a choice of a theme generates
+    // nothing again (tokens.ts)
+    tokens = tokensOf(config) as typeof tokens;
   } catch {
     return null;
   }
