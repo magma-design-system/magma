@@ -331,7 +331,7 @@ test('the introduction speaks Italian from its own catalogue, the names of the s
   expect(titles(starts)).toEqual(['Il preset di Magma', 'Un colore di brand', 'business', 'editorial'])
   expect(button('Parti da editorial')).toBeDefined()
   expect(button('Importa un preset')).toBeDefined()
-  expect(starts.querySelector('mds-text[typography="caption"]')?.textContent).toBe('Fondo e testo')
+  expect(starts.querySelector('mds-card-content mds-text[typography="label"]')?.textContent).toBe('Fondo e testo')
   const work = within(root).getByRole('region', { name: 'Come si lavora' })
   const names = within(work).getAllByRole('listitem').map((one) => textOf(one.querySelector('mds-button')))
   expect(names).toEqual([
@@ -343,15 +343,16 @@ test('the introduction speaks Italian from its own catalogue, the names of the s
 
 /** The region of the starts, the cards in it and their titles. */
 const startsRegion = () => within(root).getByRole('region', { name: 'Where you start' })
-// each start an mds-banner, light and silent, its headline its title
-const cardsOf = (scope: HTMLElement) => [...scope.querySelectorAll('mds-banner[headline]')]
-const titles = (scope: HTMLElement) => cardsOf(scope).map((card) => card.getAttribute('headline'))
+// each start an mds-card, its title in its header
+const cardsOf = (scope: HTMLElement) => [...scope.querySelectorAll('mds-card')]
+const titleOf = (card: Element) => card.querySelector('mds-card-header mds-text[tag="h3"]')?.textContent
+const titles = (scope: HTMLElement) => cardsOf(scope).map(titleOf)
 const button = (label: string) =>
   [...root.querySelectorAll<HTMLElement>('mds-button')].find((one) => textOf(one) === label)!
-const card = (title: string) => cardsOf(startsRegion()).find((one) => one.getAttribute('headline') === title)!
-// the actions of a start, in the slot of the banner that holds them
+const card = (title: string) => cardsOf(startsRegion()).find((one) => titleOf(one) === title)!
+// the actions of a start, in the footer of its card
 const actions = (title: string) =>
-  [...card(title).querySelectorAll(':scope > mds-button[slot="action"]')].map((one) => textOf(one))
+  [...card(title).querySelectorAll('mds-card-footer mds-button')].map((one) => textOf(one))
 
 test('the starts stand under the hero, as cards: Magma\'s preset, a brand colour, the ready themes', () => {
   motion(true)
@@ -361,12 +362,12 @@ test('the starts stand under the hero, as cards: Magma\'s preset, a brand colour
   expect(hero().compareDocumentPosition(starts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(starts.compareDocumentPosition(within(root).getByRole('region', { name: 'How the work goes' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(titles(starts)).toEqual(["Magma's preset", 'A brand colour', 'business', 'editorial'])
-  // banners of one height, light, each with its icon
-  expect(cardsOf(starts).map((one) => [one.getAttribute('variant'), one.getAttribute('icon'), one.classList.contains('h-full')])).toEqual([
-    ['light', 'mi/baseline/inventory-2', true],
-    ['light', 'mi/baseline/colorize', true],
-    ['light', 'mi/baseline/theater-comedy', true],
-    ['light', 'mi/baseline/theater-comedy', true],
+  // cards of one height, each with its icon in its header
+  expect(cardsOf(starts).map((one) => [one.querySelector('mds-card-header mds-icon')?.getAttribute('name'), one.classList.contains('h-full')])).toEqual([
+    ['mi/baseline/inventory-2', true],
+    ['mi/baseline/colorize', true],
+    ['mi/baseline/theater-comedy', true],
+    ['mi/baseline/theater-comedy', true],
   ])
   expect(cardsOf(starts)[0].parentElement?.classList.contains('auto-rows-fr')).toBe(true)
   // with no draft the hero opens Magma's preset: its card keeps the import alone, and no card is
@@ -392,7 +393,7 @@ test('a ready theme shows its colours by role and opens a theme of the product o
   motion(true)
   render(page(), root)
   const editorial = card('editorial')
-  expect(editorial.querySelector('mds-text[tag="p"]')?.textContent).toBe(
+  expect(editorial.querySelector('mds-card-content mds-text[tag="p"]')?.textContent).toBe(
     'bisque, accent secondary; light and dark',
   )
   // its grounds and texts, its accents: data painted inline, each named by its role

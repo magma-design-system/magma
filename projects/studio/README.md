@@ -340,7 +340,7 @@ The folders of the studio (#1397; #1399 moved the files into them, #1400 added `
   share: the pairs touched, the editors of the hue shifting and of the saturation; since #1404 the
   scene of a theme, `theme-scene.tsx`, which Themes and the full review show, and the purposes of
   the roles Weights names, `role-purposes.ts`: the canvas of the surfaces went with the Themes
-  page; since 2026-11-30 the banners of the starts of a theme, `starts.tsx`, which the introduction
+  page; since 2026-11-30 the cards of the starts of a theme, `starts.tsx`, which the introduction
   and New theme of Themes show).
 - `src/state/`: the work in Preact Signals, one state per studio mounted (`studio.ts`,
   `createStudio`, read through `StudioContext`): the configuration, the scales last loaded, the

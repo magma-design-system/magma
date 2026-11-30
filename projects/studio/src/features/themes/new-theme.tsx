@@ -2,14 +2,14 @@ import { useMemo, useState } from 'preact/hooks';
 import { READY_THEMES } from '../../engine/opening.js';
 import { themeSetsOf } from '../../engine/theme-list.js';
 import type { T } from '../../shared/i18n/i18n.js';
-import { BrandColourBanner, ReadyThemeBanner } from '../../shared/ui/starts.js';
+import { BrandColourCard, ReadyThemeCard } from '../../shared/ui/starts.js';
 import { addThemeFromColour, addThemeFromReady } from '../../state/themes.js';
 import { bundled, useStudio } from '../../state/studio.js';
 
 /*
   New theme, a dialog of the stage Themes (decided on 2026-11-30, question 2 of the home: the
   opening, where it led until then, went into the introduction): the two starts of a theme, a ready
-  theme with its colours by role or a brand colour, the banners of the home, each adding a theme of
+  theme with its colours by role or a brand colour, the cards of the home, each adding a theme of
   the product to the work that is open, which keeps its changes; the stage stays on screen and
   opens the new theme. The starts of the introduction open a whole work instead. No dismissal by a click
   outside nor by Esc (interaction strict), as the dialog of a new colour: the X of the window and
@@ -52,14 +52,14 @@ export function NewThemeDialog({
             )}
           </mds-text>
           {READY_THEMES.map((theme) => (
-            <ReadyThemeBanner
+            <ReadyThemeCard
               theme={theme}
               sets={sets}
               action={t('Start from {theme}', { theme: theme.name })}
               onStart={() => added(addThemeFromReady(studio, theme))}
             />
           ))}
-          <BrandColourBanner
+          <BrandColourCard
             value={brand}
             onValue={setBrand}
             onStart={() => added(addThemeFromColour(studio, brand))}

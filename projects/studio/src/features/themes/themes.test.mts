@@ -134,25 +134,29 @@ test('a theme with pairs under their floor is flagged in the list, and opens wit
 })
 
 // All the themes, the first state of the stage (decided on 2026-11-30, questions 2 and 3): the
-// banners of the home, with the verdict per mode, Open and the full-screen preview
+// cards of the home, the name a link, the verdict per mode beside it, the full-screen preview
 test('all the themes is the first state: each theme a banner with its colours, its verdict and its preview', async () => {
   await show()
   expect(region('overview')).not.toBeNull()
   expect(region('edit')).toBeNull()
   expect(root.querySelector('main mds-text[tag="h1"]')?.textContent).toBe('Themes')
-  const banners = [...region('overview')!.querySelectorAll('mds-banner[headline]')]
-  expect(banners.map((one) => [one.getAttribute('headline'), one.getAttribute('variant')])).toEqual([
-    ['business', 'light'],
-    ['editorial', 'light'],
-    ['porcelain', 'light'],
+  const cards = [...region('overview')!.querySelectorAll('mds-card')]
+  // the name of each a link that opens it
+  const names = cards.map((one) => one.querySelector('mds-card-header mds-text[tag="h3"] mds-link'))
+  expect(names.map((one) => [one?.textContent, one?.getAttribute('href')])).toEqual([
+    ['business', '#/themes/business'],
+    ['editorial', '#/themes/editorial'],
+    ['porcelain', '#/themes/porcelain'],
   ])
-  const editorial = banners[1]
-  expect(editorial.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('The contrast gate on editorial')
+  const editorial = cards[1]
+  // its verdict per mode beside its name, its colours by role, the preview in its footer
+  expect(editorial.querySelector('mds-card-header [role="group"]')?.getAttribute('aria-label')).toBe('The contrast gate on editorial')
   expect(editorial.querySelectorAll('[data-role]').length).toBe(9)
-  expect([...editorial.querySelectorAll(':scope > mds-button[slot="action"]')].map((one) => [one.getAttribute('label'), one.getAttribute('href')])).toEqual([
-    ['Open editorial', '#/themes/editorial'],
+  expect([...editorial.querySelectorAll('mds-card-footer mds-button')].map((one) => [one.getAttribute('label'), one.getAttribute('href')])).toEqual([
     ['Full-screen preview', '#/theme/editorial'],
   ])
+  // the name opens the theme: on a narrow window, its controls
+  await act(() => (names[2] as HTMLElement).click())
   // marked in the list, at its top
   const all = [...list().querySelectorAll('mds-button')].find((one) => one.getAttribute('label') === 'All the themes')!
   expect(all.getAttribute('aria-current')).toBe('page')
@@ -189,7 +193,7 @@ test('New theme opens a dialog with the starts of a theme, and adds one to the w
   expect(dialog()?.getAttribute('aria-label')).toBe('New theme')
   expect(dialog()?.getAttribute('interaction')).toBe('strict')
   // the cards of the ready themes, with their colours by role, and the one of a brand colour
-  const titles = [...dialog()!.querySelectorAll('mds-banner[variant="light"][icon]')].map((one) => one.getAttribute('headline'))
+  const titles = [...dialog()!.querySelectorAll('mds-card mds-card-header mds-text[tag="h3"]')].map((one) => one.textContent)
   expect(titles).toEqual(['business', 'editorial', 'A brand colour'])
   expect(dialog()!.querySelectorAll('[data-role]').length).toBeGreaterThan(0)
   const before = studio.config.value.colors.length
@@ -391,7 +395,7 @@ test('a theme is deleted from its menu, undone from a toast; the base theme has 
 test('in Italian the page speaks from its own catalogue, and the studio\'s for the shared words', async () => {
   await show(undefined, 'it')
   expect(root.querySelector('main mds-text[tag="h1"]')?.textContent).toBe('Temi')
-  expect(region('overview')!.querySelector('mds-button[slot="action"][href="#/theme/editorial"]')?.getAttribute('label')).toBe(
+  expect(region('overview')!.querySelector('mds-card-footer mds-button[href="#/theme/editorial"]')?.getAttribute('label')).toBe(
     'Anteprima a tutto schermo',
   )
   await show('porcelain', 'it')

@@ -18,12 +18,11 @@ until then). Every page stays without a horizontal scroll down to 320px of windo
 
 **All the themes** is the first state of the stage, at `#/themes`, and the address of a theme the
 preset has none of leads there too (the base was opened until 2026-11-30): controls and scene give
-way to the themes as the banners of the starts of the home (`src/shared/ui/starts.tsx`), in the
-order of the list, two or three a row: the tint, the accent and the modes of each, its verdict per
-mode (`ThemeVerdict`), its colours by role (`themeColours` of `src/engine/theme-list.ts`), and its
-actions: **Open** it, and **Full-screen preview**, a secondary link to the theme in the
-[Theme section](theme-section.md) (`#/theme/<name>`). The headline of a banner is text, so the
-name opens the theme through its first action.
+way to the themes as the cards of the starts of the home (`src/shared/ui/starts.tsx`), all of one
+height, in the order of the list, two or three a row: the name of each, a link that opens it, with
+its verdict per mode beside it (`ThemeVerdict`); its tint, its accent and its modes, its colours
+by role (`themeColours` of `src/engine/theme-list.ts`); in its footer **Full-screen preview**, a
+secondary link to the theme in the [Theme section](theme-section.md) (`#/theme/<name>`).
 
 The list beside holds New theme, **All the themes**, then the themes of the preset (`themeRows` of
 `src/engine/theme-list.ts`) in two groups: **Ready themes**, the base theme, `business`, and the
@@ -38,7 +37,7 @@ takes the wash of the accent through the public `--mds-entity-background` (`them
 the themes. A theme whose name cannot be used says it is not painted until it has one.
 **New theme**, the main action of the list, opens a dialog (`new-theme.tsx`, an `mds-modal`,
 decided on 2026-11-30; it led to the [opening](opening.md) until then) with the two starts of a
-theme, the banners of the introduction (`src/shared/ui/starts.tsx`): the ready themes, with their
+theme, the cards of the introduction (`src/shared/ui/starts.tsx`): the ready themes, with their
 colours by role, and a brand colour. Each adds a theme of the product to the work that is open,
 which keeps its changes (`addThemeFromReady`, `addThemeFromColour` of `src/state/themes.ts`), and
 the stage opens the new theme; Cancel adds nothing.

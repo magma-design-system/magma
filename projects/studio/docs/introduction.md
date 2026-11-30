@@ -48,10 +48,11 @@ the starts are here". Three parts, the first and the last chosen on their render
   where ("3 changes, you were on Weights"); else **Open Magma's preset**, on Colours. The draft
   shows there alone, never also as a start;
 - **where you start** (`starts.tsx`), right under the hero, in the column of the page: the starts
-  as banners (`src/shared/ui/starts.tsx`): each an `mds-banner`, `variant="light"`, decorative and
-  silent (no role), with its icon, its headline, its content and its actions in the slot `action`,
-  all of one height (a grid of `auto-rows-fr`, each banner `h-full`; cards on the first render,
-  banners since the maintainer saw it, 2026-11-30), two a row where the column holds them
+  as cards (`src/shared/ui/starts.tsx`): each an `mds-card`, silent, its header the icon (muted)
+  and the title, its content the text, the swatches or the field, its footer the actions; all of
+  one height (a grid of `auto-rows-fr`, each card `h-full`, the footers at the foot), the labels
+  of the swatches in the typography of the label of a field (the maintainer chose cards over
+  banners on their renders, 2026-11-30), two a row where the column holds them
   (`--container-two-cards`, 40rem), one under the other on a narrow window. **Magma's preset**,
   with **Import a preset** (the preset of a project from its JSON file; an error shows over the
   starts), and **Open Magma's preset** too when the hero resumes the draft; **a brand colour**,

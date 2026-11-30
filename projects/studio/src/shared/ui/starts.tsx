@@ -6,19 +6,20 @@ import { ColorInput, Field } from '../magma/magma.js';
 import { useT, type T } from '../i18n/i18n.js';
 
 /*
-  The starts of a theme and the themes of a preset, as banners (decided on 2026-11-30; the opening
-  drew the starts as cards until then, and so did the first render of the home): a ready theme
-  with its colours by role, a brand colour with its field, a theme of the preset with its colours.
-  The introduction shows the starts among the starts of the work, which open a new work; the
-  dialog New theme of the stage Themes shows them to add a theme to the work that is open; Themes
-  shows its themes the same way, in its first state. What an action does is the caller's.
+  The starts of a theme and the themes of a preset, as cards (decided on 2026-11-30; the opening
+  drew the starts as cards, the first render of the home as banners, the maintainer kept them
+  silent: cards): a ready theme with its colours by role, a brand colour with its field, a theme of
+  the preset with its colours. The introduction shows the starts among the starts of the work,
+  which open a new work; the dialog New theme of the stage Themes shows them to add a theme to the
+  work that is open; Themes shows its themes the same way, in its first state. What an action does
+  is the caller's.
 
-  Each is an mds-banner, `variant="light"`: decorative and silent, with no role (mds-banner gives
-  `light` the role presentation and no live region), its icon, its headline, its content in the
-  default slot and its actions in the slot `action`, at the end of the row under the content. A
-  set of them stands in a grid whose rows are as tall as the tallest (`auto-rows-fr`), each banner
-  the whole height of its row (`h-full`), so they line up (the maintainer, 2026-11-30, on the
-  render). The colours of a theme are data, painted inline.
+  Each is an mds-card: its header the icon (muted) and the title, its content what it holds (the
+  text, the swatches, the colour field), its footer the actions. A set of them stands in a grid
+  whose rows are as tall as the tallest (`auto-rows-fr`), each card the whole height of its row
+  (`h-full`), so the footers line up at the foot (the maintainer, 2026-11-30, on the render). The
+  labels of the swatches take the typography of the label of a field. The colours of a theme are
+  data, painted inline.
 */
 
 /** The icons of the starts and of a theme. */
@@ -28,8 +29,8 @@ export const START_ICONS = {
   theme: 'mi/baseline/theater-comedy',
 } as const;
 
-/** The grid of a set of banners: one under the other, two a row from `two-cards`, rows even. */
-export const BANNER_GRID =
+/** The grid of a set of cards: one under the other, two a row from `two-cards`, rows even. */
+export const CARD_GRID =
   'grid auto-rows-fr items-stretch gap-between-containers @min-two-cards/starts:grid-cols-2';
 
 /** The modes of a theme, in words. */
@@ -39,25 +40,38 @@ export function modesWords(t: T, modes: readonly string[]): string {
 }
 
 /**
- * A start, or a theme, as a banner: its icon and headline, what it holds, its actions (each an
- * element with `slot="action"`).
+ * A start, or a theme, as a card: its icon and title (a text, or a link that opens what it names),
+ * what stands beside the title (the verdict of a theme), what it holds, its actions.
  */
-export function StartBanner({
+export function StartCard({
   icon,
-  headline,
+  title,
+  beside,
   children,
   actions,
 }: {
   icon: string;
-  headline: string;
+  title: ComponentChildren;
+  beside?: ComponentChildren;
   children: ComponentChildren;
   actions: ComponentChildren;
 }) {
   return (
-    <mds-banner class="h-full" variant="light" icon={icon} headline={headline}>
-      <div class="grid gap-between-fields">{children}</div>
-      {actions}
-    </mds-banner>
+    <mds-card class="h-full">
+      <mds-card-header>
+        <div class="flex flex-wrap items-center gap-inline">
+          <mds-icon name={icon} class="text-fg-muted" aria-hidden="true"></mds-icon>
+          <mds-text typography="h5" tag="h3">
+            {title}
+          </mds-text>
+          {beside}
+        </div>
+      </mds-card-header>
+      <mds-card-content class="grid content-start gap-between-fields">{children}</mds-card-content>
+      <mds-card-footer>
+        <div class="flex flex-wrap justify-end gap-inline">{actions}</div>
+      </mds-card-footer>
+    </mds-card>
   );
 }
 
@@ -65,7 +79,7 @@ export function StartBanner({
 export function Swatches({ caption, swatches }: { caption: string; swatches: RoleSwatch[] }) {
   return (
     <div class="grid gap-title-content">
-      <mds-text typography="caption" tag="p">
+      <mds-text typography="label" tag="p">
         {caption}
       </mds-text>
       <span class="flex flex-wrap gap-inline" role="list">
@@ -103,7 +117,7 @@ export function ThemeColours({
  * A ready theme Magma ships: its tint, its accent and its modes, its colours by role in light (its
  * grounds and texts, its accents), and its start, `action`.
  */
-export function ReadyThemeBanner({
+export function ReadyThemeCard({
   theme,
   sets,
   action,
@@ -119,17 +133,11 @@ export function ReadyThemeBanner({
   const t = useT();
   const accent = (theme.accents.accent ?? 'variant-primary').replace('variant-', '');
   return (
-    <StartBanner
+    <StartCard
       icon={START_ICONS.theme}
-      headline={theme.name}
+      title={theme.name}
       actions={
-        <mds-button
-          slot="action"
-          variant="primary"
-          tone="outline"
-          label={action}
-          onClick={onStart}
-        ></mds-button>
+        <mds-button variant="primary" tone="outline" label={action} onClick={onStart}></mds-button>
       }
     >
       <mds-text typography="detail" tag="p">
@@ -140,12 +148,12 @@ export function ReadyThemeBanner({
         })}
       </mds-text>
       {sets && <ThemeColours colours={readyThemeColours(sets, theme)} />}
-    </StartBanner>
+    </StartCard>
   );
 }
 
 /** A brand colour, the accent of a theme of the product: its field and its start. */
-export function BrandColourBanner({
+export function BrandColourCard({
   value,
   onValue,
   onStart,
@@ -156,12 +164,11 @@ export function BrandColourBanner({
 }) {
   const t = useT();
   return (
-    <StartBanner
+    <StartCard
       icon={START_ICONS.colour}
-      headline={t('A brand colour')}
+      title={t('A brand colour')}
       actions={
         <mds-button
-          slot="action"
           variant="primary"
           tone="weak"
           label={t('Start from this colour')}
@@ -175,6 +182,6 @@ export function BrandColourBanner({
       <Field label={t('Brand colour')}>
         <ColorInput value={value} onValue={onValue} />
       </Field>
-    </StartBanner>
+    </StartCard>
   );
 }

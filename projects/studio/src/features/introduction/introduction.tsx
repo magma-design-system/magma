@@ -423,9 +423,28 @@ export function IntroductionPage({
   onOpen: (route: Route) => void;
 }) {
   // opened at its starts: the section comes to the top of the page, which scrolls (jsdom has no
-  // scrollIntoView)
+  // scrollIntoView). The components of the page come up after the first paint and lay it out
+  // again, and before them the page may be too short to scroll: until the section stands at the
+  // top of its region, it is brought there again at the next frame, for a second at most. Once
+  // there, the scroll anchoring of the browser keeps it there while the hero above takes its height
   useEffect(() => {
-    if (at === 'starts') document.getElementById(STARTS_ID)?.scrollIntoView?.({ block: 'start' });
+    if (at !== 'starts') return;
+    let frames = 0;
+    let frame = 0;
+    const bring = () => {
+      const section = document.getElementById(STARTS_ID);
+      const region = section?.closest('main');
+      if (!section || !region) return;
+      section.scrollIntoView?.({ block: 'start' });
+      const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      const off = section.getBoundingClientRect().top - region.getBoundingClientRect().top - margin;
+      if (Math.abs(off) > 2 && frames++ < 60 && typeof requestAnimationFrame === 'function')
+        frame = requestAnimationFrame(bring);
+    };
+    bring();
+    return () => {
+      if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
+    };
   }, [at]);
   return (
     <main class="studio-section relative grid min-h-0 flex-1 content-start gap-between-sections overflow-y-auto pb-between-sections">

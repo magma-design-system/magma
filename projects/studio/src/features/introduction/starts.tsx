@@ -4,11 +4,11 @@ import { themeSetsOf } from '../../engine/theme-list.js';
 import { plural, useT, type T } from '../../shared/i18n/i18n.js';
 import { placeOf, routeOf, STAGES, type Route } from '../../shared/routes/routes.js';
 import {
-  BANNER_GRID,
-  BrandColourBanner,
-  ReadyThemeBanner,
+  BrandColourCard,
+  CARD_GRID,
+  ReadyThemeCard,
   START_ICONS,
-  StartBanner,
+  StartCard,
 } from '../../shared/ui/starts.js';
 import { openBrandColour, openImported, openMagma, openReadyTheme } from '../../state/opening.js';
 import { bundled, say, useStudio, type StudioState } from '../../state/studio.js';
@@ -20,8 +20,8 @@ import { IT_INTRODUCTION } from './i18n-it.js';
   main action of the hero, which resumes the draft when the work has one and opens Magma's
   preset when it has none, and right under the hero the section Where you start, in the column of
   the page: Magma's preset (Import a preset; Open it too, when the hero resumes the draft), a brand
-  colour, the ready themes with their colours by role, each an mds-banner (shared/ui/starts.tsx;
-  cards on the first render, banners all of one height since the maintainer saw it, 2026-11-30).
+  colour, the ready themes with their colours by role, each an mds-card of one height
+  (shared/ui/starts.tsx; the maintainer chose cards over banners on their renders, 2026-11-30).
   Two a row where the column holds them, one under the other on a narrow window. The draft shows
   in the hero alone, never as a start.
 
@@ -94,7 +94,7 @@ export function HeroAction({ onOpen }: { onOpen: (route: Route) => void }) {
   );
 }
 
-/** Where you start: the starts of the work, as banners, under the hero. */
+/** Where you start: the starts of the work, as cards, under the hero. */
 export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
   const t = useT(IT_INTRODUCTION);
   const studio = useStudio();
@@ -129,16 +129,15 @@ export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
           {say(t, notice)}
         </mds-banner>
       )}
-      <div class={BANNER_GRID}>
-        <StartBanner
+      <div class={CARD_GRID}>
+        <StartCard
           icon={START_ICONS.preset}
-          headline={t("Magma's preset")}
+          title={t("Magma's preset")}
           actions={
             <>
               {/* with no draft, the hero opens it: here the import alone */}
               {draft && (
                 <mds-button
-                  slot="action"
                   variant="primary"
                   tone="weak"
                   label={t("Open Magma's preset")}
@@ -149,7 +148,6 @@ export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
                 ></mds-button>
               )}
               <mds-button
-                slot="action"
                 variant="dark"
                 tone="outline"
                 icon="mi/baseline/upload-file"
@@ -175,8 +173,8 @@ export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
               if (file && (await openImported(studio, file))) toColours();
             }}
           />
-        </StartBanner>
-        <BrandColourBanner
+        </StartCard>
+        <BrandColourCard
           value={brand}
           onValue={setBrand}
           onStart={() => {
@@ -185,7 +183,7 @@ export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
           }}
         />
         {READY_THEMES.map((theme) => (
-          <ReadyThemeBanner
+          <ReadyThemeCard
             theme={theme}
             sets={sets}
             action={t('Start from {theme}', { theme: theme.name })}

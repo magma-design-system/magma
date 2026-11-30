@@ -430,9 +430,9 @@ in una striscia di link, subito sopra il passo (sezione 8, "Passi in ordine").
     (persona, 2026-11-30)
   - subito sotto la banda, "Da dove parti": il preset di Magma con "Importa un preset" (e "Apri il
     preset di Magma" quando la banda riprende la bozza), un colore di brand, i temi pronti con i
-    loro colori per ruolo (fondo e testo, accenti), chiaro e scuro; ogni partenza un `mds-banner`
-    chiaro, silenzioso, con icona, titolo e azioni, tutte alte uguali; due per riga su desktop, una
-    su schermo stretto, nella colonna centrata della pagina. (persona, 2026-11-30)
+    loro colori per ruolo (fondo e testo, accenti), chiaro e scuro; ogni partenza una `mds-card`
+    silenziosa, con icona, titolo, contenuto e azioni nel piede, tutte alte uguali; due per riga su
+    desktop, una su schermo stretto, nella colonna centrata della pagina. (persona, 2026-11-30)
   - le viste in ordine, da Colori al Giro completo, ognuna con quello che fa e un link che la apre
     (persona, 2026-11-27; la riga della Partenza esce il 2026-11-30); poi ciò che sta fuori dai
     passi, Gruppi compreso. (proposta, 2026-11-27)

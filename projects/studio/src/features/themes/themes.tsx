@@ -23,7 +23,7 @@ import { Check, Field, Select, TextInput } from '../../shared/magma/magma.js';
 import { msg, plural, rich, useT, type T } from '../../shared/i18n/i18n.js';
 import { hrefOf, stageOf, themeRoute } from '../../shared/routes/routes.js';
 import { ThemeScene } from '../../shared/ui/theme-scene.js';
-import { modesWords, START_ICONS, StartBanner, ThemeColours } from '../../shared/ui/starts.js';
+import { modesWords, START_ICONS, StartCard, ThemeColours } from '../../shared/ui/starts.js';
 import { TouchedPairs } from '../../shared/ui/touched-pairs.js';
 import { GateBadge, ThemeVerdict } from '../../shared/ui/verdict.js';
 import { selectFamily } from '../../state/palette.js';
@@ -43,7 +43,7 @@ import './themes.css';
   column of a form that scrolls | the scene, the widest, fluid, fixed while the controls scroll,
   with its mode, More contrast and Phone width; under the desktop one region at a time from an
   mds-tab-bar at the bottom, Themes, Edit, Scene, the scene drawn there too. All the themes is the
-  first state (`#/themes`, the address with no theme): the themes as the banners of the home, with
+  first state (`#/themes`, the address with no theme): the themes as the cards of the home, with
   their verdict per mode and a link to the Theme section; a theme opens at `#/themes/<name>`. The
   list holds each theme as an mds-entity, its key colours and its actions; the fields stand in two
   sections, The theme and Accents. A new theme is added from New theme, a dialog with the two
@@ -538,10 +538,9 @@ function ThemeList({
 
 /**
  * All the themes, the first state of the stage (decided on 2026-11-30, question 2): each theme a
- * banner as the starts of the home (shared/ui/starts.tsx): its tint, its accent and its modes, its
- * verdict per mode, its colours by role; its actions, Open, and Full-screen preview, a secondary
- * link to the theme in the Theme section. The headline of a banner is text, so the name that
- * opens the theme is its first action.
+ * card as the starts of the home (shared/ui/starts.tsx), all of one height: its name a link that
+ * opens it, its verdict per mode beside it; its tint, its accent and its modes, its colours by
+ * role; in its footer Full-screen preview, a secondary link to the theme in the Theme section.
  */
 function AllThemes({
   t,
@@ -565,30 +564,27 @@ function AllThemes({
         (row) => {
           const accents = accentsOf(row.family, choices);
           return (
-            <StartBanner
+            <StartCard
               icon={START_ICONS.theme}
-              headline={row.name}
+              // the name opens the theme; its verdict per mode beside it
+              title={
+                <mds-link href={hrefOf(themeRoute(keyOf(row)))} onClick={() => onOpen(row)}>
+                  {row.name}
+                </mds-link>
+              }
+              beside={
+                <ThemeVerdict theme={report.themes.find((one) => one.family === row.family)} />
+              }
               actions={
-                <>
+                !row.nameProblem && (
                   <mds-button
-                    slot="action"
-                    href={hrefOf(themeRoute(keyOf(row)))}
-                    variant="primary"
-                    tone="weak"
-                    label={t('Open {theme}', { theme: row.name })}
-                    onClick={() => onOpen(row)}
+                    href={hrefOf({ section: 'theme', theme: row.name })}
+                    variant="dark"
+                    tone="text"
+                    icon="mi/baseline/open-in-full"
+                    label={t('Full-screen preview')}
                   ></mds-button>
-                  {!row.nameProblem && (
-                    <mds-button
-                      slot="action"
-                      href={hrefOf({ section: 'theme', theme: row.name })}
-                      variant="dark"
-                      tone="text"
-                      icon="mi/baseline/open-in-full"
-                      label={t('Full-screen preview')}
-                    ></mds-button>
-                  )}
-                </>
+                )
               }
             >
               <mds-text typography="detail" tag="p">
@@ -598,9 +594,8 @@ function AllThemes({
                   modes: modesWords(t, row.modes),
                 })}
               </mds-text>
-              <ThemeVerdict theme={report.themes.find((one) => one.family === row.family)} />
               <ThemeColours colours={themeColours(sets, row.family, accents, modeOf(row))} />
-            </StartBanner>
+            </StartCard>
           );
         },
       )}
