@@ -29,10 +29,14 @@ Two cases where the copy you see is not the one you edit:
 |---|---|
 | `component-new` | Build a new component from the proposal a pattern made |
 | `context-review` | Bring the agent context up to date before a pull request |
-| `epic` | Where an epic stands, its preview, the merges a person approves |
 | `magma-figma-component` | Align a component of the Figma library with the code |
 | `paradigm-check` | Judge the issues and pull requests of contributors, and reply; launched by a maintainer only |
 | `pattern-change`, `pattern-list`, `pattern-new`, `pattern-preview` | Define, change, list and preview the patterns |
+
+The skills of this plugin are for the design system itself. The state of the work, its preview
+and the merges a person approves are not among them: until the team picks the skills for the
+work of every repository, they go through an external skill, `/v2:work` of the plugin v2
+(`docs/WORKFLOW.md` rule 2, #1584).
 
 ## Adding or changing a skill
 
@@ -41,7 +45,12 @@ reads sit next to it. A skill with side effects or a high cost that only a perso
 takes `disable-model-invocation: true`: its description then stays out of what every session
 loads. Name the new skill in `AGENTS.md` as `/magma-dev:<name>`.
 
+Its description says what it does and when to use it in 300 characters at most; the rest goes
+in its body. Claude Code lists the descriptions of every plugin the person has enabled within one
+budget, and drops those of the skills used least when they do not fit: a skill listed by name
+only is not chosen from what the person says (#1575).
+
 `nx run magma:check.agent-context` holds the plugin (`scripts/agent-context.ts`, "projects and
 skills"): every skill named in `AGENTS.md`, its name and description valid, its description
-within the budget of what every session loads, and the copies a skill keeps of what another file
+within 300 characters and the budget of what every session loads, and the copies a skill keeps of what another file
 decides (the scales and the store of `paradigm-check`).
