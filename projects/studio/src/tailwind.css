@@ -43,17 +43,22 @@
 */
 
 @theme {
-  /* a view with its list beside (Colours #1403, Themes #1404): the list stands beside the page while
+  /* a view with its list beside (Themes #1404, the full review): the list stands beside the page while
      the page keeps the room of the row of actions of its head (--container-actions of Magma,
      23.75rem) inside its gutters (--magma-width-page-gutter, 1.5rem on each side), with the list
      (15rem): 41.75rem of the layout. Under it the list goes above the page, folded into a bar
      (#1311). */
   --container-list-beside: 41.75rem;
-  /* a view has a side, beside its fields, from 60rem of its detail: in Colours the ramps or the
-     scene of the family, in Scale the states of its sample. The column of a form (about 30rem,
+  /* a view has a side, beside its fields, from 60rem of its detail: in Scale the states of its
+     sample, in Weights its side. The column of a form (about 30rem,
      widths/reading), the side (26rem, two upright ramps of 12rem and their gap, or an action at
      every tone and state) and the gap between them */
   --container-side: 60rem;
+  /* the desktop of Magma (--breakpoint-desktop of design-tokens, 1024px), measured on a view that
+     spans the window under the bar (the workspace of widths.md): from it Colours stands in three
+     regions, the list, the controls and the scene; under it one region at a time, chosen from a
+     tab bar at the bottom (decided on 2026-11-30) */
+  --container-desktop: 64rem;
   /* an editor of a curve (shared/ui/, hue-shift-editor.tsx, saturation-editor.tsx): its box of the
      two ends and its charts take two columns of its fields from two short fields and their gap,
      56ch (--magma-width-form, --magma-width-reading) and 24px (--magma-rhythm-between-fields) */

@@ -31,6 +31,8 @@ test("Magma's preset opens with no change, no choice of the themes, on its first
   expect(studio.themeChoices.value).toEqual(NO_THEME_CHOICES)
   expect(studio.changes.value).toEqual([])
   expect(studio.selectedName.value).toBe('tone.neutral')
+  // a new start: Colours on the whole palette
+  expect(studio.paletteShown.value).toBe(true)
 })
 
 test('a ready theme opens Magma\'s preset with a theme of the product, its family selected, counted as changes', async () => {
@@ -53,6 +55,8 @@ test('a brand colour opens Magma\'s preset with its family, its variant and a th
   openBrandColour(studio, '#0a7c86')
   const brand = studio.selectedName.value
   expect(brand).toMatch(/^brand\./)
+  // Colours opens on the family made from the colour, not on the whole palette
+  expect(studio.paletteShown.value).toBe(false)
   expect(studio.config.value.colors.find(({ name }) => name === brand)?.color).toBe('#0a7c86')
   expect(studio.themeChoices.value.names).toEqual({ mybrand: 'my-brand' })
   // nothing was lost: no toast

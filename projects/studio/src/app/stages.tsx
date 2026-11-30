@@ -22,9 +22,10 @@ import { hrefOf, placeOf, STAGES, type Route } from '../shared/routes/routes.js'
  * The strip of the stages, under the bar: an `mds-tab` whose items are all links (`href`), so the
  * strip is a navigation and not a tablist; its name is the `nav` around it. The stage of the page,
  * or the stage a page beside one belongs to, is the selected item, announced as the current one.
- * Every stage is one click away, the ones after the current one too. On a narrow window the strip
- * keeps one row and scrolls, the selected stage in view, a shadow at the edge where more stages
- * are (`overflow`); a select in its place waits for mds-tab (#1593, narrow="select").
+ * Every stage is one click away, the ones after the current one too. Under 768px of its container
+ * the strip is a select in its place (#1593, `narrow="select"`, decided for the narrow window of
+ * Colours on 2026-11-30): the stages are its options, the current one its value, and choosing one
+ * opens it as its link does; the select has no other name than the label of the strip.
  */
 export function StageTabs({ route }: { route: Route }) {
   const t = useT();
@@ -32,7 +33,7 @@ export function StageTabs({ route }: { route: Route }) {
   if (!place) return null;
   return (
     <nav aria-label={t('Stages')} class="flex-none px-(--magma-width-page-gutter) pt-inset">
-      <mds-tab overflow>
+      <mds-tab narrow="select" aria-label={t('Stages')}>
         {STAGES.map((stage, index) => (
           <mds-tab-item
             href={hrefOf(stage.route)}

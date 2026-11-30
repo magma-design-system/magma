@@ -3,7 +3,9 @@ import initialConfigJson from '@maggioli-design-system/design-tokens/.magma-desi
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs'
 
 import { gateReport } from './gate.js'
+import { generateScales } from './generator.js'
 import {
+  pairsOfStep,
   touchedCells,
   touchedCellsOfScale,
   touchedCellsOfWeights,
@@ -34,6 +36,31 @@ test('a status colour touches its pairs in every theme; a label colour touches n
   expect(new Set(error.map((pair) => pair.theme)).size).toBe(report.themes.length)
   expect(error.every((pair) => pair.fg.startsWith('danger') || pair.bg.startsWith('danger'))).toBe(true)
   expect(touchedCells(preset, 'label.red').size).toBe(0)
+})
+
+test('the pairs of a step are those the family touches whose foreground or background is that step', () => {
+  const cells = touchedCells(preset, 'tone.neutral')
+  const ramps = generateScales(preset).get('tone.neutral')!
+  for (const mode of ['light', 'dark'] as const) {
+    const listed = ramps[mode].flatMap((step) => pairsOfStep(report, cells, mode, step.value.toUpperCase()))
+    // every pair listed takes the step it is listed under, and is one the family touches
+    ramps[mode].forEach((step) => {
+      for (const pair of pairsOfStep(report, cells, mode, step.value)) {
+        expect([pair.cell.fgHex.toLowerCase(), pair.cell.bgHex.toLowerCase()]).toContain(step.value.toLowerCase())
+        expect(cells.has(`${pair.theme}|${pair.fg}|${pair.bg}|${mode}`)).toBe(true)
+      }
+    })
+    // the texts of the base theme take steps: most of the cells it touches in the mode are listed
+    expect(listed.length).toBeGreaterThan(20)
+  }
+  // text-default on the canvas takes the first light step of neutral
+  expect(
+    pairsOfStep(report, cells, 'light', ramps.light[0].value).some(
+      (pair) => pair.fg === 'text-default' && pair.bg === 'surface-default',
+    ),
+  ).toBe(true)
+  // a family that touches no pair has none on any step
+  expect(pairsOfStep(report, touchedCells(preset, 'label.red'), 'light', '#d41c1c')).toEqual([])
 })
 
 test('a reference touches what the family it follows touches', () => {

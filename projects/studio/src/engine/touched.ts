@@ -2,7 +2,7 @@ import chroma from 'chroma-js';
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs';
 import type { ThemeConfig } from '@maggioli-design-system/design-tokens/src/lib/surface.mjs';
 import type { Mode } from '@maggioli-design-system/design-tokens/src/lib/contrast-gate.js';
-import { gateReport, type GateReport, type PairState } from './gate.js';
+import { gateReport, type GateCell, type GateReport, type PairState } from './gate.js';
 import { NO_THEME_CHOICES, type ThemeChoices } from './theme-choices.js';
 import { DEFAULT_THEME, percentOf } from './weights.js';
 
@@ -140,6 +140,41 @@ export function touchedPairs(report: GateReport, cells: ReadonlySet<string>): To
           states[mode] = pair.cells[mode].state;
       if (Object.keys(states).length)
         pairs.push({ theme: theme.name, fg: pair.fg, bg: pair.bg, states });
+    }
+  return pairs;
+}
+
+/** A pair a family touches through one step of its ramp, in the one mode of that ramp. */
+export interface StepPair {
+  theme: string;
+  fg: string;
+  bg: string;
+  /** The measure of the pair in that mode: its colours, what it achieves, its state. */
+  cell: GateCell;
+}
+
+/**
+ * The pairs a family touches that take one step of its ramp (the step of Colours that opens its
+ * pairs, decided on 2026-11-30): among the cells it touches in `mode`, those whose foreground or
+ * background is the colour of the step. The roles that are steps match (the texts, the fills of a
+ * hue and their ink); the surfaces and the borders are placed by lightness between the steps
+ * (surface.mts of design-tokens) and the states of a fill are mixed, so a pair made of those alone
+ * takes no step: the family counts it, no step lists it.
+ */
+export function pairsOfStep(
+  report: GateReport,
+  cells: ReadonlySet<string>,
+  mode: Mode,
+  hex: string,
+): StepPair[] {
+  const step = hex.toLowerCase();
+  const pairs: StepPair[] = [];
+  for (const theme of report.themes)
+    for (const pair of theme.pairs) {
+      const cell = pair.cells[mode];
+      if (!cell || !cells.has(cellKey(theme.name, pair.fg, pair.bg, mode))) continue;
+      if (cell.fgHex.toLowerCase() === step || cell.bgHex.toLowerCase() === step)
+        pairs.push({ theme: theme.name, fg: pair.fg, bg: pair.bg, cell });
     }
   return pairs;
 }

@@ -42,6 +42,7 @@ export const IT_SHELL: Record<string, string> = {
   'The theme {theme} deleted.': 'Tema {theme} eliminato.',
   // the scene beside a stage and its conditions (Weights, Themes, the full review)
   'The scene of the product': 'La scena del prodotto',
+  'The conditions of the scene': 'Le condizioni della scena',
   'More contrast': 'Più contrasto',
   Colors: 'Colori',
   Theme: 'Tema',

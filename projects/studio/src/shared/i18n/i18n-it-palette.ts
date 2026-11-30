@@ -14,9 +14,6 @@ export const IT_PALETTE: Record<string, string> = {
   'saturation curve of its own, over the global one':
     'curva di saturazione propria, sopra quella globale',
   'saturation curve active': 'curva di saturazione attiva',
-  '{value} - contrast {ratio}:1': '{value} - contrasto {ratio}:1',
-  'color token: {value}': 'token di colore: {value}',
-  seed: 'base',
   'Inherit global (active)': 'Eredita il globale (attivo)',
   'Inherit global (off)': 'Eredita il globale (disattivato)',
   Custom: 'Personalizzato',
@@ -167,9 +164,6 @@ export const IT_PALETTE: Record<string, string> = {
 
   // the side of Colours: the ramps or the theme on a page (features/colours/scene-side.tsx)
   Ramps: 'Rampe',
-  Show: 'Mostra',
-  'The family, as ramps or as a theme': 'La famiglia, come rampe o come tema',
-  'The side of the family': 'Il pannello laterale della famiglia',
   'The theme {theme} on a page of a product': 'Il tema {theme} su una pagina di un prodotto',
   '{list} and {last}': '{list} e {last}',
   '{name} is the family of the theme {theme}, whose surfaces are the whole page':

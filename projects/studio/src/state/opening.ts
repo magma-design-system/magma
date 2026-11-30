@@ -54,7 +54,10 @@ function open(
     // what the opening adds to it, a change of it
     if (opened.config !== base) updateConfig(state, (draft) => Object.assign(draft, opened.config));
     state.themeChoices.value = opened.choices;
+    // Colours opens on the family an opening makes (a ready theme, a brand colour), else on the
+    // whole palette, its first state
     if (opened.family) state.selectedName.value = opened.family;
+    state.paletteShown.value = !opened.family;
     state.workPlace.value = undefined;
     state.notice.value = null;
     state.lastOpening.value = previous && { said, previous };

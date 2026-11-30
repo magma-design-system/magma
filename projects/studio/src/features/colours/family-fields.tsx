@@ -23,7 +23,10 @@ import { IT_COLOURS } from './i18n-it.js';
   field, the name a link to where it is decided: its group in Groups, or the preset, whose settings
   are in Groups too (vittorio on the renders, 2026-11-27, option A: the message of mds-input-field
   holds text alone, so the line stands under the field, not in it nor on the row of the label). The
-  contrast scale says whether it holds the roles of Magma, with a link to its page.
+  contrast scale says whether it holds the roles of Magma, with a link to its page. Since the
+  layout of 2026-11-30 the fields stand in three sections with a title, every field in view (no
+  section folds): Colour (name, base colour), Ramp and contrast (scale, formula, colorspace,
+  smooth, hue shifting, saturation), Output (export groups, surfaces, disabled).
 */
 
 /** The group of the hue shifting of the family selected. */
@@ -249,6 +252,30 @@ function ScaleField({
   );
 }
 
+/** The grid of the short fields of a section: two beside each other where the column holds them. */
+const FIELDS =
+  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--magma-width-form)/2)),1fr))] items-start gap-between-fields';
+
+/** A section of the fields of a family, its title an h2 that names it. */
+function FieldSection({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ComponentChildren;
+}) {
+  return (
+    <section class="grid min-w-0 gap-between-fields" aria-labelledby={id} data-fields={id}>
+      <mds-text id={id} typography="section" tag="h2">
+        {title}
+      </mds-text>
+      {children}
+    </section>
+  );
+}
+
 /** The fields of a family with a colour of its own. */
 export function FamilyFields(props: FamilyFieldsProps) {
   const t = useT(IT_COLOURS);
@@ -264,109 +291,123 @@ export function FamilyFields(props: FamilyFieldsProps) {
     ...COLORSPACES.map((space) => ({ value: space, label: `${markOf(space)}${space}` })),
   ];
   return (
-    <div class="grid min-w-0 gap-between-groups" key="own">
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--magma-width-form)/2)),1fr))] items-start gap-between-fields">
-        <CommitText label={t('Name')} value={family.name} onCommit={(name) => onChange({ name })} />
-        <Field label={t('Base color')}>
-          <ColorInput
-            value={family.color}
-            onValue={(hex) => {
-              onChange({ color: hex as ColorConfig['color'] });
-              props.onColorCommit(hex);
-            }}
+    <div class="grid min-w-0 gap-between-sections" key="own">
+      <FieldSection id="colours-fields-colour" title={t('Color')}>
+        <div class={FIELDS}>
+          <CommitText
+            label={t('Name')}
+            value={family.name}
+            onCommit={(name) => onChange({ name })}
           />
-        </Field>
-        <ScaleField
-          config={config}
-          family={family}
-          formula={props.formula}
-          scales={props.scales}
-          paints={props.paints}
-          inherited={props.inheritedRatios}
-          onChange={onChange}
+          <Field label={t('Base color')}>
+            <ColorInput
+              value={family.color}
+              onValue={(hex) => {
+                onChange({ color: hex as ColorConfig['color'] });
+                props.onColorCommit(hex);
+              }}
+            />
+          </Field>
+        </div>
+      </FieldSection>
+      <FieldSection id="colours-fields-ramp" title={t('Ramp and contrast')}>
+        <div class={FIELDS}>
+          <ScaleField
+            config={config}
+            family={family}
+            formula={props.formula}
+            scales={props.scales}
+            paints={props.paints}
+            inherited={props.inheritedRatios}
+            onChange={onChange}
+          />
+          <Inherited config={config} family={family} field="formula">
+            <Field label={t('Formula')}>
+              <Select
+                value={family.formula ?? ''}
+                options={[
+                  { value: '', label: t('inherit ({value})', { value: props.inheritedFormula }) },
+                  { value: 'wcag2', label: 'wcag2' },
+                  { value: 'wcag3', label: 'wcag3' },
+                ]}
+                onValue={(formula) =>
+                  onChange({ formula: (formula || undefined) as ColorConfig['formula'] })
+                }
+              />
+            </Field>
+          </Inherited>
+          <Inherited config={config} family={family} field="colorspace">
+            <Field
+              label={t('Colorspace')}
+              message={verdict?.message}
+              variant={verdict?.variant}
+              icon={verdict?.icon}
+            >
+              <Select
+                // mds-input-select reads its options once, when they enter it: a change of their
+                // marks (another family, another curve) mounts it again, as the components that
+                // read their text once (docs/languages.md)
+                key={colorspaceOptions.map((option) => option.label).join('|')}
+                value={family.colorspace ?? ''}
+                options={colorspaceOptions}
+                onValue={(colorspace) =>
+                  onChange({ colorspace: (colorspace || undefined) as ColorConfig['colorspace'] })
+                }
+              />
+            </Field>
+          </Inherited>
+          {/* the switch shows the value the ramp is made with; set back to the one of the preset,
+              the family inherits it again */}
+          <Inherited config={config} family={family} field="smooth">
+            <div class="flex min-h-1200 items-end">
+              <Check
+                type="switch"
+                checked={family.smooth ?? config.smooth ?? false}
+                onChecked={(checked) =>
+                  onChange({ smooth: checked === (config.smooth ?? false) ? undefined : checked })
+                }
+              >
+                {t('Smooth')}
+              </Check>
+            </div>
+          </Inherited>
+        </div>
+        <HueShiftEditor
+          key={family.name}
+          value={family.hueShift}
+          onChange={(hueShift) => onChange({ hueShift })}
+          allowInherit
+          globalActive={props.hasGlobalShift}
+          id={HUE_SHIFT_GROUP}
         />
-        <Inherited config={config} family={family} field="formula">
-          <Field label={t('Formula')}>
-            <Select
-              value={family.formula ?? ''}
-              options={[
-                { value: '', label: t('inherit ({value})', { value: props.inheritedFormula }) },
-                { value: 'wcag2', label: 'wcag2' },
-                { value: 'wcag3', label: 'wcag3' },
-              ]}
-              onValue={(formula) =>
-                onChange({ formula: (formula || undefined) as ColorConfig['formula'] })
-              }
-            />
-          </Field>
-        </Inherited>
-        <Inherited config={config} family={family} field="colorspace">
-          <Field
-            label={t('Colorspace')}
-            message={verdict?.message}
-            variant={verdict?.variant}
-            icon={verdict?.icon}
-          >
-            <Select
-              // mds-input-select reads its options once, when they enter it: a change of their marks
-              // (another family, another curve) mounts it again, as the components that read their
-              // text once (docs/languages.md)
-              key={colorspaceOptions.map((option) => option.label).join('|')}
-              value={family.colorspace ?? ''}
-              options={colorspaceOptions}
-              onValue={(colorspace) =>
-                onChange({ colorspace: (colorspace || undefined) as ColorConfig['colorspace'] })
-              }
-            />
-          </Field>
-        </Inherited>
-        <Inherited config={config} family={family} field="export">
-          <ExportField family={family} inherited={props.inheritedExport} onChange={onChange} />
-        </Inherited>
-        {/* the switch shows the value the ramp is made with; set back to the one of the preset,
-            the family inherits it again */}
-        <Inherited config={config} family={family} field="smooth">
+        <SaturationEditor
+          key={family.name}
+          value={family.saturation}
+          onChange={(saturation) => onChange({ saturation })}
+          allowInherit
+          globalActive={props.hasGlobalSaturation}
+          id={SATURATION_GROUP}
+          before={props.saturationBefore}
+          after={props.saturationAfter}
+        />
+      </FieldSection>
+      <FieldSection id="colours-fields-output" title={t('Output')}>
+        <div class={FIELDS}>
+          <Inherited config={config} family={family} field="export">
+            <ExportField family={family} inherited={props.inheritedExport} onChange={onChange} />
+          </Inherited>
+          <SurfaceField config={config} family={family} onSurface={props.onSurface} />
           <div class="flex min-h-1200 items-end">
             <Check
               type="switch"
-              checked={family.smooth ?? config.smooth ?? false}
-              onChecked={(checked) =>
-                onChange({ smooth: checked === (config.smooth ?? false) ? undefined : checked })
-              }
+              checked={family.disabled ?? false}
+              onChecked={(checked) => onChange({ disabled: checked || undefined })}
             >
-              {t('Smooth')}
+              {t('Disabled')}
             </Check>
           </div>
-        </Inherited>
-        <SurfaceField config={config} family={family} onSurface={props.onSurface} />
-        <div class="flex min-h-1200 items-end">
-          <Check
-            type="switch"
-            checked={family.disabled ?? false}
-            onChecked={(checked) => onChange({ disabled: checked || undefined })}
-          >
-            {t('Disabled')}
-          </Check>
         </div>
-      </div>
-      <HueShiftEditor
-        key={family.name}
-        value={family.hueShift}
-        onChange={(hueShift) => onChange({ hueShift })}
-        allowInherit
-        globalActive={props.hasGlobalShift}
-        id={HUE_SHIFT_GROUP}
-      />
-      <SaturationEditor
-        key={family.name}
-        value={family.saturation}
-        onChange={(saturation) => onChange({ saturation })}
-        allowInherit
-        globalActive={props.hasGlobalSaturation}
-        id={SATURATION_GROUP}
-        before={props.saturationBefore}
-        after={props.saturationAfter}
-      />
+      </FieldSection>
     </div>
   );
 }
@@ -441,7 +482,7 @@ export function ReferenceFields({
   // from the name of another reference: mds-input-field draws the window of its message for an
   // empty message too, and a field reused with no message gets the empty string from Preact
   return (
-    <div class="grid min-w-0 gap-between-groups" key="reference">
+    <div class="grid min-w-0 gap-between-sections" key="reference">
       {known && (
         <mds-banner variant="info">
           {t(
@@ -458,51 +499,57 @@ export function ReferenceFields({
           ></mds-button>
         </mds-banner>
       )}
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--magma-width-form)/2)),1fr))] items-start gap-between-fields">
-        <CommitText
-          key={builtin ? 'built-in-name' : 'name'}
-          label={t('Name')}
-          value={family.name}
-          disabled={builtin}
-          message={builtin ? t('Built-in variant: it cannot be renamed') : undefined}
-          onCommit={(name) => onChange({ name })}
-        />
-        <Field label={t('Reference')}>
-          <Select
-            value={family.alias ?? ''}
-            options={references}
-            onValue={(alias) => onChange({ alias })}
+      <FieldSection id="colours-fields-colour" title={t('Color')}>
+        <div class={FIELDS}>
+          <CommitText
+            key={builtin ? 'built-in-name' : 'name'}
+            label={t('Name')}
+            value={family.name}
+            disabled={builtin}
+            message={builtin ? t('Built-in variant: it cannot be renamed') : undefined}
+            onCommit={(name) => onChange({ name })}
           />
-        </Field>
-        {/* a read-only datum: a label and its value (docs/agents/patterns/labels-and-values.md) */}
-        <dl class="m-0 grid gap-label-control">
-          <mds-text typography="label" tag="dt" class="text-fg-muted">
-            {t('Resolves to')}
-          </mds-text>
-          <mds-text tag="dd" class="m-0">
-            <span class="inline-flex items-center gap-inline">
-              <span class="studio-swatch" style={{ background: resolved ?? 'transparent' }} />
-              {resolved ?? t('unresolved')}
-            </span>
-          </mds-text>
-        </dl>
-        <Inherited config={config} family={family} field="export">
-          <ExportField
-            family={family}
-            inherited={config.groups?.[family.name.split('.')[0]]?.export ?? []}
-            onChange={onChange}
-          />
-        </Inherited>
-        <div class="flex min-h-1200 items-end">
-          <Check
-            type="switch"
-            checked={family.disabled ?? false}
-            onChecked={(checked) => onChange({ disabled: checked || undefined })}
-          >
-            {t('Disabled')}
-          </Check>
+          <Field label={t('Reference')}>
+            <Select
+              value={family.alias ?? ''}
+              options={references}
+              onValue={(alias) => onChange({ alias })}
+            />
+          </Field>
+          {/* a read-only datum: a label and its value (docs/agents/patterns/labels-and-values.md) */}
+          <dl class="m-0 grid gap-label-control">
+            <mds-text typography="label" tag="dt" class="text-fg-muted">
+              {t('Resolves to')}
+            </mds-text>
+            <mds-text tag="dd" class="m-0">
+              <span class="inline-flex items-center gap-inline">
+                <span class="studio-swatch" style={{ background: resolved ?? 'transparent' }} />
+                {resolved ?? t('unresolved')}
+              </span>
+            </mds-text>
+          </dl>
         </div>
-      </div>
+      </FieldSection>
+      <FieldSection id="colours-fields-output" title={t('Output')}>
+        <div class={FIELDS}>
+          <Inherited config={config} family={family} field="export">
+            <ExportField
+              family={family}
+              inherited={config.groups?.[family.name.split('.')[0]]?.export ?? []}
+              onChange={onChange}
+            />
+          </Inherited>
+          <div class="flex min-h-1200 items-end">
+            <Check
+              type="switch"
+              checked={family.disabled ?? false}
+              onChecked={(checked) => onChange({ disabled: checked || undefined })}
+            >
+              {t('Disabled')}
+            </Check>
+          </div>
+        </div>
+      </FieldSection>
     </div>
   );
 }

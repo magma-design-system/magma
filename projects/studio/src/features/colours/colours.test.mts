@@ -14,8 +14,11 @@ import { ConfigMenu, inStudio, startStudio } from '../../../test/studio.mjs'
 
 // The stage Colours in Magma (#1403, the Palette until then): the list of the families, the
 // editor of the one selected, its menu, the settings of the whole preset and the dialog of a new
-// colour react to the controls of Magma. jsdom does not upgrade the components: the test dispatches the events they emit, with
-// their detail, and reads the configuration of the state of the studio, each one it takes.
+// colour react to the controls of Magma; since the layout of 2026-11-30, the whole palette first,
+// the ramps in the controls with the panel of a step, the regions of a narrow window. jsdom does
+// not upgrade the components nor computes the container queries: the test dispatches the events
+// they emit, with their detail, reads the classes a region takes where it is hidden, and reads the
+// configuration of the state of the studio, each one it takes.
 
 const root = document.createElement('div')
 document.body.append(root)
@@ -44,6 +47,10 @@ beforeEach(async () => {
     inStudio(studio, h(ColoursPage, null), h(ConfigMenu, { take: (handed: ConfigAction[]) => (actions = handed) })),
     root,
   )
+  // the whole palette first (decided on 2026-11-30), then the family the tests work on, from the list
+  await vi.waitFor(() => expect(matrix()).not.toBeNull())
+  expect(heading()).toBeUndefined()
+  item('neutral').click()
   await vi.waitFor(() => expect(heading()).toBe('tone.neutral'))
   expect(actions.length).toBeGreaterThan(0)
 })
@@ -63,8 +70,15 @@ const heading = () => root.querySelector('#palette-color-title')?.textContent?.t
 
 /** The list of the families: the complementary region of the page named so. */
 const list = () => within(root).getByRole('complementary', { name: 'The families of the preset' })
-/** The button that folds the list where it stands above the page: the one that controls it. */
-const toggle = () => root.querySelector<HTMLElement>('mds-button[aria-controls="colours-list"]')
+/** The matrix of the whole palette, while it stands in place of the family. */
+const matrix = () => root.querySelector<HTMLTableElement>('table.colours-matrix')
+/** A region of the layout: the list, the palette, the controls or the scene of the family. */
+const region = (id: string) => root.querySelector(`[data-colours-region="${id}"]`)
+/** Whether a narrow window hides the region: the class it takes under the desktop of Magma. */
+const hiddenNarrow = (id: string) => region(id)?.classList.contains('@max-desktop/colours:hidden')
+/** The items of the tab bar of a narrow window. */
+const tabItems = () => [...root.querySelectorAll('mds-tab-bar mds-tab-bar-item')]
+const tabItem = (id: string) => root.querySelector(`mds-tab-bar-item[data-region="${id}"]`)!
 /** The settings of the family shown: the region its title names. */
 const colorSection = () => within(root).getByRole('region', { name: heading() })
 /** A group of fields of the form in the scope, by its name: the legend of a fieldset. */
@@ -113,6 +127,8 @@ test('the list marks the family shown and opens another one', async () => {
   expect(item('neutral').getAttribute('aria-current')).toBe('true')
   expect(item('info').getAttribute('tone')).toBe('text')
   expect(item('info').hasAttribute('aria-current')).toBe(false)
+  // the whole palette, at the top of the list, is not the one shown
+  expect(magmaButton('The whole palette', list())!.hasAttribute('aria-current')).toBe(false)
   // the references carry their badge, on the end of their row
   expect(item('primary').parentElement?.querySelector('mds-badge')?.getAttribute('label')).toBe(
     'ref',
@@ -124,33 +140,102 @@ test('the list marks the family shown and opens another one', async () => {
   expect(item('neutral').hasAttribute('aria-current')).toBe(false)
 })
 
-test('where the list stands above the page, its bar names the family shown and folds the list', async () => {
-  // the bar is drawn only where the list stands above the page, and the list unfolds under it
-  // (the classes of colours.tsx, measured in a real browser by site.test.mts): here the state the sheet follows,
-  // which the button that controls the list declares with aria-expanded
-  const bar = toggle()!
-  const open = () => bar.getAttribute('aria-expanded')
-  expect(bar.getAttribute('label')).toBe('tone.neutral')
-  expect(bar.getAttribute('aria-controls')).toBe(list().id)
-  expect(open()).toBe('false')
-  expect(bar.getAttribute('icon')).toBe('mi/baseline/expand-more')
+test('the whole palette is the first state: a row per family by group, a column per step', async () => {
+  const whole = magmaButton('The whole palette', list())!
+  whole.click()
+  await vi.waitFor(() => expect(matrix()).not.toBeNull())
+  // in place of the family: no controls, no scene, the whole palette marked in the list
+  expect(region('edit')).toBeNull()
+  expect(region('scene')).toBeNull()
+  expect(heading()).toBeUndefined()
+  await vi.waitFor(() => expect(whole.getAttribute('aria-current')).toBe('true'))
+  expect(item('neutral').hasAttribute('aria-current')).toBe(false)
+  // the head of the view: the name of the stage and the verdict of the check
+  expect(pageHead()?.querySelector('mds-text[tag="h1"]')?.textContent).toBe('Colors')
+  expect(pageHead()?.querySelector('mds-badge')).not.toBeNull()
 
-  bar.click()
-  await vi.waitFor(() => expect(open()).toBe('true'))
-  expect(bar.getAttribute('icon')).toBe('mi/baseline/expand-less')
+  // a column per step, by number, after the one of the names
+  expect([...matrix()!.querySelectorAll('thead th')].map((one) => one.textContent)).toEqual([
+    'Family', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10',
+  ])
+  // a group of rows per group, in the order of the list, each family a row in its order
+  const groups = [...matrix()!.querySelectorAll('tbody')].map((one) =>
+    one.querySelector('th[scope="rowgroup"]')?.textContent,
+  )
+  expect(groups[0]).toBe('variant')
+  expect(groups).toContain('tone')
+  const rows = (group: string) => {
+    const body = [...matrix()!.querySelectorAll('tbody')].find(
+      (one) => one.querySelector('th[scope="rowgroup"]')?.textContent === group,
+    )!
+    return [...body.querySelectorAll('tr[data-family]')].map((one) => one.getAttribute('data-family'))
+  }
+  expect(rows('tone')).toEqual(['tone.porcelain', 'tone.kaolin', 'tone.neutral', 'tone.bisque', 'tone.fireclay'])
+  // a row: the name a link, what it paints under it, a cell per step painted with it
+  const neutral = matrix()!.querySelector('tr[data-family="tone.neutral"]')!
+  expect(neutral.querySelector('th mds-link')?.textContent).toBe('tone.neutral')
+  expect(neutral.querySelector('[data-paints]')?.textContent).toBe('Tint of the theme business.')
+  const cells = [...neutral.querySelectorAll('td.colours-matrix-cell')]
+  expect(cells).toHaveLength(10)
+  expect(cells[0].getAttribute('aria-label')).toMatch(/^tone\.neutral 01, #[0-9a-f]{6}, contrast [\d.]+:1$/i)
+  // the mode of the matrix: the dark ramps, 01 the lightest there
+  const light = cells[0].getAttribute('aria-label')
+  emit(matrix()!.closest('main')!.querySelector('mds-tab[aria-label="Mode"]')!, 'mdsTabChange', { id: 1, value: 'dark' })
+  await vi.waitFor(() => expect(matrix()!.getAttribute('data-mode')).toBe('dark'))
+  expect(matrix()!.querySelector('tr[data-family="tone.neutral"] td')?.getAttribute('aria-label')).not.toBe(light)
 
-  // choosing a family shows it and folds the list again
+  // the name of a family opens it in place of the palette
+  ;(matrix()!.querySelector('tr[data-family="status.error"] th mds-link') as HTMLElement).click()
+  await vi.waitFor(() => expect(heading()).toBe('status.error'))
+  expect(matrix()).toBeNull()
+  expect(studio.paletteShown.value).toBe(false)
+})
+
+test('on a narrow window the tab bar shows one region at a time: the list, the controls, the scene', async () => {
+  // its items in their order, the controls of the family opened from the list selected
+  expect(tabItems().map((one) => one.getAttribute('label'))).toEqual(['Colors', 'Edit', 'Scene'])
+  const selected = () => tabItems().filter((one) => one.hasAttribute('selected')).map((one) => one.getAttribute('data-region'))
+  expect(selected()).toEqual(['edit'])
+  const shown = () => ['list', 'edit', 'scene'].filter((one) => !hiddenNarrow(one))
+  expect(shown()).toEqual(['edit'])
+
+  emit(tabItem('scene'), 'mdsTabBarItemSelect', 'scene')
+  await vi.waitFor(() => expect(shown()).toEqual(['scene']))
+  expect(selected()).toEqual(['scene'])
+
+  emit(tabItem('list'), 'mdsTabBarItemSelect', 'list')
+  await vi.waitFor(() => expect(shown()).toEqual(['list']))
+  // a family chosen in the list opens its controls
   item('info').click()
   await vi.waitFor(() => expect(heading()).toBe('status.info'))
-  expect(bar.getAttribute('label')).toBe('status.info')
-  expect(open()).toBe('false')
+  await vi.waitFor(() => expect(shown()).toEqual(['edit']))
 
-  // the bar alone folds it too, the family unchanged
-  bar.click()
-  await vi.waitFor(() => expect(open()).toBe('true'))
-  bar.click()
-  await vi.waitFor(() => expect(open()).toBe('false'))
-  expect(heading()).toBe('status.info')
+  // over the whole palette Colours is the palette, and Edit opens the family selected
+  magmaButton('The whole palette', list())!.click()
+  await vi.waitFor(() => expect(matrix()).not.toBeNull())
+  expect(hiddenNarrow('list')).toBe(true)
+  expect(region('palette')?.classList.contains('@max-desktop/colours:hidden')).toBe(false)
+  await vi.waitFor(() => expect(selected()).toEqual(['list']))
+  emit(tabItem('edit'), 'mdsTabBarItemSelect', 'edit')
+  await vi.waitFor(() => expect(heading()).toBe('status.info'))
+  expect(shown()).toEqual(['edit'])
+})
+
+test('the scene stands beside the controls, the family it paints first', async () => {
+  const scene = region('scene')!
+  expect(scene.localName).toBe('aside')
+  expect(scene.querySelector('mds-text[tag="h2"]')?.textContent).toBe('Scene')
+  // on a narrow window it stands alone: the family it paints names it
+  expect(scene.textContent).toContain('tone.neutral')
+  const frame = await vi.waitFor(() => {
+    const found = scene.querySelector('iframe')
+    if (!found) throw new Error('no frame yet')
+    return found
+  })
+  expect(frame.getAttribute('title')).toBe('The theme business on a page of a product, light mode')
+  // the ramps left the side for the controls: no swap between ramps and theme
+  expect(scene.querySelector('.colours-ramp')).toBeNull()
+  expect(region('edit')!.querySelectorAll('.colours-ramp')).toHaveLength(2)
 })
 
 test('a name is handed over when the person leaves the field or presses Enter, not at every key', async () => {
@@ -581,8 +666,18 @@ test('choosing a reference in the dialog makes a reference in the variant group'
 })
 
 test('the head of the view is its title and the verdict of the check; the exit takes the preset out', async () => {
-  // no action of its own: the exit of the bar takes the preset out, the opening brings one in
-  // (vittorio, 2026-11-27: Save and Reset went with the Palette)
+  // the family shown is the title, with its menu and the verdict of the check beside it
+  // (decided on 2026-11-30): the strip of the stages above names the stage
+  const family = pageHead()!
+  expect(family.querySelector('mds-text[tag="h1"]')?.textContent).toBe('tone.neutral')
+  expect(family.querySelector('mds-text[tag="h1"]')?.id).toBe('palette-color-title')
+  expect(family.querySelector('mds-badge')).not.toBeNull()
+  expect([...family.querySelectorAll('mds-button')].map((one) => one.id)).toEqual(['palette-color-actions'])
+  // over the whole palette, the name of the stage; no action of its own: the exit of the bar takes
+  // the preset out, the opening brings one in (vittorio, 2026-11-27: Save and Reset went with the
+  // Palette)
+  magmaButton('The whole palette', list())!.click()
+  await vi.waitFor(() => expect(matrix()).not.toBeNull())
   const head = pageHead()!
   expect(head.querySelector('mds-text[tag="h1"]')?.textContent).toBe('Colors')
   expect(head.querySelector('mds-badge')).not.toBeNull()
@@ -727,21 +822,73 @@ test('the head of the family says what it paints, in which themes, each a link t
   )
 })
 
-test('the pairs of the check the family touches, counted with their verdict in a closed detail', async () => {
+test('the head of the family counts the pairs of the check it touches, with their verdict', async () => {
   const touched = () => root.querySelector('[data-touched]')
   // measured after the render that chose the family
   await vi.waitFor(() => expect(Number(touched()?.getAttribute('data-touched'))).toBeGreaterThan(50), SLOW)
-  const details = touched()!
-  expect(details.localName).toBe('mds-details')
-  expect(details.hasAttribute('opened')).toBe(false)
-  expect(details.querySelector('mds-badge')?.getAttribute('variant')).toBe('success')
-  expect(details.querySelector('mds-badge')?.getAttribute('label')).toMatch(/^\d+ pairs touched$/)
-  expect(details.querySelector('[slot="title"]')?.textContent).toBe('all above their floor, in light and in dark')
-  expect(details.querySelectorAll('li').length).toBe(Number(details.getAttribute('data-touched')))
+  // in the head, the count and the verdict alone: the pairs open from the steps
+  const count = touched()!
+  expect(count.closest('header')).toBe(pageHead())
+  expect(count.localName).toBe('p')
+  expect(count.querySelector('mds-badge')?.getAttribute('variant')).toBe('success')
+  expect(count.querySelector('mds-badge')?.getAttribute('label')).toMatch(/^\d+ pairs touched$/)
+  expect(count.querySelector('mds-text')?.textContent).toBe('all above their floor, in light and in dark')
+  expect(count.querySelectorAll('li')).toHaveLength(0)
   // a label colour changes no pair of the check
   selectFamily(studio, 'label.red')
   await vi.waitFor(() => expect(touched()?.getAttribute('data-touched')).toBe('0'), SLOW)
   expect(touched()?.textContent).toBe('No pair of the contrast check: it changes none.')
+}, 30_000)
+
+test('the ramps stand in the controls, and a step opens the pairs that take it and a sample of it', async () => {
+  const steps = (mode: string) => [...root.querySelectorAll<HTMLElement>(`.colours-ramp.${mode} .colours-step`)]
+  // right under the head, a row per mode, 01 first, each step its number and its contrast
+  const ramps = root.querySelector('section[aria-labelledby="colours-ramps-title"]')!
+  expect(pageHead()!.compareDocumentPosition(ramps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(steps('light').map((one) => one.getAttribute('data-step'))).toEqual([
+    '01', '02', '03', '04', '05', '06', '07', '08', '09', '10',
+  ])
+  expect(steps('dark')).toHaveLength(10)
+  expect(steps('light')[0].textContent).toMatch(/^01\d+(\.\d)?$/)
+  expect(steps('light')[0].getAttribute('aria-label')).toMatch(/^Step 01, #[0-9a-f]{6}, contrast [\d.]+:1$/i)
+
+  // the pairs are those the family touches: wait for their measure
+  await vi.waitFor(() => expect(Number(root.querySelector('[data-touched]')?.getAttribute('data-touched'))).toBeGreaterThan(50), SLOW)
+  const panel = () => root.querySelector('mds-dropdown[target^="#colours-step-"]')
+  steps('light')[0].click()
+  await vi.waitFor(() => expect(panel()?.getAttribute('target')).toBe('#colours-step-light-01'))
+  expect(panel()!.hasAttribute('visible')).toBe(true)
+  expect(steps('light')[0].getAttribute('aria-current')).toBe('true')
+  // the text of the base theme on its canvas takes the first light step of neutral
+  const listed = Number(panel()!.querySelector('[data-step-pairs]')?.getAttribute('data-step-pairs'))
+  expect(listed).toBeGreaterThan(0)
+  expect(panel()!.querySelectorAll('li')).toHaveLength(listed)
+  expect(panel()!.textContent).toContain('text-default on surface-default')
+  expect(panel()!.textContent).toContain('Step 01 of the light ramp')
+
+  // a component painted with the step, chosen from a select: a button first
+  const sample = () => panel()!.querySelector('[data-sample]')!
+  expect(sample().getAttribute('data-sample')).toBe('button')
+  expect(sample().querySelector('mds-button')).not.toBeNull()
+  emit(field('Component', panel()!).querySelector('mds-input-select')!, 'mdsInputSelectChange', {
+    value: 'badge',
+    values: ['badge'],
+  })
+  await vi.waitFor(() => expect(sample().getAttribute('data-sample')).toBe('badge'))
+  expect(sample().querySelector('mds-badge')).not.toBeNull()
+
+  // another step moves the panel to it, the component kept
+  steps('dark')[2].click()
+  await vi.waitFor(() => expect(panel()?.getAttribute('target')).toBe('#colours-step-dark-03'))
+  expect(sample().getAttribute('data-sample')).toBe('badge')
+  expect(steps('light')[0].hasAttribute('aria-current')).toBe(false)
+  // the step clicked again closes it, and so does the dropdown (Escape, a click outside)
+  steps('dark')[2].click()
+  await vi.waitFor(() => expect(panel()).toBeNull())
+  steps('light')[4].click()
+  await vi.waitFor(() => expect(panel()).not.toBeNull())
+  emit(panel()!, 'mdsDropdownHide', { visible: false })
+  await vi.waitFor(() => expect(panel()).toBeNull())
 }, 30_000)
 
 test('New group opens the dialog on a group to write, which refuses the names of the engine', async () => {

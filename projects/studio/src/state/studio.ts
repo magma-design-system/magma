@@ -120,6 +120,13 @@ export interface StudioState {
   loadedRatios: Signal<LoadedRatios>;
   /** The family selected, by its full name (`tone.neutral`). */
   selectedName: Signal<string>;
+  /**
+   * Colours shows the whole palette in place of the family selected: its first state, until a
+   * family is opened (selectFamily, a family added or copied, an opening that selects one), and
+   * again when the person asks for it (showPalette). Kept for the session, not in the draft: a
+   * reload opens Colours on the palette again (decided on 2026-11-30, "Tutta la palette" first).
+   */
+  paletteShown: Signal<boolean>;
   /** The choices of the Themes page: names, accents, colour modes (engine/theme-choices.ts). */
   themeChoices: Signal<ThemeChoices>;
   /** What the person looked at in the full review, theme by mode (state/review.ts, #1404). */
@@ -312,6 +319,7 @@ export function createStudio(options: StudioOptions = {}): StudioState {
     config,
     loadedRatios: signal(boot?.loadedRatios ?? ratiosOf(bundled())),
     selectedName: signal(boot ? boot.selectedName : defaultSelected(start.colors)),
+    paletteShown: signal(true),
     themeChoices,
     looks: signal(readLooks(storage)),
     workPlace: signal(workPlaceOf(boot?.view)),

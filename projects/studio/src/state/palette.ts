@@ -13,9 +13,20 @@ import { undoably } from './undo.js';
   configuration, added, copied, removed and edited, and the settings of the whole configuration.
 */
 
-/** The family the person selects: the Palette shows it, Contrast scales samples it. */
+/**
+ * The family the person selects: Colours opens it in place of the whole palette, Scale samples
+ * it. Every link that opens a family in Colours (Themes, Groups, the palette) goes through here.
+ */
 export function selectFamily(state: StudioState, name: string): void {
-  state.selectedName.value = name;
+  batch(() => {
+    state.selectedName.value = name;
+    state.paletteShown.value = false;
+  });
+}
+
+/** Colours shows the whole palette, the family selected kept for when one is opened again. */
+export function showPalette(state: StudioState): void {
+  state.paletteShown.value = true;
 }
 
 /** A family to add: its own colour, or a reference to another family. */
@@ -58,6 +69,7 @@ export function addFamily(state: StudioState, family: NewFamily): string {
       );
     });
     state.selectedName.value = fullName;
+    state.paletteShown.value = false;
   });
   return fullName;
 }
@@ -74,6 +86,7 @@ export function duplicateFamily(state: StudioState, name: string): void {
       draft.colors.splice(index + 1, 0, copy);
     });
     state.selectedName.value = copyName;
+    state.paletteShown.value = false;
   });
 }
 

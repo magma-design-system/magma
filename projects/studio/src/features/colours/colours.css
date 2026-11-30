@@ -14,40 +14,114 @@
   stroke-width: calc(var(--spacing) * 25);
 }
 
-/* ---- the ramps of the family (Ramps, scene-side.tsx) ---- */
+/* ---- the regions (colours.tsx) ---- */
 
-/* the light and the dark ramp, two cards of data, one over the other while each holds its steps
-   in a row (the container of the rule after the steps) */
+/* from the desktop of Magma (--container-desktop of tailwind.css: a container query reads no
+   var()) three regions: the list as wide as today (15rem), the controls a column of a form, never
+   more than 45% of what the list leaves, and the scene the rest, so it is the widest at every
+   width of a desktop (decided on 2026-11-30, question 1). The whole palette takes the two last */
 
-.colours-ramps {
-  container: ramps / inline-size;
+@container colours (width >= 64rem) {
+  .colours-layout {
+    grid-template-columns:
+      calc(var(--spacing) * 6000)
+      minmax(0, min(var(--magma-width-form), calc((100% - var(--spacing) * 6000) * 0.45)))
+      minmax(0, 1fr);
+  }
+}
+
+/* under the desktop one region at a time, chosen from the mds-tab-bar fixed at the bottom of the
+   window: the layout ends above it, so the end of each region scrolls into view over the bar. The
+   bar is an item tall: its padding (--spacing(200) on each side), its icon (--spacing(600)), the
+   gap (--spacing(100)) and the line of its label, a tip: 58px measured, under the 64px kept free */
+
+@container colours (width < 64rem) {
+  .colours-layout {
+    padding-block-end: calc(var(--spacing) * 1600);
+  }
+}
+
+/* ---- the ramps of the family (ramps.tsx) ---- */
+
+/* each ramp a row of its steps, on the background it is solved against, white for light and black
+   for dark (generator.ts): data, like the steps, not a surface of the page */
+
+.colours-ramp {
   display: grid;
-  gap: var(--magma-rhythm-between-containers);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: calc(var(--spacing) * 50);
+  padding: calc(var(--spacing) * 200);
+  border-radius: var(--magma-radius-md);
+  corner-shape: var(--magma-corner-shape);
 }
 
-/* where the family has a side (60rem of the detail, --container-side of tailwind.css), the
-   two ramps stand upright side by side in it; under 45rem of the detail (the rule of the steps
-   below), upright, side by side while each keeps the room of a step laid flat (about 12rem), one
-   over the other under that. Literals, since a container query reads no var(). */
-
-@container family (width >= 60rem) {
-  .colours-side .colours-ramps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.colours-ramp.light {
+  border: thin solid rgb(var(--magma-border-muted));
+  background: white;
 }
 
-@container family (width < 45rem) {
-  .colours-ramps {
-    align-items: start;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  }
+.colours-ramp.dark {
+  background: black;
 }
 
-/* each card stands on the background its ramp is solved against, white for light and black for
-   dark (generator.ts): data, like the steps, not a surface of the page */
+/* a step: its number over its contrast, in the ink that stands out on it (inkOn, ramps.tsx) */
+
+.colours-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 50);
+  min-inline-size: 0;
+  block-size: calc(var(--spacing) * 1200);
+  padding: 0;
+  border: 0;
+  font-family: inherit;
+  font-size: var(--text-size-info-tip);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.colours-step-contrast {
+  opacity: 0.8;
+}
+
+/* the step whose pairs are open, and the step the keyboard is on */
+
+.colours-step[aria-current='true'],
+.colours-step:focus-visible {
+  outline: var(--magma-outline-focus);
+  outline-offset: var(--magma-outline-focus-offset);
+}
+
+/* the panel of a step: as wide as a form where the window holds it, never taller than about half
+   of the window, so it stands whole above or under its step (it flips to the side with more
+   room) and scrolls inside itself */
+
+.colours-step-panel {
+  inline-size: min(var(--magma-width-form), calc(100vw - 4 * var(--magma-width-page-gutter)));
+  max-block-size: 55dvh;
+  overflow-y: auto;
+}
+
+/* the two colours of a pair, its foreground written on its background */
+
+.colours-pair-sample {
+  display: inline-grid;
+  place-items: center;
+  inline-size: calc(var(--spacing) * 800);
+  block-size: calc(var(--spacing) * 600);
+  border: thin solid rgb(var(--magma-border-muted));
+  border-radius: var(--magma-radius-sm);
+  font-size: var(--text-size-info-tip);
+}
+
+/* the ground of a component painted with a step, white or black as its ramp */
 
 .preview-card {
-  padding: var(--magma-rhythm-inline) var(--magma-rhythm-inset);
+  padding: var(--magma-rhythm-inset);
   border-radius: var(--magma-radius-lg);
 }
 
@@ -60,113 +134,66 @@
   background: black;
 }
 
-.scale-row {
-  display: flex;
-  gap: var(--magma-rhythm-inline);
-  align-items: center;
-}
+/* ---- the scene (scene-side.tsx) ---- */
 
-/* the name of the mode, legible on the background of its card whatever the mode of the page */
+/* a page of a product as wide as its region and as tall as what is left of it; at the width of a
+   phone held upright on request (390px, the width of a common phone, a step of --spacing), in
+   the middle of the region. A family that paints nothing says so in its place */
 
-.scale-label {
-  flex: none;
-  inline-size: 5ch;
-  font-size: var(--text-size-info-tip);
-  color: dimgray;
-}
-
-.preview-card.dark .scale-label {
-  color: darkgray;
-}
-
-.scale-cells {
-  display: flex;
-  flex: 1;
-  overflow: hidden;
-  border-radius: var(--magma-radius-md);
-}
-
-.scale-cell {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 0;
-  block-size: calc(var(--spacing) * 1300);
-}
-
-/* the colour of the token beside its ramp */
-
-.scale-cell.seed {
-  flex: 0 0 calc(var(--spacing) * 1300);
-  margin-inline-start: var(--magma-rhythm-inline);
-  border-radius: var(--magma-radius-md);
-}
-
-.cell-contrast {
-  font-size: var(--text-size-info-tip);
-  font-variant-numeric: tabular-nums;
-}
-
-.cell-hex {
-  font-family: var(--font-code);
-  font-size: var(--text-size-info-tip);
-}
-
-/*
-  A ramp stands in a row while every step keeps its text whole: a step needs its hex, six
-  characters of code at the size of a tip, and a margin, about 3.5rem; ten steps, the seed, the
-  name of the mode and the inset of the card make about 45rem. Under it the steps would squash, so
-  each ramp turns vertical: one step a row, the contrast at its start and the hex at its end, the
-  seed under them.
-*/
-
-@container ramps (width < 45rem) {
-  .preview-card {
-    padding: var(--magma-rhythm-inline);
-  }
-
-  .scale-row {
-    align-items: stretch;
-    flex-direction: column;
-    gap: calc(var(--spacing) * 200);
-  }
-
-  .scale-label {
-    inline-size: auto;
-  }
-
-  /* in a column the cells keep their height: a basis of 0 under overflow: hidden would fold them */
-
-  .scale-cells {
-    flex: none;
-    flex-direction: column;
-  }
-
-  .scale-cell {
-    block-size: calc(var(--spacing) * 900);
-    flex: none;
-    flex-direction: row;
-    justify-content: space-between;
-    padding-inline: calc(var(--spacing) * 300);
-  }
-
-  .scale-cell.seed {
-    flex: none;
-    margin-block-start: var(--magma-rhythm-inline);
-    margin-inline-start: 0;
-  }
-}
-
-/* the scene: a page of a product as wide as the side, as tall as a phone held upright, never taller
-   than three quarters of the window; a family that paints nothing says so in its place */
-
-.colours-side-frame {
-  aspect-ratio: 9 / 16;
+.colours-scene {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 50dvh;
   border: thin solid rgb(var(--magma-border-muted));
   border-radius: var(--magma-radius-lg);
   corner-shape: var(--magma-corner-shape);
+}
+
+.colours-scene[data-phone] {
+  justify-self: center;
+  max-inline-size: calc(var(--spacing) * 9750);
+}
+
+/* ---- the whole palette (palette.tsx) ---- */
+
+/* the matrix scrolls sideways inside its frame, the names of the families held at its start, as
+   wide as the longest name of Magma (`variant.secondary`) */
+
+.colours-matrix-frame {
+  overflow-x: auto;
+}
+
+.colours-matrix {
   inline-size: 100%;
-  max-block-size: 75dvh;
+  border-spacing: calc(var(--spacing) * 50);
+  border-collapse: separate;
+}
+
+.colours-matrix th {
+  padding: calc(var(--spacing) * 100) calc(var(--spacing) * 200);
+  font-weight: inherit;
+  vertical-align: bottom;
+}
+
+.colours-matrix th[scope='row'] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: calc(var(--spacing) * 3800);
+  max-inline-size: calc(var(--spacing) * 8000);
+  background: rgb(var(--magma-surface-default));
+  vertical-align: middle;
+}
+
+.colours-matrix-cell {
+  min-inline-size: calc(var(--spacing) * 1000);
+  block-size: calc(var(--spacing) * 1100);
+}
+
+/* a cell under the pointer stands out with the ring of the focus */
+
+.colours-matrix-cell:hover {
+  outline: var(--magma-outline-focus);
+  outline-offset: var(--magma-outline-focus-offset);
 }

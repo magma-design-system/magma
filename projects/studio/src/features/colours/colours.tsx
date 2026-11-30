@@ -1,4 +1,3 @@
-import type { ComponentChild } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type {
   ColorConfig,
@@ -26,10 +25,10 @@ import { generateScales, singleColorConfig, type ColorScales } from '../../engin
 import { paintedBy, paintsAny, type Painted } from '../../engine/paints.js';
 import { touchedCells, touchedPairs } from '../../engine/touched.js';
 import { Check, ColorInput, Field, Select, TextInput } from '../../shared/magma/magma.js';
-import { msg, plural, rich, useT, type T } from '../../shared/i18n/i18n.js';
+import { msg, useT, type T } from '../../shared/i18n/i18n.js';
 import { GateBadge } from '../../shared/ui/verdict.js';
 import { TouchedPairs } from '../../shared/ui/touched-pairs.js';
-import { GROUPS_PAGE, hrefOf, stageOf, themeRoute } from '../../shared/routes/routes.js';
+import { GROUPS_PAGE, hrefOf, stageOf } from '../../shared/routes/routes.js';
 import {
   addFamily,
   autoNameFamily,
@@ -37,12 +36,16 @@ import {
   duplicateFamily,
   patchFamily,
   selectFamily,
+  showPalette,
 } from '../../state/palette.js';
 import { builtinScalesOf, scalesOf } from '../../state/scales.js';
 import { toggleSurface } from '../../state/surfaces.js';
 import { useStudio } from '../../state/studio.js';
 import { FamilyFields, ReferenceFields, type ScaleChoice } from './family-fields.js';
-import { Ramps, SceneSide } from './scene-side.js';
+import { PaintsLine } from './family-paints.js';
+import { PaletteMatrix } from './palette.js';
+import { Ramps } from './ramps.js';
+import { SceneSide } from './scene-side.js';
 import { IT_COLOURS } from './i18n-it.js';
 import './colours.css';
 
@@ -50,14 +53,22 @@ import './colours.css';
   The stage Colours (#1403; the Palette until then): the family at the centre, to adjust a colour
   and see what it paints (studio.object-model.md, section 5, "1. Colori"). Around it: the families
   in a list beside, by group, in chromatic order inside each group (engine/colour-order.ts); in its
-  head what it paints, in which themes, and the pairs of the contrast check it touches; every field
-  in line, each value it inherits saying from whom; its contrast scale with its badge and a link to
-  its page; the scene beside it. Chosen on its renders (vittorio, 2026-11-27): the list as today
-  with New group beside Add color and an icon beside each group to its place in Groups; the pairs
-  in a closed detail under the name, their count and their verdict in its title; the inherited
-  value on a line under its field; the settings of the preset are in Groups (question 13 of the
-  model). Built as Magma says today: record-detail with the list beside,
-  until list and detail (#1262) lands; these renders are its proposals.
+  head what it paints, in which themes, and the count of the pairs of the contrast check it
+  touches; every field in line, each value it inherits saying from whom; its contrast scale with
+  its badge and a link to its page. Chosen on its renders (vittorio, 2026-11-27): the list with New
+  group beside Add color and an icon beside each group to its place in Groups; the inherited value
+  on a line under its field; the settings of the preset are in Groups (question 13 of the model).
+
+  The layout decided on 2026-11-30 (.claude/research/studio-colours-layout.md, the five questions,
+  all as proposed): from the desktop of Magma (--container-desktop of src/tailwind.css, measured
+  on the view) three regions, the list | the controls of the family, a column of a form that
+  scrolls | the scene, the widest, fixed while the controls scroll. The ramps stand in the controls,
+  horizontal, right under the head; a step opens its pairs and a sample painted with it
+  (ramps.tsx). The fields stand in three sections with a title (family-fields.tsx). The whole
+  palette is the first state of the stage, at the top of the list: controls and scene give way to
+  its matrix (palette.tsx). Under the desktop one region at a time, chosen from an mds-tab-bar at
+  the bottom: Colours (the list, or the palette), Edit (the controls), Scene. Until Magma has a
+  list and detail (#1262) and the workspace layout (#1488), these are its proposals.
 */
 
 /**
@@ -66,6 +77,16 @@ import './colours.css';
  * fields.
  */
 const FAMILY_TITLE = 'palette-color-title';
+
+/** The region a narrow window shows: the list (or the palette), the controls, the scene. */
+type Region = 'list' | 'edit' | 'scene';
+
+/** The items of the tab bar of a narrow window, in its order. */
+const REGIONS: ReadonlyArray<{ id: Region; label: string; icon: string }> = [
+  { id: 'list', label: msg('Colors'), icon: 'mi/baseline/list' },
+  { id: 'edit', label: msg('Edit'), icon: 'mi/baseline/tune' },
+  { id: 'scene', label: msg('Scene'), icon: 'mi/baseline/visibility' },
+];
 
 /** A family the dialog adds, as the person writes it. */
 interface Draft {
@@ -90,11 +111,13 @@ export function ColoursPage() {
   const studio = useStudio();
   const config = studio.config.value;
   const selectedName = studio.selectedName.value;
+  const palette = studio.paletteShown.value;
   const report = studio.report.value;
   const scene = studio.scene.value;
   const choices = studio.themeChoices.value;
-  const selected = config.colors.find((one) => one.name === selectedName);
-  const [listOpen, setListOpen] = useState(false);
+  // the family shown: none while the whole palette stands in its place
+  const selected = palette ? undefined : config.colors.find((one) => one.name === selectedName);
+  const [region, setRegion] = useState<Region>(palette ? 'list' : 'edit');
   const [draft, setDraft] = useState<Draft | null>(null);
 
   // the families a reference may follow: those with a colour of their own
@@ -185,15 +208,16 @@ export function ColoursPage() {
       selected && scene
         ? paintedBy(selected.name, { config, themes: scene.themes, choices })
         : undefined,
-    [selectedName, scene, choices],
+    [selected?.name, scene, choices],
   );
   const uses = useMemo(
     () => (selected && scene ? themesUsing(config, selected.name, scene.themes, choices) : []),
-    [selectedName, scene, choices],
+    [selected?.name, scene, choices],
   );
 
   // the pairs of the contrast check the family touches, measured after the render that changed it
-  // (touched.ts, some 75 ms): the count follows the report at once, the set the family
+  // (touched.ts, some 75 ms): the count follows the report at once, the set the family. Not
+  // measured while the palette stands in place of the family
   const [touched, setTouched] = useState<{ family: string; json: string; cells: Set<string> }>();
   const json = studio.json.value;
   useEffect(() => {
@@ -208,7 +232,7 @@ export function ColoursPage() {
       0,
     );
     return () => clearTimeout(timer);
-  }, [selectedName, json, choices]);
+  }, [selected?.name, json, choices]);
   const cells = selected && touched?.family === selected.name ? touched.cells : undefined;
   const pairs = useMemo(() => (cells ? touchedPairs(report, cells) : undefined), [cells, report]);
 
@@ -265,98 +289,112 @@ export function ColoursPage() {
       manual: false,
     });
 
+  /** Opens a family in place of the palette: on a narrow window, its controls. */
+  const openFamily = (name: string) => {
+    selectFamily(studio, name);
+    setRegion('edit');
+  };
+
+  /** An item of the tab bar: Edit and Scene, chosen over the palette, open the family selected. */
+  const chooseRegion = (next: Region) => {
+    if (next !== 'list' && palette) selectFamily(studio, selectedName);
+    setRegion(next);
+  };
+
+  // where a narrow window shows each region (one at a time); from the desktop all of them
+  const shows = (one: Region) => (palette ? one === 'list' : one === region);
+
   // the container of the layout, apart from its grid: a container cannot query itself
   return (
     <div class="@container/colours h-full">
-      <div class="grid h-full grid-cols-[calc(var(--spacing)*6000)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] @max-list-beside/colours:grid-cols-1">
-        {/* where the list stands above the page, folded into the family selected: its arrow at the
-          end, as the sections of the bar that open a menu (app-shell); hidden where the list
-          stands beside the page (#1311, kept until question 9 of the object model is answered);
-          in the gutter of the page, so it starts on the edge of the bar and the page under it
-          (widths, workspace and start-edge) */}
-        <div class="hidden px-(--magma-width-page-gutter) pt-inset @max-list-beside/colours:block">
-          <mds-button
-            type="button"
-            icon={listOpen ? 'mi/baseline/expand-less' : 'mi/baseline/expand-more'}
-            icon-position="right"
-            variant="dark"
-            tone="weak"
-            class="w-full justify-between [--mds-button-label-transform:none]"
-            label={selectedName}
-            aria-expanded={listOpen ? 'true' : 'false'}
-            aria-controls="colours-list"
-            onClick={() => setListOpen(!listOpen)}
-          ></mds-button>
-        </div>
+      <div
+        class="colours-layout grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]"
+        data-region={palette ? 'palette' : region}
+      >
         <FamilyList
           t={t}
           config={config}
-          selectedName={selectedName}
-          open={listOpen}
-          onSelect={(name) => {
-            selectFamily(studio, name);
-            setListOpen(false);
+          selectedName={palette ? undefined : selectedName}
+          narrow={!palette && region === 'list'}
+          onPalette={() => {
+            showPalette(studio);
+            setRegion('list');
           }}
+          onSelect={openFamily}
           onAdd={() => openDialog(false)}
           onNewGroup={() => openDialog(true)}
         />
-        <main
-          class={
-            listOpen
-              ? 'relative col-start-2 row-span-2 row-start-1 min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @max-list-beside/colours:hidden'
-              : 'relative col-start-2 row-span-2 row-start-1 min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @max-list-beside/colours:col-start-1 @max-list-beside/colours:row-span-1 @max-list-beside/colours:row-start-2'
-          }
-        >
-          {/* the head of the view: its title with the verdict of the contrast check beside it */}
-          <header class="mb-between-sections grid gap-title-content">
-            <div class="flex flex-wrap items-center gap-inline">
-              <mds-text typography="page" tag="h1">
-                {t(stageOf('colours').label)}
+        {palette ? (
+          <main
+            class="min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/colours:col-span-2"
+            aria-labelledby="colours-palette-title"
+            data-colours-region="palette"
+          >
+            {/* the head of the view: its title with the verdict of the contrast check beside it */}
+            <header class="mb-between-groups grid gap-title-content">
+              <div class="flex flex-wrap items-center gap-inline">
+                <mds-text id="colours-palette-title" typography="page" tag="h1">
+                  {t(stageOf('colours').label)}
+                </mds-text>
+                <GateBadge verdict={report.verdict} />
+              </div>
+              <mds-text typography="detail" tag="p" class="max-w-text text-fg-muted">
+                {t(
+                  'The whole palette of the preset: every family by group, its ramp step by step. Choose a family to adjust it.',
+                )}
               </mds-text>
-              <GateBadge verdict={report.verdict} />
-            </div>
-            <mds-text typography="detail" tag="p" class="max-w-text text-fg-muted">
-              {t('Adjust a colour of the preset and see what it paints.')}
-            </mds-text>
-          </header>
-
-          {selected && (
-            <div class="@container/family">
-              <div class="grid content-start gap-x-between-groups @side/family:grid-cols-[minmax(0,1fr)_calc(var(--spacing)*10400)] @side/family:items-start">
-                <div class="mb-title-content flex items-center gap-inline @side/family:col-start-1">
-                  <mds-text
-                    id={FAMILY_TITLE}
-                    typography="section"
-                    tag="h2"
-                    tabIndex={-1}
-                    class="focus-visible:outline-(--magma-outline-focus) focus-visible:outline-offset-(--magma-outline-focus-offset)"
-                  >
-                    {selected.name}
-                  </mds-text>
-                  {/* the actions of the family in its menu, Delete last after a separator
-                    (docs/agents/patterns/actions.md, destructive-in-menu) */}
-                  <mds-button
-                    id="palette-color-actions"
-                    type="button"
-                    icon="mi/baseline/more-vert"
-                    variant="dark"
-                    tone="text"
-                    aria-label={t('Actions of {name}', { name: selected.name })}
-                  ></mds-button>
-                </div>
-                <div class="mb-between-groups grid gap-inline @side/family:col-start-1">
+            </header>
+            <PaletteMatrix
+              config={config}
+              scales={studio.generation.value.scales}
+              error={studio.generation.value.error}
+              themes={scene?.themes}
+              choices={choices}
+              onOpen={openFamily}
+            />
+          </main>
+        ) : (
+          selected && (
+            <>
+              <main
+                class={
+                  shows('edit')
+                    ? 'relative grid min-h-0 content-start gap-between-sections overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections'
+                    : 'relative grid min-h-0 content-start gap-between-sections overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @max-desktop/colours:hidden'
+                }
+                aria-labelledby={FAMILY_TITLE}
+                data-colours-region="edit"
+              >
+                {/* the head of the family: its name, its actions and the verdict of the check,
+                    then what it paints and the count of the pairs it touches */}
+                <header class="grid gap-title-content">
+                  <div class="flex flex-wrap items-center gap-inline">
+                    <mds-text
+                      id={FAMILY_TITLE}
+                      typography="page"
+                      tag="h1"
+                      tabIndex={-1}
+                      class="min-w-0 wrap-anywhere focus-visible:outline-(--magma-outline-focus) focus-visible:outline-offset-(--magma-outline-focus-offset)"
+                    >
+                      {selected.name}
+                    </mds-text>
+                    {/* the actions of the family in its menu, Delete last after a separator
+                        (docs/agents/patterns/actions.md, destructive-in-menu) */}
+                    <mds-button
+                      id="palette-color-actions"
+                      type="button"
+                      icon="mi/baseline/more-vert"
+                      variant="dark"
+                      tone="text"
+                      aria-label={t('Actions of {name}', { name: selected.name })}
+                    ></mds-button>
+                    <GateBadge verdict={report.verdict} />
+                  </div>
                   <PaintsLine t={t} painted={painted} uses={uses} />
-                  <TouchedPairs pairs={pairs} />
-                </div>
-                <div class="mb-between-groups @side/family:sticky @side/family:top-inset @side/family:col-start-2 @side/family:row-span-5 @side/family:row-start-1 @side/family:mb-0">
-                  <SceneSide
-                    family={selected.name}
-                    painted={painted}
-                    scene={scene?.css}
-                    ramps={<Ramps scales={ramps} error={rampsError} />}
-                  />
-                </div>
-                <section class="grid @side/family:col-start-1" aria-labelledby={FAMILY_TITLE}>
+                  <TouchedPairs pairs={pairs} summary />
+                </header>
+                <Ramps scales={ramps} error={rampsError} report={report} cells={cells} />
+                <section class="grid" aria-labelledby={FAMILY_TITLE}>
                   {isAlias(selected) ? (
                     <ReferenceFields
                       config={config}
@@ -436,10 +474,44 @@ export function ColoursPage() {
                     ></mds-button>
                   </div>
                 </mds-dropdown>
-              </div>
-            </div>
-          )}
-        </main>
+              </main>
+              {/* the scene: the rest of the width, fixed while the controls scroll */}
+              <aside
+                class={
+                  shows('scene')
+                    ? 'min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/colours:ps-0'
+                    : 'min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections @min-desktop/colours:ps-0 @max-desktop/colours:hidden'
+                }
+                aria-labelledby="colours-scene-title"
+                data-colours-region="scene"
+              >
+                <SceneSide
+                  family={selected.name}
+                  painted={painted}
+                  config={config}
+                  themes={scene?.themes ?? []}
+                  choices={choices}
+                  scene={scene?.css}
+                />
+              </aside>
+            </>
+          )
+        )}
+      </div>
+      {/* the regions of a narrow window, one at a time: the bar stands fixed at the bottom of the
+          window (mds-tab-bar), the layout keeps its height free (colours.css) */}
+      <div class="@min-desktop/colours:hidden">
+        <mds-tab-bar>
+          {REGIONS.map((one) => (
+            <mds-tab-bar-item
+              icon={one.icon}
+              label={t(one.label)}
+              data-region={one.id}
+              selected={palette ? one.id === 'list' : one.id === region}
+              onmdsTabBarItemSelect={() => chooseRegion(one.id)}
+            ></mds-tab-bar-item>
+          ))}
+        </mds-tab-bar>
       </div>
       {draft && (
         <NewColourDialog
@@ -451,6 +523,7 @@ export function ColoursPage() {
           onAdd={(family) => {
             addFamily(studio, family);
             setDraft(null);
+            setRegion('edit');
           }}
           onClose={() => setDraft(null)}
         />
@@ -464,31 +537,37 @@ function FamilyList({
   t,
   config,
   selectedName,
-  open,
+  narrow,
+  onPalette,
   onSelect,
   onAdd,
   onNewGroup,
 }: {
   t: T;
   config: MagmaConfig;
-  selectedName: string;
-  open: boolean;
+  /** The family shown; none while the whole palette is. */
+  selectedName: string | undefined;
+  /** A narrow window shows the list: its region is the one chosen in the tab bar. */
+  narrow: boolean;
+  onPalette: () => void;
   onSelect: (name: string) => void;
   onAdd: () => void;
   onNewGroup: () => void;
 }) {
   const families = chromaticOrder(config.colors);
+  const whole = selectedName === undefined;
   // the list starts in the gutter of the page, on the edge the bar starts on (widths, workspace
   // and start-edge: one edge for the bar and what stands under it, vittorio 2026-11-27)
   return (
     <aside
       id="colours-list"
       class={
-        open
-          ? 'col-start-1 row-span-2 row-start-1 grid min-h-0 content-start gap-between-fields overflow-y-auto border-e border-border-muted px-(--magma-width-page-gutter) py-inset @max-list-beside/colours:row-span-1 @max-list-beside/colours:row-start-2 @max-list-beside/colours:border-e-0'
-          : 'col-start-1 row-span-2 row-start-1 grid min-h-0 content-start gap-between-fields overflow-y-auto border-e border-border-muted px-(--magma-width-page-gutter) py-inset @max-list-beside/colours:hidden'
+        narrow
+          ? 'grid min-h-0 content-start gap-between-fields overflow-y-auto px-(--magma-width-page-gutter) py-inset @min-desktop/colours:border-e @min-desktop/colours:border-border-muted'
+          : 'grid min-h-0 content-start gap-between-fields overflow-y-auto px-(--magma-width-page-gutter) py-inset @min-desktop/colours:border-e @min-desktop/colours:border-border-muted @max-desktop/colours:hidden'
       }
       aria-label={t('The families of the preset')}
+      data-colours-region="list"
     >
       {/* the main action of the list, a part of the page: primary outline (actions.md,
           part-primary); a group is born with its first family, from the same dialog */}
@@ -510,6 +589,19 @@ function FamilyList({
           class="w-full"
           label={t('New group')}
           onClick={onNewGroup}
+        ></mds-button>
+      </div>
+      {/* the first state of the stage, at the top of the list, marked as the family shown is */}
+      <div class="[--mds-button-label-transform:none]">
+        <mds-button
+          type="button"
+          icon="mi/baseline/grid-view"
+          variant="dark"
+          tone={whole ? 'weak' : 'text'}
+          aria-current={whole ? 'true' : undefined}
+          class="w-full justify-start"
+          label={t('The whole palette')}
+          onClick={onPalette}
         ></mds-button>
       </div>
       {groupsInOrder(families).map((group) => (
@@ -571,56 +663,6 @@ function FamilyList({
         </div>
       ))}
     </aside>
-  );
-}
-
-/** How a theme uses a family: its tint, or the accent role it points at it. */
-const USE_TEXT: Record<string, string> = {
-  tint: msg('Tint of the theme {theme}'),
-  accent: msg('Accent of the theme {theme}'),
-  ai: msg('AI accent of the theme {theme}'),
-};
-
-/** What the family paints and the themes that use it, each named with a link to Themes. */
-function PaintsLine({
-  t,
-  painted,
-  uses,
-}: {
-  t: T;
-  painted: Painted | undefined;
-  uses: ReturnType<typeof themesUsing>;
-}) {
-  if (!painted) return null;
-  const variants = [
-    ...new Set(
-      painted.variants
-        .filter((one) => one.kind === 'Status' || one.kind === 'Label')
-        .map((one) => one.variant),
-    ),
-  ];
-  const parts: ComponentChild[][] = uses.map((use) =>
-    rich(t, USE_TEXT[use.as] ?? USE_TEXT.accent, {
-      // each theme named opens the stage Themes on it (#1404)
-      theme: <mds-link href={hrefOf(themeRoute(use.theme))}>{use.theme}</mds-link>,
-    }),
-  );
-  if (variants.length)
-    parts.push([
-      plural(
-        t,
-        variants.length,
-        'It paints the variant {variants}',
-        'It paints the variants {variants}',
-        { variants: variants.join(', ') },
-      ),
-    ]);
-  return (
-    <mds-text typography="detail" tag="p" class="max-w-text text-fg-muted" data-paints>
-      {paintsAny(painted) || parts.length
-        ? parts.flatMap((part, index) => (index ? ['; ', ...part] : part)).concat('.')
-        : t('It paints nothing of Magma: a case outside Magma, which goes out as tokens alone.')}
-    </mds-text>
   );
 }
 

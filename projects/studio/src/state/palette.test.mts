@@ -9,6 +9,7 @@ import {
   patchFamily,
   selectFamily,
   setGlobal,
+  showPalette,
   type NewFamily,
 } from './palette.js'
 import { familyOf, quietStudio } from './testing.mjs'
@@ -24,6 +25,23 @@ const red = (patch: Partial<NewFamily> = {}): NewFamily => ({
   alias: '',
   manual: true,
   ...patch,
+})
+
+test('Colours shows the whole palette first; a family selected, added or copied opens in its place', () => {
+  const studio = quietStudio()
+  expect(studio.paletteShown.value).toBe(true)
+  const first = studio.selectedName.value
+  selectFamily(studio, 'status.info')
+  expect([studio.selectedName.value, studio.paletteShown.value]).toEqual(['status.info', false])
+  // the palette again, the family selected kept for when one is opened
+  showPalette(studio)
+  expect([studio.selectedName.value, studio.paletteShown.value]).toEqual(['status.info', true])
+  addFamily(studio, red())
+  expect(studio.paletteShown.value).toBe(false)
+  showPalette(studio)
+  duplicateFamily(studio, 'status.info')
+  expect([studio.selectedName.value, studio.paletteShown.value]).toEqual(['status.info-copy', false])
+  expect(first).not.toBe('')
 })
 
 test('a family is added at the end, unique in its group, and selected', () => {

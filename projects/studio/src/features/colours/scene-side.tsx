@@ -1,44 +1,34 @@
-import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs';
 import { COLOR_MODES } from '@maggioli-design-system/design-tokens/src/lib/theme-manifest.mjs';
-import type { ColorScales, Step } from '../../engine/generator.js';
-import { paintedSelector, paintsAny, type Painted } from '../../engine/paints.js';
+import { paintedBy, paintedSelector, paintsAny, type Painted } from '../../engine/paints.js';
+import type { ConfigTheme } from '../../engine/scene-css.js';
+import type { ThemeChoices } from '../../engine/theme-choices.js';
 import { applyFrame, markPainted, type Scheme } from '../../shared/frames/frame.js';
+import { Check, Field, Select } from '../../shared/magma/magma.js';
 import { msg, plural, useT, type T } from '../../shared/i18n/i18n.js';
 import { IT_COLOURS } from './i18n-it.js';
 
 /*
-  The side of Colours (palette-side.tsx until #1403): beside the family where the page has the
-  room, the ramps of the family, or the scene, a page of a product small as a phone, painted with
-  the preset at every change, so a change (a hue shifting above all) shows on real components while
-  it is made (vittorio, 2026-11-06). The page is the scene of the Theme section, set as that section
-  sets it (frame.ts) with the palette and the themes of the stage Themes (scene-css.ts); a
-  theme of one mode is seen in that mode only. Narrower, the side is the ramps alone, in the flow
-  of the page: the frame wants the room of a column of its own.
+  The scene of the family (palette-side.tsx until #1403, the side of Colours until 2026-11-30): a
+  page of a product painted with the preset at every change, so a change (a hue shifting above all)
+  shows on real components while it is made (vittorio, 2026-11-06). The page is the scene of the
+  Theme section, set as that section sets it (frame.ts) with the palette and the themes of the
+  stage Themes (scene-css.ts).
 
-  The page shows what the family paints (paints.ts, #1308): the theme drawn from it, whose surfaces
-  are the whole page, or the elements whose variant paints with it, put first in the page with what
-  holds them (scene.html), in their context and at full colour (decided with vittorio, 2026-11-07,
-  over the rest dimmed). A family that paints no component says so instead of a page that would not
-  move.
+  Since the layout of 2026-11-30 (questions 1 and 2) it is the widest region of Colours, beside
+  the controls and fixed while they scroll, as wide as its column: the breakpoint is no longer
+  chosen, a switch caps it at the width of a phone. Its conditions stand over it: the theme (the
+  one the family is seen in first), the mode (a theme of one mode is seen in that mode only) and
+  more contrast. Narrower than the desktop it is one of the three regions, chosen from the tab bar.
+
+  The page shows what the family paints (paints.ts, #1308) in the theme chosen: the theme drawn
+  from it, whose surfaces are the whole page, or the elements whose variant paints with it, put
+  first in the page with what holds them (scene.html), in their context and at full colour
+  (decided with vittorio, 2026-11-07, over the rest dimmed). A family that paints no component
+  says so instead of a page that would not move.
 */
 
-type Show = 'ramps' | 'theme';
-
-/** What the side shows, remembered for the person who looks (a convenience, not their work). */
-const SHOW_KEY = 'magma-studio:palette-side';
-const readShow = (): Show => {
-  try {
-    return localStorage.getItem(SHOW_KEY) === 'theme' ? 'theme' : 'ramps';
-  } catch {
-    return 'ramps';
-  }
-};
-
-const SHOWS: ReadonlyArray<{ id: Show; label: string }> = [
-  { id: 'ramps', label: msg('Ramps') },
-  { id: 'theme', label: msg('Theme') },
-];
 const SCHEMES: ReadonlyArray<{ id: Scheme; label: string }> = [
   { id: 'light', label: msg('Light') },
   { id: 'dark', label: msg('Dark') },
@@ -106,168 +96,105 @@ export function paintsLine(t: T, family: string, painted: Painted, tags: readonl
   return `${parts.join('; ')}.`;
 }
 
-/** The text of a step, legible on its own colour. */
-function textColorFor(hex: string): string {
-  try {
-    const [r, g, b] = hex.match(/\w\w/g)!.map((c) => parseInt(c, 16) / 255);
-    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    return lum > 0.45 ? '#00000099' : '#ffffff99';
-  } catch {
-    return '#00000099';
-  }
-}
-
-/** The steps of a ramp in one mode, then its seed: data, drawn in the colours they show. */
-function ScaleRow({ label, steps, seed }: { label: string; steps: Step[]; seed?: string }) {
-  const t = useT(IT_COLOURS);
-  return (
-    <div class="scale-row">
-      <span class="scale-label">{label}</span>
-      <div class="scale-cells">
-        {steps.map((step) => (
-          <div
-            class="scale-cell"
-            style={{ background: step.value }}
-            title={t('{value} - contrast {ratio}:1', {
-              value: step.value,
-              ratio: step.contrast.toFixed(2),
-            })}
-          >
-            <span class="cell-contrast" style={{ color: textColorFor(step.value) }}>
-              {step.contrast.toFixed(1)}
-            </span>
-            <span class="cell-hex" style={{ color: textColorFor(step.value) }}>
-              {step.value.replace('#', '')}
-            </span>
-          </div>
-        ))}
-        {seed !== undefined && (
-          <div
-            class="scale-cell seed"
-            style={{ background: seed }}
-            title={t('color token: {value}', { value: seed })}
-          >
-            <span class="cell-hex" style={{ color: textColorFor(seed) }}>
-              {t('seed')}
-            </span>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 /**
- * The ramps of the family, light and dark: the cards and the cells are data, drawn in the colours
- * they show; a preset the engine cannot solve says why in place of the ramps.
- */
-export function Ramps({ scales, error }: { scales: ColorScales | null; error: string | null }) {
-  const t = useT(IT_COLOURS);
-  if (error) return <mds-banner variant="error">{error}</mds-banner>;
-  if (!scales) return null;
-  return (
-    <div class="colours-ramps">
-      <div class="preview-card light">
-        <ScaleRow label={t('light')} steps={scales.light} seed={scales.lightColor} />
-      </div>
-      <div class="preview-card dark">
-        <ScaleRow label={t('dark')} steps={scales.dark} seed={scales.darkColor} />
-      </div>
-    </div>
-  );
-}
-
-/**
- * The side of the family: the ramps, or the scene. `painted` is what the family paints (paints.ts),
- * solved by the page, which shows it in its head too. Where the detail has the room of a column for
- * it (the container `family` of colours.tsx, from --container-side) the side shows its head,
- * and the scene in place of the ramps when asked; narrower, the ramps alone, in the flow.
+ * The scene of the family, with its conditions. `painted` is what the family paints across the
+ * themes (paints.ts), solved by the page, which shows it in its head too: its theme is the one the
+ * scene opens on. `themes` are the themes of the preset, the base first (scene-css.ts).
  */
 export function SceneSide({
   family,
   painted,
+  config,
+  themes,
+  choices,
   scene,
-  ramps,
 }: {
   /** The family edited, by its full name (`status.error`). */
   family: string;
   painted: Painted | undefined;
+  config: MagmaConfig;
+  themes: readonly ConfigTheme[];
+  choices: ThemeChoices;
   /** The CSS of the scene: the palette and the themes of the preset. */
   scene: string | undefined;
-  ramps: ComponentChildren;
 }) {
   const t = useT(IT_COLOURS);
-  const [show, setShow] = useState<Show>(readShow);
+  // the theme chosen for a family: another family opens on its own theme again
+  const [chosen, setChosen] = useState<{ family: string; theme: string } | null>(null);
   const [picked, setScheme] = useState<Scheme>('light');
+  const [contrast, setContrast] = useState(false);
+  const [phone, setPhone] = useState(false);
   const [loaded, setLoaded] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
   const frame = useRef<HTMLIFrameElement>(null);
   const shownFamily = useRef<string | undefined>(undefined);
 
-  const theme = painted?.theme;
+  const own = painted?.theme?.name ?? themes[0]?.name;
+  const themeName = chosen?.family === family ? chosen.theme : own;
+  const theme = themes.find((one) => one.name === themeName) ?? painted?.theme;
+  // what the family paints in the theme chosen: the theme alone, as paintedBy reads its first
+  const here = useMemo(
+    () =>
+      theme && theme.name !== painted?.theme?.name
+        ? paintedBy(family, { config, themes: [theme], choices })
+        : painted,
+    [family, theme?.name, painted, config, choices],
+  );
+  // the page stands while the family paints something in some theme; in a theme where it paints
+  // nothing, the page shows that theme as it is, and the line over it says so
   const paints = !painted || paintsAny(painted);
+  const paintsHere = !here || paintsAny(here);
   // the neutral variants of a theme are its whole page, which has nothing to put first
   const selector = useMemo(
-    () => (painted ? paintedSelector(placed(painted).map((one) => one.variant)) : ''),
-    [painted],
+    () => (here ? paintedSelector(placed(here).map((one) => one.variant)) : ''),
+    [here],
   );
   const modes: readonly Scheme[] = theme?.modes ?? COLOR_MODES;
   const scheme: Scheme = modes.includes(picked) ? picked : modes[0];
 
   useEffect(() => {
     const page = frame.current?.contentDocument;
-    if (show !== 'theme' || !page?.documentElement || !theme) return;
-    applyFrame(page, { theme: theme.name, scheme, contrast: false, css: scene, modes });
+    if (!page?.documentElement || !theme) return;
+    applyFrame(page, { theme: theme.name, scheme, contrast, css: scene, modes });
     setTags(markPainted(page, family, selector));
     // another family starts from the head of the page, where its elements are
     if (shownFamily.current !== family) {
       shownFamily.current = family;
       page.defaultView?.scrollTo({ top: 0, behavior: 'instant' });
     }
-  }, [show, theme?.name, scheme, scene, loaded, family, selector]);
-
-  const choose = (next: Show) => {
-    setShow(next);
-    try {
-      localStorage.setItem(SHOW_KEY, next);
-    } catch {
-      /* storage blocked: the choice lasts until the page is left */
-    }
-  };
+  }, [theme?.name, scheme, contrast, scene, loaded, family, selector, paints]);
 
   return (
-    <aside
-      class="colours-side grid min-w-0 gap-between-containers"
-      data-show={show}
-      aria-label={t('The family, as ramps or as a theme')}
-    >
-      <div
-        class="hidden flex-wrap items-center justify-between gap-inline @side/family:flex"
-        role="toolbar"
-        aria-label={t('The side of the family')}
-      >
-        <mds-tab
-          aria-label={t('Show')}
-          onmdsTabChange={(event: CustomEvent<{ id: number; value?: string }>) => {
-            const value = event.detail?.value as Show | undefined;
-            if (value) choose(value);
-          }}
+    <div class="grid h-full min-h-0 grid-rows-[auto_auto_minmax(0,1fr)] gap-between-fields">
+      <div class="grid gap-title-content">
+        {/* on a narrow window the region stands alone: the family it paints names it */}
+        <mds-text typography="caption" tag="p" class="text-fg-muted @min-desktop/colours:hidden">
+          {family}
+        </mds-text>
+        <mds-text typography="section" tag="h2" id="colours-scene-title">
+          {t('Scene')}
+        </mds-text>
+        <div
+          class="flex flex-wrap items-end gap-x-between-fields gap-y-inline"
+          role="toolbar"
+          aria-label={t('The conditions of the scene')}
         >
-          {SHOWS.map((one) => (
-            <mds-tab-item
-              type="button"
-              label={t(one.label)}
-              value={one.id}
-              selected={one.id === show}
-            ></mds-tab-item>
-          ))}
-        </mds-tab>
-        {show === 'theme' && paints && (
+          <div class="min-w-[calc(var(--spacing)*4800)]">
+            <Field label={t('Theme')}>
+              <Select
+                // mds-input-select reads its options once: another set of themes mounts it again
+                key={themes.map((one) => one.name).join('|')}
+                value={theme?.name ?? ''}
+                options={themes.map((one) => ({ value: one.name, label: one.name }))}
+                onValue={(next) => setChosen({ family, theme: next })}
+              />
+            </Field>
+          </div>
           <mds-tab
             aria-label={t('Mode')}
             onmdsTabChange={(event: CustomEvent<{ id: number; value?: string }>) => {
-              const value = event.detail?.value as Scheme | undefined;
-              if (value) setScheme(value);
+              const value = SCHEMES.find((one) => one.id === event.detail?.value);
+              if (value) setScheme(value.id);
             }}
           >
             {SCHEMES.map((one) => (
@@ -287,28 +214,41 @@ export function SceneSide({
               ></mds-tab-item>
             ))}
           </mds-tab>
-        )}
+          <div class="flex flex-wrap items-center gap-x-between-fields gap-y-inline">
+            <Check type="switch" checked={contrast} onChecked={setContrast}>
+              {t('More contrast')}
+            </Check>
+            <Check type="switch" checked={phone} onChecked={setPhone}>
+              {t('Phone width')}
+            </Check>
+          </div>
+        </div>
       </div>
-      {/* narrow, the ramps whatever was asked: the scene wants a column of its own */}
-      <div class={show === 'theme' && paints ? '@side/family:hidden' : undefined}>{ramps}</div>
-      {show === 'theme' && painted && paints && (
-        <mds-text typography="detail" tag="p" class="hidden text-fg-muted @side/family:block">
-          {paintsLine(t, family, painted, tags)}
+      {here && paints ? (
+        <mds-text typography="detail" tag="p" class="max-w-text text-fg-muted">
+          {paintsHere
+            ? paintsLine(t, family, here, tags)
+            : t('{name} paints nothing in the theme {theme}: the page shows the theme as it is.', {
+                name: family,
+                theme: theme?.name ?? '',
+              })}
         </mds-text>
+      ) : (
+        <span></span>
       )}
-      {show === 'theme' && paints && (
+      {paints ? (
         <iframe
           ref={frame}
-          class="colours-side-frame hidden @side/family:block"
+          class="colours-scene"
+          data-phone={phone ? '' : undefined}
           src="scene.html"
           title={t(scheme === 'light' ? '{title}, light mode' : '{title}, dark mode', {
             title: t('The theme {theme} on a page of a product', { theme: theme?.name ?? '' }),
           })}
           onLoad={() => setLoaded((count) => count + 1)}
         />
-      )}
-      {show === 'theme' && !paints && (
-        <div class="colours-side-frame hidden p-inset @side/family:block">
+      ) : (
+        <div class="colours-scene p-inset" data-phone={phone ? '' : undefined}>
           <mds-text typography="detail" tag="p">
             {t(
               '{name} paints no component of Magma: no variant of a component takes it, no theme points an accent at it and no theme is drawn from it.',
@@ -317,6 +257,6 @@ export function SceneSide({
           </mds-text>
         </div>
       )}
-    </aside>
+    </div>
   );
 }

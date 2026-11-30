@@ -116,15 +116,16 @@ test.skipIf(!built).each([
   60_000,
 )
 
-// The stage Colours is the layout that holds its <main>: the bar of the list of the families, the
-// list and the page. The list is the <aside> the button of the bar controls by its id (#1403).
-const LIST_TOGGLE = 'mds-button[aria-controls="colours-list"]'
+// The stage Colours (the layout of 2026-11-30): the list of the families, then the whole palette
+// in place of the family, or the controls of the family and its scene, each a region of its own.
+// Under the desktop of Magma one region at a time, chosen from the tab bar at the bottom.
 const LIST = '#colours-list'
-const PAGE = '#colours-list ~ main'
+const REGION = (id: string) => `[data-colours-region="${id}"]`
+const TAB = (id: string) => `mds-tab-bar-item[data-region="${id}"]`
 
 /**
- * The stages with a list beside, by their address and their title: Colours, Themes and the full
- * review (#1403, #1404), each its list folded above the page on a phone.
+ * The stages with a list beside, by their address and their title: Colours (the whole palette, its
+ * first state), Themes and the full review (#1403, #1404).
  */
 const PAGES_OF_COLORS = [
   { hash: '#/colours', label: 'Colors' },
@@ -153,67 +154,99 @@ async function openColors (tab: Page, hash: string): Promise<void> {
 /** Whether the element the selector names is drawn: it and its ancestors take a box. */
 const drawn = (tab: Page, selector: string) => tab.locator(selector).isVisible()
 
-// The stages with a list beside on a phone (#1311): none scrolls sideways, a block of code
-// scrolling inside its own frame; the list of the families of Colours stands folded above the page
-// (its classes, --container-list-beside), its bar opens the list in place of the page and choosing
-// a family folds it again. On a desktop the list stands beside the page and the bar is not drawn.
+/** The elements of the page that scroll sideways, but a block of code and the matrix of the palette. */
+const scrollingSideways = (tab: Page) =>
+  tab.evaluate(() =>
+    [...document.querySelector('.studio-section')!.querySelectorAll('*')]
+      .filter(
+        (el) =>
+          el.localName !== 'pre' &&
+          !el.hasAttribute('data-scrolls') &&
+          ['auto', 'scroll'].includes(getComputedStyle(el).overflowX) &&
+          el.scrollWidth > el.clientWidth + 1,
+      )
+      // named by its tags, attributes and all, without its content
+      .map((el) => {
+        const tags = (el.cloneNode(false) as Element).outerHTML
+        return `${tags} ${el.scrollWidth}/${el.clientWidth}`
+      }),
+  )
+
+// The stages with a list beside on a phone (#1311): none scrolls sideways, a block of code and the
+// matrix of the palette scrolling inside their own frame (WCAG 1.4.10 lets a table of two
+// dimensions scroll), nor does the document. Colours shows one region at a time: the palette
+// first, the list hidden; a family opened from the palette shows its controls, the tab bar the
+// scene and the list.
 test.skipIf(!built)(
-  'on a phone no page of Colors scrolls sideways, and the list of the families folds above the page',
+  'on a phone no page of Colors scrolls sideways, and the tab bar of Colours shows one region at a time',
   async () => {
-    const context = await browser.newContext({ viewport: { width: 375, height: 812 } })
+    const context = await browser.newContext({ viewport: { width: 320, height: 700 } })
     const tab = await context.newPage()
     await tab.goto(`${origin}${BASE}`, { waitUntil: 'networkidle' })
     const sideways: Record<string, string[]> = {}
     for (const { hash } of PAGES_OF_COLORS) {
       await openColors(tab, hash)
-      sideways[hash] = await tab.evaluate(() =>
-        [...document.querySelector('main')!.parentElement!.querySelectorAll('*')]
-          .filter(
-            (el) =>
-              el.localName !== 'pre' &&
-              ['auto', 'scroll'].includes(getComputedStyle(el).overflowX) &&
-              el.scrollWidth > el.clientWidth + 1,
-          )
-          // named by its tags, attributes and all, without its content
-          .map((el) => {
-            const tags = (el.cloneNode(false) as Element).outerHTML
-            return `${tags} ${el.scrollWidth}/${el.clientWidth}`
-          }),
-      )
+      sideways[hash] = await scrollingSideways(tab)
     }
     expect(sideways).toEqual(Object.fromEntries(PAGES_OF_COLORS.map(({ hash }) => [hash, []])))
 
     await openColors(tab, '#/colours')
-    expect(await drawn(tab, LIST_TOGGLE)).toBe(true)
+    expect(await drawn(tab, REGION('palette'))).toBe(true)
     expect(await drawn(tab, LIST)).toBe(false)
-    await tab.click(LIST_TOGGLE)
-    await tab.locator(LIST).waitFor({ state: 'visible' })
-    expect(await drawn(tab, PAGE)).toBe(false)
-    await tab.click(`${LIST} mds-button[label="info"]`)
+    expect(await drawn(tab, 'mds-tab-bar')).toBe(true)
+    await tab.click(`${REGION('palette')} tr[data-family="status.info"] th mds-link`)
     await tab.waitForFunction(
       () => document.querySelector('#palette-color-title')?.textContent?.trim() === 'status.info',
     )
-    expect(await drawn(tab, LIST)).toBe(false)
-    expect(await drawn(tab, PAGE)).toBe(true)
+    const shown = async () => {
+      const regions: string[] = []
+      for (const one of ['list', 'edit', 'scene']) if (await drawn(tab, REGION(one))) regions.push(one)
+      return regions
+    }
+    expect(await shown()).toEqual(['edit'])
+    expect(await scrollingSideways(tab)).toEqual([])
+    await tab.click(TAB('scene'))
+    await tab.locator(REGION('scene')).waitFor({ state: 'visible' })
+    expect(await shown()).toEqual(['scene'])
+    expect(await scrollingSideways(tab)).toEqual([])
+    await tab.click(TAB('list'))
+    await tab.locator(LIST).waitFor({ state: 'visible' })
+    expect(await shown()).toEqual(['list'])
+    expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
     await context.close()
   },
   120_000,
 )
 
-test.skipIf(!built)('on a desktop the list of the families stands beside the page', async () => {
+test.skipIf(!built)('on a desktop Colours stands in three regions: the list, the controls, the scene', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
   const tab = await context.newPage()
   await tab.goto(`${origin}${BASE}`, { waitUntil: 'networkidle' })
   await openColors(tab, '#/colours')
-  const boxes = await tab.evaluate((selectors) =>
-    selectors.map((one) => {
-      const box = document.querySelector(one)!.getBoundingClientRect()
-      return { left: box.left, right: box.right, top: box.top }
-    }),
-  [LIST, PAGE])
-  expect(await drawn(tab, LIST_TOGGLE)).toBe(false)
-  expect(boxes[0].left).toBe(0)
-  expect(boxes[1].left).toBe(boxes[0].right)
-  expect(boxes[1].top).toBe(boxes[0].top)
+  const boxes = (selectors: string[]) =>
+    tab.evaluate(
+      (all) =>
+        all.map((one) => {
+          const box = document.querySelector(one)!.getBoundingClientRect()
+          return { left: box.left, right: box.right, top: box.top, width: box.width }
+        }),
+      selectors,
+    )
+  // the whole palette beside the list, as wide as the controls and the scene
+  const [list, palette] = await boxes([LIST, REGION('palette')])
+  expect(await drawn(tab, 'mds-tab-bar')).toBe(false)
+  expect(list.left).toBe(0)
+  expect(palette.left).toBe(list.right)
+  expect(palette.top).toBe(list.top)
+  // a family: its controls, then its scene, the widest
+  await tab.click(`${LIST} mds-button[label="info"]`)
+  await tab.waitForFunction(
+    () => document.querySelector('#palette-color-title')?.textContent?.trim() === 'status.info',
+  )
+  const [, edit, scene] = await boxes([LIST, REGION('edit'), REGION('scene')])
+  expect(edit.left).toBe(list.right)
+  expect(scene.left).toBe(edit.right)
+  expect(scene.top).toBe(list.top)
+  expect(scene.width).toBeGreaterThan(edit.width)
   await context.close()
 }, 60_000)

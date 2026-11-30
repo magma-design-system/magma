@@ -9,7 +9,7 @@ import { msg, plural, useT } from '../i18n/i18n.js';
 */
 
 /** The word of the state of a pair in one mode. */
-const STATE_WORD: Record<PairState, string> = {
+export const STATE_WORD: Record<PairState, string> = {
   pass: msg('passes'),
   fail: msg('fails'),
   accepted: msg('accepted by the baseline'),
@@ -25,11 +25,14 @@ const MODE_WORD = { light: msg('Light'), dark: msg('Dark') } as const;
  * The pairs of the contrast check a family or a scale touches (touched.ts), in a closed detail under
  * its name, their count and their verdict in its title (vittorio on the renders of Colours,
  * 2026-11-27; Scale shows them the same way). Weights measures one mode at a time, and says which.
+ * Colours keeps the count and the verdict alone in the head of the family (`summary`): each step of
+ * its ramps opens the pairs it takes (decided on 2026-11-30).
  */
 export function TouchedPairs({
   pairs,
   mode,
   whole,
+  summary: countOnly,
 }: {
   pairs: TouchedPair[] | undefined;
   /** The one mode the pairs were measured in; both when none. */
@@ -39,6 +42,8 @@ export function TouchedPairs({
    * the theme at its centre by them (#1404).
    */
   whole?: boolean;
+  /** The count and the verdict alone, with no list of the pairs. */
+  summary?: boolean;
 }) {
   const t = useT();
   if (!pairs)
@@ -73,18 +78,30 @@ export function TouchedPairs({
         ]
       : []),
   ].join(', ');
+  const badge = (
+    <mds-badge
+      variant={summary.fail ? 'error' : summary.accepted ? 'warning' : 'success'}
+      tone="weak"
+      label={
+        whole
+          ? plural(t, summary.pairs, '{count} pair of the theme', '{count} pairs of the theme')
+          : plural(t, summary.pairs, '{count} pair touched', '{count} pairs touched')
+      }
+    ></mds-badge>
+  );
+  if (countOnly)
+    return (
+      <p class="m-0 flex flex-wrap items-center gap-inline" data-touched={summary.pairs}>
+        {badge}
+        <mds-text typography="detail" tag="span">
+          {verdict}
+        </mds-text>
+      </p>
+    );
   return (
     <mds-details data-touched={summary.pairs}>
       <span slot="title" class="flex flex-wrap items-center gap-inline">
-        <mds-badge
-          variant={summary.fail ? 'error' : summary.accepted ? 'warning' : 'success'}
-          tone="weak"
-          label={
-            whole
-              ? plural(t, summary.pairs, '{count} pair of the theme', '{count} pairs of the theme')
-              : plural(t, summary.pairs, '{count} pair touched', '{count} pairs touched')
-          }
-        ></mds-badge>
+        {badge}
         <mds-text typography="detail" tag="span">
           {verdict}
         </mds-text>

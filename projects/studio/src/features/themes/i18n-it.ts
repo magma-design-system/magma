@@ -36,7 +36,6 @@ export const IT_THEMES: Record<string, string> = {
   'Light only': 'Solo chiaro',
   'Dark only': 'Solo scuro',
   '{family}, in {colours}': '{family}, in {colours}',
-  'The conditions of the scene': 'Le condizioni della scena',
   'The scene paints the theme once its name can be used.':
     'La scena dipinge il tema quando il suo nome si può usare.',
 };

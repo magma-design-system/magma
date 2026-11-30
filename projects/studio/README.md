@@ -23,10 +23,12 @@ generator in the browser, so every preview matches the build output exactly. Its
 [`studio.object-model.md`](studio.object-model.md) (sections 4 and 5, the decisions dated there),
 one page each in `docs/`: #1403 and #1404 replaced the pages of the Colors section with them, and
 the old addresses open the view that took their place ([The shell](docs/shell.md)). The side of a
-view (the scene, the states of a sample) stands beside its fields from 60rem of the view
-(`--container-side` of `src/tailwind.css`); narrower, Colours shows the ramps alone, Scale its
-states under the fields, Weights, Themes and the full review no scene: a page as tall as a phone
-would push the work down.
+view (the states of a sample, the scene) stands beside its fields from 60rem of the view
+(`--container-side` of `src/tailwind.css`); narrower, Scale shows its states under the fields,
+Weights, Themes and the full review no scene: a page as tall as a phone would push the work down.
+Colours stands in three regions from the desktop of Magma (`--container-desktop`, the layout of
+2026-11-30): the list, the controls, the scene, the widest; under it one region at a time, chosen
+from a tab bar at the bottom ([colours.md](docs/colours.md)).
 
 | View | Address | What it is for | Page |
 | --- | --- | --- | --- |
@@ -215,7 +217,9 @@ moved far (the key colour of the family turned away in hue and lightness, the ta
 scale pulled toward the background, the levels and the targets of the mode moved), and every pair
 whose measure moves is one it touches. They stand under the name in a closed `mds-details`
 (`src/shared/ui/touched-pairs.tsx`), their count and their verdict in its title; on Themes the
-same detail holds every pair of the theme at the centre (`cellsOfTheme`). On Weights,
+same detail holds every pair of the theme at the centre (`cellsOfTheme`). Colours keeps the count
+and the verdict alone in the head of the family, and each step of its ramps opens the pairs that
+take it (`pairsOfStep`, [colours.md](docs/colours.md)). On Weights,
 beside each text target stands the floor the gate holds the role to, marked when the target is
 under it: the engine keeps a text over its floor on the washes of its family (#1414), so a slider
 moved under the floor does not make the text weaker. The **full review** lists the pairs of each
