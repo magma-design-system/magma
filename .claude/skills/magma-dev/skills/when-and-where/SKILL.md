@@ -66,6 +66,12 @@ need is reciprocal); the wrong choices measured (the eval suite, the issues of t
 internally, gets no files of its own: its parent's speak for it. Create the dossier with its
 state table.
 
+**The look-alikes.** List the components, in the family or outside it, whose intent looks the
+same: often one has a function the other lacks, or carries another kind of information
+(`mds-chip` can be selected and deselected and holds metadata specific to the domain of the
+record; `mds-label` holds the transversal, general kind). Ask the maintainer how they tell each
+pair apart, write their answer in the dossier as `[Magma]`, and give the pairs to the research.
+
 ## 2. Research
 
 1. **Through subagents**, one per component or two, in parallel. Give each the component's API
@@ -73,7 +79,8 @@ state table.
    patterns that use it, its open issues) and the sources to read: Carbon, GOV.UK, Atlassian,
    Fluent 2, Polaris, SAP Fiori, Spectrum, Nielsen Norman Group, government design systems.
    Material 3 pages are drawn by JavaScript and cannot be fetched; its older docs can. Ask for
-   the needs and the near needs, the places, each with its source URL.
+   the needs and the near needs, the places, each with its source URL, and for each pair of
+   look-alikes the criterion the sources use to tell them apart.
 2. **The dossier**, per component, in two parts: the need (file 4) and the place (file 5). For
    each: what it is in Magma, the draft in English, the sources of each line with a legend
    (`[C]` Carbon, `[G]` GOV.UK, ..., `[Magma]` a decision taken here, `[me]` knowledge with no
@@ -83,7 +90,10 @@ state table.
    the design language is named by its id (`actions/order`), never rewritten. A behaviour the
    component lacks is an issue on the component, not a line. Flag the same name meaning another
    concept elsewhere (a Material suggestion chip is a button in Magma).
-4. Show the summary, then one component at a time, and update the state table.
+4. **Tell the look-alikes apart in both files 4**: the criterion (the function one adds, the
+   kind of information, the place) is written in a `Use it for` line of each and in a `Not for`
+   line of each naming the other, so an agent that reaches either one is sent to the right one.
+5. Show the summary, then one component at a time, and update the state table.
 
 ## 3. Reference images
 
@@ -95,7 +105,8 @@ The maintainer collects images of other products, models done well, in
    the need it serves. The rest of the page is context and is never judged: no remark on its
    buttons, forms or text.
 2. **Classify each finding** against the drafts: confirms, contradicts, or a new case; flag an
-   image where the same name is another concept.
+   image where the same name is another concept, and for a pair of look-alikes say which one the
+   image shows and by which criterion.
 3. **Write `<tag>-images.md`**, as `modal-images.md`: what the images show and what counts, a
    short summary, example by example, then the changes to the drafts of files 4 and 5.
 4. The maintainer confirms; apply the changes to the dossier; decide the open choices with them,
