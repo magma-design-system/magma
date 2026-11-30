@@ -46,13 +46,16 @@ the starts are here". Three parts, the first and the last chosen on their render
   (`HeroAction` of `starts.tsx`): **Resume the draft** when the work has a draft (changes since
   the last exit), at the stage it was on (`workPlace`), with a line that says how many changes and
   where ("3 changes, you were on Weights"); else **Open Magma's preset**, on Colours. The draft
-  shows there alone, never also as a card;
+  shows there alone, never also as a start;
 - **where you start** (`starts.tsx`), right under the hero, in the column of the page: the starts
-  as cards (`src/shared/ui/starts.tsx`), two a row where the column holds them
+  as banners (`src/shared/ui/starts.tsx`): each an `mds-banner`, `variant="light"`, decorative and
+  silent (no role), with its icon, its headline, its content and its actions in the slot `action`,
+  all of one height (a grid of `auto-rows-fr`, each banner `h-full`; cards on the first render,
+  banners since the maintainer saw it, 2026-11-30), two a row where the column holds them
   (`--container-two-cards`, 40rem), one under the other on a narrow window. **Magma's preset**,
   with **Import a preset** (the preset of a project from its JSON file; an error shows over the
-  cards), and **Open Magma's preset** too when the hero resumes the draft; **a brand colour**,
-  its field and **Start from this colour**; the **ready themes** Magma ships, each a card with its
+  starts), and **Open Magma's preset** too when the hero resumes the draft; **a brand colour**,
+  its field and **Start from this colour**; the **ready themes** Magma ships, each with its
   tint, its accent and its modes and its colours by role in light, as the generator makes them
   (`readyThemeColours` of `src/engine/opening.ts`): **Backgrounds and text** (three surfaces of
   its tint and two of its texts) and **Accents** (the fill and the wash of the variant of each

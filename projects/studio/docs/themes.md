@@ -14,7 +14,7 @@ swatch, the colour of its tint, and the verdict of the contrast gate per mode, t
 centre marked; a theme whose name cannot be used says it is not painted until it has one.
 **New theme**, the main action of the list, opens a dialog (`new-theme.tsx`, an `mds-modal`,
 decided on 2026-11-30; it led to the [opening](opening.md) until then) with the two starts of a
-theme, the cards of the introduction (`src/shared/ui/starts.tsx`): the ready themes, with their
+theme, the banners of the introduction (`src/shared/ui/starts.tsx`): the ready themes, with their
 colours by role, and a brand colour. Each adds a theme of the product to the work that is open,
 which keeps its changes (`addThemeFromReady`, `addThemeFromColour` of `src/state/themes.ts`), and
 the stage opens the new theme; Cancel adds nothing. The list stands beside the page as in Colours

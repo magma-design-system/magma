@@ -343,13 +343,15 @@ test('the introduction speaks Italian from its own catalogue, the names of the s
 
 /** The region of the starts, the cards in it and their titles. */
 const startsRegion = () => within(root).getByRole('region', { name: 'Where you start' })
-const cardsOf = (scope: HTMLElement) => [...scope.querySelectorAll('mds-card')]
-const titles = (scope: HTMLElement) => cardsOf(scope).map((card) => card.querySelector('mds-text[tag="h3"]')?.textContent)
+// each start an mds-banner, light and silent, its headline its title
+const cardsOf = (scope: HTMLElement) => [...scope.querySelectorAll('mds-banner[headline]')]
+const titles = (scope: HTMLElement) => cardsOf(scope).map((card) => card.getAttribute('headline'))
 const button = (label: string) =>
   [...root.querySelectorAll<HTMLElement>('mds-button')].find((one) => textOf(one) === label)!
-const card = (title: string) =>
-  cardsOf(startsRegion()).find((one) => one.querySelector('mds-text[tag="h3"]')?.textContent === title)!
-const actions = (title: string) => [...card(title).querySelectorAll('mds-button')].map((one) => textOf(one))
+const card = (title: string) => cardsOf(startsRegion()).find((one) => one.getAttribute('headline') === title)!
+// the actions of a start, in the slot of the banner that holds them
+const actions = (title: string) =>
+  [...card(title).querySelectorAll(':scope > mds-button[slot="action"]')].map((one) => textOf(one))
 
 test('the starts stand under the hero, as cards: Magma\'s preset, a brand colour, the ready themes', () => {
   motion(true)
@@ -359,6 +361,14 @@ test('the starts stand under the hero, as cards: Magma\'s preset, a brand colour
   expect(hero().compareDocumentPosition(starts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(starts.compareDocumentPosition(within(root).getByRole('region', { name: 'How the work goes' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(titles(starts)).toEqual(["Magma's preset", 'A brand colour', 'business', 'editorial'])
+  // banners of one height, light, each with its icon
+  expect(cardsOf(starts).map((one) => [one.getAttribute('variant'), one.getAttribute('icon'), one.classList.contains('h-full')])).toEqual([
+    ['light', 'mi/baseline/inventory-2', true],
+    ['light', 'mi/baseline/colorize', true],
+    ['light', 'mi/baseline/theater-comedy', true],
+    ['light', 'mi/baseline/theater-comedy', true],
+  ])
+  expect(cardsOf(starts)[0].parentElement?.classList.contains('auto-rows-fr')).toBe(true)
   // with no draft the hero opens Magma's preset: its card keeps the import alone, and no card is
   // the draft
   expect(actions("Magma's preset")).toEqual(['Import a preset'])
@@ -382,7 +392,7 @@ test('a ready theme shows its colours by role and opens a theme of the product o
   motion(true)
   render(page(), root)
   const editorial = card('editorial')
-  expect(editorial.querySelector('mds-card-header mds-text[tag="p"]')?.textContent).toBe(
+  expect(editorial.querySelector('mds-text[tag="p"]')?.textContent).toBe(
     'bisque, accent secondary; light and dark',
   )
   // its grounds and texts, its accents: data painted inline, each named by its role

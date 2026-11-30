@@ -107,7 +107,7 @@ test('New theme opens a dialog with the starts of a theme, and adds one to the w
   expect(dialog()?.getAttribute('aria-label')).toBe('New theme')
   expect(dialog()?.getAttribute('interaction')).toBe('strict')
   // the cards of the ready themes, with their colours by role, and the one of a brand colour
-  const titles = [...dialog()!.querySelectorAll('mds-card mds-text[tag="h3"]')].map((one) => one.textContent)
+  const titles = [...dialog()!.querySelectorAll('mds-banner[variant="light"][icon]')].map((one) => one.getAttribute('headline'))
   expect(titles).toEqual(['business', 'editorial', 'A brand colour'])
   expect(dialog()!.querySelectorAll('[data-role]').length).toBeGreaterThan(0)
   const before = studio.config.value.colors.length
