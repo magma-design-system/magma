@@ -164,6 +164,35 @@ describe('magma/no-raw-palette-classes', () => {
   });
 });
 
+describe('magma/rhythm-relations', () => {
+  test('reads the classes of @apply as the ESLint rule reads a class attribute', async () => {
+    const warnings = await lint(
+      ['.a { @apply flex gap-300 md:!p-600; }', '.b { @apply gap-200 text-fg-default; }'].join(
+        '\n',
+      ),
+      { 'magma/rhythm-relations': [true, palette] },
+    );
+    expect(warnings.map(({ text }) => text)).toEqual([
+      expect.stringMatching(
+        /^gap-300 is a numeric step: .*: gap-inline, between elements side by side/,
+      ),
+      expect.stringMatching(/^md:!p-600 is a numeric step: .*md:!p-inset, inside a container/),
+      expect.stringMatching(/^gap-200 is no step of the rhythm/),
+    ]);
+  });
+
+  test('lets the relations, no space, a margin and a declaration through', async () => {
+    const warnings = await lint(
+      [
+        '.a { @apply gap-inline p-inset gap-0 mt-600 w-300; }',
+        '.b { gap: calc(var(--spacing) * 300); padding: 0; }',
+      ].join('\n'),
+      { 'magma/rhythm-relations': [true, palette] },
+    );
+    expect(warnings).toEqual([]);
+  });
+});
+
 describe('magma/no-color-scheme-override', () => {
   test('rejects a prefers-color-scheme query', async () => {
     const warnings = await lint(
@@ -220,6 +249,24 @@ test('the recommended preset warns on a palette class, the strict one stops on i
   });
   expect(results[0]!.warnings.map(({ rule, severity }) => `${rule} ${severity}`)).toEqual([
     'magma/no-raw-palette-classes warning',
+  ]);
+});
+
+test('the recommended preset warns on a numeric spacing step, the strict one stops on it', async () => {
+  expect(recommended.rules?.['magma/rhythm-relations']).toEqual([true, { severity: 'warning' }]);
+  expect(strict.rules?.['magma/rhythm-relations']).toBe(true);
+  const { results } = await stylelint.lint({
+    code: '.a { @apply gap-300; }',
+    config: {
+      ...recommended,
+      rules: {
+        ...recommended.rules,
+        'magma/rhythm-relations': [true, { ...palette, severity: 'warning' }],
+      },
+    },
+  });
+  expect(results[0]!.warnings.map(({ rule, severity }) => `${rule} ${severity}`)).toEqual([
+    'magma/rhythm-relations warning',
   ]);
 });
 

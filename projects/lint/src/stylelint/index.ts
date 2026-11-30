@@ -8,7 +8,9 @@
     release;
   - magma/no-raw-palette-classes: a class of `@apply` that paints with Tailwind's palette or
     a raw Magma step, the check of the ESLint rule of the same name on the classes a sheet
-    applies, as no-internal-tokens is.
+    applies, as no-internal-tokens is;
+  - magma/rhythm-relations: a class of `@apply` that spaces with a numeric step where a
+    relation of the rhythm belongs, the check of the ESLint rule of the same name.
 
     // stylelint.config.mjs
     export default { extends: ['@maggioli-design-system/magma/stylelint/recommended'] };
@@ -19,20 +21,27 @@
   of an illustration), not a role.
 
   The rules that read the installed documentation.json find it beside them, inside magma,
-  and the palette rule resolves design-tokens and styles from there; their secondary options
+  and the palette and rhythm rules resolve design-tokens and styles from there; their secondary options
   `root`, `documentation`, `tokens` and `consumption` point elsewhere, as `settings.magma`
   does for the ESLint plugin.
 */
 import stylelint, { type Rule, type RuleMeta } from 'stylelint';
 import { colorLiterals } from '../core/colors.js';
-import { internalTokenMessage, rawPaletteMessage, utilityOf } from '../core/checks.js';
+import {
+  internalTokenMessage,
+  rawPaletteMessage,
+  rhythmMessage,
+  utilityOf,
+} from '../core/checks.js';
 import { customPropertiesOf } from '../core/element.js';
 import {
   lintGuideUrl,
   loadPalette,
+  loadRhythm,
   loadStyles,
   type MagmaSettings,
   type PaletteInfo,
+  type RhythmInfo,
   type StyleInfo,
 } from '../core/data.js';
 
@@ -64,14 +73,17 @@ const stylesOf = (secondary: unknown): Map<string, StyleInfo> | undefined => {
   }
 };
 
-/** The secondary options of the palette rule: the files of loadPalette. */
+/** The secondary options of the palette and rhythm rules: the files of loadPalette and loadRhythm. */
 const PALETTE_OPTIONS = { root: [isString], tokens: [isString], consumption: [isString] };
 
-/** The palette of the installed version, or undefined when its tokens or consumption map cannot be found. */
-const paletteOf = (secondary: unknown): PaletteInfo | undefined => {
+/** What a data loader of the tokens and the consumption map makes, or undefined when the files cannot be found. */
+const tokenDataOf = <T>(
+  load: (settings: MagmaSettings) => T,
+  secondary: unknown,
+): T | undefined => {
   const { root, tokens, consumption } = (secondary ?? {}) as MagmaSettings;
   try {
-    return loadPalette({
+    return load({
       ...(root ? { root } : {}),
       ...(tokens ? { tokens } : {}),
       ...(consumption ? { consumption } : {}),
@@ -80,6 +92,13 @@ const paletteOf = (secondary: unknown): PaletteInfo | undefined => {
     return undefined;
   }
 };
+
+/** The palette of the installed version, or undefined when its tokens or consumption map cannot be found. */
+const paletteOf = (secondary: unknown): PaletteInfo | undefined =>
+  tokenDataOf(loadPalette, secondary);
+
+/** The rhythm of the installed version, or undefined when its tokens or consumption map cannot be found. */
+const rhythmOf = (secondary: unknown): RhythmInfo | undefined => tokenDataOf(loadRhythm, secondary);
 
 const COMPONENT_VAR = /--mds-[\w-]+/g;
 
@@ -257,11 +276,52 @@ noRawPaletteClasses.meta = metaOf(
   "A class of @apply names a role, not Tailwind's palette or a raw Magma step.",
 );
 
+const rhythmRelationsName = 'magma/rhythm-relations';
+const rhythmRelationsMessages = ruleMessages(rhythmRelationsName, {
+  rejected: (message: string) => message,
+});
+
+const rhythmRelations: Rule = (primary, secondary) => (root, result) => {
+  if (
+    !validateOptions(
+      result,
+      rhythmRelationsName,
+      { actual: primary },
+      { actual: secondary, possible: PALETTE_OPTIONS, optional: true },
+    )
+  )
+    return;
+  const rhythm = rhythmOf(secondary);
+  // without the tokens of the installed version there is no relation to name
+  if (!rhythm) return;
+  // the classes a sheet applies, as the templates write them
+  root.walkAtRules('apply', (rule) => {
+    for (const name of rule.params.split(/\s+/).filter(Boolean)) {
+      const message = rhythmMessage(name, rhythm);
+      if (message)
+        report({
+          ruleName: rhythmRelationsName,
+          result,
+          node: rule,
+          word: name,
+          message: rhythmRelationsMessages.rejected(message),
+        });
+    }
+  });
+};
+rhythmRelations.ruleName = rhythmRelationsName;
+rhythmRelations.messages = rhythmRelationsMessages;
+rhythmRelations.meta = metaOf(
+  'rhythm-relations',
+  'A class of @apply spaces with the relation of the rhythm, never a numeric step.',
+);
+
 const plugins = [
   createPlugin(noRawColorName, noRawColor),
   createPlugin(noColorSchemeName, noColorSchemeOverride),
   createPlugin(noInternalTokensName, noInternalTokens),
   createPlugin(noRawPaletteClassesName, noRawPaletteClasses),
+  createPlugin(rhythmRelationsName, rhythmRelations),
 ];
 
 export default plugins;

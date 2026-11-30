@@ -407,6 +407,86 @@ describe('no-raw-palette-classes', () => {
   });
 });
 
+describe('rhythm-relations', () => {
+  const rule = rules['rhythm-relations']!;
+  tester('html').run('html', rule, {
+    valid: [
+      {
+        code: '<div class="flex gap-inline p-inset md:gap-x-between-sections py-between-sections"></div>',
+        filename: filename.html,
+      },
+      // no space, a key, an arbitrary value, a negative bleed, a margin, a size
+      {
+        code: '<div class="gap-0 p-0 gap-px p-[12px] gap-(--x) -mx-200 mt-600 m-0 w-300 h-600 inset-400"></div>',
+        filename: filename.html,
+      },
+    ],
+    invalid: [
+      {
+        code: '<div class="flex gap-300"></div>',
+        filename: filename.html,
+        errors: [
+          {
+            message:
+              'gap-300 is a numeric step: write the relation the two elements have, not its step (agents/patterns/rhythm.md): gap-inline, between elements side by side, such as the actions of a row; gap-title-content, between a title and its content; gap-label-control, between the label of a field and its control. If none says how the two relate, the relation that does is in the ladder of rhythm.md, at its own step.',
+          },
+        ],
+      },
+      // the relations with its variants and !, on every utility the rhythm writes
+      {
+        code: '<div class="md:!p-600 space-y-1600 gap-x-400"></div>',
+        filename: filename.html,
+        errors: [
+          {
+            message:
+              /^md:!p-600 is a numeric step: .*: md:!p-between-fields, between the fields of a form; md:!p-content-actions, .*; md:!p-inset, inside a container of a part/,
+          },
+          {
+            message:
+              /^space-y-1600 is a numeric step: .*: space-y-between-sections, between the sections of a page\. If none/,
+          },
+          { message: /^gap-x-400 is a numeric step: .*: gap-x-between-containers, / },
+        ],
+      },
+      // a step off the ladder names the ladder, the habit of Tailwind's p-4 too
+      {
+        code: '<div class="gap-200 p-4 py-0.5"></div>',
+        filename: filename.html,
+        errors: [
+          {
+            message:
+              'gap-200 is no step of the rhythm, where every space is the step of a relation: write the relation the two elements have (agents/patterns/rhythm.md): gap-inline, gap-title-content, gap-label-control (300); gap-between-containers (400); gap-between-fields, gap-content-actions, gap-inset (600); gap-between-groups (1000); gap-between-sections (1600).',
+          },
+          { message: /^p-4 is no step of the rhythm/ },
+          { message: /^py-0\.5 is no step of the rhythm/ },
+        ],
+      },
+    ],
+  });
+  tester('angular').run('angular', rule, {
+    valid: [{ code: '<div class="gap-inline"></div>', filename: filename.angular }],
+    invalid: [
+      {
+        code: `<div [ngClass]="{ 'flex gap-600': row }" [class.p-200]="padded"></div>`,
+        filename: filename.angular,
+        errors: [{ message: /^gap-600 is a numeric step/ }, { message: /^p-200 is no step/ }],
+      },
+    ],
+  });
+  tester('jsx').run('jsx', rule, {
+    valid: [
+      { code: "<div className={clsx('grid', 'gap-between-fields')} />", filename: filename.jsx },
+    ],
+    invalid: [
+      {
+        code: "<MdsCard className={clsx('grid', dense ? 'gap-300' : 'gap-between-fields')} />",
+        filename: filename.jsx,
+        errors: [{ message: /^gap-300 is a numeric step/ }],
+      },
+    ],
+  });
+});
+
 describe('no-internal-tokens', () => {
   const rule = rules['no-internal-tokens']!;
   const internal =
@@ -567,6 +647,7 @@ test('the presets name every rule, as errors in strict', () => {
     Object.keys(rules).map(() => 'error'),
   );
   expect(plugin.configs.recommended.rules?.['magma/no-raw-palette-classes']).toBe('warn');
+  expect(plugin.configs.recommended.rules?.['magma/rhythm-relations']).toBe('warn');
   expect(plugin.configs.recommended.rules?.['magma/no-internal-tokens']).toBe('warn');
 });
 
