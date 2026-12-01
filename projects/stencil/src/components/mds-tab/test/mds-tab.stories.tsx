@@ -758,8 +758,11 @@ export const UseCaseClientSideRouter = {
  * selected (the first, a middle one, none), the selection animation (`slide`, the default, and
  * `fade`), the small size, the strip that fills its room, the panels of the `content` slot with the
  * one of the selected tab shown, the vertical strip with and without panels, more tabs than the
- * strip holds (with the overflow shadows, or the scrollbar), and the strip of links, where every
- * item has `href`. The states a tab has of its own (disabled, its icon, waiting, link, the long
+ * strip holds (with the overflow shadows, or the scrollbar), the strip of links, where every
+ * item has `href`, and the strip shown as a select (`narrow="select"`, #1593): a cell is narrower
+ * than the 768px of container under which the select takes the place of the strip, so those cells
+ * show the select, with its panels, with no tab selected (the field empty), with a disabled tab (a
+ * disabled option), small, vertical, and a tab chosen from its options. The states a tab has of its own (disabled, its icon, waiting, link, the long
  * label) are in the story of mds-tab-item. A state only an interaction reaches (`play: true`) is
  * brought there by the play function, which checks `selected` on the items and the panel shown,
  * not their look.
@@ -769,6 +772,7 @@ interface TabItem {
   value: string;
   selected?: boolean;
   href?: string;
+  disabled?: boolean;
 }
 
 interface TabState {
@@ -807,6 +811,11 @@ const linkTabs: TabItem[] = [
   { label: 'Scadenze', value: 'scadenze', href: '#scadenze' },
 ];
 
+// a strip that becomes a select under 768px of its container, named as a product names it: the
+// name reaches both the tablist and the select
+const narrowTab = { narrow: 'select', 'aria-label': 'Sezioni della pratica' };
+const narrowChosen = 'narrow select, another tab chosen from its options';
+
 const panelTexts: Record<string, string> = {
   dati: 'Pratica 128/2026, permesso di costruire presentato il 12 marzo 2026.',
   allegati: 'Tre documenti allegati: relazione tecnica, planimetria, ricevuta di pagamento.',
@@ -843,6 +852,39 @@ const tabStates: TabState[] = [
     items: selecting(manyTabs, 'allegati'),
   },
   { state: 'links, the current one selected', items: selecting(linkTabs, 'documenti') },
+  {
+    state: 'narrow select, with panels',
+    tab: narrowTab,
+    items: selecting(caseTabs, 'allegati'),
+    panels: true,
+  },
+  { state: 'narrow select, no tab selected', tab: narrowTab, items: caseTabs },
+  {
+    state: 'narrow select, a disabled tab',
+    tab: narrowTab,
+    items: selecting(
+      caseTabs.map((item) => (item.value === 'storico' ? { ...item, disabled: true } : item)),
+      'dati',
+    ),
+  },
+  {
+    state: 'narrow select, small size',
+    tab: { ...narrowTab, size: 'sm' },
+    items: selecting(caseTabs, 'allegati'),
+  },
+  {
+    state: 'narrow select, vertical, with panels',
+    tab: { ...narrowTab, direction: 'vertical' },
+    items: selecting(caseTabs, 'allegati'),
+    panels: true,
+  },
+  {
+    state: narrowChosen,
+    play: true,
+    tab: narrowTab,
+    items: selecting(caseTabs, 'dati'),
+    panels: true,
+  },
   {
     state: 'another tab chosen by a click',
     play: true,
@@ -894,7 +936,26 @@ const loadedTab = async (canvasElement: HTMLElement, state: string) => {
 const tabButton = (item: HTMLMdsTabItemElement) =>
   item.shadowRoot!.querySelector('mds-button') as HTMLMdsButtonElement;
 
+/**
+ * The native select of a strip shown as a select, once its mds-input-select, in the shadow root of
+ * the strip, has loaded and holds an option per tab.
+ */
+const nativeSelect = async (canvasElement: HTMLElement, state: string, options: number) => {
+  const tab = stateCell(canvasElement, state).querySelector('mds-tab') as HTMLMdsTabElement;
+  const select = tab.shadowRoot!.querySelector('mds-input-select') as HTMLMdsInputSelectElement;
+  await waitFor(() => expect(select).toHaveAttribute('hydrated'));
+  const native = select.shadowRoot!.querySelector('select') as HTMLSelectElement;
+  await waitFor(() => expect(native.options).toHaveLength(options));
+  return native;
+};
+
 const playStates = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  // an option chosen does what a click on its tab does: mds-input-select reads the input event
+  const narrow = await loadedTab(canvasElement, narrowChosen);
+  const native = await nativeSelect(canvasElement, narrowChosen, caseTabs.length);
+  native.value = narrow.item('storico').id;
+  native.dispatchEvent(new Event('input', { bubbles: true }));
+
   const clicked = await loadedTab(canvasElement, 'another tab chosen by a click');
   tabButton(clicked.item('allegati')).click();
   const enter = await loadedTab(canvasElement, 'another tab chosen with Enter');
@@ -911,6 +972,9 @@ const playStates = async ({ canvasElement }: { canvasElement: HTMLElement }) => 
   await waitFor(() => expect(enter.item('storico')).toHaveProperty('selected', true));
   await waitFor(() => expect(enter.item('dati')).not.toHaveProperty('selected', true));
   await waitFor(() => expect(enter.panels[2]).not.toHaveAttribute('mds-tab-content-hidden'));
+  await waitFor(() => expect(narrow.item('storico')).toHaveProperty('selected', true));
+  await waitFor(() => expect(narrow.item('dati')).not.toHaveProperty('selected', true));
+  await waitFor(() => expect(narrow.panels[2]).not.toHaveAttribute('mds-tab-content-hidden'));
 };
 
 export const States = {
