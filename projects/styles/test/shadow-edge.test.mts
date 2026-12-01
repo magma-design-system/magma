@@ -71,6 +71,15 @@ describe('the colour of the inset edge in semantic.css', () => {
   })
 })
 
+// the spec writes the alphas next to the contrast they reach; the config decides them
+test('the table of SEMANTIC_COLOR_SPEC 6.1c states the alphas of the config', () => {
+  const spec = readFileSync(join(resolve(__dirname, '..'), 'SEMANTIC_COLOR_SPEC.md'), 'utf8')
+  for (const name of ['base', 'more'] as const) {
+    const label = name === 'base' ? 'base' : '`more`'
+    expect(spec, name).toContain(`| ${label} | ${percent(name, 'light')} | ${percent(name, 'dark')} |`)
+  }
+})
+
 test('the Tailwind bridge publishes no colour of the edge: a product writes shadow-inset-edge', () => {
   const bridge = readFileSync(join(DIST, 'tailwind', 'semantic.css'), 'utf8')
   expect(bridge).not.toMatch(/shadow-edge/)
