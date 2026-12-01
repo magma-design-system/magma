@@ -307,7 +307,7 @@ literal fallbacks, the light default (a test holds them to the layer), so a page
 `semantic.css` still draws the light line. No Tailwind colour publishes the ink: no utility
 paints it without its alpha.
 
-| Level | light | dark | The ink over the paper of the mode, against each surface (WCAG 2) |
+| Level | light | dark | The ink over the paper of the mode, against each surface (WCAG 2, measured 2026-12-01; the gate prints today's) |
 |---|---|---|---|
 | base | 20% | 28% | 1.3 - 2.0:1, reported: a visible line, chosen on a render of 2026-11-30, where 12% / 18% lost a black swatch on the dark overlay (1.0:1) |
 | `more` | 50% | 55% | 3.2 - 5.9:1, enforced at 3:1 by the contrast gate (category `edge`), every theme |

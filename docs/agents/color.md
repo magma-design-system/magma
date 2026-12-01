@@ -25,7 +25,7 @@ with Tailwind's own palette:
 
 A role resolves per mode (light / dark), per named theme (`data-theme-name` retints the
 neutral scaffolding and the accent) and per contrast preference (`pref-contrast-more`
-promotes text and borders, and the page). A raw step (`tone-neutral-03`,
+promotes text and borders, the page, and the inset edge). A raw step (`tone-neutral-03`,
 `status-error-05`, `variant-primary-04`) only flips with the mode: it stays grey under a
 tinted theme and gains no contrast when the user asks for more.
 
