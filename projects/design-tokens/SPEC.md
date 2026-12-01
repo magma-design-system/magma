@@ -302,11 +302,11 @@ bridges them in `tailwind-theme-typography.css`.
 | `actions/stacked` | `--magma-container-actions` | `23.75rem` (380px) | `--container-actions`, its literal: `@actions:`, `@max-actions:` |
 | `titles/<role>` | `--text-size-title-<role>` and its three companions | `var()` of the level (page `h3`, section and dialog `h5`, part and group `h6`) | `text-title-<role>` utilities of styles |
 
-- **The relations of the rhythm**: `inline`, `title-content`, `label-control` (300),
-  `between-containers` (400), `between-fields`, `content-actions`, `inset` (600), `between-groups` (1000),
-  `between-sections` (1600). Each is a literal, so a project that changes `--spacing` in its
-  `@theme` does not move it; `test/roles.test.mts` holds the values and `rhythm/step-ratio`
-  (each relation at least 1.5 times the one it contains).
+- **The relations of the rhythm**: `between-markers` (100), `inline`, `title-content`,
+  `label-control` (300), `between-containers` (400), `between-fields`, `content-actions`, `inset`
+  (600), `between-groups` (1000), `between-sections` (1600). Each is a literal, so a project
+  that changes `--spacing` in its `@theme` does not move it; `test/roles.test.mts` holds the
+  values and `rhythm/step-ratio` (each relation at least 1.5 times the one it contains).
 - **The threshold of a row of actions**: under `--magma-container-actions` of its container a
   row of actions stacks. A container query reads no `var()`, so the Tailwind bridge holds the
   literal (`role.container` of `tokens/sizing/role.json`, `--container-<key>`), and a theme that
