@@ -99,12 +99,14 @@ translucent alpha that `pref-contrast-more` raises, so the content stays visible
 whatever its colour. Write the shadow, never its colour, and never an opaque grey ring beside
 the colour: the ink and the alpha are tuned once for every product.
 
-An inset shadow is painted over the background of its element and under what the element
-holds. One element is enough when the colour is its own `background`; over an image, or over a
-child that fills the box, put the edge on a layer above it:
+A colour swatch is `mds-swatch`: it draws the colour, the edge and the name of the colour for
+assistive technologies (`<mds-swatch color="#c0392b" label="mattone"></mds-swatch>`). For any
+other content, an inset shadow is painted over the background of its element and under what the
+element holds. One element is enough when the colour is its own `background`; over an image, or
+over a child that fills the box, put the edge on a layer above it:
 
 ```html
-<span class="size-6 rounded-full shadow-inset-edge" style="background: #c0392b"></span>
+<span class="block size-10 rounded-md shadow-inset-edge" style="background: url(texture.png)"></span>
 
 <span class="relative block size-10 rounded-full after:absolute after:inset-0 after:rounded-[inherit] after:pointer-events-none after:shadow-inset-edge">
   <img class="size-full rounded-[inherit] object-cover" src="avatar.jpg" alt="Anna Rossi">
