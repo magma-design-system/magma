@@ -4,7 +4,8 @@ mds-button,
 mds-icon,
 mds-input-tip,
 mds-input-tip-item,
-mds-spinner {
+mds-spinner,
+mds-swatch {
   &:not(:is([hydrated], .hydrated)) {
     @apply not-hydrated;
   }
