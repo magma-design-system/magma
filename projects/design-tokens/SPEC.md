@@ -205,7 +205,7 @@ What it checks (spec sections 9.1 / 9.2):
 | every `<hue>-text-*` on every `<hue>-wash-*`, and every `text-*` on every neutral `wash-*` | APCA Lc | the text floors above, on the roles a wash level carries: `soft` the whole ladder, `base` `text-default` only, `strong` none | enforced (`text-on-hue` / `text-on-wash`); the rest reported |
 | `<hue>-fg` on `surface-default` / `-raised` (accents included) | APCA Lc | 60 | report-only |
 | `border-*` on the adjacent surface | WCAG2 | 3:1 | report-only (decorative borders have no floor) |
-| the inset edge (`--shadow-inset-edge`, #1627): its ink at its alpha over the paper of the mode, on every `surface-*`, every theme | WCAG2 | 3:1 | report-only with no preference (`shadow-edge`), enforced under `pref-contrast-more` (`shadow-edge-more`); category `edge` |
+| the inset edge (`--shadow-inset-edge`, #1627): its ink at its alpha over the paper of the mode, on every `surface-*`, every theme | WCAG2 | 3:1 | report-only with no preference (`shadow-edge`), enforced under `pref-contrast-more` (`shadow-edge-more`); category `edge`, measured by the CLI and the tests (`gatePairs` with `edges`), not yet by the studio (#1632) |
 
 Enforced failures must be listed in `contrast-baseline.json` (the known-offenders
 list, to be tuned in issue #571); the gate fails on a NEW enforced failure or on

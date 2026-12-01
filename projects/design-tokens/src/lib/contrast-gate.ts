@@ -17,8 +17,9 @@
  *  - REPORT-ONLY (`warn`/`info`, never fails): hue-fg (no numeric target in the
  *    spec) and borders (the spec de-emphasizes border contrast; decorative
  *    borders have no 3:1 floor). Surfaced so they can be tuned, not gated.
- *  - the inset edge (#1627, `evaluateEdge`): reported with no contrast preference,
- *    enforced at 3:1 under pref-contrast-more, whose alpha is raised for that.
+ *  - the inset edge (#1627, `evaluateEdge`, in `gatePairs` with `edges`): reported
+ *    with no preference, enforced at 3:1 under pref-contrast-more, whose alpha is
+ *    raised for that.
  *
  * Contrast bounds live in `contrast-range.ts` (A5, issue #578); the enforced
  * floors here are the per-role targets from section 9.1.
@@ -659,17 +660,27 @@ export function evaluateEdge(
   });
 }
 
-/** The inset edge of one mapping at every contrast level (#1627): base, then the promoted one. */
+/**
+ * The inset edge of one mapping at every contrast level (#1627): base, then the promoted one. A
+ * theme whose ramp comes from another group than `tone` (a studio theme on `label-blue`) has no
+ * seed of its own, so the page the promotion gives it names nothing: its edge is measured at the
+ * base level only, as the field frame skips the same promotion (#1466).
+ */
 export function evaluateEdges(
   tree: ColorTree,
   m: SemanticMapping & { contrast?: ContrastPromotions },
   targets: GateTargets = DEFAULT_TARGETS,
 ): PairResult[] {
+  const seeded = !m.scale || m.scale.startsWith('tone-');
   return [
     ...evaluateEdge(tree, aliasesFromConfig(m), m, 'base', targets),
-    ...evaluateEdge(tree, contrastAliasesFromConfig(m), m, 'more', targets),
+    ...(seeded ? evaluateEdge(tree, contrastAliasesFromConfig(m), m, 'more', targets) : []),
   ];
 }
+
+/** Results in the order the gate measures them: every pair in light, then every pair in dark. */
+const byMode = (results: PairResult[]): PairResult[] =>
+  MODES.flatMap((mode) => results.filter((r) => r.mode === mode));
 
 /** A named theme as the config writes it: a surface family, or the object form. */
 export type ThemeDefLike =
@@ -725,33 +736,45 @@ export function evaluateTheme(
   }));
 }
 
+/** What `gatePairs` measures beside the semantic pairs. */
+export interface GateOptions {
+  /**
+   * The inset edge at every contrast level (#1627). The CLI and the tests of this package
+   * measure it; it is off by default until the studio shows its category (epic #1632): the
+   * Contrast check page of the studio lists the categories it knows, and a pair it does not
+   * show would count without being seen.
+   */
+  edges?: boolean;
+}
+
 /**
  * Every pair the gate measures on a token tree: the base layer, then each named theme that
- * repoints something, in its own family and accents (#692); each with the inset edge at every
- * contrast level (#1627). The CLI (scripts/check-contrast.ts) prints them and the studio
- * (projects/studio) sums them up, so both judge the same pairs.
+ * repoints something, in its own family and accents (#692), each in light then in dark; with
+ * `edges`, the inset edge too (#1627). The CLI (scripts/check-contrast.ts) prints them and the
+ * studio (projects/studio) sums them up, so both judge the same pairs.
  */
 export function gatePairs(
   tree: ColorTree,
   m: SemanticMapping & { contrast?: ContrastPromotions },
   themes: Record<string, ThemeDefLike>,
   targets: GateTargets = DEFAULT_TARGETS,
+  { edges = false }: GateOptions = {},
 ): { base: PairResult[]; themes: Array<{ name: string; results: PairResult[] }> } {
   return {
-    base: [
+    base: byMode([
       ...evaluatePairs(tree, aliasesFromConfig(m), targets),
-      ...evaluateEdges(tree, m, targets),
-    ],
+      ...(edges ? evaluateEdges(tree, m, targets) : []),
+    ]),
     themes: themeMappingsFromConfig(m, themes).map((theme) => ({
       name: theme.name,
-      results: [
+      results: byMode([
         ...evaluateTheme(tree, theme, targets),
         // the mapping of a theme spreads the base one, its contrast promotions included
-        ...evaluateEdges(tree, theme.mapping, targets).map((r) => ({
+        ...(edges ? evaluateEdges(tree, theme.mapping, targets) : []).map((r) => ({
           ...r,
           key: `${theme.name}:${r.key}`,
         })),
-      ],
+      ]),
     })),
   };
 }

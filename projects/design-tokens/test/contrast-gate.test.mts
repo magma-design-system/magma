@@ -15,6 +15,7 @@ import {
   aliasesFromConfig,
   applyBaseline,
   contrastAliasesFromConfig,
+  DEFAULT_TARGETS,
   evaluateEdge,
   evaluateEdges,
   evaluatePairs,
@@ -241,7 +242,9 @@ test('every semantic pair resolves and is evaluated in both modes', async () => 
  * each with the inset edge at every contrast level (#1627).
  */
 const gated = async (): Promise<PairResult[]> => {
-  const { base, themes } = gatePairs(await loadTree(), semantic, semantic.themes);
+  const { base, themes } = gatePairs(await loadTree(), semantic, semantic.themes, DEFAULT_TARGETS, {
+    edges: true,
+  });
   return [...base, ...themes.flatMap(({ results }) => results)];
 };
 
@@ -519,7 +522,9 @@ test('the alphas of the render: the black swatch keeps its line on the dark over
 });
 
 test('the inset edge is keyed by theme, apart from the base one', async () => {
-  const { themes } = gatePairs(await loadTree(), semantic, semantic.themes);
+  const { themes } = gatePairs(await loadTree(), semantic, semantic.themes, DEFAULT_TARGETS, {
+    edges: true,
+  });
   const editorial = themes.find(({ name }) => name === 'editorial')!.results;
   const edges = editorial.filter((r) => r.category === 'edge');
   expect(edges).toHaveLength(20);
@@ -530,4 +535,23 @@ test('a mapping with no inset edge has no edge pair', async () => {
   const { shadowEdge, ...withoutEdge } = semantic;
   expect(shadowEdge).toBeDefined();
   expect(evaluateEdges(await loadTree(), withoutEdge)).toEqual([]);
+});
+
+test('the inset edge is measured on request, in the order of the gate: light, then dark', async () => {
+  const tree = await loadTree();
+  // off by default: the studio sums up the gate and does not show the category yet (#1632)
+  const plain = gatePairs(tree, semantic, semantic.themes);
+  expect(plain.base.some((r) => r.category === 'edge')).toBe(false);
+  const { base } = gatePairs(tree, semantic, semantic.themes, DEFAULT_TARGETS, { edges: true });
+  expect(base.filter((r) => r.category !== 'edge')).toEqual(plain.base);
+  const firstDark = base.findIndex((r) => r.mode === 'dark');
+  expect(base.slice(firstDark).every((r) => r.mode === 'dark')).toBe(true);
+  expect(base.slice(0, firstDark).some((r) => r.category === 'edge')).toBe(true);
+});
+
+test('a theme on a ramp of another group keeps its edge at the base level only', async () => {
+  const tree = await loadTree();
+  const pairs = evaluateEdges(tree, { ...semantic, tint: 'porcelain', scale: 'label-blue' });
+  expect(pairs.length).toBe(10);
+  expect(pairs.every((r) => r.fgToken === 'shadow-edge')).toBe(true);
 });

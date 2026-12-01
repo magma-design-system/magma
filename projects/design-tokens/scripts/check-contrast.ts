@@ -20,6 +20,7 @@ import { semantic } from '../semantic.config.js';
 import {
   applyBaseline,
   buildBaseline,
+  DEFAULT_TARGETS,
   formatRow,
   formatTable,
   gatePairs,
@@ -54,7 +55,9 @@ async function main() {
   const rc = await getColorsConfig();
   if (!rc) throw new Error('contrast-gate: base config not found (.magma-design-tokensrc.json)');
   const tree = (createColorTokens(rc.config as MagmaConfig).tokens as { color: ColorTree }).color;
-  const { base, themes } = gatePairs(tree, semantic, semantic.themes);
+  const { base, themes } = gatePairs(tree, semantic, semantic.themes, DEFAULT_TARGETS, {
+    edges: true,
+  });
   const results = [...base, ...themes.flatMap((theme) => theme.results)];
   // the theme of a row, which formatRow does not print: the prefix of its key
   const row = (r: PairResult) =>
