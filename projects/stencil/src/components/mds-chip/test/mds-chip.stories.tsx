@@ -113,7 +113,7 @@ export const Icon = {
   },
 };
 
-/** Colours of the product, not roles: a swatch as light and as dark as the chip keeps its ring. */
+/** Colours of the product, not roles: a swatch as light and as dark as the chip keeps its edge. */
 const families = [
   { label: 'porcelain', swatch: '#f4f1ec', selected: true },
   { label: 'kaolin', swatch: '#9aa3ad' },
