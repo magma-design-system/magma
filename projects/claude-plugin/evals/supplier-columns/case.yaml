@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: supplier-columns
+context:
+  scaffold_script: scaffold.sh

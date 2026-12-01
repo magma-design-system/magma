@@ -1,0 +1,8 @@
+{
+  "name": "comune-servizi",
+  "private": true,
+  "description": "The web pages of the online services of a municipality, built with Magma web components.",
+  "dependencies": {
+    "@maggioli-design-system/magma": "*"
+  }
+}
