@@ -175,7 +175,8 @@ keep in step.
 
 - **What**: `semanticModel()` of `projects/design-tokens/semantic.model.ts`, every `--magma-*`
   role of the semantic colour layer, by block (base, dark, contrast, the named themes), each with
-  the custom property it resolves to; a source module, read without a build.
+  the custom property it resolves to (`ref`) or a value of its own (`value`: the alphas of the
+  inset edge, #1627; `declValue` prints either); a source module, read without a build.
 - **Produced by**: design-tokens, from `semantic.config.ts`.
 - **Contract**: [`projects/styles/SEMANTIC_COLOR_SPEC.md`](../projects/styles/SEMANTIC_COLOR_SPEC.md)
   and the JSDoc of the module.
@@ -184,8 +185,10 @@ keep in step.
   spec of `magma/host-knobs` (`projects/stencil/scripts/stylelint-host-knobs.spec.ts`), which
   holds the rule's names of the colours to the roles, with the colours of
   `projects/styles/css/globals.css` and of the roles a component passes down.
-- **Held by**: `test/dtcg-export.test.mts` and `test/theme-manifest.test.mts` of design-tokens;
-  the host-knobs spec, on the names the component sheets read.
+- **Held by**: `test/dtcg-export.test.mts`, `test/theme-manifest.test.mts` and
+  `test/shadow-edge.test.mts` of design-tokens, `test/shadow-edge.test.mts` of styles (the blocks
+  of the inset edge as `semantic.css` prints them); the host-knobs spec, on the names the
+  component sheets read.
 
 ## Icon slugs
 

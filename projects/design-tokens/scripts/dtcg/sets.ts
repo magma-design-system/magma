@@ -234,19 +234,51 @@ export function buildDtcg({
     const [group, ...key] = rest.split('-');
     return ['magma', group, key.join('-')];
   };
+  // The declarations of the layer by name in one mode, the dark block over the base one: what a
+  // pointer of the layer resolves to there, the way the cascade of semantic.css resolves it.
+  const declsIn = (mode: 'light' | 'dark'): Map<string, SemanticDecl> =>
+    new Map(
+      [
+        ...model.base.flatMap(({ decls }) => decls),
+        ...model.themes.flatMap(({ preview }) => preview),
+        ...(mode === 'dark' ? model.dark : []),
+      ].map((decl) => [decl.name, decl]),
+    );
+  const layerIn = { light: declsIn('light'), dark: declsIn('dark') };
+  /** The last declaration of the layer a `--magma-*` name resolves to in a mode. */
+  const lastIn = (name: string, mode: 'light' | 'dark'): SemanticDecl | undefined => {
+    const decl = layerIn[mode].get(name);
+    if (!decl?.ref?.startsWith('magma-')) return decl;
+    return lastIn(decl.ref, mode) ?? decl;
+  };
+  /** Whether a declaration ends on a value of its own (an alpha of the edge) and not a colour. */
+  const endsOnValue = (decl: SemanticDecl): boolean =>
+    decl.value !== undefined ||
+    Boolean(decl.ref?.startsWith('magma-') && lastIn(decl.ref, 'light')?.value !== undefined);
   const semanticToken = (decl: SemanticDecl): [string[], DtcgToken] => {
-    const target = decl.ref.startsWith('magma-') ? magmaPath(decl.ref) : byCss.get(decl.ref);
-    if (!target) throw new Error(`--${decl.name} points at --${decl.ref}, which is no token`);
+    const css = `--${decl.name}`;
     const tier: Tier = decl.name.startsWith('magma-tint-') ? 'internal' : 'semantic';
     // what the role is for, on the base declaration only: the other sets restate the value
     const extra = {
       ...(decl.description ? { $description: decl.description } : {}),
       ...(decl.deprecated ? { $deprecated: decl.deprecated } : {}),
     };
-    return [
-      magmaPath(decl.name),
-      token('color', alias(target), { css: `--${decl.name}`, tier }, extra),
-    ];
+    // a value of its own: the alpha of a level of the inset edge (#1627), a percentage
+    if (decl.value !== undefined) {
+      const percent = /^(-?[\d.]+)%$/.exec(decl.value);
+      if (!percent) throw new Error(`${css}: ${decl.value} is no percentage`);
+      const value = round(Number(percent[1]) / 100, 6);
+      return [
+        magmaPath(decl.name),
+        token('number', value, { css, tier, cssValue: decl.value }, extra),
+      ];
+    }
+    const ref = decl.ref;
+    if (ref === undefined) throw new Error(`${css} has neither a ref nor a value`);
+    const target = ref.startsWith('magma-') ? magmaPath(ref) : byCss.get(ref);
+    if (!target) throw new Error(`${css} points at --${ref}, which is no token`);
+    const type = endsOnValue(decl) ? 'number' : 'color';
+    return [magmaPath(decl.name), token(type, alias(target), { css, tier }, extra)];
   };
   const semanticSet = (decls: SemanticDecl[]): DtcgGroup => {
     const set: DtcgGroup = {};
@@ -582,7 +614,24 @@ export function buildDtcg({
         ),
       );
 
-  // shadows: the ring family draws with a palette color, so it flips with the mode
+  // A colour or an alpha a shadow names from the semantic layer (the inset edge, #1627): the
+  // channels of the palette custom property the role ends on, the value of the alpha, in a mode.
+  const shadowChannelsIn = (mode: 'light' | 'dark') => (name: string) => {
+    if (!name.startsWith('--magma-')) return channelsIn(mode)(name);
+    const ref = lastIn(name.slice(2), mode)?.ref;
+    if (!ref || ref.startsWith('magma-')) throw new Error(`${name} ends on no palette color`);
+    return channelsIn(mode)(`--${ref}`);
+  };
+  const shadowAlphaIn = (mode: 'light' | 'dark') => (name: string) => {
+    const value = lastIn(name.replace(/^--/, ''), mode)?.value;
+    const percent = value === undefined ? null : /^(-?[\d.]+)%$/.exec(value);
+    if (!percent) throw new Error(`${name} ends on no percentage in ${mode}`);
+    return Number(percent[1]) / 100;
+  };
+
+  // shadows: the ring family draws with a palette color, so it flips with the mode; the inset
+  // edge draws with a role and an alpha of the semantic layer, published here at the base
+  // contrast level (its alpha under pref-contrast-more is magma.shadow.edge-alpha-more)
   for (const [key, { value, description }] of entries('cosmetic.boxShadow')) {
     if (!published(key)) continue;
     const path = ['shadow', key];
@@ -596,7 +645,7 @@ export function buildDtcg({
     const extension: MagmaExtension = { css, tier: 'primitive' };
     if (literal.includes('var(')) extension.cssValue = literal;
     const layers = (mode: 'light' | 'dark') => {
-      const out = shadow(literal, channelsIn(mode));
+      const out = shadow(literal, shadowChannelsIn(mode), shadowAlphaIn(mode));
       return out.length === 1 ? out[0] : out;
     };
     put(base, path, token('shadow', layers('light'), extension, extra(description)));

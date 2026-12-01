@@ -142,6 +142,7 @@ every other role keeps its name.
 | Text (5) | `--magma-text-{default,muted,subtle,disabled,on-emphasis}` | `text-fg-*` |
 | Border (4) | `--magma-border-{muted,default,strong,focus}` | `border-border-*` |
 | Shadow ink | `--magma-shadow-ink` - the colour of a projected shadow | `shadow-shadow-ink` |
+| Inset edge | `--magma-shadow-edge-ink`, `--magma-shadow-edge-alpha` - the colour of `--shadow-inset-edge`, read by the token only | none: `shadow-inset-edge` |
 | Neutral hue | `--magma-neutral-{fg,border}` | `text-neutral-fg`, `border-neutral-border` |
 | Accents | `--magma-accent-*` and `--magma-accent-ai-*`: `{surface,surface-subtle,surface-hover,surface-selected,fg,border,emphasis,emphasis-hover,emphasis-active,on-emphasis}` | `bg-accent-emphasis`, `text-accent-ai-fg`, ... |
 | Status hues | `--magma-<hue>-{wash-{soft,base,strong},text-{default,muted,subtle,disabled},border-{muted,default,strong},emphasis,emphasis-hover,emphasis-active,on-emphasis}` | `bg-danger-wash-base`, `text-danger-fg-default`, ... |
