@@ -15,9 +15,13 @@ import {
   aliasesFromConfig,
   applyBaseline,
   contrastAliasesFromConfig,
+  evaluateEdge,
+  evaluateEdges,
   evaluatePairs,
   evaluateTheme,
   formatRow,
+  formatTable,
+  gatePairs,
   resolvePrimitive,
   themeMappingsFromConfig,
   type AliasMap,
@@ -232,15 +236,13 @@ test('every semantic pair resolves and is evaluated in both modes', async () => 
   expect(results.some((r) => r.category === 'on-emphasis')).toBe(true);
 });
 
-/** What the CLI gates: the base layer, then every named theme that repoints something (#692). */
+/**
+ * What the CLI gates: the base layer, then every named theme that repoints something (#692),
+ * each with the inset edge at every contrast level (#1627).
+ */
 const gated = async (): Promise<PairResult[]> => {
-  const tree = await loadTree();
-  return [
-    ...evaluatePairs(tree, aliasesFromConfig(semantic)),
-    ...themeMappingsFromConfig(semantic, semantic.themes).flatMap((theme) =>
-      evaluateTheme(tree, theme),
-    ),
-  ];
+  const { base, themes } = gatePairs(await loadTree(), semantic, semantic.themes);
+  return [...base, ...themes.flatMap(({ results }) => results)];
 };
 
 test('every named theme that repoints something is gated in its own family and accents (#692)', () => {
@@ -463,4 +465,69 @@ test('the text of an accent is gated on its own washes, as the text of a hue', a
     'accent-text-default accent-surface-selected',
   );
   expect(enforced.every((r) => r.pass)).toBe(true);
+});
+
+// --- the inset edge (#1627): its ink at its alpha over the paper of the mode, on every surface ---
+
+test('the inset edge is measured on every surface, in both modes, at each contrast level', async () => {
+  const pairs = evaluateEdges(await loadTree(), semantic);
+  // 2 levels x 2 modes x 5 surfaces
+  expect(pairs).toHaveLength(20);
+  expect(pairs.every((r) => r.category === 'edge' && r.metric === 'wcag2' && r.target === 3)).toBe(
+    true,
+  );
+  // reported with no preference, enforced under pref-contrast-more
+  const base = pairs.filter((r) => r.fgToken === 'shadow-edge');
+  const more = pairs.filter((r) => r.fgToken === 'shadow-edge-more');
+  expect(base.every((r) => r.severity === 'info')).toBe(true);
+  expect(more.every((r) => r.severity === 'error')).toBe(true);
+  expect(base.map((r) => r.key)).toContain('shadow-edge|surface-overlay|dark');
+  // the table of the CLI prints them
+  expect(formatTable(pairs)).toContain('# edge');
+});
+
+test('the line is the ink of the mode at its alpha, laid over the paper of the mode', async () => {
+  const tree = await loadTree();
+  const aliases = aliasesFromConfig(semantic);
+  for (const mode of ['light', 'dark'] as const) {
+    const ink = resolvePrimitive(tree, aliases['--magma-text-default'] as string, mode);
+    const paper = resolvePrimitive(tree, `--${semantic.seed}`, mode);
+    const alpha = semantic.shadowEdge.alpha.base[mode] / 100;
+    const expected = chroma.mix(paper, ink, alpha, 'rgb').hex();
+    const [first] = evaluateEdge(tree, aliases, semantic, 'base').filter((r) => r.mode === mode);
+    expect(first.fgHex, mode).toBe(expected);
+  }
+});
+
+test('under pref-contrast-more the inset edge holds 3:1 on every surface of every theme', async () => {
+  const more = (await gated()).filter((r) => r.category === 'edge' && r.severity === 'error');
+  // the base layer and the four themes that repoint something, 20 pairs at each level
+  expect(more.length).toBe(10 * (1 + themeMappingsFromConfig(semantic, semantic.themes).length));
+  expect(more.filter((r) => !r.pass).map((r) => formatRow(r))).toEqual([]);
+});
+
+// The render of 2026-11-30 the alphas come from: at 12% / 18% a black swatch on the dark overlay
+// lost its line (the ink over black lands on the surface), at 20% / 28% it keeps one.
+test('the alphas of the render: the black swatch keeps its line on the dark overlay', async () => {
+  const tree = await loadTree();
+  const aliases = aliasesFromConfig(semantic);
+  const overlayDark = (alpha: Record<'light' | 'dark', number>) =>
+    evaluateEdge(tree, aliases, { ...semantic, shadowEdge: { ink: 'text-default', alpha: { base: alpha } } }, 'base')
+      .find((r) => r.key === 'shadow-edge|surface-overlay|dark')!.achieved;
+  expect(overlayDark({ light: 12, dark: 18 })).toBeLessThan(1.1);
+  expect(overlayDark(semantic.shadowEdge.alpha.base)).toBeGreaterThan(1.3);
+});
+
+test('the inset edge is keyed by theme, apart from the base one', async () => {
+  const { themes } = gatePairs(await loadTree(), semantic, semantic.themes);
+  const editorial = themes.find(({ name }) => name === 'editorial')!.results;
+  const edges = editorial.filter((r) => r.category === 'edge');
+  expect(edges).toHaveLength(20);
+  expect(edges.every((r) => r.key.startsWith('editorial:shadow-edge'))).toBe(true);
+});
+
+test('a mapping with no inset edge has no edge pair', async () => {
+  const { shadowEdge, ...withoutEdge } = semantic;
+  expect(shadowEdge).toBeDefined();
+  expect(evaluateEdges(await loadTree(), withoutEdge)).toEqual([]);
 });
