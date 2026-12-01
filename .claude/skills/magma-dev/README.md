@@ -32,6 +32,7 @@ Two cases where the copy you see is not the one you edit:
 | `magma-figma-component` | Align a component of the Figma library with the code |
 | `paradigm-check` | Judge the issues and pull requests of contributors, and reply; launched by a maintainer only |
 | `pattern-change`, `pattern-list`, `pattern-new`, `pattern-preview` | Define, change, list and preview the patterns |
+| `when-and-where` | Write the need and the place of a family of components, the files 4 and 5 of epic #1579, from where it stands |
 
 The skills of this plugin are for the design system itself. The state of the work, its preview
 and the merges a person approves are not among them: until the team picks the skills for the
