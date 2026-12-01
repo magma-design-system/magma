@@ -1423,6 +1423,14 @@ mds-stepper-bar-item css --mds-stepper-bar-item-min-width
 mds-stepper-bar-item css --mds-stepper-bar-item-progress-background INTERNAL
 mds-stepper-bar-item css --mds-stepper-bar-item-progress-color INTERNAL
 mds-stepper-bar-item css --mds-stepper-bar-item-progress-thickness INTERNAL
+mds-swatch encapsulation shadow
+mds-swatch prop color (attr color): string | undefined
+mds-swatch prop label (attr label): string | undefined
+mds-swatch prop shape (attr shape) [reflect]: "circle" | "square" | undefined = 'circle'
+mds-swatch prop size (attr size) [reflect]: "lg" | "md" | "sm" | undefined = 'md'
+mds-swatch prop tooltip (attr tooltip) [reflect]: boolean | undefined = false
+mds-swatch css --mds-swatch-radius INTERNAL
+mds-swatch css --mds-swatch-shadow INTERNAL
 mds-tab encapsulation shadow
 mds-tab prop accessibleName (attr aria-label): string | undefined
 mds-tab prop animation (attr animation) [reflect]: "fade" | "slide" | undefined = 'slide'
@@ -1895,6 +1903,8 @@ type SortDirectionType = 'ascending' | 'descending' | 'none';
 type StatusBarPositionType = 'bottom' | 'bottom-left' | 'bottom-right';
 type StepperBarNavigationType = 'none' | 'scrollbar';
 type StrategyType = 'absolute' | 'fixed' | 'disabled';
+type SwatchShapeType = "circle" | "square"
+type SwatchSizeType = "sm" | "md" | "lg"
 type TabSizeType = "sm" | "md"
 type TextAnimationType = 'none' | 'yugop';
 type TextTypographyType = TypographyType | TextTitleRoleType;

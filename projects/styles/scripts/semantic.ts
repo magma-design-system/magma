@@ -50,7 +50,7 @@ layer.push('}', '');
 if (model.dark.length) {
   const rules = model.dark.map(cssDecl);
   layer.push(
-    '/* Dark: the fill ink takes the canvas (spec 6.5), the shadow ink pure black (spec 6.1c) */',
+    '/* Dark: the fill ink takes the canvas (spec 6.5), the shadow ink pure black (spec 6.1c), the inset edge its dark alphas (#1627) */',
     `${darkScheme.forced.join(',\n')} {`,
     ...rules,
     '}',
@@ -95,7 +95,7 @@ const bridgeCss = (lookup: Tokens): string => {
 // printed by design-tokens/semantic.model.ts, which the studio export shares.
 const contrastCss = contrastBlocks('', model.contrast);
 const contrastComment =
-  '/* Contrast (spec 9.3): pref-contrast-more promotes text + border to stronger same-family steps (tint block and every hue) and the page surface to the paper of the mode. */';
+  '/* Contrast (spec 9.3): pref-contrast-more promotes text + border to stronger same-family steps (tint block and every hue), the page surface to the paper of the mode, and the inset edge to its stronger alpha. */';
 const layerCss =
   `${HEADER('Semantic color layer (--magma-*) - the contract components consume.')}${layer.join('\n')}` +
   (contrastCss ? `\n${contrastComment}\n${contrastCss}\n` : '');

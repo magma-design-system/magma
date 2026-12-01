@@ -237,10 +237,10 @@ after the id of the situation, and everything below holds for it as for a case:
 <!--
 try: Press Salva: the error shows above the form, and what was written stays.
 -->
-<div style="display: grid; gap: calc(var(--spacing) * 300)">
-  <mds-banner id="message" variant="error" headline="Salvataggio non riuscito" style="display: none">
+<form class="grid gap-between-fields">
+  <mds-banner id="message" variant="error" headline="Salvataggio non riuscito" hidden>
     ...
-</div>
+</form>
 <script>
   ...
 </script>
@@ -253,7 +253,8 @@ try: Press Salva: the error shows above the form, and what was written stays.
   the components.
 - **Laid out with Tailwind**, the default (#1220): the classes of Magma's Tailwind layer, as a
   product with Tailwind writes them: the carriers (`page-frame`, `field-group`, `max-w-form`),
-  the rhythm (`gap-between-fields`, `gap-title-content`), the steps (`gap-300`, `p-400`), the
+  the rhythm (`gap-between-fields`, `gap-title-content`, never a numeric step for a space:
+  `magma/rhythm-relations` holds them), the steps of the other lengths (`min-h-6000`), the
   variants (`dark:`, `@max-actions:`). The page around compiles them with Tailwind 4 and the
   entry point of `agents/assets.md`, "Tailwind (optional)", so `render_preview` and
   `serve.previews` show them; a product without Tailwind writes the custom property a class

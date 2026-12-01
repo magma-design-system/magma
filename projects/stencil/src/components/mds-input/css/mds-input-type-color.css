@@ -1,30 +1,22 @@
 /* A colour field (type color, #1260): a text field with a swatch of the colour where the icon goes
  * and, where the microphone goes, the button that opens the colour picker of the platform. */
 
-/* The swatch: the colour of the value, set inline, as large as the glyph of an icon, where the
- * icon goes, so it scales with the field (--spacing(600) at lg, --spacing(400) at sm) and the text
- * starts after it as after an icon (.has-icon). It is the swatch of mds-chip (#1263), a disc in a
- * ring, but the ring here is border-strong, not border-default: on the fill of the field
- * border-default gave it 1.7:1, under the 3:1 WCAG 1.4.11 asks of a graphic needed to read the
- * value (a white or a black colour on the field); border-strong gives 3.4:1 in light and 3.9:1 in
- * dark (measured on the render, chosen with vittorio 2026-11-11). The global palette flips the
- * role in dark and promotes it under pref-contrast-more: no rule in the pref sheets. While the
- * text names no colour the value is empty, and so is the disc: the ring alone.
+/* The swatch: the colour of the value, drawn by mds-swatch (#1628) as large as the glyph of an
+ * icon, where the icon goes, so it scales with the field (its lg size, --spacing(600), at lg and
+ * md, its md size, --spacing(400), at sm: the size prop in mds-input.tsx) and the text starts
+ * after it as after an icon (.has-icon). It is the swatch of mds-chip (#1263): a disc inside the
+ * inset edge of Magma (#1627), whose ink and alpha the global palette flips in dark and raises
+ * under pref-contrast-more: no rule in the pref sheets. While the text names no colour the value
+ * is empty, and so is the disc: the edge alone.
  * A click on it opens the picker too, a shortcut for the pointer: the button at the end is the
  * control, with its name and its place in the order of the keyboard (vittorio 2026-11-11: the
  * swatch alone did not say it opened anything). */
 
 .swatch {
-  background-color: transparent;
-  border: --spacing(25) solid rgb(var(--magma-border-strong));
-  border-radius: var(--magma-radius-full);
-  box-sizing: border-box;
   cursor: pointer;
-  height: var(--private-input-icon-size);
   left: var(--private-input-icon-offset-inline);
   position: absolute;
   top: var(--private-input-icon-offset-block);
-  width: var(--private-input-icon-size);
 }
 
 /* read-only or disabled, the swatch shows the colour and opens nothing */
