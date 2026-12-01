@@ -196,8 +196,41 @@ const TemplateStates = () => (
   component, not of the story.
 - **In every mode**: the same story opens dark, with more contrast or with reduced motion by a
   link (`globals=mode:dark`, see above), so the states are checked in each.
-- **When the story lands**, the component leaves `scripts/states-stories-pending.json`:
-  `nx run stencil:check.states-stories` fails while it is still listed.
+- **The check**: `nx run stencil:check.states-stories` fails on a component with a stories file
+  of its own and no States story, so a new component lands with its own.
+
+The cases the States stories of every family settled (#1443), each with a story that shows it:
+
+- **A part of a compound** is rendered in its compound and shows the states it has of its own; the
+  states that come from the compound stay in the compound's story (`mds-tab-item`,
+  `mds-accordion-item`).
+- **Fixed data**: no `new Date()`, no random value, no remote media, so the story looks the same
+  tomorrow; an error state uses a source missing on purpose (`mds-img`, `mds-icon`).
+- **What is fixed or floats stays in its cell**: a component positioned `fixed` sits on a stage, a
+  box with `transform: translateZ(0)` and `overflow-hidden`, which becomes the containing block of
+  its window (`mds-toast`, `mds-status-bar`, `mds-header`); an overlay cell keeps room on the side
+  its panel opens, with the placement pinned (`disable-auto-placement`), since auto placement
+  follows the viewport and moves the panels of the cells below the fold (`mds-tooltip`,
+  `mds-dropdown`); one panel open where a click on the document closes the others.
+- **A global preference** (mode, contrast, language, theme): a control takes the value the page
+  has and the play gives back the stored choices at its end, so a link stays applied and nothing
+  is stored (`mds-pref-*`).
+- **A wide state** spans the grid: `col-span-full` around its `StateCell` (`mds-table`), or a
+  container query of the story that spans two columns from three (`mds-card`).
+- **Timers** end idle or paused, so the picture holds still (`mds-accordion-timer`).
+
+What a `play` function cannot do, found on the way:
+
+- a camelCase prop on an element not defined yet is lost: the stories render through React, so
+  write the attributes in kebab-case (`icon-position`);
+- no play moves a real pointer: `userEvent.hover` never matches `:hover`, so hover looks stay with
+  the e2e tests;
+- a click or a key sent to a host whose listener sits in its shadow root reaches nothing: send it
+  to the inner element (`mds-tab-item` listens on its inner `mds-button`);
+- `focus()` and `blur()` fire nothing while the document has no focus: dispatch the events, as
+  `leaveInput` does, and read the focus on `shadowRoot.activeElement`;
+- `toEqualAttribute` is a matcher of the e2e tests only: in a play, `toHaveProperty`, or
+  `getAttribute` with `toBe`.
 
 ### Type check
 
