@@ -6,7 +6,8 @@
 
 The rules make the prose of these guides executable: a prop value the component does not
 take, a boolean turned "off" with `"false"`, an icon-only control without a name, a colour
-painted with Tailwind's palette or a raw palette step, a hand-written dark mode. They read
+painted with Tailwind's palette or a raw palette step, a space written as a numeric step
+instead of its relation, a hand-written dark mode. They read
 the API and the tokens of the installed version, the same release as the components, so
 they follow every update with nothing to keep in sync.
 
@@ -81,7 +82,7 @@ export default {
 ### Presets
 
 - `recommended`, for a product that already exists: what is broken or not accessible is an
-  error, the palette and an internal custom property a warning;
+  error, the palette, a numeric spacing step and an internal custom property a warning;
 - `strict` (`magma.configs.strict`, `@maggioli-design-system/magma/stylelint/strict`), for a
   new product: every rule is an error.
 
@@ -96,8 +97,9 @@ npx stylelint "src/**/*.{css,scss}"
 ```
 
 An error is something broken or not accessible; a warning of `recommended` is a colour that
-does not follow the mode, the named theme and the contrast preference, a custom property a
-component may change in any release, or a prop the next major removes. When a rule is wrong about Magma itself, report it
+does not follow the mode, the named theme and the contrast preference, a space written as a
+step instead of its relation, a custom property a component may change in any release, or a
+prop the next major removes. When a rule is wrong about Magma itself, report it
 ([`reporting.md`](reporting.md)) instead of disabling it.
 
 ## Rules
@@ -109,6 +111,7 @@ component may change in any release, or a prop the next major removes. When a ru
 | [`accessible-name`](#accessible-name) | ESLint | error | error |
 | [`no-deprecated`](#no-deprecated) | ESLint | warn | error |
 | [`no-raw-palette-classes`](#no-raw-palette-classes) | ESLint, Stylelint | warn | error |
+| [`rhythm-relations`](#rhythm-relations) | ESLint, Stylelint | warn | error |
 | [`no-color-scheme-override`](#no-color-scheme-override) | Stylelint | error | error |
 | [`no-raw-color`](#no-raw-color) | Stylelint | warning | error |
 | [`no-internal-tokens`](#no-internal-tokens) | ESLint, Stylelint | warn | error |
@@ -219,16 +222,70 @@ A class is read wherever the project writes one, in the forms the codemod migrat
 
 ```tsx
 // INCORRECT
-<div className={clsx('p-400', active && 'bg-white')} />
+<div className={clsx('p-inset', active && 'bg-white')} />
 
 // CORRECT
-<div className={clsx('p-400', active && 'bg-surface-raised')} />
+<div className={clsx('p-inset', active && 'bg-surface-raised')} />
 ```
 
 Not read: a class put together at run time (`bg-${tone}-03`, of which only the fixed parts are
 read), classes kept in a variable outside the attribute (`const card = clsx(...)`), and HTML
 written as a string in a script (`el.innerHTML = ...`). A string compared in a condition is
 read too, and reported only when it is itself a palette class.
+
+### rhythm-relations
+
+A space between two elements, or between a container and its content, is the relation of the
+rhythm the two have ([`patterns/rhythm.md`](patterns/rhythm.md)), never a numeric step
+(`gap-300`, `p-600`): the relation says why the space is there, and a density or a theme moves
+it with every other space of its relation.
+
+```html
+<!-- INCORRECT: 300 is the step of three relations, and the class does not say which -->
+<div class="flex gap-300">
+  <mds-button variant="dark" tone="outline">Annulla</mds-button>
+  <mds-button>Salva</mds-button>
+</div>
+
+<!-- CORRECT: two actions side by side in one row -->
+<div class="flex gap-inline">
+  <mds-button variant="dark" tone="outline">Annulla</mds-button>
+  <mds-button>Salva</mds-button>
+</div>
+```
+
+A step one relation or more take is reported with each of them and what it is for, since the
+step cannot tell them apart; pick the one that says how the two elements relate:
+
+```text
+gap-300 is a numeric step: write the relation the two elements have, not its step
+(agents/patterns/rhythm.md): gap-inline, between elements side by side, such as the actions
+of a row; gap-title-content, between a title and its content; gap-label-control, between the
+label of a field and its control. If none says how the two relate, the relation that does is
+in the ladder of rhythm.md, at its own step.
+```
+
+A step chosen by eye can happen to be on the ladder: when none of the candidates is how the
+two elements relate, write the relation that is, at its own step (a title and its text 600
+apart is `gap-title-content`, 300).
+
+A step no relation takes (`gap-200`, `p-800`, Tailwind's `p-4`, which is 0.01rem in Magma) is
+reported with the ladder, every relation and its step: the rhythm has no other value
+(`ladder-only`). The relations and their steps are read from the tokens of the installed
+version, so a relation a release adds is named as soon as it ships.
+
+Read: `gap`, `gap-x`, `gap-y`, `space-x`, `space-y` and the paddings (`p`, `px`, `py`, `pt`,
+`pr`, `pb`, `pl`, `ps`, `pe`, `pbs`, `pbe`), through variants and `!` (`md:!p-600` is read
+as `p-600`, and the message writes its relations with the same variants, `md:!p-inset`),
+wherever [`no-raw-palette-classes`](#no-raw-palette-classes)
+reads a class, the classes of `@apply` included. Not reported: `0` and the named keys
+(`gap-px`), an arbitrary value (`gap-[12px]`, `gap-(--my-gap)`), a negative step (a bleed,
+`-mx-200`), the margins, and the other utilities that take a step (`w-300`, `h-600`).
+
+The space inside a control of your own (the padding of a chip the product draws) is the
+control's, not a relation (`rhythm.md`, "When to use it"): it keeps its step under a disable
+comment that says why, `<!-- eslint-disable-next-line magma/rhythm-relations -- the padding
+of the chip -->`.
 
 ### no-color-scheme-override
 
@@ -330,5 +387,6 @@ The rules need no settings: they read the `documentation.json` beside them in th
 other files, set their paths under `settings.magma` in the ESLint configuration (relative to
 `root`, the project by default): `documentation`, `tokens`, `consumption`. The Stylelint rules
 take the paths they read as secondary options, `root` and `documentation` for `no-internal-tokens`
-and `no-raw-color`, `root`, `tokens` and `consumption` for `no-raw-palette-classes`:
+and `no-raw-color`, `root`, `tokens` and `consumption` for `no-raw-palette-classes` and
+`rhythm-relations`:
 `'magma/no-internal-tokens': [true, { documentation: './documentation.json' }]`.

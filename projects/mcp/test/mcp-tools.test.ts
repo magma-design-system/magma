@@ -1362,7 +1362,7 @@ describe('the check tools', () => {
     ]);
     // the palette rule reads the tokens and the consumption map of the context
     const apply = await run('check_markup', {
-      code: '.a { @apply p-400 bg-tone-neutral-03; }',
+      code: '.a { @apply p-inset bg-tone-neutral-03; }',
       language: 'css',
       preset: 'recommended',
     });
@@ -1371,6 +1371,30 @@ describe('the check tools', () => {
         rule: 'magma/no-raw-palette-classes',
         severity: 'warning',
         message: expect.stringMatching(/^bg-tone-neutral-03 paints with a raw Magma step/),
+      }),
+    ]);
+    // so does the rhythm rule, in the templates and in @apply
+    const rhythm = await run('check_markup', {
+      code: '<div class="flex gap-300"><mds-button label="Go"></mds-button></div>',
+      language: 'html',
+    });
+    expect(rhythm.findings).toEqual([
+      expect.objectContaining({
+        rule: 'magma/rhythm-relations',
+        severity: 'error',
+        message: expect.stringMatching(/^gap-300 is a numeric step: .*: gap-inline, between/),
+      }),
+    ]);
+    const rhythmApply = await run('check_markup', {
+      code: '.a { @apply gap-200; }',
+      language: 'css',
+      preset: 'recommended',
+    });
+    expect(rhythmApply.findings).toEqual([
+      expect.objectContaining({
+        rule: 'magma/rhythm-relations',
+        severity: 'warning',
+        message: expect.stringMatching(/^gap-200 is no step of the rhythm/),
       }),
     ]);
     expect(

@@ -71,7 +71,7 @@ Colours: purple ai, amber assets, teal visual, blue components, grey tooling, wh
 
 | Folder | What |
 | --- | --- |
-| `src/core/data.ts` | the data of the installed version: props and values from `documentation.json`, raw palette steps and the custom properties of the tokens from the DTCG of design-tokens, colour utilities from the consumption map of styles |
+| `src/core/data.ts` | the data of the installed version: props and values from `documentation.json`, raw palette steps, the custom properties of the tokens and the relations of the rhythm from the DTCG of design-tokens, colour utilities, the spacing multiplier and the spacing utilities from the consumption map of styles |
 | `src/core/element.ts` | the element the template rules check, whatever the template language |
 | `src/core/checks.ts` | one check per template rule, pure |
 | `src/core/colors.ts` | the colour literals of a CSS value |
@@ -132,6 +132,29 @@ picked by hand. The tools of the MCP server, which answer from this core, have t
   inline-template processor of angular-eslint (`agents/lint.md`); HTML written as a string in
   a script (`el.innerHTML`) is not, since ESLint parses a script with a script parser, which
   sees that HTML as a string.
+- **The relations of the rhythm** (`rhythm-relations`, `loadRhythm`, #1630): the relations
+  and their steps are read from the installed tokens, never listed. A relation is a token of
+  `magma.rhythm` in the DTCG base set of design-tokens whose id is a key of the spacing
+  namespace in the consumption map of styles (`spacing.keys`: the bridge `--spacing-<id>`, so
+  `gap-<id>` is a class, the carrier `rhythm.md` writes). Its step is the length of its value,
+  the alias followed to its dimension, over the spacing multiplier of the map
+  (`spacing.value`): the number of the numeric class of the same length, `{size.300}` is
+  `gap-300`. A rem meets a px at the CSS initial root font size, 16px, which Magma never
+  overrides (as `projects/styles/scripts/properties.ts` folds them); a value in another unit
+  has no step and its relation is left out, never guessed. What a relation is for is its
+  `$description`, which `role.json` writes `rhythm/<id>: <what it is for> (<its class>).`;
+  another form is kept whole. The utilities read are the roots of `spacing.utilities` in the
+  map that set a gap, the space between children or a padding, where the rhythm writes its
+  relations (`gap-<id>`, `p-inset`, `py-between-sections` in the previews); left out the
+  margins (the maintainer's choice of 2026-11-30), a negative root, which bleeds, and
+  `scroll-p*`, where a scroll stops. A step some relations take names them, each with what it
+  is for, since the step cannot tell them apart; any other step names the ladder, since
+  `ladder-only` admits "No other value"; `0`, a key and an arbitrary value are no step. The
+  message, the steps off the ladder, the utilities and the severities (a warning in
+  `recommended`, the previews held through `strict`) are the maintainer's choices of
+  2026-11-30. The tests run on fixtures cut from the built data and, when it is built, on the
+  data itself: every relation of `magma.rhythm` has a step, equal to the `size` its alias
+  names, and a meaning.
 - **The patterns** (`src/core/patterns.ts`, which `get_pattern` of the MCP server answers from):
   the format is [`docs/PATTERNS.md`](../../docs/PATTERNS.md), decided on #1174. A case holds for
   a combination when every variable it gives has that value (a list, any of its values) and a
