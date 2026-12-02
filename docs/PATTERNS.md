@@ -267,7 +267,10 @@ changes from a block:
 - **The answer**: `get_pattern` with the values of its variables gives the regions as a block
   does, each in the form of the window: with `room: narrow` what each becomes there (`becomes`,
   its `what` and `use`), with the room unknown both, the narrow form in `narrow`. Its situations
-  have a preview each, as those of a block.
+  have a preview each, as those of a block. `get_component` names the layouts and regions a
+  component fills, `find_component` the layouts a need points to, and the instructions of the
+  server send a whole view to its layout first: where an agent looks before it asks for a
+  pattern (the measure on the view cases, 2026-12-02).
 
 The first two layouts are a pilot (2026-12-02), measured on the view cases of the evals of the
 Claude Code plugin (`projects/claude-plugin/evals`, #1617) before the others are written.

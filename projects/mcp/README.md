@@ -205,6 +205,16 @@ answer comes from".
   map, so a new root fails a test instead of reading as a background. A role is matched in
   its family, `--magma-shadow-ink` for a shadow (or a fill, for a glow), and the class keeps
   the utility and the opacity of the class given.
+- **The layouts named by the component tools** (#1624): `get_component` names the layouts
+  whose regions write the component, on a wide or a narrow window (`layoutsOfComponent` of the
+  core), and `find_component` the layouts whose keywords (3) or title (2) hold a word of the
+  need, two at most, then those the first three components found fill a region of; both with
+  `layoutNote`, that a whole view starts from its layout and its narrow form is asked with `room:
+  narrow`. Why there and not only in `get_pattern`: on the view cases of the evals (#1617,
+  2026-12-02) Haiku loaded the skill `ui` in no run and asked `get_pattern` in 2 of 25, while it
+  asks `find_component` and `get_component` in every run; with the layout named there, and in
+  the instructions of the server, it asked the layout in 23 of 25 (the measure of the two arms
+  of #1624, in its pull request).
 - **The answers of `get_pattern`** (`src/patterns.ts`, on the patterns core of the lint, whose
   choices are in [`projects/lint/README.md`](../lint/README.md): the format, when a case holds,
   the layers, the files of the previews): a search by need scores the words of the need

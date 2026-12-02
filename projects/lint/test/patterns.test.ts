@@ -18,6 +18,7 @@ import {
   examplesOf,
   formatErrors,
   layerErrors,
+  layoutsOfComponent,
   linkErrors,
   lintErrors,
   listPatterns,
@@ -1246,6 +1247,26 @@ describe('a layout', () => {
     expect(bodyErrors(layout(), synced.replace('## Layout\n\nL.\n\n', ''))).toEqual([
       'the body has no section Layout',
     ]);
+  });
+
+  test('a component fills the regions of a layout that write it, on a wide or a narrow window', () => {
+    const desk = layout({
+      regions: [
+        {
+          id: 'list',
+          required: true,
+          what: 'the list',
+          use: ['mds-list marker=none'],
+          narrow: { becomes: 'folded', what: 'a button', use: ['mds-button variant=dark'] },
+        },
+        { id: 'result', required: true, what: 'the result', use: ['mds-preview'] },
+      ],
+    });
+    expect(layoutsOfComponent([desk, block(), small()], 'mds-button')).toEqual([
+      { id: 'desk', title: 'Desk', regions: ['list'] },
+    ]);
+    expect(layoutsOfComponent([desk], 'mds-preview')[0]!.regions).toEqual(['result']);
+    expect(layoutsOfComponent([desk], 'mds-book')).toEqual([]);
   });
 
   test('the list puts the layouts between the building blocks and the patterns', () => {
