@@ -27,10 +27,14 @@ const textOf = (content) =>
       ? content.map((c) => (c.type === 'text' ? c.text : c.type === 'image' ? '[image]' : JSON.stringify(c))).join('\n')
       : JSON.stringify(content ?? '');
 
-// What a call asked, in a few words: the id of the pattern, the guide and its section, the tag.
+// What a call asked, in a few words: the id of the pattern and the values of its situation, the
+// guide and its section, the tag. The situation is what tells a layout asked whole from one asked
+// for a narrow window (room narrow, #1624).
 function argOf(name, input = {}) {
   const keys = ['id', 'pattern', 'guide', 'section', 'tag', 'name', 'need', 'query', 'file_path', 'pattern_id'];
   const parts = keys.filter((k) => input[k] !== undefined).map((k) => `${k}=${String(input[k]).slice(0, 60)}`);
+  if (input.situation && typeof input.situation === 'object')
+    parts.push(`situation=${Object.entries(input.situation).map(([k, v]) => `${k}:${v}`).join(',')}`);
   return parts.join(' ') || Object.keys(input).slice(0, 3).join(',');
 }
 
