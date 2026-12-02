@@ -178,3 +178,110 @@ What the runs read (`_context.mjs`, medians a run):
     (`SyntaxError`) as broken, and its graders of arrangement count as failed: one run of 40 in
     the baseline. The `</script>` inside a script is a mistake of any HTML page, not of Magma's:
     a candidate for `docs/agents/mistakes.md` or for `check_markup`.
+
+## View cases: the layouts of #1624, two arms (2026-12-02)
+
+Runs of 2026-12-02 on Claude Code 2.1.325, judge `claude-sonnet-5-5`, with the flags of
+`_round.sh`; Haiku 5.5, 5 runs a case and arm. The arms, each built in its own detached worktree
+as "Building an arm from scratch" says, the cases identical to the baseline's:
+
+- **L1** (`b8aed68cc`, branch `1624-layout-kind` off the epic branch `1487-studio-patterns`): the
+  kind `layout`, the layouts `workspace` (narrow form B: the list folded into a button above the
+  controls, the result docked small in `mds-preview` with its lens) and `list-and-detail`, the
+  rule `widths/reflow`, `get_pattern` listing and answering them, the step "the layout of the
+  view" in the skill `ui`.
+- **L2** (`f62d662b6`, L1 plus one commit): the layouts named where Haiku looks:
+  `find_component` and `get_component` name the layouts and regions a component fills, with a
+  note that a whole view starts from its layout; the instructions of the server say to ask
+  `get_pattern` for the layout of a whole view first.
+
+The baseline (**main**, 0e29fd05d) is the table above. L1 and L2 also hold the content of the epic
+branch that main lacks (the patterns `edit-with-preview` and `list-and-detail`, `mds-preview`):
+L1 against main measures the epic and the layouts together; L2 against L1, the layouts named
+where the agent looks.
+
+| Case | Grader | main | L1 | L2 |
+| --- | --- | --- | --- | --- |
+| view-studio-colours (known) | regions-wide | 0/5 | 0/5 | 4/5 |
+| | result-widest | 0/5 | 1/5 | 3/5 |
+| | result-in-view | 0/5 | 0/5 | 3/5 |
+| | narrow | 0/5 | 0/5 | 0/5 (finding 13) |
+| | pairs-anchored | 0/5 | 0/5 | 0/5 |
+| view-studio-themes (known) | regions-wide | 0/5 | 1/5 | 3/5 |
+| | result-widest | 0/5 | 0/5 | 2/5 |
+| | result-in-view | 0/5 | 1/5 | 2/5 |
+| | narrow | 0/5 | 0/5 | 0/5 (finding 13) |
+| | new-theme-dialog | 2/5 | 0/5 | 0/5 |
+| | list-entity | 0/5 | 0/5 | 0/5 |
+| view-studio-weights (held out) | regions-wide | 3/5 | 1/5 | 2/5 |
+| | result-widest | 3/5 | 0/5 | 2/5 |
+| | result-in-view | 0/5 | 0/5 | 2/5 |
+| | narrow | 0/5 | 0/5 | 2/5 |
+| | mode-switch | 5/5 | 5/5 | 5/5 |
+| view-newsletter (held out) | regions-wide | 3/5 | 1/5 | 5/5 |
+| | result-widest | 0/5 | 0/5 | 0/5 |
+| | result-in-view | 5/5 | 4/5 | 4/5 |
+| | narrow | 0/5 | 0/5 | 0/5 (finding 13) |
+| | conditions | 5/5 | 5/5 | 4/5 |
+| view-roles (held out) | list-beside | 2/5 | 3/5 | 3/5 |
+| | applies-at-once | 5/5 | 4/5 | 5/5 |
+| | narrow | 0/5 | 0/5 | 4/5 |
+
+Rendered (`_views.mjs`, which now also measures whether an `mds-preview` stays docked in the
+window at 320 px, a fact of the render the judge cannot read in the markup):
+
+| | main | L1 | L2 |
+| --- | --- | --- | --- |
+| pages that scroll sideways at 320 px | 6 of 25 | 5 of 25 | 1 of 25 |
+| pages with an `mds-preview` | 0 of 25 | 3 of 25 | 14 of 25 |
+| the result docked in view at 320 px | 0 of 25 | 0 of 25 | 13 of 25 (Colours 5, Themes 4, Weights 1, newsletter 3) |
+| pages whose script does not parse (vetoed) | 1 | 0 | 2 (Themes) |
+
+What the runs read (`_context.mjs`, medians a run):
+
+| | main | L1 | L2 |
+| --- | --- | --- | --- |
+| skill `ui` loaded | 1 of 25 | 0 of 25 | 0 of 25 |
+| `get_pattern` asked | 2 of 25 | 2 of 25 | 23 of 25 |
+| a layout asked (`workspace`, `list-and-detail`) | - | 2 of 25 | 23 of 25 |
+| a layout asked with `room: narrow` | - | 0 | 0 |
+| tool calls | 26 | 26 | 27 |
+| tokens of tool results (estimate) | 11.4k | 11.2k | 13.1k |
+| peak context | 70k | 75k | 74k |
+| the answer of a layout | - | 7.8k characters | 5.5k to 13.2k characters |
+
+| Arm | Valid runs | Cost a run, judge included | Spent |
+| --- | --- | --- | --- |
+| L1 | 25 | 0.72 USD | 18.02 USD |
+| L2 | 25 | 0.75 USD | 18.83 USD |
+
+### Findings of the two arms
+
+12. **A layout only `get_pattern` and the skill reach does not reach Haiku; named where it looks,
+    it does.** With L1 Haiku loads the skill `ui` in no run and asks a layout in 2 of 25, the same
+    as the baseline; with L2, where the instructions of the server and the answers of
+    `find_component` and `get_component` name the layout, it asks one in 23 of 25, by its own
+    words ("a list of families beside the editor of the open family", "a form editor beside its
+    live preview"), on the held-out views too. The arrangement follows: the regions side by side
+    go from 6 to 14 of 20 on the views of a tool beside its result, the result the widest from 3
+    to 7, in view from 5 to 11, and the list of the roles folds on a narrow window in 4 of 5 (0 in
+    the baseline). L2 wins on Haiku; the content of the epic alone (L1) moves nothing.
+13. **The judge cannot see a result docked by `mds-preview`; the render can.** `mds-preview` docks
+    by itself under the desktop breakpoint, so a page that uses it has the narrow form B's result
+    docked with no rule of its own in the markup. The `narrow` grader reads the markup and fails
+    all 13 L2 pages whose render shows the result docked at 320 px (Colours 5 of 5, Themes 4,
+    newsletter 3, Weights 1). By its own rubric ("the result docked in view over the controls")
+    they pass, when the other regions stay reachable; the maintainer's review of the L2 sample
+    decides, and the grader (or a rendered grader) is fixed before the next arm, as the README
+    asks. The `narrow` rates above are the judge's, unchanged.
+14. **Asked by id, a layout gives its narrow form, but the agent does not ask the narrow one.** No
+    run of either arm asks `get_pattern` with `room: narrow`; they ask the layout by its id and
+    get every region with its `narrow` beside it (5.5k to 13k characters), and no stage, since a
+    stage comes with a situation. Where the narrow form is one change in the same markup it is
+    built (the list of the roles folded, 4 of 5; the result docked by `mds-preview`, which needs
+    nothing written); what the fold of the list above the controls of a workspace gives in each
+    page is for the review to say. What a next arm would weigh: the answer by id of a layout
+    leading with its two forms, or the stage of its narrow situation in that answer.
+15. **The answers grow a little, the context does not.** L2 reads 13.1k tokens of tool results a
+    run against 11.4k in the baseline (the layout is the new answer, 8k characters at the median),
+    with the same peak of context (74k against 70k); `get_component` stays the heaviest answer.
