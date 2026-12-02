@@ -278,6 +278,10 @@ keep in step.
   the building blocks (`kind: block`, #1210), the sections of a page that come back in two
   patterns or more, with `regions` in the order of the page in place of cases and the patterns
   that use them (`used-by`);
+  the layouts (`kind: layout`, #1624), the arrangement of a whole view, with `regions` as a
+  block, each with its form on a narrow window (`narrow`), the variable `room`, the kind of work
+  it fits (`fits`) and the patterns or layouts that use it (`used-by`); the docs site does not
+  read this kind yet (its own issue, once the pilot is weighed);
   and the layer a product keeps in its own repository, `magma/patterns/<id>.md`, of the same
   shape.
 - **Produced by**: the maintainers, in `docs/agents/patterns/` (the template
@@ -287,7 +291,7 @@ keep in step.
   of the build of magma, renders the images of the previews (`renderPreviewImages` of
   `projects/mcp/src/render.ts`, the frame `PREVIEW_IMAGE` of the core).
 - **Contract**: [`docs/PATTERNS.md`](PATTERNS.md), "The format", "A domain of the design
-  language", "The preview of a case" and "Product layers"; the reader side in
+  language", "A building block", "A layout", "The preview of a case" and "Product layers"; the reader side in
   `projects/lint/src/core/patterns.ts` and
   [`projects/lint/README.md`](../projects/lint/README.md), "Where each answer comes from" (what
   `get_pattern` answers of them: [`projects/mcp/README.md`](../projects/mcp/README.md), the same

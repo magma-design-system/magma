@@ -30,7 +30,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   magmaRoot,
-  BLOCK,
+  hasRegions,
   examplesOf,
   indexPatterns,
   ownRules,
@@ -794,7 +794,7 @@ const shippedPreview = (
     );
   const { kind, id } = wanted;
   // the situations of a block stand where the cases of a pattern do: each has its preview
-  const isBlock = data.kind === BLOCK;
+  const isBlock = hasRegions(data.kind);
   const cases = isBlock ? situationIds(data) : (data.cases ?? []).map((one) => one.id);
   const noun = isBlock && kind === 'case' ? 'situation' : kind;
   const rules = ownRules(data);
