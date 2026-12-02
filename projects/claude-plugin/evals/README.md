@@ -84,6 +84,15 @@ Run it from the root of a worktree with `node_modules` (Playwright comes from th
 loaded, which patterns and guides were asked, how large every answer was, and the peak of the
 context, to see whether the layers reach the agent and in pieces of the right size.
 
+[`_review.mjs`](_review.mjs) serves the review of a round for the maintainer: each run with its
+screenshots beside the verdicts of the judge, where he marks only the verdicts he disagrees with,
+saved as he goes in `review.json` beside `views.json`; "Apri la pagina" opens the page the run
+wrote, live. A disagreement fixes the grader before the next arm is measured.
+
+```bash
+node projects/claude-plugin/evals/_review.mjs projects/claude-plugin/evals/results/<label>/views --port 5219
+```
+
 A round of the view cases on one arm, the runs of each model, then both scripts, from
 `projects/claude-plugin` of the worktree of the arm, `evals/.magma-build` written; its results in
 `evals/results/<label>/`:

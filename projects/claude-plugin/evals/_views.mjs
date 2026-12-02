@@ -176,7 +176,11 @@ async function measure(browser, base, shotBase) {
     }));
     const shot = `${shotBase}-${size.name}.png`;
     await page.screenshot({ path: shot });
+    // The narrow window as a whole page too: its form is read down the column.
+    const full = size.name === 'narrow' ? `${shotBase}-${size.name}-full.png` : undefined;
+    if (full) await page.screenshot({ path: full, fullPage: true });
     result[size.name] = {
+      full,
       overflowX: Math.max(0, m.scrollWidth - m.innerWidth),
       scrollHeight: m.scrollHeight,
       hydrated,
