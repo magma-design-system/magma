@@ -1,6 +1,15 @@
 # Path 1: build or change an interface with what Magma has
 
-The order: the flow first, then the components, then how they stand together, then colour and icons. Each step asks the magma server.
+The order: the layout of the view first, then the flow, then the components, then how they stand together, then colour and icons. Each step asks the magma server.
+
+## 0. The layout of the view
+
+When the job is a whole view (a page, an editor, a tool beside its live result, a list beside the item it opens), not a part of one: `get_pattern` with the need of the view in words; a layout answers it (kind `layout`, such as `workspace` and `list-and-detail`). Then `get_pattern` with its id and the values of its variables you know.
+
+- Lay out the regions it returns, in that order, each with what it says goes in it; the widest, what scrolls and what stays in view are in its Layout section (`get_pattern` with `section`).
+- Every view works on a narrow window, 320 CSS px wide (`widths`, `reflow`): ask again with `room: narrow` and give each region the form it returns (`becomes`: folded, docked, stacked...), in the same markup, with the threshold the layout gives. A view with no narrow form is not done.
+- Then fill each region: the patterns, blocks and components it names, by the steps below.
+- No layout fits the view: say so, choose the arrangement yourself with its narrow form, and show it rendered before you build on it (path 3).
 
 ## 1. The flow
 

@@ -17,7 +17,7 @@ Once per session, before the first change, call `check_setup`: when it reports t
 
 ## Pick your path
 
-1. **Build or change an interface with what Magma has**, such as a form, a settings page, a list with its filters or the message after an action: read [references/compose.md](references/compose.md).
+1. **Build or change an interface with what Magma has**, such as a form, a settings page, a list with its filters or the message after an action: read [references/compose.md](references/compose.md). A whole view (a page, an editor, a tool beside its result) starts from its layout, `get_pattern` with the need of the view, and its form on a narrow window.
 2. **Magma lacks what the job needs**: no component holds the role, one holds it and does not fit, or no pattern covers the task: read [references/gap.md](references/gap.md).
 3. **The person has to decide** on an interface, such as a layout, where a message goes or which of two components: read [references/show.md](references/show.md).
 
