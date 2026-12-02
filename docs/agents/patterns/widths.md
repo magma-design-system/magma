@@ -19,7 +19,7 @@ assumptions:
   - "The text is set at 16 px in Karla; the measures in ch grow with the text when the person enlarges it."
   - "The rhythm is at the standard density: the dialog adds the inset of its density."
 components: [mds-text, mds-input-field, mds-modal, mds-banner]
-related: [rhythm, actions, surfaces, page-header, edit-with-preview]
+related: [rhythm, actions, surfaces, page-header, edit-with-preview, workspace]
 validated-on: []
 
 variables:
@@ -57,7 +57,7 @@ cases:
     carried-by: [--magma-width-dialog]
   - id: workspace
     box: workspace
-    where: "the whole window under the bar, the gutter of `600` at its sides: `--magma-width-page: none` on the element that holds the bar and the page, so `page-frame` and the content of `mds-header-bar` follow the window together and start on one edge; the controls in the column of a form at the start edge, the result in the rest (`edit-with-preview`)"
+    where: "the whole window under the bar, the gutter of `600` at its sides: `--magma-width-page: none` on the element that holds the bar and the page, so `page-frame` and the content of `mds-header-bar` follow the window together and start on one edge; the controls in the column of a form at the start edge, the result in the rest (the layout `workspace`, the pattern `edit-with-preview`)"
     serves: [intuitive, enabling]
     carried-by: [page-frame, --magma-width-page, --magma-width-page-gutter]
 
@@ -68,6 +68,10 @@ always-true:
   - id: start-edge
     rule: "Capped content (text, forms) stands at the start edge of its frame, never centred inside it: the title, the text, the form and the table of a page start on the edge of the content of the bar."
     serves: intuitive
+    checked-by: review
+  - id: reflow
+    rule: "Every view works on a window 320 CSS px wide, as WCAG 2.2, 1.4.10 Reflow (AA) asks: no sideways scroll of the page, no content nor function lost; what needs two dimensions to be used or understood (a wide table, the preview of a page at its own width) scrolls inside its own region. A layout says what each of its regions becomes there, and a product layer cannot drop it."
+    serves: inclusive
     checked-by: review
   - id: by-role
     rule: "A width is written by its role, never by its value: max-w-form, page-frame, short with field-group, the default of mds-modal; never container-sm, a max-w of a value of your own, or the threshold of the halves and the sum of the dialog copied by hand."
@@ -125,7 +129,7 @@ A case that leaves a variable out holds for any of its values.
 | `field` | box: short-field | half the column of its form: the whole mds-input-field (label, control, message), not the control inside it; two short fields of one subject share a row, in reading order, and under a column of `28rem` the halves take the whole column. `field-group` on the group lays them out, reading the property `short` of mds-input-field | `mds-input-field` | enabling, intuitive | `field-group`, `mds-input-field short` |
 | `page` | box: page or collection | `page-frame` on the page: at most 1280 px, centred in the window, a gutter of `600` outside it, the column the bar gives its own content; everything inside starts at the start edge of the frame, and a table or a list takes the whole frame |  | intuitive | `page-frame`, `--magma-width-page`, `--magma-width-page-gutter` |
 | `dialog` | box: dialog | at most the column of a form plus its inset, `--magma-width-dialog` (580 px at 16 px), one width for every dialog, confirmations included; on a phone the window takes the screen, as mds-modal does under 480 px; mds-modal gives it to its window | `mds-modal`, `mds-banner slot=window` | enabling, intuitive | `--magma-width-dialog` |
-| `workspace` | box: workspace | the whole window under the bar, the gutter of `600` at its sides: `--magma-width-page: none` on the element that holds the bar and the page, so `page-frame` and the content of `mds-header-bar` follow the window together and start on one edge; the controls in the column of a form at the start edge, the result in the rest (`edit-with-preview`) |  | intuitive, enabling | `page-frame`, `--magma-width-page`, `--magma-width-page-gutter` |
+| `workspace` | box: workspace | the whole window under the bar, the gutter of `600` at its sides: `--magma-width-page: none` on the element that holds the bar and the page, so `page-frame` and the content of `mds-header-bar` follow the window together and start on one edge; the controls in the column of a form at the start edge, the result in the rest (the layout `workspace`, the pattern `edit-with-preview`) |  | intuitive, enabling | `page-frame`, `--magma-width-page`, `--magma-width-page-gutter` |
 
 No gaps: every combination has a case or is not applicable.
 
@@ -160,6 +164,7 @@ These hold in every product: a product layer cannot change them.
 | Id | Rule | Serves | Carried by | Checked by |
 | --- | --- | --- | --- | --- |
 | `start-edge` | Capped content (text, forms) stands at the start edge of its frame, never centred inside it: the title, the text, the form and the table of a page start on the edge of the content of the bar. | intuitive | the guide | review |
+| `reflow` | Every view works on a window 320 CSS px wide, as WCAG 2.2, 1.4.10 Reflow (AA) asks: no sideways scroll of the page, no content nor function lost; what needs two dimensions to be used or understood (a wide table, the preview of a page at its own width) scrolls inside its own region. A layout says what each of its regions becomes there, and a product layer cannot drop it. | inclusive | the guide | review |
 | `by-role` | A width is written by its role, never by its value: max-w-form, page-frame, short with field-group, the default of mds-modal; never container-sm, a max-w of a value of your own, or the threshold of the halves and the sum of the dialog copied by hand. | intuitive, flexible | the guide | review |
 
 ## Situations
@@ -210,3 +215,4 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-10-31 | The file of the domain; tables and lists are a value of their own in the case `page`. | The issue of the five domains (#1197); `widths/page` names tables and lists among its answers. |
 | 2026-11-23 | The workspace of an editor whose result is a page takes the whole window under the bar, and the bar follows it (`workspace`). | The result is a page judged at the widths of a window, and does not fit beside the controls in 1280 px (`edit-with-preview`, #1488); with the bar left in the frame, the name of the application started 135 px after the title at 1600 px, against `start-edge`. Carried by the token the bar and `page-frame` already read, `--magma-width-page`, set to `none` on the element that holds both. The maintainer's choice on #1488, shown live. |
 | 2026-11-05 | The kind of the domain is `design-language`, no longer `foundation`. | Named after what the file is, a domain of the design language, not after the item of the docs site that holds it: Foundation there is the umbrella of the decisions Magma stands on (principles, accessibility, color, typography, illustration, content), and the design language is one group of it. The design language, the building blocks and the patterns together are Behavior, as the header of the studio names them (#1253). |
+| 2026-11-30 | Every view works on a narrow window, 320 CSS px, without a sideways scroll of the page (`reflow`), a rule a product layer cannot drop. | vittorio, on the screenshots of the studio of #1397: "la compatibilita' a schermo stretto deve essere un requirement predefinito per ogni prodotto" (#1487, "The studio's own choices"; #1624); the width and the exception for what needs two dimensions are those of WCAG 2.2, 1.4.10 Reflow (https://www.w3.org/TR/WCAG22/#reflow). Written with the pilot of the layouts on 2026-12-02. |

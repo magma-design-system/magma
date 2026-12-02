@@ -29,7 +29,7 @@ assumptions:
   - "The changes are a draft until the person saves them; undoing one follows confirm-action (act at once, then undo)."
 high-stakes: false
 components: [mds-input-field, mds-input, mds-input-select, mds-text, mds-tab, mds-tab-item, mds-preview]
-related: [page-header, app-shell, record-detail, list-and-detail, loading, message-placement, confirm-action, widths]
+related: [workspace, page-header, app-shell, record-detail, list-and-detail, loading, message-placement, confirm-action, widths]
 validated-on: []
 
 variables:
@@ -103,10 +103,7 @@ always-true:
   - { id: no-flash-empty, from: loading }
   - { id: newest-wins, from: loading }
 
-open-choices:
-  - id: narrow-window
-    default: "docked-small"
-    may: "a product used on the desktop only may leave the editor out under the desktop breakpoint and say that the window is too narrow for it"
+open-choices: []
 
 situations:
   - { situation: "The colours of the theme of an application, judged on a page in light and dark mode", case: beside-own-page }
@@ -256,16 +253,6 @@ These hold in every product: a product layer cannot change them.
 | `no-flash-empty` | A reload never empties what is on screen. (from `loading`) | review |
 | `newest-wins` | An older answer never replaces a newer one. (from `loading`) | review |
 
-## Open choices
-
-<!-- Generated from the frontmatter: edit it there, then run nx run stencil:generate.pattern -- --sync. -->
-
-The default decides these; a product layer may narrow them.
-
-| Id | Default | A product may |
-| --- | --- | --- |
-| `narrow-window` | docked-small | a product used on the desktop only may leave the editor out under the desktop breakpoint and say that the window is too narrow for it |
-
 ## Situations
 
 <!-- Generated from the frontmatter: edit it there, then run nx run stencil:generate.pattern -- --sync. -->
@@ -306,9 +293,9 @@ Situations every application has, each with its case: they give the examples, th
 
 - `widths` had no box wider than the frame of the page: the result of a page needs the whole
   window. Its case `workspace` comes with this pattern (epic #1487, #1488).
-- No building block for the panels of an editor: written here. `list-and-detail` lays out panels
-  side by side too (#1262); whether the two are one section, the block of a workspace, is the
-  question of that block.
+- The panels of an editor whose result is a page, with the list beside them and their narrow
+  form, are the layout `workspace` (#1624); the cases here still say them, until the arrangement
+  moves there whole (#1488).
 - The Mistakes of `mds-url-view` forbid a bare `<iframe>` with no exception: they should point
   the result of an editor here.
 
@@ -326,3 +313,4 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-11-23 | The result of `beside-own-page` and `docked-small` is `mds-preview` (#1491): the same markup stands beside the controls from the desktop breakpoint and docks under it; the stand-in markup and the gap of `docked-small` go. `beside-in-page` keeps a region of the page. | The component this pattern proposed is built (#1491, with the maintainer): drawn at the width of its box or of the desktop, whichever is wider, scaled down, docked in a tray as the one of `mds-status-bar`, its lens zooming it. A part in it would be drawn wider than it will be in a wider panel. The previews rendered before and after and kept by the maintainer. |
 | 2026-11-23 | A result that is a page goes across the whole window; a part stays in the frame of the page. | The principle of `widths`, a box as wide as its role: a page is judged at the widths of a window, a part at its own; the object model, section 8: the scene does not fit beside the controls in 1280 px. |
 | 2026-11-27 | Points to `list-and-detail` where it named the candidate list and detail of #1262 | The pattern of #1262 is written; the two name each other in `not-for` and `related`. |
+| 2026-12-02 | The open choice `narrow-window` goes: no product may leave the editor out on a narrow window; the arrangement of the editor whose result is a page is the layout `workspace` | vittorio, 2026-11-30: a narrow window is a requirement of every product (`widths`, `reflow`, WCAG 2.2, 1.4.10), so a desktop-only editor is no longer a choice (#1487, "The studio's own choices"); the pilot of the layouts (#1624) writes the arrangement of the whole view as the layout `workspace`, which this pattern uses. |
