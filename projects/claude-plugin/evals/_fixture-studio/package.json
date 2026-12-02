@@ -1,0 +1,16 @@
+{
+  "name": "magma-studio",
+  "private": true,
+  "description": "The theme studio of the Magma design system, built with Magma web components.",
+  "dependencies": {
+    "@fontsource/karla": "*",
+    "@fontsource/merriweather": "*",
+    "@fontsource/roboto": "*",
+    "@fontsource/roboto-mono": "*",
+    "@maggioli-design-system/design-tokens": "*",
+    "@maggioli-design-system/magma": "*",
+    "@maggioli-design-system/styles": "*",
+    "normalize.css": "*",
+    "tailwindcss": "^4"
+  }
+}

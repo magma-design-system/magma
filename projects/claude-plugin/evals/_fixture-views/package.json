@@ -1,0 +1,16 @@
+{
+  "name": "comune-servizi",
+  "private": true,
+  "description": "The web pages of the online services of a municipality, built with Magma web components.",
+  "dependencies": {
+    "@fontsource/karla": "*",
+    "@fontsource/merriweather": "*",
+    "@fontsource/roboto": "*",
+    "@fontsource/roboto-mono": "*",
+    "@maggioli-design-system/design-tokens": "*",
+    "@maggioli-design-system/magma": "*",
+    "@maggioli-design-system/styles": "*",
+    "normalize.css": "*",
+    "tailwindcss": "^4"
+  }
+}
