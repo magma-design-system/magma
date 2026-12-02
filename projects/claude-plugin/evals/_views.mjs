@@ -18,7 +18,7 @@
 // not count.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
-import { readFile, stat, mkdir, writeFile, readdir, chmod, cp, rm, realpath } from 'node:fs/promises';
+import { readFile, stat, mkdir, writeFile, readdir, chmod, cp, rm, realpath, readlink } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -121,6 +121,20 @@ async function linkTargets(root) {
   return targets;
 }
 
+async function linkMap(root) {
+  const map = {};
+  const walk = async (dir, depth) => {
+    if (depth > 1 || !existsSync(dir)) return;
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isSymbolicLink()) map[path.relative(root, full)] = await readlink(full);
+      else if (entry.isDirectory()) await walk(full, depth + 1);
+    }
+  };
+  await walk(path.join(root, 'node_modules'), 0);
+  return map;
+}
+
 async function serve(root) {
   const targets = await linkTargets(root);
   const server = createServer(async (req, res) => {
@@ -200,6 +214,10 @@ for (const input of inputs) {
         const { port } = server.address();
         row.render = await measure(browser, `http://127.0.0.1:${port}/index.html`, path.join(dir, `run-${i + 1}`));
         server.close();
+        // No link stays in the copy: `claude plugin eval` refuses to run a suite with a symbolic
+        // link anywhere under its eval directory, results/ included. Where each pointed is kept.
+        await writeFile(path.join(page, 'node_modules.json'), JSON.stringify(await linkMap(page), null, 2) + '\n');
+        await rm(path.join(page, 'node_modules'), { recursive: true, force: true });
         row.narrowOk = row.render.narrow.overflowX <= 1;
         rows.push(row);
       }
