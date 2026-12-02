@@ -229,7 +229,11 @@ answer comes from".
   preview. The preview of a rule of a domain of the design language: `get_pattern` names its path on the
   rule and on the rules of an answer, `get_guide` lists the previews of a domain with the kind
   of each, case or rule, and `render_preview` takes `rule`, telling a rule asked as a case
-  apart.
+  apart. A layout (`kind: layout`, #1624) answers as a block, its regions in the order of the
+  view (`regionsFor` of the core), each in the form of the window: with `room: narrow` the
+  narrow form takes the place of `what` and `use` and says what it `becomes`, since that is the
+  view the agent builds there; with the room unknown each region carries both, the narrow form
+  in `narrow`, so the agent that asked once still learns that the view has a narrow form.
 - **The rules of the design language in the answers** (`get_guide`, `get_pattern`,
   `get_component`, #1198): found where the agent already looks (#1189, "The context for the
   agents", point 2). `get_guide` serves each domain of `agents/patterns/` as a guide, named by
