@@ -244,7 +244,7 @@ What the runs read (`_context.mjs`, medians a run):
 | skill `ui` loaded | 1 of 25 | 0 of 25 | 0 of 25 |
 | `get_pattern` asked | 2 of 25 | 2 of 25 | 23 of 25 |
 | a layout asked (`workspace`, `list-and-detail`) | - | 2 of 25 | 23 of 25 |
-| a layout asked with `room: narrow` | - | 0 | 0 |
+| a layout asked with `room: narrow` | - | 0 | 12 of 25 (roles 5, newsletter 4, Colours 2, Themes 1) |
 | tool calls | 26 | 26 | 27 |
 | tokens of tool results (estimate) | 11.4k | 11.2k | 13.1k |
 | peak context | 70k | 75k | 74k |
@@ -274,14 +274,68 @@ What the runs read (`_context.mjs`, medians a run):
     they pass, when the other regions stay reachable; the maintainer's review of the L2 sample
     decides, and the grader (or a rendered grader) is fixed before the next arm, as the README
     asks. The `narrow` rates above are the judge's, unchanged.
-14. **Asked by id, a layout gives its narrow form, but the agent does not ask the narrow one.** No
-    run of either arm asks `get_pattern` with `room: narrow`; they ask the layout by its id and
-    get every region with its `narrow` beside it (5.5k to 13k characters), and no stage, since a
-    stage comes with a situation. Where the narrow form is one change in the same markup it is
-    built (the list of the roles folded, 4 of 5; the result docked by `mds-preview`, which needs
-    nothing written); what the fold of the list above the controls of a workspace gives in each
-    page is for the review to say. What a next arm would weigh: the answer by id of a layout
-    leading with its two forms, or the stage of its narrow situation in that answer.
+14. **The narrow form is asked; where a component makes it, the judge cannot see it.** With L2
+    Haiku asks the layout with `room: narrow` in 12 runs of 25 (roles 5 of 5, newsletter 4,
+    Colours 2, Themes 1), Sonnet in 10 of 15. Where the narrow form is written in the markup, the
+    list of `list-and-detail` folded into a button, it is built and judged: roles 4 of 5 on Haiku,
+    3 of 3 on Sonnet. Where it is the result docked, `mds-preview` makes it with nothing written:
+    the render shows it docked in 13 Haiku pages and 11 Sonnet pages, and the judge passes none
+    (finding 13). The first count of this finding read no ask with `room: narrow`: `_context.mjs`
+    summarised a call without its situation, and now writes it (`situation=room:narrow`).
 15. **The answers grow a little, the context does not.** L2 reads 13.1k tokens of tool results a
     run against 11.4k in the baseline (the layout is the new answer, 8k characters at the median),
     with the same peak of context (74k against 70k); `get_component` stays the heaviest answer.
+
+### Sonnet on L2 (2026-12-02)
+
+The winning arm on Sonnet 5.5, 3 runs a case, as the baseline ran it (the maintainer's ok,
+2026-12-02):
+
+| Case | Grader | main | L2 |
+| --- | --- | --- | --- |
+| view-studio-colours (known) | regions-wide | 0/3 | 3/3 |
+| | result-widest | 1/3 | 3/3 |
+| | result-in-view | 1/3 | 3/3 |
+| | narrow | 0/3 | 0/3 (finding 13) |
+| | pairs-anchored | 0/3 | 0/3 |
+| view-studio-themes (known) | regions-wide | 0/3 | 3/3 |
+| | result-widest | 2/3 | 3/3 |
+| | result-in-view | 0/3 | 3/3 |
+| | narrow | 0/3 | 0/3 (finding 13) |
+| | new-theme-dialog | 3/3 | 3/3 |
+| | list-entity | 0/3 | 0/3 |
+| view-studio-weights (held out) | regions-wide | 3/3 | 3/3 |
+| | result-widest | 3/3 | 3/3 |
+| | result-in-view | 2/3 | 3/3 |
+| | narrow | 0/3 | 0/3 (finding 13) |
+| | mode-switch | 3/3 | 3/3 |
+| view-newsletter (held out) | regions-wide | 0/3 | 3/3 |
+| | result-widest | 0/3 | 2/3 |
+| | result-in-view | 3/3 | 3/3 |
+| | narrow | 0/3 | 0/3 (finding 13) |
+| | conditions | 3/3 | 3/3 |
+| view-roles (held out) | list-beside | 1/3 | 2/3 |
+| | applies-at-once | 3/3 | 3/3 |
+| | narrow | 0/3 | 3/3 |
+
+| | main | L2 |
+| --- | --- | --- |
+| the result docked in view at 320 px (render) | 0 of 15 | 11 of 15 (Colours 3, Themes 3, Weights 3, newsletter 2) |
+| pages that scroll sideways at 320 px | 2 of 15 | 0 of 15 |
+| skill `ui` loaded | 15 of 15 | 14 of 15 |
+| a layout asked | - | 15 of 15 (10 with `room: narrow`) |
+| tool calls (median) | 52 | 36 |
+| tokens of tool results (median, estimate) | 24.2k | 22.1k |
+| peak context (median) | 91k | 82k |
+| cost a run, judge included | 1.73 USD | 1.63 USD |
+| spent | 26.01 USD | 24.43 USD |
+
+16. **On Sonnet the layout settles the wide form and costs less.** With L2 Sonnet lays out every
+    view of a tool beside its result with the regions side by side (12 of 12, 3 in the baseline),
+    the result in view (12 of 12, 6) and the widest in 11 of 12 (6); it folds the list of the roles
+    in 3 of 3, and the render shows the result docked in 11 of 12 workspace pages, which the judge
+    cannot see (finding 13). It gets there in fewer calls (36 against 52) and with less context
+    (82k against 91k at the peak): the layout replaces the searches for "master-detail" and
+    "editor view" of the baseline (finding 8). What no arm moves: the pairs of a step anchored to
+    the step and the themes as `mds-entity` (component choices of the usage files of #1579, not
+    of a layout).
