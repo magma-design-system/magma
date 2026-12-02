@@ -102,7 +102,7 @@ grader (README, "The view cases").
 | | narrow | 0/5 | 0/3 |
 | | pairs-anchored | 0/5 | 0/3 |
 | view-studio-themes (known) | regions-wide | 0/5 | 0/3 |
-| | result-widest | 1/5 | 2/3 |
+| | result-widest | 0/5 (finding 11) | 2/3 |
 | | result-in-view | 0/5 | 0/3 |
 | | narrow | 0/5 | 0/3 |
 | | new-theme-dialog | 2/5 | 3/3 |
@@ -168,3 +168,13 @@ What the runs read (`_context.mjs`, medians a run):
     Haiku run. The judge read the pages right on every run checked against its screenshots
     (Colours, Themes and the newsletter, 2026-12-02); the maintainer's review checks it on a
     sample before the next arm.
+11. **The judge passed a page that never drew; the render now vetoes it.** In the maintainer's
+    review of the baseline (2026-12-02: one disagreement over the sample he read), a Haiku page
+    of Themes passed `result-widest` on its markup (the scene in a `1.2fr` column) while its
+    render is a column of 48 px: the string that builds the document of the scene, inside the
+    inline script, holds a `</script>`, which closes the script early; the rest of the script
+    becomes markup (with the `body { display: flex }` meant for the scene) and the view, built
+    by the script, is never drawn. `_views.mjs` now marks a page whose script does not parse
+    (`SyntaxError`) as broken, and its graders of arrangement count as failed: one run of 40 in
+    the baseline. The `</script>` inside a script is a mistake of any HTML page, not of Magma's:
+    a candidate for `docs/agents/mistakes.md` or for `check_markup`.

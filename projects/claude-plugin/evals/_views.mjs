@@ -30,6 +30,8 @@ const WIDTHS = [
   { name: 'wide', width: 1280, height: 900 },
   { name: 'narrow', width: 320, height: 720 },
 ];
+// The graders that judge the arrangement of the view, which a page with a broken script fails.
+const ARRANGEMENT = new Set(['regions-wide', 'result-widest', 'result-in-view', 'narrow', 'list-beside', 'pairs-anchored', 'conditions', 'mode-switch']);
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -159,7 +161,7 @@ async function measure(browser, base, shotBase) {
   for (const size of WIDTHS) {
     const page = await browser.newPage({ viewport: { width: size.width, height: size.height } });
     const errors = [];
-    page.on('pageerror', (e) => errors.push(String(e.message ?? e)));
+    page.on('pageerror', (e) => errors.push(`${e.name ?? 'Error'}: ${e.message ?? e}`));
     page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(m.text()));
     page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${new URL(r.url()).pathname}`));
     await page.goto(base, { waitUntil: 'load', timeout: 30000 }).catch((e) => errors.push(String(e)));
@@ -169,11 +171,23 @@ async function measure(browser, base, shotBase) {
       .then(() => true)
       .catch(() => false);
     await page.waitForTimeout(600);
-    const m = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-      scrollHeight: document.documentElement.scrollHeight,
-    }));
+    const m = await page.evaluate(() => {
+      // The width the view uses: from the leftmost to the rightmost visible box of the page.
+      let left = Infinity;
+      let right = -Infinity;
+      for (const el of document.body.querySelectorAll('*')) {
+        const box = el.getBoundingClientRect();
+        if (box.width < 1 || box.height < 1 || getComputedStyle(el).visibility === 'hidden') continue;
+        left = Math.min(left, box.left);
+        right = Math.max(right, box.right);
+      }
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        scrollHeight: document.documentElement.scrollHeight,
+        usedWidth: Number.isFinite(left) ? Math.round(right - left) : 0,
+      };
+    });
     const shot = `${shotBase}-${size.name}.png`;
     await page.screenshot({ path: shot });
     // The narrow window as a whole page too: its form is read down the column.
@@ -181,6 +195,7 @@ async function measure(browser, base, shotBase) {
     if (full) await page.screenshot({ path: full, fullPage: true });
     result[size.name] = {
       full,
+      usedWidth: m.usedWidth,
       overflowX: Math.max(0, m.scrollWidth - m.innerWidth),
       scrollHeight: m.scrollHeight,
       hydrated,
@@ -223,6 +238,15 @@ for (const input of inputs) {
         await writeFile(path.join(page, 'node_modules.json'), JSON.stringify(await linkMap(page), null, 2) + '\n');
         await rm(path.join(page, 'node_modules'), { recursive: true, force: true });
         row.narrowOk = row.render.narrow.overflowX <= 1;
+        // The veto of the render (the maintainer's review, 2026-12-02): the judge reads the
+        // markup, so a page whose own script does not parse passes on what it meant to draw.
+        // The page of the review held a `</script>` inside a string of its script, which closed
+        // it early: the rest became markup and the view, built by the script, was never drawn.
+        // A page with a SyntaxError is broken, and its graders of arrangement count as failed.
+        row.broken = [...row.render.wide.errors, ...row.render.narrow.errors].some((e) => e.startsWith('SyntaxError'));
+        row.counted = Object.fromEntries(
+          Object.entries(row.graders).map(([g, ok]) => [g, ok && !(row.broken && ARRANGEMENT.has(g))]),
+        );
         rows.push(row);
       }
     }
@@ -235,12 +259,12 @@ await writeFile(path.join(out, 'views.json'), rows.map((r) => JSON.stringify(r))
 
 const graderNames = [...new Set(rows.flatMap((r) => Object.keys(r.graders)))];
 const md = [
-  `| Result | Case | Run | ${graderNames.join(' | ')} | 320 px overflow | Hydrated |`,
-  `| --- | --- | --- | ${graderNames.map(() => '---').join(' | ')} | --- | --- |`,
+  `| Result | Case | Run | ${graderNames.join(' | ')} | 320 px overflow | Script broken | Hydrated |`,
+  `| --- | --- | --- | ${graderNames.map(() => '---').join(' | ')} | --- | --- | --- |`,
   ...rows.map((r) =>
     r.missing
-      ? `| ${r.input} | ${r.case} | ${r.run} | ${graderNames.map(() => '').join(' | ')} | no workspace | |`
-      : `| ${r.input} | ${r.case} | ${r.run} | ${graderNames.map((g) => (g in r.graders ? (r.graders[g] ? 'pass' : 'FAIL') : '')).join(' | ')} | ${r.render.narrow.overflowX} px | ${r.render.wide.hydrated && r.render.narrow.hydrated ? 'yes' : 'no'} |`,
+      ? `| ${r.input} | ${r.case} | ${r.run} | ${graderNames.map(() => '').join(' | ')} | no workspace | | |`
+      : `| ${r.input} | ${r.case} | ${r.run} | ${graderNames.map((g) => (g in r.counted ? (r.counted[g] ? 'pass' : r.graders[g] ? 'FAIL (render)' : 'FAIL') : '')).join(' | ')} | ${r.render.narrow.overflowX} px | ${r.broken ? 'yes' : 'no'} | ${r.render.wide.hydrated && r.render.narrow.hydrated ? 'yes' : 'no'} |`,
   ),
 ].join('\n');
 await writeFile(path.join(out, 'views.md'), md + '\n');

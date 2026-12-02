@@ -62,10 +62,10 @@ async function page() {
     <a href="${esc(rel(r.render.wide.shot))}" target="_blank"><img src="${esc(rel(r.render.wide.shot))}" alt="1280 px" loading="lazy"></a>
     <a href="${esc(rel(r.render.narrow.full ?? r.render.narrow.shot))}" target="_blank"><img class="narrow" src="${esc(rel(r.render.narrow.shot))}" alt="320 px" loading="lazy"></a>
   </div>
-  <p class="measure">320 px: ${r.render.narrow.overflowX <= 1 ? 'nessuno scorrimento orizzontale' : `scorre di ${r.render.narrow.overflowX} px in orizzontale`}</p>
+  <p class="measure">320 px: ${r.render.narrow.overflowX <= 1 ? 'nessuno scorrimento orizzontale' : `scorre di ${r.render.narrow.overflowX} px in orizzontale`}${r.broken ? `<br><span class="fail">Lo script della pagina non si analizza (SyntaxError): la vista non &egrave; disegnata e i controlli di disposizione valgono non passa</span>` : ''}</p>
   <ul>${graders
     .map(
-      ([g, ok]) => `<li><span class="${ok ? 'pass' : 'fail'}">${ok ? 'passa' : 'non passa'}</span> ${LABELS[g] ?? esc(g)}
+      ([g, ok]) => `<li><span class="${ok ? 'pass' : 'fail'}">${ok ? 'passa' : 'non passa'}</span>${ok && r.counted && !r.counted[g] ? ' <span class="fail">(per il giudice; il render lo boccia)</span>' : ''} ${LABELS[g] ?? esc(g)}
     <label><input type="checkbox" data-grader="${esc(g)}"> non sono d&#39;accordo</label></li>`,
     )
     .join('')}</ul>

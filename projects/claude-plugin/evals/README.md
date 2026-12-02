@@ -73,7 +73,10 @@ The graders read the markup, so two things only a rendered page shows are measur
 [`_views.mjs`](_views.mjs), on the runs kept with `--keep-temp`: each page opened in Chromium at
 1280 px and at 320 px (the width of WCAG 2.2, 1.4.10 Reflow, which the narrow-window rule of #1624
 takes), its sideways scroll at 320 px measured, and a contact sheet of both widths beside the
-graders, for the maintainer, who judges the held-out views in the end.
+graders, for the maintainer, who judges the held-out views in the end. The render also vetoes
+the judge: a page whose own script does not parse (a `SyntaxError`, such as a `</script>` inside
+a string of a script) was never drawn as its markup says, and its graders of arrangement count
+as failed (`counted` in `views.json`, beside the judge's `graders`).
 
 ```bash
 node projects/claude-plugin/evals/_views.mjs projects/claude-plugin/evals/results/<run>.json --out <dir>
