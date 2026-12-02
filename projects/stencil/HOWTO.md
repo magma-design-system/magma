@@ -72,6 +72,9 @@ Keep in mind that:
 - the tests of a file share one browser page: reset the global state they touch in `beforeEach`
   (`src/test/setup.browser.ts` already clears `<html lang>`, the `pref-*` classes and the
   storages);
+- a `render` takes out of the page what the previous one put there: read the computed style or
+  the box of an element before the next `render`, since an element out of the page has none
+  (`getComputedStyle` gives empty strings, #1628), or render both in one markup;
 - an element handed to `userEvent` becomes a locator that Vitest writes in the page, with its
   copy of the Playwright selector engine (`ivya`), and that Playwright resolves. Since Playwright
   1.65 the two disagree on names holding text not assigned to a slot, which Playwright and Chrome

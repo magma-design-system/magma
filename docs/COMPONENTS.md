@@ -221,6 +221,7 @@ Parts (e.g. `mds-table-cell`, `mds-card-header`) always compose inside their par
 | `mds-policy-ai`    | -               | AI-policy disclosure badge for AI-assisted content.                                                                             |
 | `mds-keyboard`     | -               | Keyboard-shortcut combo display showing pressed-key state.                                                                      |
 | `mds-keyboard-key` | -               | Single key inside `mds-keyboard`.                                                                                               |
+| `mds-swatch`       | -               | Marker of one colour of the product, named by its label and value, with an inset edge that holds on any surface.                |
 
 ### Structure
 

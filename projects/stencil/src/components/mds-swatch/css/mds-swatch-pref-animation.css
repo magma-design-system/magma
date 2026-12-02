@@ -1,0 +1,5 @@
+@import '../../../tailwind/pref-animation.css';
+
+/* Animation preference: the shared reset holds every transition of the shadow tree, the one of
+ * the focus ring included, under reduced motion. The swatch has no transition of its own, so no
+ * private duration to zero here. */

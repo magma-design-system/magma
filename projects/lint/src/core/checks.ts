@@ -3,7 +3,7 @@
   data of ./data.ts. Each returns what it finds; the ESLint plugin reports it. The texts
   follow docs/agents (conventions.md, color.md), where each rule is written in prose.
 */
-import type { ComponentInfo, PaletteInfo, StyleInfo } from './data.js';
+import type { ComponentInfo, PaletteInfo, RhythmInfo, StyleInfo } from './data.js';
 import {
   attributeOf,
   customPropertiesOf,
@@ -151,6 +151,58 @@ export const rawPaletteMessage = (name: string, palette: PaletteInfo): string | 
 export const noRawPaletteClasses = (element: LintElement, palette: PaletteInfo): Finding[] =>
   element.classes.flatMap(({ name, node }) => {
     const message = rawPaletteMessage(name, palette);
+    return message ? [{ node, message }] : [];
+  });
+
+/** `gap-x-300` -> the utility `gap-x` and the step `300`; `p-0.5` a step of 0.5. */
+const NUMERIC_STEP = /^([a-z][a-z-]*?)-(\d+(?:\.\d+)?)$/;
+
+/**
+ * What is wrong with the class `name`, undefined when it does not space with a numeric step
+ * (agents/patterns/rhythm.md, `ladder-only`): a step a relation of the rhythm takes names the
+ * relations with that step and what each is for, since the step cannot tell them apart, then
+ * the guide for the case none of them is how the two relate (a step chosen by eye that happens
+ * to be on the ladder); any other step names the ladder, since no relation has it. The message
+ * of a step with relations is the maintainer's choice (2026-11-30, #1630): the candidates with
+ * what each is for, over their names alone. `0` is no space and passes, as a key (`gap-px`,
+ * `gap-inline`), an arbitrary value (`gap-[12px]`) and a utility the rhythm does not write
+ * (`w-300`, `mt-600`). Shared by the ESLint and the Stylelint rule.
+ */
+export const rhythmMessage = (name: string, rhythm: RhythmInfo): string | undefined => {
+  const utility = utilityOf(name);
+  const [, root, digits] = NUMERIC_STEP.exec(utility) ?? [];
+  if (!root || !digits || !rhythm.utilities.has(root)) return undefined;
+  const step = Number(digits);
+  if (step === 0 || !rhythm.relations.length) return undefined;
+  // the class of a relation, with the variants and the `!` of the one it replaces
+  const at = name.lastIndexOf(utility);
+  const write = (id: string) =>
+    `${name.slice(0, at)}${root}-${id}${name.slice(at + utility.length)}`;
+  const candidates = rhythm.relations.filter((relation) => relation.step === step);
+  if (candidates.length)
+    return `${name} is a numeric step: write the relation the two elements have, not its step (agents/patterns/rhythm.md): ${candidates
+      .map(({ id, means }) => (means ? `${write(id)}, ${means}` : write(id)))
+      .join(
+        '; ',
+      )}. If none says how the two relate, the relation that does is in the ladder of rhythm.md, at its own step.`;
+  const steps = [...new Set(rhythm.relations.map((relation) => relation.step))].sort(
+    (a, b) => a - b,
+  );
+  return `${name} is no step of the rhythm, where every space is the step of a relation: write the relation the two elements have (agents/patterns/rhythm.md): ${steps
+    .map(
+      (one) =>
+        `${rhythm.relations
+          .filter((relation) => relation.step === one)
+          .map(({ id }) => write(id))
+          .join(', ')} (${one})`,
+    )
+    .join('; ')}.`;
+};
+
+/** A class that spaces two elements, or a container from its content, with a numeric step. */
+export const rhythmRelations = (element: LintElement, rhythm: RhythmInfo): Finding[] =>
+  element.classes.flatMap(({ name, node }) => {
+    const message = rhythmMessage(name, rhythm);
     return message ? [{ node, message }] : [];
   });
 

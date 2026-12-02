@@ -1,0 +1,95 @@
+@import './css/mds-swatch-fouc.css';
+
+/**
+ * @prop --mds-swatch-radius: The radius of the swatch: the full one of a circle, a small step of the scale for a square
+ * @prop --mds-swatch-shadow: The edge of the swatch, drawn inside its box over its colour
+ */
+
+/* The design decisions the Magma tokens feed into the swatch (projects/stencil/SPEC.md, "The
+   design decisions on :host"): its radius and its edge. The colour is no decision of Magma: it is
+   the value of the product, given by the color prop and set inline as --private-swatch-color.
+
+   The edge is shadow-inset-edge (#1627): a line inside the box, in the ink of the mode at an
+   alpha that pref-contrast-more raises, painted over the background of its own element. The
+   colour is the background of the host, so the host alone carries both: no ring beside the
+   colour, no layer above it. The global palette flips the ink and promotes the alpha, so the
+   swatch needs no pref-mode or pref-contrast sheet.
+
+   The size comes from the markers of the dimension axis (#691: icons, dots and small marks at
+   --spacing(300) and --spacing(400), the badge at --spacing(600)); until the axis lands it is
+   written in steps of --spacing, as the other markers are. */
+
+:host {
+  --mds-swatch-radius: var(--magma-radius-full);
+  --mds-swatch-shadow: var(--shadow-inset-edge);
+
+  /* the side, which the radius of the square reads too */
+  --private-swatch-side: --spacing(400);
+
+  background-color: var(--private-swatch-color, transparent);
+  border-radius: var(--mds-swatch-radius);
+  box-shadow: var(--mds-swatch-shadow);
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  height: var(--private-swatch-side);
+  position: relative;
+  vertical-align: middle;
+  width: var(--private-swatch-side);
+}
+
+:host([size='sm']) {
+  --private-swatch-side: --spacing(300);
+}
+
+:host([size='lg']) {
+  --private-swatch-side: --spacing(600);
+}
+
+/* The square, rounded on the corner axis of the theme. A circle declares no corner-shape: it is
+   a circle by construction, the full radius under every shape (styles/SPEC.md, the corner axis).
+   The step is capped by --magma-corner-cap, the part of its side a corner may take, as the small
+   controls do: a step past half of a 12px side would otherwise draw a circle, or the filled
+   superellipse of an app icon. */
+
+:host([shape='square']) {
+  --mds-swatch-radius: min(
+    var(--magma-radius-3xs),
+    var(--magma-corner-cap) * var(--private-swatch-side)
+  );
+
+  corner-shape: var(--magma-corner-shape);
+}
+
+/* the layer that carries the name and, with tooltip, the focus: as large as the host, with no
+   paint of its own, so the colour and the edge stay the ones of the host */
+
+.name {
+  @apply focus-bounce;
+
+  border-radius: inherit;
+  corner-shape: inherit;
+  inset: 0;
+  position: absolute;
+}
+
+.name:focus-visible {
+  @apply focus-bounce--focused;
+}
+
+/* With the tooltip the swatch is a target of the pointer and of the keyboard: at least
+   --spacing(600) (24px, WCAG 2.5.8), centred on the drawing, which keeps its size. The host keeps
+   that room with a margin, so the targets of a row at gap-between-markers do not overlap
+   (vittorio on the audit of 2026-12-01: a defect, the area grows) */
+
+:host([tooltip]) {
+  --private-swatch-target-outset: calc((--spacing(600) - var(--private-swatch-side)) / 2);
+
+  margin: var(--private-swatch-target-outset);
+}
+
+:host([tooltip]) .name {
+  inset: calc(-1 * var(--private-swatch-target-outset));
+}
+
+@import './css/mds-swatch-pref-animation.css';

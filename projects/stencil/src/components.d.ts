@@ -82,7 +82,8 @@ import { StatusBarPositionType } from "./components/mds-status-bar/meta/types";
 import { StepperBarNavigationType } from "./components/mds-stepper-bar/meta/meta";
 import { MdsStepperBarEventDetail } from "./components/mds-stepper-bar/meta/event-detail";
 import { MdsStepperBarItemEventDetail } from "./components/mds-stepper-bar-item/meta/event-detail";
-import { DirectionType as DirectionType1 } from "./components/mds-tab/meta/type";
+import { SwatchShapeType, SwatchSizeType } from "./components/mds-swatch/meta/types";
+import { DirectionType as DirectionType1, NarrowType } from "./components/mds-tab/meta/type";
 import { HorizontalActionsAnimationType } from "./type/animation";
 import { MdsTabEventDetail } from "./components/mds-tab/meta/event-detail";
 import { MdsTabBarEventDetail } from "./components/mds-tab-bar/meta/event-detail";
@@ -177,7 +178,8 @@ export { StatusBarPositionType } from "./components/mds-status-bar/meta/types";
 export { StepperBarNavigationType } from "./components/mds-stepper-bar/meta/meta";
 export { MdsStepperBarEventDetail } from "./components/mds-stepper-bar/meta/event-detail";
 export { MdsStepperBarItemEventDetail } from "./components/mds-stepper-bar-item/meta/event-detail";
-export { DirectionType as DirectionType1 } from "./components/mds-tab/meta/type";
+export { SwatchShapeType, SwatchSizeType } from "./components/mds-swatch/meta/types";
+export { DirectionType as DirectionType1, NarrowType } from "./components/mds-tab/meta/type";
 export { HorizontalActionsAnimationType } from "./type/animation";
 export { MdsTabEventDetail } from "./components/mds-tab/meta/event-detail";
 export { MdsTabBarEventDetail } from "./components/mds-tab-bar/meta/event-detail";
@@ -975,7 +977,7 @@ export namespace Components {
          */
         "selected"?: boolean;
         /**
-          * A colour drawn as a round swatch where the icon goes, in place of `icon`: any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`). It is a value of the product, the colour the label names (a family of colours, a category, a calendar), not a role of Magma: the chip draws it as it is given in every mode and theme, inside a ring that keeps it visible on the chip, at rest and selected. Decorative: hidden from assistive technologies, since the label names it. A value that is not a colour draws the empty ring.
+          * A colour drawn as a round swatch where the icon goes, in place of `icon`: any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`). It is a value of the product, the colour the label names (a family of colours, a category, a calendar), not a role of Magma: the chip draws it with `mds-swatch`, as it is given in every mode and theme, inside the inset edge that keeps it visible on the chip, at rest and selected. Decorative: hidden from assistive technologies, since the label names it. A value that is not a colour draws the edge alone.
           * @example '#2f6fd0'
          */
         "swatch"?: string;
@@ -3069,9 +3071,46 @@ export namespace Components {
         "value"?: string;
     }
     /**
+     * A small marker of one colour, the colour of a value of the product (a family, a category, a
+     * step of a palette): named for assistive technology by its label and its value, with an inset
+     * edge that keeps it visible on any surface, whatever its colour.
+     * @category tags
+     */
+    interface MdsSwatch {
+        /**
+          * The colour the swatch draws, any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`): a value of the product, drawn as it is given in every mode and theme. It is the second half of the accessible name. Without one, or with a value that is not a colour, the swatch draws its edge alone and its name says it has no colour.
+          * @example '#2f6fd0'
+         */
+        "color"?: string;
+        /**
+          * The name of the colour (`fondo`, `kaolin`), the first half of the accessible name: the swatch is announced as an image named by the label and the value, `fondo #ffffff`. Without a label the value alone names it.
+          * @example 'fondo'
+         */
+        "label"?: string;
+        /**
+          * The shape of the swatch: `circle`, or `square`, the square with the rounded corners of the markers.
+          * @default 'circle'
+         */
+        "shape"?: SwatchShapeType;
+        /**
+          * The size of the swatch, from the markers: `sm`, `md` (the size of the glyph of an icon in running text), `lg`.
+          * @default 'md'
+         */
+        "size"?: SwatchSizeType;
+        /**
+          * Shows the accessible name in a tooltip while the pointer is over the swatch or the keyboard focuses it: the swatch enters the order of the keyboard, so the tooltip is reached by both, and its target grows to 24px around the drawing, with the room to keep it apart from the next.
+          * @default false
+         */
+        "tooltip"?: boolean;
+    }
+    /**
      * @category navigation
      */
     interface MdsTab {
+        /**
+          * The name assistive technology announces for the group of tabs: on the strip, when it is a tablist, and on the select that `narrow="select"` shows in its place, which has no other name. The page title or the heading above the tabs does not name them: write it here.
+         */
+        "accessibleName"?: string;
         /**
           * Sets the animation type of the selection transition between `mds-tab-item` elements
           * @default 'slide'
@@ -3086,6 +3125,11 @@ export namespace Components {
           * Sets if the tab area should fill the entire width
          */
         "fill"?: boolean;
+        /**
+          * What the strip does when its container is narrower than 768px (`--container-3xl`, the threshold under which `mds-header` shows its mobile menu): `scroll` keeps the row of tabs, which scrolls sideways; `select` shows the tabs as the options of a select in its place, the selected tab as its value, and choosing an option does what a click on its tab does. Use `select` for a long row, as the sections of a settings page. With `select` the component takes the width of its container, the width the threshold is measured on.
+          * @default 'scroll'
+         */
+        "narrow"?: NarrowType;
         /**
           * Sets if the tab area should show an inset shadow when the tabs overflows it's container
          */
@@ -5300,6 +5344,18 @@ declare global {
         prototype: HTMLMdsStepperBarItemElement;
         new (): HTMLMdsStepperBarItemElement;
     };
+    /**
+     * A small marker of one colour, the colour of a value of the product (a family, a category, a
+     * step of a palette): named for assistive technology by its label and its value, with an inset
+     * edge that keeps it visible on any surface, whatever its colour.
+     * @category tags
+     */
+    interface HTMLMdsSwatchElement extends Components.MdsSwatch, HTMLStencilElement {
+    }
+    var HTMLMdsSwatchElement: {
+        prototype: HTMLMdsSwatchElement;
+        new (): HTMLMdsSwatchElement;
+    };
     interface HTMLMdsTabElementEventMap {
         "mdsTabChange": MdsTabEventDetail;
     }
@@ -5689,6 +5745,7 @@ declare global {
         "mds-status-bar": HTMLMdsStatusBarElement;
         "mds-stepper-bar": HTMLMdsStepperBarElement;
         "mds-stepper-bar-item": HTMLMdsStepperBarItemElement;
+        "mds-swatch": HTMLMdsSwatchElement;
         "mds-tab": HTMLMdsTabElement;
         "mds-tab-bar": HTMLMdsTabBarElement;
         "mds-tab-bar-item": HTMLMdsTabBarItemElement;
@@ -6585,7 +6642,7 @@ declare namespace LocalJSX {
          */
         "selected"?: boolean;
         /**
-          * A colour drawn as a round swatch where the icon goes, in place of `icon`: any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`). It is a value of the product, the colour the label names (a family of colours, a category, a calendar), not a role of Magma: the chip draws it as it is given in every mode and theme, inside a ring that keeps it visible on the chip, at rest and selected. Decorative: hidden from assistive technologies, since the label names it. A value that is not a colour draws the empty ring.
+          * A colour drawn as a round swatch where the icon goes, in place of `icon`: any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`). It is a value of the product, the colour the label names (a family of colours, a category, a calendar), not a role of Magma: the chip draws it with `mds-swatch`, as it is given in every mode and theme, inside the inset edge that keeps it visible on the chip, at rest and selected. Decorative: hidden from assistive technologies, since the label names it. A value that is not a colour draws the edge alone.
           * @example '#2f6fd0'
          */
         "swatch"?: string;
@@ -8803,9 +8860,46 @@ declare namespace LocalJSX {
         "value"?: string;
     }
     /**
+     * A small marker of one colour, the colour of a value of the product (a family, a category, a
+     * step of a palette): named for assistive technology by its label and its value, with an inset
+     * edge that keeps it visible on any surface, whatever its colour.
+     * @category tags
+     */
+    interface MdsSwatch {
+        /**
+          * The colour the swatch draws, any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`): a value of the product, drawn as it is given in every mode and theme. It is the second half of the accessible name. Without one, or with a value that is not a colour, the swatch draws its edge alone and its name says it has no colour.
+          * @example '#2f6fd0'
+         */
+        "color"?: string;
+        /**
+          * The name of the colour (`fondo`, `kaolin`), the first half of the accessible name: the swatch is announced as an image named by the label and the value, `fondo #ffffff`. Without a label the value alone names it.
+          * @example 'fondo'
+         */
+        "label"?: string;
+        /**
+          * The shape of the swatch: `circle`, or `square`, the square with the rounded corners of the markers.
+          * @default 'circle'
+         */
+        "shape"?: SwatchShapeType;
+        /**
+          * The size of the swatch, from the markers: `sm`, `md` (the size of the glyph of an icon in running text), `lg`.
+          * @default 'md'
+         */
+        "size"?: SwatchSizeType;
+        /**
+          * Shows the accessible name in a tooltip while the pointer is over the swatch or the keyboard focuses it: the swatch enters the order of the keyboard, so the tooltip is reached by both, and its target grows to 24px around the drawing, with the room to keep it apart from the next.
+          * @default false
+         */
+        "tooltip"?: boolean;
+    }
+    /**
      * @category navigation
      */
     interface MdsTab {
+        /**
+          * The name assistive technology announces for the group of tabs: on the strip, when it is a tablist, and on the select that `narrow="select"` shows in its place, which has no other name. The page title or the heading above the tabs does not name them: write it here.
+         */
+        "accessibleName"?: string;
         /**
           * Sets the animation type of the selection transition between `mds-tab-item` elements
           * @default 'slide'
@@ -8820,6 +8914,11 @@ declare namespace LocalJSX {
           * Sets if the tab area should fill the entire width
          */
         "fill"?: boolean;
+        /**
+          * What the strip does when its container is narrower than 768px (`--container-3xl`, the threshold under which `mds-header` shows its mobile menu): `scroll` keeps the row of tabs, which scrolls sideways; `select` shows the tabs as the options of a select in its place, the selected tab as its value, and choosing an option does what a click on its tab does. Use `select` for a long row, as the sections of a settings page. With `select` the component takes the width of its container, the width the threshold is measured on.
+          * @default 'scroll'
+         */
+        "narrow"?: NarrowType;
         /**
           * Emits when a children is changed
          */
@@ -10051,7 +10150,16 @@ declare namespace LocalJSX {
         "value": string;
         "typography": TypographyType;
     }
+    interface MdsSwatchAttributes {
+        "color": string;
+        "label": string;
+        "shape": SwatchShapeType;
+        "size": SwatchSizeType;
+        "tooltip": boolean;
+    }
     interface MdsTabAttributes {
+        "accessibleName": string;
+        "narrow": NarrowType;
         "direction": DirectionType;
         "scrollbar": boolean;
         "animation": HorizontalActionsAnimationType;
@@ -10291,6 +10399,7 @@ declare namespace LocalJSX {
         "mds-status-bar": Omit<MdsStatusBar, keyof MdsStatusBarAttributes> & { [K in keyof MdsStatusBar & keyof MdsStatusBarAttributes]?: MdsStatusBar[K] } & { [K in keyof MdsStatusBar & keyof MdsStatusBarAttributes as `attr:${K}`]?: MdsStatusBarAttributes[K] } & { [K in keyof MdsStatusBar & keyof MdsStatusBarAttributes as `prop:${K}`]?: MdsStatusBar[K] };
         "mds-stepper-bar": Omit<MdsStepperBar, keyof MdsStepperBarAttributes> & { [K in keyof MdsStepperBar & keyof MdsStepperBarAttributes]?: MdsStepperBar[K] } & { [K in keyof MdsStepperBar & keyof MdsStepperBarAttributes as `attr:${K}`]?: MdsStepperBarAttributes[K] } & { [K in keyof MdsStepperBar & keyof MdsStepperBarAttributes as `prop:${K}`]?: MdsStepperBar[K] };
         "mds-stepper-bar-item": Omit<MdsStepperBarItem, keyof MdsStepperBarItemAttributes> & { [K in keyof MdsStepperBarItem & keyof MdsStepperBarItemAttributes]?: MdsStepperBarItem[K] } & { [K in keyof MdsStepperBarItem & keyof MdsStepperBarItemAttributes as `attr:${K}`]?: MdsStepperBarItemAttributes[K] } & { [K in keyof MdsStepperBarItem & keyof MdsStepperBarItemAttributes as `prop:${K}`]?: MdsStepperBarItem[K] } & OneOf<"label", MdsStepperBarItem["label"], MdsStepperBarItemAttributes["label"]> & OneOf<"icon", MdsStepperBarItem["icon"], MdsStepperBarItemAttributes["icon"]>;
+        "mds-swatch": Omit<MdsSwatch, keyof MdsSwatchAttributes> & { [K in keyof MdsSwatch & keyof MdsSwatchAttributes]?: MdsSwatch[K] } & { [K in keyof MdsSwatch & keyof MdsSwatchAttributes as `attr:${K}`]?: MdsSwatchAttributes[K] } & { [K in keyof MdsSwatch & keyof MdsSwatchAttributes as `prop:${K}`]?: MdsSwatch[K] };
         "mds-tab": Omit<MdsTab, keyof MdsTabAttributes> & { [K in keyof MdsTab & keyof MdsTabAttributes]?: MdsTab[K] } & { [K in keyof MdsTab & keyof MdsTabAttributes as `attr:${K}`]?: MdsTabAttributes[K] } & { [K in keyof MdsTab & keyof MdsTabAttributes as `prop:${K}`]?: MdsTab[K] };
         "mds-tab-bar": MdsTabBar;
         "mds-tab-bar-item": Omit<MdsTabBarItem, keyof MdsTabBarItemAttributes> & { [K in keyof MdsTabBarItem & keyof MdsTabBarItemAttributes]?: MdsTabBarItem[K] } & { [K in keyof MdsTabBarItem & keyof MdsTabBarItemAttributes as `attr:${K}`]?: MdsTabBarItemAttributes[K] } & { [K in keyof MdsTabBarItem & keyof MdsTabBarItemAttributes as `prop:${K}`]?: MdsTabBarItem[K] };
@@ -10733,6 +10842,13 @@ declare module "@stencil/core" {
              * @parent mds-stepper-bar
              */
             "mds-stepper-bar-item": LocalJSX.IntrinsicElements["mds-stepper-bar-item"] & JSXBase.HTMLAttributes<HTMLMdsStepperBarItemElement>;
+            /**
+             * A small marker of one colour, the colour of a value of the product (a family, a category, a
+             * step of a palette): named for assistive technology by its label and its value, with an inset
+             * edge that keeps it visible on any surface, whatever its colour.
+             * @category tags
+             */
+            "mds-swatch": LocalJSX.IntrinsicElements["mds-swatch"] & JSXBase.HTMLAttributes<HTMLMdsSwatchElement>;
             /**
              * @category navigation
              */

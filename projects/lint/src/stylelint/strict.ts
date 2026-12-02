@@ -9,6 +9,7 @@ const config: Config = {
     'magma/no-internal-tokens': true,
     'magma/no-raw-color': true,
     'magma/no-raw-palette-classes': true,
+    'magma/rhythm-relations': true,
   },
 };
 

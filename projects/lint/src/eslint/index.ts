@@ -15,10 +15,12 @@ import {
   lintGuideUrl,
   loadComponents,
   loadPalette,
+  loadRhythm,
   loadStyles,
   type ComponentInfo,
   type MagmaSettings,
   type PaletteInfo,
+  type RhythmInfo,
   type StyleInfo,
 } from '../core/data.js';
 import {
@@ -27,6 +29,7 @@ import {
   noFalseBoolean,
   noInternalTokens,
   noRawPaletteClasses,
+  rhythmRelations,
   validAttributeValues,
 } from '../core/checks.js';
 import type { Finding, LintElement } from '../core/element.js';
@@ -35,6 +38,7 @@ import { fromAngular, fromHtml, fromJsx } from './adapters.js';
 interface Data {
   component: (tag: string) => ComponentInfo | undefined;
   palette: () => PaletteInfo;
+  rhythm: () => RhythmInfo;
   styles: () => Map<string, StyleInfo>;
 }
 
@@ -61,6 +65,7 @@ const createRule = (name: string, description: string, check: Check): Rule.RuleM
     const data: Data = {
       component: (tag) => loadComponents(settings).get(tag),
       palette: () => loadPalette(settings),
+      rhythm: () => loadRhythm(settings),
       styles: () => loadStyles(settings),
     };
     const run = (element: LintElement | undefined) => {
@@ -103,6 +108,11 @@ const rules: Record<string, Rule.RuleModule> = {
     "Colour classes name a role, not Tailwind's palette or a raw Magma step.",
     (element, data) => (element.classes.length ? noRawPaletteClasses(element, data.palette()) : []),
   ),
+  'rhythm-relations': createRule(
+    'rhythm-relations',
+    'A space between elements or inside a container is the relation of the rhythm, never a numeric step.',
+    (element, data) => (element.classes.length ? rhythmRelations(element, data.rhythm()) : []),
+  ),
   'no-internal-tokens': createRule(
     'no-internal-tokens',
     'An inline style or a Tailwind class sets or reads only the custom properties a Magma component promises.',
@@ -120,8 +130,9 @@ const plugin: ESLint.Plugin & { configs: Record<'recommended' | 'strict', Linter
 };
 
 /**
- * `recommended`: what is broken or not accessible is an error, the palette, an internal
- * custom property and a deprecated prop a warning, for a product that already exists;
+ * `recommended`: what is broken or not accessible is an error, the palette, a numeric spacing
+ * step, an internal custom property and a deprecated prop a warning, for a product that
+ * already exists;
  * `strict`: everything an error, for a new one.
  */
 plugin.configs.recommended = {
@@ -133,6 +144,7 @@ plugin.configs.recommended = {
     'magma/accessible-name': 'error',
     'magma/no-deprecated': 'warn',
     'magma/no-raw-palette-classes': 'warn',
+    'magma/rhythm-relations': 'warn',
     'magma/no-internal-tokens': 'warn',
   },
 };
