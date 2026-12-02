@@ -1788,6 +1788,33 @@ export const rulesOfCase = (
   return [...found.values()];
 };
 
+/** A layout a component fills a region of, as get_component and find_component name it (#1624). */
+export interface LayoutOfComponent {
+  id: string;
+  title: string;
+  /** The regions whose components, on a wide or a narrow window, write it. */
+  regions: string[];
+}
+
+/**
+ * The layouts whose regions write a component (#1624): the tag in the `use` of a region, on a
+ * wide or on a narrow window, the candidates aside. What get_component and find_component name,
+ * so an agent that reaches a component first learns that a whole view starts from its layout.
+ */
+export const layoutsOfComponent = (patterns: Pattern[], tag: string): LayoutOfComponent[] =>
+  patterns
+    .filter((one) => one.kind === LAYOUT && one.status !== 'candidate')
+    .flatMap((one) => {
+      const regions = (one.regions ?? [])
+        .filter((region) =>
+          [...(region.use ?? []), ...(region.narrow?.use ?? [])].some(
+            (text) => parseUse(text)?.tag === tag,
+          ),
+        )
+        .map((region) => region.id);
+      return regions.length ? [{ id: one.id, title: one.title, regions }] : [];
+    });
+
 /**
  * The rules of the domains that govern a component, as get_component names them (#1198): a
  * relation or a rule that the component carries, now or once built (`carried-by`,

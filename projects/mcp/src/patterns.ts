@@ -31,6 +31,7 @@ import {
   extendedId,
   hasRegions,
   indexPatterns,
+  LAYOUT,
   isLayer,
   listPatterns,
   PREVIEW_IMAGE_MODES,
@@ -168,6 +169,41 @@ const problemsIn = (context: ToolContext, problems: Map<string, string[]>, files
 };
 
 /** The words of a pattern a need is matched against, by weight. */
+/**
+ * What find_component and get_component say beside a layout they name (#1624): a whole view
+ * starts from its layout, and its narrow form is asked with room narrow.
+ */
+export const LAYOUT_NOTE =
+  'A whole view (a page, an editor, a tool beside its result, a list beside the item it opens) starts from its layout: get_pattern with its id gives the regions of the view in order and, with situation {"room": "narrow"}, what each becomes on a narrow window, which every view must work on. Lay out the regions first, then fill them with the components.';
+
+/**
+ * The layouts a need points to (#1624), for find_component: those whose keywords or title hold
+ * a word of it, best first, at most two; the need of a component rarely names a view, so the
+ * words that do (editor, workspace, preview, master-detail) are the ones the layouts list.
+ */
+export const layoutsForNeed = (patterns: Pattern[], words: string[]) => {
+  const of = (text: unknown) => new Set(wordsOf([text].flat().join(' ')));
+  return patterns
+    .filter((one) => one.kind === LAYOUT && one.status !== 'candidate')
+    .map((one) => {
+      const keywords = of(one.keywords ?? []);
+      const title = of(one.title);
+      const score = words.reduce(
+        (total, word) => total + (keywords.has(word) ? 3 : 0) + (title.has(word) ? 2 : 0),
+        0,
+      );
+      return { one, score };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || a.one.id.localeCompare(b.one.id))
+    .slice(0, 2)
+    .map(({ one }) => ({
+      id: one.id,
+      title: one.title,
+      need: String(one.need).replace(/\s+/g, ' ').trim(),
+    }));
+};
+
 const scoreOf = (pattern: Pattern, words: string[]): number => {
   const of = (text: unknown) => new Set(wordsOf([text].flat().join(' ')));
   const keywords = of(pattern.keywords ?? []);
