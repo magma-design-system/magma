@@ -271,7 +271,14 @@ answer comes from".
   `data-magma-pref` and `pref-mode-<mode>` on `<html>` (`projects/styles/SPEC.md`), since a
   browser gives a frame the `prefers-color-scheme` of the system whatever the `color-scheme`
   of the frame (Chrome 154), and a test proves the image is the one of the emulated mode, pixel
-  by pixel, both ways. The page is ready when Stencil has emitted
+  by pixel, both ways. The part of the render that runs in the page (`inPage` of
+  `render-page.ts`) is sent as text, each step one expression (`stepOf`) that declares `__name`
+  around it: tsx, which runs the build of the images, wraps each named function in a call of that
+  helper and declares it outside the function, and a global of the page could be missing when the
+  call runs (4 builds of 6 failed so on a busy machine, 2026-12-02). The page is ready when it has
+  loaded (`load`: the scripts of its head ran, its stylesheets and images arrived) and then its
+  network is quiet (`networkidle`, which alone says nothing of the document: the driver fires it
+  500 ms after the last request it saw, before the load on a busy machine), Stencil has emitted
   `appload` on window, every component defined carries the flag `styles/dist/css/hydrated.css`
   hides it by (`[hydrated]` or `.hydrated`), `document.fonts` is ready and every animation is
   finished (an infinite one paused). The page has 15 s to load and settle, and no call of the

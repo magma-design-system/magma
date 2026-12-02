@@ -196,13 +196,28 @@ export const ICON_PATH = '/svg/';
 /**
  * The first script of the page, before the loader: mds-icon reads its path before the first
  * icon renders; Stencil emits appload once the components of the first load are ready
- * (./render-page.ts); `__name` is the helper a TypeScript runner that keeps function names
- * (tsx) puts in the source sent to the page. In the page, not in an init script of the
- * driver, so that the page serve.previews shows (scripts/serve-previews.ts) is this one.
+ * (./render-page.ts). In the page, not in an init script of the driver, so that the page
+ * serve.previews shows (scripts/serve-previews.ts) is this one.
  */
 export const INIT_SCRIPT = `sessionStorage.setItem('mdsIconSvgPath', '${ICON_PATH}');
-addEventListener('appload', () => { window.magmaAppLoaded = true; });
-globalThis.__name = (fn) => fn;`;
+addEventListener('appload', () => { window.magmaAppLoaded = true; });`;
+
+/** The source of the part of the render that runs in the page, sent as text (./render-page.ts). */
+const IN_PAGE = String(inPage);
+
+/**
+ * A step of the page as one expression: the source of inPage called with its arguments, inside
+ * a function that declares `__name`. A TypeScript runner that keeps function names (tsx, which
+ * runs the build of the images and serve.previews: esbuild with keepNames) wraps each named
+ * function of the source in a call of `__name`, a helper it declares once per module, outside
+ * the function, so the text page.evaluate sends calls it and does not declare it. The call
+ * declares it itself instead of reading the global the head of the page used to set, so that it
+ * runs in any document, whatever of its scripts has run: that global was missing when a step ran
+ * in 4 builds of 6 on a busy machine on 2026-12-02 (`ReferenceError: __name is not defined`,
+ * #1641). The source is a parameter for the test that sends the one tsx gives.
+ */
+export const stepOf = (args: Step, source = IN_PAGE): string =>
+  `((__name) => (${source}))((fn) => fn)(${JSON.stringify(args)})`;
 
 export const MODES = ['light', 'dark'] as const;
 
@@ -276,7 +291,8 @@ interface Route {
 interface Page {
   on: (event: string, listener: (value: never) => void) => void;
   goto: (url: string, options?: Record<string, unknown>) => Promise<unknown>;
-  evaluate: <T>(fn: (args: Step) => Promise<T>, args: Step) => Promise<T>;
+  waitForLoadState: (state: string, options?: Record<string, unknown>) => Promise<void>;
+  evaluate: <T>(expression: string) => Promise<T>;
   setViewportSize: (size: { width: number; height: number }) => Promise<void>;
   screenshot: (options?: Record<string, unknown>) => Promise<Buffer>;
 }
@@ -545,10 +561,20 @@ const capture = async (
       problems.push({ kind: 'console-error', detail: error.message }),
     );
 
-    await page.goto(`${ORIGIN}/`, { waitUntil: 'networkidle', timeout });
-    await answer(page.evaluate(inPage, { step: 'settle', timeout: timeout / 2 }), 'it settled');
+    // the steps run on a page that has loaded (the scripts of its head ran, its stylesheets and
+    // its images arrived), then once its network is quiet (the chunks and the icons its
+    // components ask for after the load). networkidle alone says nothing of the document: the
+    // driver fires it 500 ms after the last request it saw, which a busy machine reaches before
+    // the load (in 77 pages of 111 with the renderer slowed 100 times, #1641); all in the time
+    // the page has to load
+    const loading = Date.now();
+    await page.goto(`${ORIGIN}/`, { waitUntil: 'load', timeout });
+    await page.waitForLoadState('networkidle', {
+      timeout: Math.max(1, timeout - (Date.now() - loading)),
+    });
+    await answer(page.evaluate(stepOf({ step: 'settle', timeout: timeout / 2 })), 'it settled');
     let inspection = (await answer(
-      page.evaluate(inPage, { step: 'inspect' }),
+      page.evaluate(stepOf({ step: 'inspect' })),
       'it was inspected',
     )) as Inspection;
     const height = frame?.height ?? options.height ?? Math.min(inspection.height, MAX_SIDE);
@@ -558,11 +584,11 @@ const capture = async (
       // the viewport as tall as the content: a layout that depends on the height settles again
       await answer(page.setViewportSize({ width, height }), 'it was resized');
       await answer(
-        page.evaluate(inPage, { step: 'settle', timeout: Math.min(2000, timeout / 2) }),
+        page.evaluate(stepOf({ step: 'settle', timeout: Math.min(2000, timeout / 2) })),
         'it settled',
       );
       inspection = (await answer(
-        page.evaluate(inPage, { step: 'inspect' }),
+        page.evaluate(stepOf({ step: 'inspect' })),
         'it was inspected',
       )) as Inspection;
     }
@@ -580,22 +606,26 @@ const capture = async (
         )
       : inspection.regions;
     const flat = (await answer(
-      page.evaluate(inPage, {
-        step: 'pixels',
-        png: png.toString('base64'),
-        scale: frame?.scale ?? 1,
-        regions,
-      }),
+      page.evaluate(
+        stepOf({
+          step: 'pixels',
+          png: png.toString('base64'),
+          scale: frame?.scale ?? 1,
+          regions,
+        }),
+      ),
       'its image was checked',
     )) as PageProblem[];
     const webp = frame
       ? Buffer.from(
           (await answer(
-            page.evaluate(inPage, {
-              step: 'encode',
-              png: png.toString('base64'),
-              quality: frame.quality,
-            }),
+            page.evaluate(
+              stepOf({
+                step: 'encode',
+                png: png.toString('base64'),
+                quality: frame.quality,
+              }),
+            ),
             'its image was encoded',
           )) as string,
           'base64',
