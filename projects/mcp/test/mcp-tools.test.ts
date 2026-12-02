@@ -42,6 +42,7 @@ import {
   TAILWIND,
   tailwindOf,
   themesOf,
+  TIMEOUT,
 } from '../src/render.js';
 import type { Step } from '../src/render-page.js';
 import { createServer, INSTRUCTIONS, toolsList, toolsOf } from '../src/server.js';
@@ -2248,4 +2249,22 @@ describe.skipIf(!existsSync(BUILT) && !process.env.CI)('render_preview on the bu
     );
     expect(images[0]!.webp.equals(images[1]!.webp)).toBe(false);
   }, 60_000);
+
+  test('an image of the build waits for a page past the time render_preview gives it', async () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'magma-render-slow-'));
+    const built = { root, settings: { root } };
+    const [primary] = readPreviews(
+      path.join(import.meta.dirname, '../../../docs/agents/patterns'),
+    ).filter((one) => one.pattern === 'actions' && one.id === 'primary');
+    // a busy machine in one page: its script holds the parser past TIMEOUT, so the page loads
+    // later than render_preview waits for (#1641); in light only, the dark image as usual
+    const hold = `<script>if (!matchMedia('(prefers-color-scheme: dark)').matches) { const end = Date.now() + ${TIMEOUT + 1000}; while (Date.now() < end); }</script>`;
+    const images = await renderPreviewImages(built, [
+      { ...primary!, markup: hold + primary!.markup },
+    ]);
+    expect(images.map((one) => ({ mode: one.mode, problems: one.problems }))).toEqual([
+      { mode: 'light', problems: [] },
+      { mode: 'dark', problems: [] },
+    ]);
+  }, 120_000);
 });

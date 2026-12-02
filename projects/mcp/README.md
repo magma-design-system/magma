@@ -284,7 +284,10 @@ answer comes from".
   finished (an infinite one paused). The page has 15 s to load and settle, and no call of the
   render waits on it longer: a page whose script never yields answers no call of the driver and
   gives no image (Chrome draws it no frame), so the render ends with an error that says the page
-  stopped answering (#1271). An image is not representative when the page reports a
+  stopped answering (#1271). A page of the images of the build (`renderPreviewImages`) has 60 s
+  (`PREVIEW_IMAGE_TIMEOUT`): no one waits for them, and a busy machine slows a page far past
+  15 s (a build beside another one, #1641; 58 s for the slowest render on a busy runner, #1241).
+  An image is not representative when the page reports a
   problem: a tag the loader did not define, a component without the flag, a component or an
   image displayed with no width or height (`display: none` is a choice, not a failure, and so is
   the empty box of an element whose content stands out of it by design: fixed on the viewport,

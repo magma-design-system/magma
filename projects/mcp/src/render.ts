@@ -463,7 +463,16 @@ export interface Image {
 }
 
 /** How long a page may take to load and settle. */
-const TIMEOUT = 15_000;
+export const TIMEOUT = 15_000;
+
+/**
+ * How long a page of the images of the build may take to load and settle
+ * (renderPreviewImages). No one waits for them, so it is only the time the build gives a page
+ * before it calls it hung: a busy machine slows a page far past what an agent waits for. On
+ * 2026-12-02 a page of a build that ran beside another did not even commit in TIMEOUT (#1641);
+ * the slowest render measured on a busy runner took 58 s (three browsers on 4 cores, #1241).
+ */
+export const PREVIEW_IMAGE_TIMEOUT = 60_000;
 
 /**
  * A call to the page that answers in ms, or an error that says the page stopped answering.
@@ -748,7 +757,8 @@ export interface PreviewImage {
  * PREVIEW_IMAGE of the core, checked as render_preview checks an image and encoded as WebP from
  * the capture it checked; its words in the language of the previews and a whole page without
  * the inset, as render_preview renders a preview. One browser, a few previews at a time (a page
- * waits mostly for its components and its fonts); the images in the order of the previews.
+ * waits mostly for its components and its fonts); each page with PREVIEW_IMAGE_TIMEOUT to load
+ * and settle; the images in the order of the previews.
  */
 export const renderPreviewImages = async (
   context: ToolContext,
@@ -776,7 +786,7 @@ export const renderPreviewImages = async (
             browser,
             html,
             PREVIEW_IMAGE.width,
-            { ...options, widths: [PREVIEW_IMAGE.width], mode },
+            { ...options, widths: [PREVIEW_IMAGE.width], mode, timeout: PREVIEW_IMAGE_TIMEOUT },
             PREVIEW_IMAGE,
           );
           made.push({ preview, mode, webp: webp!, problems: [...untailwinded, ...problems] });
