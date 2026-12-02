@@ -51,12 +51,13 @@ const model = (m) => (m || '').replace('claude-', '').replace(/-(\d)-(\d)$/, ' $
 async function page() {
   const rows = (await readFile(path.join(root, 'views.json'), 'utf8')).trim().split('\n').map((l) => JSON.parse(l)).filter((r) => !r.missing);
   const rel = (p) => path.relative(root, p);
-  const cases = [...new Set(rows.map((r) => r.case))];
+  const order = Object.keys(CASES);
+  const cases = [...new Set(rows.map((r) => r.case))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
   const card = (r) => {
     const id = `${r.input.replace(/\.json$/, '')}/${r.case}/${r.run}`;
     const graders = Object.entries(r.graders).filter(([g]) => g !== 'page-written');
     return `<article class="run" data-id="${esc(id)}">
-  <header><strong>${esc(model(r.model))}</strong>, esecuzione ${r.run}<a href="${esc(r.page)}" target="_blank" rel="noopener">Apri la pagina</a></header>
+  <header><span><strong>${esc(model(r.model))}</strong>, esecuzione ${r.run}</span><a href="${esc(r.page)}" target="_blank" rel="noopener">Apri la pagina</a></header>
   <div class="shots">
     <a href="${esc(rel(r.render.wide.shot))}" target="_blank"><img src="${esc(rel(r.render.wide.shot))}" alt="1280 px" loading="lazy"></a>
     <a href="${esc(rel(r.render.narrow.full ?? r.render.narrow.shot))}" target="_blank"><img class="narrow" src="${esc(rel(r.render.narrow.shot))}" alt="320 px" loading="lazy"></a>
