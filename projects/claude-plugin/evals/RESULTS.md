@@ -85,3 +85,86 @@ How to read it:
    buttons named. The rule fires only where there is a stepper, so the other cases keep the
    figures of the after arm. With it, and with the `chip` grader of permit-status accepting
    mds-label (finding 3), Haiku would hold all ten cases.
+
+## View cases: the baseline (2026-12-02)
+
+Runs of 2026-12-02 on Claude Code 2.1.325, judge `claude-sonnet-5-5`, with the flags of
+`_round.sh`. One arm, **main** at 0e29fd05d: the Magma of today, with no layout and no usage
+files 4 and 5 (they are on the branch of epic #1579). Haiku 5.5 ran 5 times a case, Sonnet 5.5
+3 times. No run of either model passes every grader of its case, so the table gives one rate per
+grader (README, "The view cases").
+
+| Case | Grader | Haiku 5.5 | Sonnet 5.5 |
+| --- | --- | --- | --- |
+| view-studio-colours (known) | regions-wide | 0/5 | 0/3 |
+| | result-widest | 0/5 | 1/3 |
+| | result-in-view | 0/5 | 1/3 |
+| | narrow | 0/5 | 0/3 |
+| | pairs-anchored | 0/5 | 0/3 |
+| view-studio-themes (known) | regions-wide | 0/5 | 0/3 |
+| | result-widest | 1/5 | 2/3 |
+| | result-in-view | 0/5 | 0/3 |
+| | narrow | 0/5 | 0/3 |
+| | new-theme-dialog | 2/5 | 3/3 |
+| | list-entity | 0/5 | 0/3 |
+| view-studio-weights (held out) | regions-wide | 3/5 | 3/3 |
+| | result-widest | 3/5 | 3/3 |
+| | result-in-view | 0/5 | 2/3 |
+| | narrow | 0/5 | 0/3 |
+| | mode-switch | 5/5 | 3/3 |
+| view-newsletter (held out) | regions-wide | 3/5 | 0/3 |
+| | result-widest | 0/5 | 0/3 |
+| | result-in-view | 5/5 | 3/3 |
+| | narrow | 0/5 | 0/3 |
+| | conditions | 5/5 | 3/3 |
+| view-roles (held out) | list-beside | 2/5 | 1/3 |
+| | applies-at-once | 5/5 | 3/3 |
+| | narrow | 0/5 | 0/3 |
+
+Rendered (`_views.mjs`): every page hydrated; at 320 px, 19 of 25 Haiku pages and 13 of 15
+Sonnet pages do not scroll sideways, the others by 11 to 188 px. A page that does not scroll
+sideways mostly stacks every region into one column, which the `narrow` grader fails: the
+measure at 320 px alone would call them right.
+
+What the runs read (`_context.mjs`, medians a run):
+
+| | Haiku 5.5 | Sonnet 5.5 |
+| --- | --- | --- |
+| skill `ui` loaded | 1 run of 25 | 15 of 15 |
+| `get_pattern` asked | 2 of 25 | 11 of 15 |
+| `get_guide` asked | 12 of 25 (color, theming, rhythm) | 14 of 15 (rhythm in 12) |
+| tool calls | 26 | 52 |
+| tokens of tool results (estimate) | 11k | 24k |
+| peak context | 70k | 91k |
+| the heaviest answers | `list_tokens` 3k, `get_component` 2.8k | `get_component` 10.6k, `list_tokens` 4.5k |
+
+| Model | Valid runs | Cost a run, judge included | Spent |
+| --- | --- | --- | --- |
+| Haiku 5.5 | 25 | 0.65 USD | 16.20 USD |
+| Sonnet 5.5 | 15 | 1.73 USD | 26.01 USD |
+
+### Findings of the baseline
+
+7. **Nothing of Magma gives the arrangement of a whole view, and both models miss it the same
+   way.** No run, of either model, gives any view a form for a narrow window (0 of 40); the views
+   of a tool beside its result put the result under the controls or as a narrow column
+   (Colours: regions-wide 0 of 8; Themes 0 of 8). What a single component decides they get
+   right (a short task in an `mds-modal`, Sonnet 3 of 3; the mode chosen once, 8 of 8).
+8. **Sonnet asks for the layout that is not there; Haiku does not ask.** Sonnet loads the skill
+   `ui` in every run and asks `get_pattern` for "master-detail view", "editor view with a list",
+   "settings page with sidebar list", "theme editor studio view" (11 runs of 15): the answers are
+   `record-detail` and `item-list`, which hold a record or a list, not the view. Haiku loads the
+   skill in 1 run of 25 and asks `get_pattern` in 2: a layout reachable only from `get_pattern`
+   would reach Sonnet and miss Haiku, so the arm of the layout is measured twice, with the
+   layout only in `get_pattern` and with it also named where Haiku looks (`find_component`,
+   `get_component`, the instructions of the server).
+9. **The answers of the layers are small; the weight is elsewhere.** A pattern or a domain
+   comes in 1.5k to 3.6k tokens (the MCP server returns the case, not the file); the heaviest
+   answers are `get_component` (Sonnet reads 10.6k tokens of them a run, 24k at most) and
+   `list_tokens` (11k in one Haiku call). Adding layouts adds answers of the same small size; if
+   the context grows too much, it is `get_component` to cut first.
+10. **The judge costs as much as the runs on these pages.** A view is 12k to 30k characters, and
+    each `llm` grader reads it three times: 0.03 to 0.07 USD a grader and run, about half of a
+    Haiku run. The judge read the pages right on every run checked against its screenshots
+    (Colours, Themes and the newsletter, 2026-12-02); the maintainer's review checks it on a
+    sample before the next arm.
