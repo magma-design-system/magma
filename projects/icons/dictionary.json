@@ -434,6 +434,7 @@
   "media-audio": "material/audiotrack",
   "media-image": "material/panorama",
   "media-video": "material/videocam",
+  "menu-apps": "material/apps",
   "menu-main": "material/menu",
   "menu-more-horizontal": "material/more_horiz",
   "menu-more": "material/more_vert",
