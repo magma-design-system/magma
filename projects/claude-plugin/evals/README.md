@@ -80,6 +80,26 @@ node projects/claude-plugin/evals/_views.mjs projects/claude-plugin/evals/result
 ```
 
 Run it from the root of a worktree with `node_modules` (Playwright comes from there).
+[`_context.mjs`](_context.mjs) reads the traces of the same runs: whether the skill `ui` was
+loaded, which patterns and guides were asked, how large every answer was, and the peak of the
+context, to see whether the layers reach the agent and in pieces of the right size.
+
+A round of the view cases on one arm, the runs of each model, then both scripts, from
+`projects/claude-plugin` of the worktree of the arm, `evals/.magma-build` written; its results in
+`evals/results/<label>/`:
+
+```bash
+evals/_round.sh main 5 claude-haiku-5-5 claude-sonnet-5-5
+```
+
+The view cases get a project of their own (`_scaffold-views.sh`): the fixture set up as
+`docs/agents/assets.md` says, `src/app.css` with the Magma styles and fonts and `src/tailwind.css`
+with Tailwind 4 and the Magma theme, linked from the worktree of the arm, and `index.html` linking
+their build and the loader of the components; `_fixture-studio` tells it as the studio. The build
+of the styles is `_views.mjs`, after the run, as the build of a product. The fixture of the
+component cases (`_fixture/`) links `dist/magma/magma.css` and `dist/magma/magma.esm.js`, which
+no build of magma has: harmless while their graders read only the markup, but a page of theirs
+renders unstyled.
 
 ## The arms
 
