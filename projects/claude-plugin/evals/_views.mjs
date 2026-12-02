@@ -181,11 +181,24 @@ async function measure(browser, base, shotBase) {
         left = Math.min(left, box.left);
         right = Math.max(right, box.right);
       }
+      // The result docked in view: an mds-preview whose host or a part of its shadow tree is
+      // fixed to the window and shows inside it. mds-preview docks by itself under the desktop
+      // breakpoint (its Description, "Docked under the desktop breakpoint"), so the markup the
+      // judge reads does not show it; the render does (2026-12-02, the rounds of #1624).
+      const docked = [...document.querySelectorAll('mds-preview')].some((host) =>
+        [host, ...(host.shadowRoot?.querySelectorAll('*') ?? [])].some((el) => {
+          if (getComputedStyle(el).position !== 'fixed') return false;
+          const box = el.getBoundingClientRect();
+          return box.width > 40 && box.height > 40 && box.top < window.innerHeight && box.bottom > 0;
+        }),
+      );
       return {
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
         scrollHeight: document.documentElement.scrollHeight,
         usedWidth: Number.isFinite(left) ? Math.round(right - left) : 0,
+        previews: document.querySelectorAll('mds-preview').length,
+        docked,
       };
     });
     const shot = `${shotBase}-${size.name}.png`;
@@ -197,6 +210,8 @@ async function measure(browser, base, shotBase) {
       full,
       usedWidth: m.usedWidth,
       overflowX: Math.max(0, m.scrollWidth - m.innerWidth),
+      previews: m.previews,
+      docked: m.docked,
       scrollHeight: m.scrollHeight,
       hydrated,
       errors: errors.slice(0, 5),
@@ -259,12 +274,12 @@ await writeFile(path.join(out, 'views.json'), rows.map((r) => JSON.stringify(r))
 
 const graderNames = [...new Set(rows.flatMap((r) => Object.keys(r.graders)))];
 const md = [
-  `| Result | Case | Run | ${graderNames.join(' | ')} | 320 px overflow | Script broken | Hydrated |`,
-  `| --- | --- | --- | ${graderNames.map(() => '---').join(' | ')} | --- | --- | --- |`,
+  `| Result | Case | Run | ${graderNames.join(' | ')} | 320 px overflow | Result docked at 320 px | Script broken | Hydrated |`,
+  `| --- | --- | --- | ${graderNames.map(() => '---').join(' | ')} | --- | --- | --- | --- |`,
   ...rows.map((r) =>
     r.missing
-      ? `| ${r.input} | ${r.case} | ${r.run} | ${graderNames.map(() => '').join(' | ')} | no workspace | | |`
-      : `| ${r.input} | ${r.case} | ${r.run} | ${graderNames.map((g) => (g in r.counted ? (r.counted[g] ? 'pass' : r.graders[g] ? 'FAIL (render)' : 'FAIL') : '')).join(' | ')} | ${r.render.narrow.overflowX} px | ${r.broken ? 'yes' : 'no'} | ${r.render.wide.hydrated && r.render.narrow.hydrated ? 'yes' : 'no'} |`,
+      ? `| ${r.input} | ${r.case} | ${r.run} | ${graderNames.map(() => '').join(' | ')} | no workspace | | | |`
+      : `| ${r.input} | ${r.case} | ${r.run} | ${graderNames.map((g) => (g in r.counted ? (r.counted[g] ? 'pass' : r.graders[g] ? 'FAIL (render)' : 'FAIL') : '')).join(' | ')} | ${r.render.narrow.overflowX} px | ${r.render.narrow.docked ? 'yes' : r.render.narrow.previews ? 'no' : 'no mds-preview'} | ${r.broken ? 'yes' : 'no'} | ${r.render.wide.hydrated && r.render.narrow.hydrated ? 'yes' : 'no'} |`,
   ),
 ].join('\n');
 await writeFile(path.join(out, 'views.md'), md + '\n');

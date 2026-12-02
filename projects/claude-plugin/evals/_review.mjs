@@ -4,7 +4,7 @@
 // disagrees with and writes why. The marks are saved as he makes them, in review.json beside
 // views.json, so the agent reads them without an export.
 //
-// Usage: node projects/claude-plugin/evals/_review.mjs <views dir> [--port 5219]
+// Usage: node projects/claude-plugin/evals/_review.mjs <views dir> [--port 5219] [--title "..."]
 // (the views dir that _views.mjs wrote). Serves the page at http://localhost:<port>/; "Apri la
 // pagina" opens the page the run wrote, live, with the packages of its arm.
 //
@@ -19,6 +19,9 @@ const args = process.argv.slice(2);
 const root = path.resolve(args[0] ?? '.');
 const portIndex = args.indexOf('--port');
 const port = portIndex >= 0 ? Number(args[portIndex + 1]) : 5219;
+// What the round is, for the title of the page (--title), the baseline by default.
+const titleIndex = args.indexOf('--title');
+const title = titleIndex >= 0 ? args[titleIndex + 1] : 'base sul main di oggi';
 const reviewFile = path.join(root, 'review.json');
 
 // What each grader asks, in the words of the review (Italian, written with HTML entities so the
@@ -57,12 +60,12 @@ async function page() {
     const id = `${r.input.replace(/\.json$/, '')}/${r.case}/${r.run}`;
     const graders = Object.entries(r.graders).filter(([g]) => g !== 'page-written');
     return `<article class="run" data-id="${esc(id)}">
-  <header><span><strong>${esc(model(r.model))}</strong>, esecuzione ${r.run}</span><a href="${esc(r.page)}" target="_blank" rel="noopener">Apri la pagina</a></header>
+  <header><span><strong>${esc(model(r.model))}</strong>${/^[a-z0-9]+-claude-/.test(r.input) ? `, braccio ${esc(r.input.split('-claude-')[0].toUpperCase())}` : ''}, esecuzione ${r.run}</span><a href="${esc(r.page)}" target="_blank" rel="noopener">Apri la pagina</a></header>
   <div class="shots">
     <a href="${esc(rel(r.render.wide.shot))}" target="_blank"><img src="${esc(rel(r.render.wide.shot))}" alt="1280 px" loading="lazy"></a>
     <a href="${esc(rel(r.render.narrow.full ?? r.render.narrow.shot))}" target="_blank"><img class="narrow" src="${esc(rel(r.render.narrow.shot))}" alt="320 px" loading="lazy"></a>
   </div>
-  <p class="measure">320 px: ${r.render.narrow.overflowX <= 1 ? 'nessuno scorrimento orizzontale' : `scorre di ${r.render.narrow.overflowX} px in orizzontale`}${r.broken ? `<br><span class="fail">Lo script della pagina non si analizza (SyntaxError): la vista non &egrave; disegnata e i controlli di disposizione valgono non passa</span>` : ''}</p>
+  <p class="measure">320 px: ${r.render.narrow.overflowX <= 1 ? 'nessuno scorrimento orizzontale' : `scorre di ${r.render.narrow.overflowX} px in orizzontale`}${r.render.narrow.docked ? '; il risultato (mds-preview) resta agganciato in vista: il markup non lo mostra, il giudice non lo vede' : ''}${r.broken ? `<br><span class="fail">Lo script della pagina non si analizza (SyntaxError): la vista non &egrave; disegnata e i controlli di disposizione valgono non passa</span>` : ''}</p>
   <ul>${graders
     .map(
       ([g, ok]) => `<li><span class="${ok ? 'pass' : 'fail'}">${ok ? 'passa' : 'non passa'}</span>${ok && r.counted && !r.counted[g] ? ' <span class="fail">(per il giudice; il render lo boccia)</span>' : ''} ${LABELS[g] ?? esc(g)}
@@ -93,7 +96,7 @@ li label{display:block;color:var(--muted);font-size:.9em;margin-top:2px}
 textarea{width:100%;box-sizing:border-box;min-height:3rem;margin-top:8px;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:6px}
 #saved{position:fixed;right:16px;bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:var(--muted)}
 </style></head><body><main>
-<h1>Revisione dei casi vista, base sul main di oggi</h1>
+<h1>Revisione dei casi vista, ${esc(title)}</h1>
 <p class="intro">Ogni scheda &egrave; un&#39;esecuzione: a sinistra la pagina a 1280 px, a destra a 320 px (clic per la pagina intera). Sotto, il voto del giudice per ogni controllo. Segna solo dove <strong>non sei d&#39;accordo</strong> e, se vuoi, scrivi perch&eacute;: si salva da solo. Basta un campione, almeno due esecuzioni per caso.</p>
 ${cases.map((c) => `<section><h2>${CASES[c] ?? esc(c)}</h2><div class="grid">${rows.filter((r) => r.case === c).map(card).join('')}</div></section>`).join('')}
 <p id="saved">Salvato</p>

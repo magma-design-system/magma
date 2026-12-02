@@ -76,7 +76,10 @@ takes), its sideways scroll at 320 px measured, and a contact sheet of both widt
 graders, for the maintainer, who judges the held-out views in the end. The render also vetoes
 the judge: a page whose own script does not parse (a `SyntaxError`, such as a `</script>` inside
 a string of a script) was never drawn as its markup says, and its graders of arrangement count
-as failed (`counted` in `views.json`, beside the judge's `graders`).
+as failed (`counted` in `views.json`, beside the judge's `graders`). The render also says
+whether an `mds-preview` stays docked in the window at 320 px (`docked`, the column "Result
+docked at 320 px"): the component docks by itself under the desktop breakpoint, so the markup
+the judge reads does not show it (RESULTS.md, finding 13).
 
 ```bash
 node projects/claude-plugin/evals/_views.mjs projects/claude-plugin/evals/results/<run>.json --out <dir>
@@ -95,6 +98,10 @@ wrote, live. A disagreement fixes the grader before the next arm is measured.
 ```bash
 node projects/claude-plugin/evals/_review.mjs projects/claude-plugin/evals/results/<label>/views --port 5219
 ```
+
+Several arms on one page: copy the result of each arm as `<arm>-<model>.json` into one folder,
+run `_views.mjs` on all of them with one `--out`, and serve it with `--title`; each run then
+names its arm (the layouts of #1624: `results/layouts/`, L1 and L2, port 5222).
 
 A round of the view cases on one arm, the runs of each model, then both scripts, from
 `projects/claude-plugin` of the worktree of the arm, `evals/.magma-build` written; its results in
