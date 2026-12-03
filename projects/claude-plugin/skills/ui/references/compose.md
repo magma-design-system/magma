@@ -10,7 +10,7 @@ When the job is a whole view (a page, an editor, a tool beside its live result, 
 
 - Lay out the regions it returns, in that order, each with what it says goes in it; the widest, what scrolls and what stays in view are in its Layout section (`get_pattern` with `section`).
 - Every view works on a narrow window, 320 CSS px wide (`widths`, `reflow`): ask again with `room: narrow` and give each region the form it returns (`becomes`: folded, docked, stacked...), in the same markup, with the threshold the layout gives. A view with no narrow form is not done.
-- Then fill each region: the patterns, blocks and components it names, by the steps below.
+- Then fill each region: the patterns, blocks and components it names, by the steps below. Each region is a piece, built and shown one at a time unless what it uses is proven: [pieces.md](pieces.md).
 - No layout fits the view: say so, choose the arrangement yourself with its narrow form, and show it rendered before you build on it (path 3).
 
 ## 1. The flow
