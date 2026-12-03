@@ -25,6 +25,8 @@ Once per session, before the first change, call `check_setup`: when it reports t
 
 Most jobs take path 1. When one part of it meets path 2 or 3, follow that path for that part, then go back. Every path ends the same way: "When you are done", below.
 
+A whole view, or more than one region of it, is built one piece at a time, each shown and approved before the next, unless what it uses is proven: read [references/pieces.md](references/pieces.md) before the first piece.
+
 The tools of the server, and what each one answers: [references/tools.md](references/tools.md).
 
 ## Rules for every path
@@ -53,7 +55,7 @@ A rule marked lint is caught, in full or in part, by that rule of the Magma lint
 1. `check_markup` on each template and stylesheet you wrote; fix what it reports.
 2. Run the project's lint (ESLint and Stylelint with the Magma presets) and, when it has one, its type check; read the exit code, not only the output.
 3. Report to the person, in this order:
-   - what you used: the pattern and its case, the components; the prototype you proposed (path 2); the option the person chose (path 3);
+   - what you used: the pattern and its case, the components; the prototype you proposed (path 2); the option the person chose (path 3); for a view, the mode each piece took and the corrections it received;
    - each command you ran, with its exit code;
    - what you could not check, such as a page you did not render;
    - what Magma did not give you: a tool or an answer you lacked (you read Magma's files by hand or guessed, or an answer carried `gap`), a component that does not fit, a component or a pattern that is missing. Propose an issue on Magma for each, as path 2 says, and open it only once the person agrees.
