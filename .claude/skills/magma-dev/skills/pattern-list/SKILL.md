@@ -11,11 +11,11 @@ Read only: this command changes nothing. The filters, if any: $ARGUMENTS.
 Run, from the root of the repository, with the filters the arguments name:
 
 ```bash
-npx nx run stencil:list.patterns -- [--kind pattern|block|design-language] [--group <group>] [--status candidate|draft|decided] [--not-validated]
+npx nx run stencil:list.patterns -- [--kind pattern|block|layout|design-language] [--group <group>] [--status candidate|draft|decided] [--not-validated]
 ```
 
 The domains of the design language (`kind: design-language`, #1189) come first, with
-no group, then the building blocks (`kind: block`, #1210). The groups are `navigation`, `data`, `input`, `messages-and-states` and `ai`. It is the same
+no group, then the building blocks (`kind: block`, #1210), then the layouts (`kind: layout`, #1624). The groups are `navigation`, `data`, `input`, `messages-and-states` and `ai`. It is the same
 list the `get_pattern` tool of the MCP server gives with no argument, read from
 `docs/agents/patterns/`.
 

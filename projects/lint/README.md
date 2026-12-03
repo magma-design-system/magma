@@ -228,6 +228,18 @@ picked by hand. The tools of the MCP server, which answer from this core, have t
   values show (#1396): every component outside `data-stage` named by the `use` of one of them,
   each required one shown; a region that is not required shows when there is something to put
   in it, and its `use` lists alternatives, so neither all of them nor their order is asked.
+- **The layouts** (`kind: layout`, `src/core/patterns.ts`, #1624): the arrangement of a whole
+  view, read as a block (`hasRegions`) with four differences, the format of
+  [`docs/PATTERNS.md`](../../docs/PATTERNS.md), "A layout". The variable `room` (`ROOM`,
+  `wide` and `narrow`) is required, since a narrow window is a requirement of every product
+  (`widths`, `reflow`: WCAG 2.2, 1.4.10, 320 CSS px); a region never names it in `when` and says
+  instead what it becomes there (`narrow.becomes`, one of `NARROW_FORMS`: the forms #1624 lists
+  and the two of the narrow workspace the maintainer chose on 2026-12-02); `regionsFor` gives
+  each region in the form the room asks (`regionInRoom`), so the preview of a narrow situation is
+  held against the narrow uses. A decided layout gives every region its narrow form and a
+  situation with `room: narrow`. `fits` takes the words the usage files of #1579 use for the kind
+  of work (`LAYOUT_FITS`), and `used-by` one pattern or layout at least (`LAYOUT_USED_BY`), a
+  view not being a section that comes back.
 - **What a rule says about itself** (the documentation site reads it from the installed
   package, magma-design-system/docs#1): the same fields on both plugins, a description and the
   URL of its section of `agents/lint.md` (an ESLint rule in `meta.docs`, a Stylelint rule in

@@ -13,7 +13,9 @@
   building block (#1210) answers a situation with its regions, in the order of the page, and
   has a preview per situation, named after its id (previews/<block>/<situation>.html, the
   maintainer's choice on 2026-11-03): when the values match a situation exactly, every variable
-  given, the answer carries its preview as a case answer does. The preview of an answer names its
+  given, the answer carries its preview as a case answer does. A layout (#1624), the arrangement
+  of a whole view, answers as a block, each region in the form of the window: with room narrow,
+  what it becomes on a narrow window; with the room unknown, both. The preview of an answer names its
   images too (<case>.light.webp and <case>.dark.webp beside it, #1243), the path and not the
   bytes, for a client that cannot run the stage; a magma before them has none, and names none.
 */
@@ -22,13 +24,14 @@ import path from 'node:path';
 import {
   loadComponents,
   magmaRoot,
-  BLOCK,
   DESIGN_LANGUAGE,
   MAGMA_LAYER,
   answer,
   examplesOf,
   extendedId,
+  hasRegions,
   indexPatterns,
+  LAYOUT,
   isLayer,
   listPatterns,
   PREVIEW_IMAGE_MODES,
@@ -166,6 +169,41 @@ const problemsIn = (context: ToolContext, problems: Map<string, string[]>, files
 };
 
 /** The words of a pattern a need is matched against, by weight. */
+/**
+ * What find_component and get_component say beside a layout they name (#1624): a whole view
+ * starts from its layout, and its narrow form is asked with room narrow.
+ */
+export const LAYOUT_NOTE =
+  'A whole view (a page, an editor, a tool beside its result, a list beside the item it opens) starts from its layout: get_pattern with its id gives the regions of the view in order and, with situation {"room": "narrow"}, what each becomes on a narrow window, which every view must work on. Lay out the regions first, then fill them with the components.';
+
+/**
+ * The layouts a need points to (#1624), for find_component: those whose keywords or title hold
+ * a word of it, best first, at most two; the need of a component rarely names a view, so the
+ * words that do (editor, workspace, preview, master-detail) are the ones the layouts list.
+ */
+export const layoutsForNeed = (patterns: Pattern[], words: string[]) => {
+  const of = (text: unknown) => new Set(wordsOf([text].flat().join(' ')));
+  return patterns
+    .filter((one) => one.kind === LAYOUT && one.status !== 'candidate')
+    .map((one) => {
+      const keywords = of(one.keywords ?? []);
+      const title = of(one.title);
+      const score = words.reduce(
+        (total, word) => total + (keywords.has(word) ? 3 : 0) + (title.has(word) ? 2 : 0),
+        0,
+      );
+      return { one, score };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || a.one.id.localeCompare(b.one.id))
+    .slice(0, 2)
+    .map(({ one }) => ({
+      id: one.id,
+      title: one.title,
+      need: String(one.need).replace(/\s+/g, ' ').trim(),
+    }));
+};
+
 const scoreOf = (pattern: Pattern, words: string[]): number => {
   const of = (text: unknown) => new Set(wordsOf([text].flat().join(' ')));
   const keywords = of(pattern.keywords ?? []);
@@ -190,7 +228,7 @@ export const getPattern = (context: ToolContext): Tool => ({
   name: 'get_pattern',
   title: 'Read a Magma pattern',
   description:
-    'The patterns Magma ships: the solution to a task across components (where a message goes, confirming an action, an empty, a loading or a failed part), the same in every product; first the domains of the design language (kind design-language), the rules of composition every pattern stands on (the space between elements, ...), then the building blocks (kind block), the sections of a page that come back in several patterns (the page header). Without arguments the list, in layerDir the folder of the layers of this project (its magma/patterns/) and in layerErrors what is wrong in them; with need the patterns for it; with id the pattern (its variables, cases, always-true rules and open choices, with the layer of this project applied, and in layerFile the file that layer is read from, to write or change); with id and situation, the values of its variables you know, the one case to follow (in use the parts of its solution, each with its role and the component to write, in the order of its preview, a value in angle brackets the text of the application; with its preview when Magma has one: the stage, as markup, the elements marked data-stage the context of the case and not part of it, what to try in it and the paths of its images, light and dark, to show where the stage cannot run, and in rules the rules of the domains it relies on, each with its domain, its text and the path of its preview; the other examples of the case in examples), or which variables are still to settle; for a block, the regions that show, in the order of the page, and when the values match one of its situations, every variable given, the preview of that situation as for a case (the stage, what to try, the other examples); with id and section the text of that section. Ask before building a flow or the head of a page, compose from the parts of the case or the regions it gives, then add what your situation needs, and follow its rules.',
+    'The patterns Magma ships: the solution to a task across components (where a message goes, confirming an action, an empty, a loading or a failed part), the same in every product; first the domains of the design language (kind design-language), the rules of composition every pattern stands on (the space between elements, ...), then the building blocks (kind block), the sections of a page that come back in several patterns (the page header), then the layouts (kind layout), the arrangement of a whole view for a kind of work (a tool beside its live result, a list beside the item it opens), with what each region becomes on a narrow window. Without arguments the list, in layerDir the folder of the layers of this project (its magma/patterns/) and in layerErrors what is wrong in them; with need the patterns for it; with id the pattern (its variables, cases, always-true rules and open choices, with the layer of this project applied, and in layerFile the file that layer is read from, to write or change); with id and situation, the values of its variables you know, the one case to follow (in use the parts of its solution, each with its role and the component to write, in the order of its preview, a value in angle brackets the text of the application; with its preview when Magma has one: the stage, as markup, the elements marked data-stage the context of the case and not part of it, what to try in it and the paths of its images, light and dark, to show where the stage cannot run, and in rules the rules of the domains it relies on, each with its domain, its text and the path of its preview; the other examples of the case in examples), or which variables are still to settle; for a block or a layout, the regions that show, in the order of the page, and when the values match one of its situations, every variable given, the preview of that situation as for a case (the stage, what to try, the other examples); a layout gives each region in the form of the window, room narrow what it becomes on a narrow window (becomes, what, use), the room unknown both; with id and section the text of that section. Ask before building a whole view (its layout), a flow or the head of a page, compose from the parts of the case or the regions it gives, then add what your situation needs, and follow its rules.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -358,8 +396,9 @@ export const getPattern = (context: ToolContext): Tool => ({
           values: variables[name]!.values,
           means: variables[name]!.means,
         }));
-      if (base.kind === BLOCK) {
-        // a block: the regions that show, and those that wait on a variable still unknown
+      if (hasRegions(base.kind)) {
+        // a block or a layout: the regions that show, and those that wait on a variable still
+        // unknown; a layout's in the form of the window (#1624)
         let regions;
         try {
           regions = regionsFor(base, known);
@@ -429,13 +468,12 @@ export const getPattern = (context: ToolContext): Tool => ({
       ...one,
       ...previewPaths(context, previews, base.id, one.id),
     }));
-    // a situation of a block has a preview, named after its id, as a case (2026-11-03)
-    const situations =
-      base.kind === BLOCK
-        ? resolved.situations?.map((one) =>
-            one.id ? { ...one, ...previewPaths(context, previews, base.id, one.id) } : one,
-          )
-        : undefined;
+    // a situation of a block or a layout has a preview, named after its id, as a case (2026-11-03)
+    const situations = hasRegions(base.kind)
+      ? resolved.situations?.map((one) =>
+          one.id ? { ...one, ...previewPaths(context, previews, base.id, one.id) } : one,
+        )
+      : undefined;
     // a rule of a domain of its own may have a preview too (#1221), never one it cites
     const rules =
       base.kind === DESIGN_LANGUAGE

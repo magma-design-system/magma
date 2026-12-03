@@ -12,7 +12,10 @@ The pattern, and the case if one is named: $ARGUMENTS. The format of a preview i
 A building block (`kind: block`) has situations where a pattern has cases: each situation has
 an `id` and its preview is `previews/<block>/<situation-id>.html` (the round of the building
 blocks, 2026-11-03). Everywhere below, read "case" as "situation" for a block: its values give
-the regions that show, and the stage lays them out as the Layout of the block says.
+the regions that show, and the stage lays them out as the Layout of the block says. A layout
+(`kind: layout`, #1624) is read the same way, and its situations with `room: narrow` show the
+narrow form: the stage holds both forms in one markup where the threshold is a query of the
+window, and is rendered at a narrow width (`render_preview` with `width`) to be judged.
 `render_preview` takes the id of the situation as its `case`.
 
 ## 1. What is missing

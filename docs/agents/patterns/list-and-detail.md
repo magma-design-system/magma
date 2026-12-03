@@ -1,7 +1,7 @@
 ---
-# A Magma pattern: the format and the commands are in docs/PATTERNS.md.
+# A Magma layout (#1624): the format and the commands are in docs/PATTERNS.md, "A layout".
 id: list-and-detail
-kind: pattern
+kind: layout
 title: List and detail
 group: data
 layer: magma
@@ -29,8 +29,10 @@ assumptions:
   - "The person goes often from one item to another, so the list is worth its room beside the detail."
   - "A change applies as it is made, to the item or to a draft of the whole set saved elsewhere (the bar of an editor); an item saved with a button of its own opens as a page: record-detail."
 high-stakes: false
+fits: [tool-over-time]
 components: [mds-button, mds-list, mds-list-item, mds-text, mds-details, mds-input-field, mds-input-select, mds-input]
-related: [record-detail, list-with-filters, edit-with-preview, empty-state, confirm-action, app-shell, page-header, item-list]
+used-by: [workspace]
+related: [workspace, record-detail, list-with-filters, edit-with-preview, empty-state, confirm-action, app-shell, page-header, item-list]
 validated-on: [studio]
 
 variables:
@@ -38,51 +40,52 @@ variables:
     values: [wide, narrow]
     means: "Is the element that holds the list and the detail wide enough for both side by side: from 768 px (the container 3xl), where the detail keeps the row of actions of its head inside its gutters beside the list?"
 
-cases:
-  - id: beside
-    room: wide
-    where: "the list in a column of `6000` (15rem) at the start edge of the window under the bar, an aside named by what it lists, with a border at its end and its own scroll; at its head the action that adds an item; then each group, its heading and the link to its page elsewhere when it has one, then its items, each a link to its address, the one on screen current; the detail beside it, in the rest of the window with the gutters of the page: the head of the page, then the item, its name with its menu, under it what it does and, closed, what it reaches, then every field in line in the column of a form; choosing an item opens it beside, the list staying as it was"
+regions:
+  - id: list
+    required: true
+    what: "the list in a column of `6000` (15rem) at the start edge of the window under the bar, an aside named by what it lists, with a border at its end and its own scroll; at its head the action that adds an item; then each group, its heading and the link to its page elsewhere when it has one, then its items, each a link to its address, the one on screen current; choosing an item opens it beside, the list staying as it was"
     use:
-      - { role: "Add, the action of the list, at its head", use: "mds-button type=button variant=primary tone=outline" }
-      - { role: "the heading of a group of items", use: "mds-text typography=part tag=h2" }
-      - { role: "the page of the group elsewhere, when it has one, an icon named by the group and where it opens", use: "mds-button href=<the page of the group> variant=dark tone=text size=sm aria-label=<the group, and where it opens>" }
-      - { role: "the items of a group", use: "mds-list marker=none" }
-      - { role: "an item of the list", use: mds-list-item }
-      - { role: "an item, a link to its address, its mark before its name", use: "mds-button href=<the address of the item> variant=dark tone=text" }
-      - { role: "the item on screen, marked as current", use: "mds-button href=<the address of the item> variant=dark tone=text current" }
-      - { role: "the name of the item, the heading of the detail", use: "mds-text typography=section tag=h2" }
-      - { role: "the actions of the item, in its menu beside its name", use: "mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>" }
-      - { role: "what the item does, a line under its name", use: "mds-text typography=detail tag=p" }
-      - { role: "what the item reaches, closed, its count in its title", use: mds-details }
-      - { role: "the title of what it reaches", use: "mds-text slot=title typography=detail tag=span" }
-      - { role: "a field of the item, in line", use: mds-input-field }
-      - { role: "a choice among a few values, inside its field", use: mds-input-select }
-      - { role: "a text of the item, inside its field", use: mds-input }
-      - { role: "a longer text of the item, inside its field", use: "mds-input type=textarea" }
-    magma-gap: "an item takes only an icon before its name, and nothing after it: an avatar, an image or a swatch, and a state or a count at its end, wait on #1518 widened to a slot at the end"
-    rules: [widths/workspace, widths/form, titles/page, titles/section, titles/part, actions/part-primary, actions/destructive-in-menu, rhythm/between-fields, rhythm/between-groups]
-  - id: folded
-    room: narrow
-    where: "the list folds into one button above the page, across its column, named by the item on screen with an arrow at its end that says whether the list is open; pressed, the list takes the place of the page, as wide as the page, Add at its head; choosing an item closes it and moves the focus to the heading of the detail; the page under it is the detail of the wide case, in one column"
+      - "mds-button type=button variant=primary tone=outline"
+      - "mds-text typography=part tag=h2"
+      - "mds-button href=<the page of the group> variant=dark tone=text size=sm aria-label=<the group, and where it opens>"
+      - "mds-list marker=none"
+      - mds-list-item
+      - "mds-button href=<the address of the item> variant=dark tone=text"
+      - "mds-button href=<the address of the item> variant=dark tone=text current"
+    narrow:
+      becomes: folded
+      what: "one button above the page, across its column, named by the item on screen with an arrow at its end that says whether the list is open; pressed, the list takes the place of the page, as wide as the page, Add at its head; choosing an item closes it and moves the focus to the heading of the detail"
+      use:
+        - "mds-button type=button variant=dark tone=weak icon-position=right label=<the name of the item on screen>"
+        - "mds-button type=button variant=primary tone=outline"
+        - "mds-text typography=part tag=h2"
+        - "mds-list marker=none"
+        - mds-list-item
+        - "mds-button href=<the address of the item> variant=dark tone=text"
+        - "mds-button href=<the address of the item> variant=dark tone=text current"
+  - id: detail
+    required: true
+    what: "the detail beside the list, in the rest of the window with the gutters of the page: the head of the page, then the item, its name, the heading of the detail, with its menu, under it what it does and, closed, what it reaches, then every field in line in the column of a form"
     use:
-      - { role: "the list folded above the page, named by the item on screen; its arrow says whether it is open", use: "mds-button type=button variant=dark tone=weak icon-position=right label=<the name of the item on screen>" }
-      - { role: "Add, the action of the list, at its head", use: "mds-button type=button variant=primary tone=outline" }
-      - { role: "the heading of a group of items", use: "mds-text typography=part tag=h2" }
-      - { role: "the items of a group", use: "mds-list marker=none" }
-      - { role: "an item of the list", use: mds-list-item }
-      - { role: "an item, a link to its address, its mark before its name", use: "mds-button href=<the address of the item> variant=dark tone=text" }
-      - { role: "the item on screen, marked as current", use: "mds-button href=<the address of the item> variant=dark tone=text current" }
-      - { role: "the name of the item, the heading of the detail, where the focus lands when the list closes", use: "mds-text typography=section tag=h2 tabindex=-1" }
-      - { role: "the actions of the item, in its menu beside its name", use: "mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>" }
-      - { role: "what the item does, a line under its name", use: "mds-text typography=detail tag=p" }
-      - { role: "a field of the item, in line", use: mds-input-field }
-      - { role: "a text of the item, inside its field", use: mds-input }
-      - { role: "a longer text of the item, inside its field", use: "mds-input type=textarea" }
-    magma-gap: "an item takes only an icon before its name, and nothing after it: an avatar, an image or a swatch, and a state or a count at its end, wait on #1518 widened to a slot at the end"
-    rules: [titles/page, titles/section, titles/part, actions/part-primary, rhythm/between-fields, rhythm/between-groups]
-
-gaps: []
-not-applicable: []
+      - "mds-text typography=section tag=h2"
+      - "mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>"
+      - "mds-text typography=detail tag=p"
+      - mds-details
+      - "mds-text slot=title typography=detail tag=span"
+      - mds-input-field
+      - mds-input-select
+      - mds-input
+      - "mds-input type=textarea"
+    narrow:
+      becomes: stacked
+      what: "the page under the fold: the detail of the wide form in one column, its heading where the focus lands when the list closes"
+      use:
+        - "mds-text typography=section tag=h2 tabindex=-1"
+        - "mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>"
+        - "mds-text typography=detail tag=p"
+        - mds-input-field
+        - mds-input
+        - "mds-input type=textarea"
 
 always-true:
   - id: current-marked
@@ -105,6 +108,15 @@ always-true:
     checked-by: review
   - { id: one-h1, from: titles }
   - { id: start-edge, from: widths }
+  - { id: reflow, from: widths }
+  - { id: form, from: widths }
+  - { id: page, from: titles }
+  - { id: section, from: titles }
+  - { id: part, from: titles }
+  - { id: part-primary, from: actions }
+  - { id: destructive-in-menu, from: actions }
+  - { id: between-fields, from: rhythm }
+  - { id: between-groups, from: rhythm }
 
 open-choices:
   - id: opens-first
@@ -112,12 +124,8 @@ open-choices:
     may: "open the item the person had open last, kept by the application, when the address names none"
 
 situations:
-  - { situation: "The templates of the notices of an office, in groups by service, each changed beside the list", case: beside }
-  - { situation: "The roles of an application, each with its permissions, changed one at a time beside the list", case: beside }
-  - { situation: "The recent conversations of a chat, each opening beside the list, the open one current", case: beside }
-  - { situation: "The same templates on a phone", case: folded }
-  - { situation: "An item added to the list", case: beside, note: "it opens at once as the current one, its first field ready to fill; when it needs data before it exists, a dialog asks for it first" }
-  - { situation: "The item on screen deleted from its menu", case: beside, note: "the menu holds Delete last (actions, destructive-in-menu) and confirm-action decides whether to ask; then the next item of the list opens, the one before when it was the last" }
+  - { id: beside, situation: "The templates of the notices of an office, in groups by service, each changed beside the list", room: wide }
+  - { id: folded, situation: "The same templates on a phone", room: narrow }
   - { situation: "No item yet in the list", use: empty-state }
   - { situation: "An address that names an item deleted meanwhile", use: empty-state }
 ---
@@ -155,7 +163,7 @@ Something else fits better:
   The threshold is a container query on the element that holds the two, so it holds inside a
   shell with columns of its own, as in the studio.
 
-## Cases
+## Regions
 
 <!-- Generated from the frontmatter: edit it there, then run nx run stencil:generate.pattern -- --sync. -->
 
@@ -163,78 +171,42 @@ Something else fits better:
 | --- | --- | --- |
 | `room` | `wide`, `narrow` | Is the element that holds the list and the detail wide enough for both side by side: from 768 px (the container 3xl), where the detail keeps the row of actions of its head inside its gutters beside the list? |
 
-A case that leaves a variable out holds for any of its values.
+It fits a tool the person works in over time, going back and forth. Used by `workspace`.
 
-| Case | When | Where | Rules |
-| --- | --- | --- | --- |
-| `beside` | room: wide | the list in a column of `6000` (15rem) at the start edge of the window under the bar, an aside named by what it lists, with a border at its end and its own scroll; at its head the action that adds an item; then each group, its heading and the link to its page elsewhere when it has one, then its items, each a link to its address, the one on screen current; the detail beside it, in the rest of the window with the gutters of the page: the head of the page, then the item, its name with its menu, under it what it does and, closed, what it reaches, then every field in line in the column of a form; choosing an item opens it beside, the list staying as it was; Magma gap: an item takes only an icon before its name, and nothing after it: an avatar, an image or a swatch, and a state or a count at its end, wait on #1518 widened to a slot at the end | `widths/workspace`, `widths/form`, `titles/page`, `titles/section`, `titles/part`, `actions/part-primary`, `actions/destructive-in-menu`, `rhythm/between-fields`, `rhythm/between-groups` |
-| `folded` | room: narrow | the list folds into one button above the page, across its column, named by the item on screen with an arrow at its end that says whether the list is open; pressed, the list takes the place of the page, as wide as the page, Add at its head; choosing an item closes it and moves the focus to the heading of the detail; the page under it is the detail of the wide case, in one column; Magma gap: an item takes only an icon before its name, and nothing after it: an avatar, an image or a swatch, and a state or a count at its end, wait on #1518 widened to a slot at the end | `titles/page`, `titles/section`, `titles/part`, `actions/part-primary`, `rhythm/between-fields`, `rhythm/between-groups` |
+A region shows where its When holds, in this order: a required one always, the others when there is something to put in them. On a narrow window (`room: narrow`) each becomes what its last column says, its components the same when it names none.
 
-No gaps: every combination has a case or is not applicable.
+| Region | When | Required | What | Use | On a narrow window |
+| --- | --- | --- | --- | --- | --- |
+| `list` | any | yes | the list in a column of `6000` (15rem) at the start edge of the window under the bar, an aside named by what it lists, with a border at its end and its own scroll; at its head the action that adds an item; then each group, its heading and the link to its page elsewhere when it has one, then its items, each a link to its address, the one on screen current; choosing an item opens it beside, the list staying as it was | `mds-button type=button variant=primary tone=outline`, `mds-text typography=part tag=h2`, `mds-button href=<the page of the group> variant=dark tone=text size=sm aria-label=<the group, and where it opens>`, `mds-list marker=none`, `mds-list-item`, `mds-button href=<the address of the item> variant=dark tone=text`, `mds-button href=<the address of the item> variant=dark tone=text current` | folded: one button above the page, across its column, named by the item on screen with an arrow at its end that says whether the list is open; pressed, the list takes the place of the page, as wide as the page, Add at its head; choosing an item closes it and moves the focus to the heading of the detail; `mds-button type=button variant=dark tone=weak icon-position=right label=<the name of the item on screen>`, `mds-button type=button variant=primary tone=outline`, `mds-text typography=part tag=h2`, `mds-list marker=none`, `mds-list-item`, `mds-button href=<the address of the item> variant=dark tone=text`, `mds-button href=<the address of the item> variant=dark tone=text current` |
+| `detail` | any | yes | the detail beside the list, in the rest of the window with the gutters of the page: the head of the page, then the item, its name, the heading of the detail, with its menu, under it what it does and, closed, what it reaches, then every field in line in the column of a form | `mds-text typography=section tag=h2`, `mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>`, `mds-text typography=detail tag=p`, `mds-details`, `mds-text slot=title typography=detail tag=span`, `mds-input-field`, `mds-input-select`, `mds-input`, `mds-input type=textarea` | stacked: the page under the fold: the detail of the wide form in one column, its heading where the focus lands when the list closes; `mds-text typography=section tag=h2 tabindex=-1`, `mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>`, `mds-text typography=detail tag=p`, `mds-input-field`, `mds-input`, `mds-input type=textarea` |
 
-The parts of each case, in the order of its preview: what each does in the case, and the component to write. A value in angle brackets is the text of the application, written as it says; the rest of the preview is its stage, the context of the case.
+## Layout
 
-`beside`:
-
-| Role | Use |
-| --- | --- |
-| Add, the action of the list, at its head | `mds-button type=button variant=primary tone=outline` |
-| the heading of a group of items | `mds-text typography=part tag=h2` |
-| the page of the group elsewhere, when it has one, an icon named by the group and where it opens | `mds-button href=<the page of the group> variant=dark tone=text size=sm aria-label=<the group, and where it opens>` |
-| the items of a group | `mds-list marker=none` |
-| an item of the list | `mds-list-item` |
-| an item, a link to its address, its mark before its name | `mds-button href=<the address of the item> variant=dark tone=text` |
-| the item on screen, marked as current | `mds-button href=<the address of the item> variant=dark tone=text current` |
-| the name of the item, the heading of the detail | `mds-text typography=section tag=h2` |
-| the actions of the item, in its menu beside its name | `mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>` |
-| what the item does, a line under its name | `mds-text typography=detail tag=p` |
-| what the item reaches, closed, its count in its title | `mds-details` |
-| the title of what it reaches | `mds-text slot=title typography=detail tag=span` |
-| a field of the item, in line | `mds-input-field` |
-| a choice among a few values, inside its field | `mds-input-select` |
-| a text of the item, inside its field | `mds-input` |
-| a longer text of the item, inside its field | `mds-input type=textarea` |
-
-`folded`:
-
-| Role | Use |
-| --- | --- |
-| the list folded above the page, named by the item on screen; its arrow says whether it is open | `mds-button type=button variant=dark tone=weak icon-position=right label=<the name of the item on screen>` |
-| Add, the action of the list, at its head | `mds-button type=button variant=primary tone=outline` |
-| the heading of a group of items | `mds-text typography=part tag=h2` |
-| the items of a group | `mds-list marker=none` |
-| an item of the list | `mds-list-item` |
-| an item, a link to its address, its mark before its name | `mds-button href=<the address of the item> variant=dark tone=text` |
-| the item on screen, marked as current | `mds-button href=<the address of the item> variant=dark tone=text current` |
-| the name of the item, the heading of the detail, where the focus lands when the list closes | `mds-text typography=section tag=h2 tabindex=-1` |
-| the actions of the item, in its menu beside its name | `mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>` |
-| what the item does, a line under its name | `mds-text typography=detail tag=p` |
-| a field of the item, in line | `mds-input-field` |
-| a text of the item, inside its field | `mds-input` |
-| a longer text of the item, inside its field | `mds-input type=textarea` |
-
-## Parts
-
-- **The list**: an `aside` named by what it lists, at the start edge, with a border at its end
-  and its own scroll, so the detail scrolls apart. At its head the action that adds an item,
-  `mds-button variant="primary" tone="outline"` across the column (`actions`, `part-primary`).
-  Then each group: its heading (`titles`, `part`) and, when the group has a page of its own (its
-  settings), an icon button beside it named by the group and where it opens; then its items, in
-  an `mds-list marker="none"`, one `mds-list-item` each.
+- **The list**: an `aside` named by what it lists, at the start edge, in a column of `6000`
+  (15rem) with a border at its end and its own scroll, so the detail scrolls apart. At its head
+  the action that adds an item, `mds-button variant="primary" tone="outline"` across the column
+  (`actions`, `part-primary`). Then each group: its heading (`titles`, `part`) and, when the
+  group has a page of its own (its settings), an icon button beside it named by the group and
+  where it opens; then its items, in an `mds-list marker="none"`, one `mds-list-item` each.
 - **An item**: an `mds-button href variant="dark" tone="text"` across the column, its name after
   its mark (an icon for the kind of item: the channel, the type), the one on screen `current`.
   The items keep the order of their domain (chromatic in the studio), the same at every visit.
-- **The detail**: the head of the page (`page-header`), then the item: its name, the heading of
-  the detail (`titles`, `section`), with its menu beside it (Duplicate, then Delete last after a
-  separator: `actions`, `destructive-in-menu`); under it a line of what the item does and, when
-  the item reaches other things, an `mds-details` closed with their count in its title ("Usato
-  da 3 servizi"); then every field in line, in the column of a form (`widths`, `form`). A field
-  whose value comes from elsewhere (the group, the whole set) says so on a line under it, with a
-  link to where it is decided, until `form-and-validation` decides the inherited value.
-- **The fold**, under the threshold: one `mds-button tone="weak"` across the column above the
-  page, its label the name of the item on screen, its arrow at the end (`icon-position="right"`)
-  pointing down when the list is closed and up when it is open, with `aria-expanded` and
-  `aria-controls` on the list.
+- **The detail**: the rest of the window, with the gutters of the page: the head of the page
+  (`page-header`), then the item: its name, the heading of the detail (`titles`, `section`), with
+  its menu beside it (Duplicate, then Delete last after a separator: `actions`,
+  `destructive-in-menu`); under it a line of what the item does and, when the item reaches other
+  things, an `mds-details` closed with their count in its title ("Usato da 3 servizi"); then
+  every field in line, in the column of a form (`widths`, `form`). A field whose value comes from
+  elsewhere (the group, the whole set) says so on a line under it, with a link to where it is
+  decided, until `form-and-validation` decides the inherited value.
+- **On a narrow window** (under the threshold, `room: narrow`): the list folds into one
+  `mds-button tone="weak"` across the column above the page, its label the name of the item on
+  screen, its arrow at the end (`icon-position="right"`) pointing down when the list is closed
+  and up when it is open, with `aria-expanded` and `aria-controls` on the list; pressed, the list
+  takes the place of the page. The page under it is the detail in one column. One page at every
+  width, one address, one h1.
+- **Inside a workspace** (the layout `workspace`), the list is its list region, beside the
+  controls of the item instead of its detail, and folds the same way above the controls.
 
 ## Behaviour over time
 
@@ -274,6 +246,15 @@ These hold in every product: a product layer cannot change them.
 | `named-regions` | The list is a region named by what it lists (an aside with its aria-label), its groups headed by their name; the detail is a section named by the heading of the item. | review |
 | `one-h1` | The title of the page is its h1, and the only one. (from `titles`) | review |
 | `start-edge` | Capped content (text, forms) stands at the start edge of its frame, never centred inside it: the title, the text, the form and the table of a page start on the edge of the content of the bar. (from `widths`) | review |
+| `reflow` | Every view works on a window 320 CSS px wide, as WCAG 2.2, 1.4.10 Reflow (AA) asks: no sideways scroll of the page, no content nor function lost; what needs two dimensions to be used or understood (a wide table, the preview of a page at its own width) scrolls inside its own region. A layout says what each of its regions becomes there, and a product layer cannot drop it. (from `widths`) | review |
+| `form` | `max-w-form` on the form, the width of the text around it (`56ch`, 532 px at 16 px); its fields take the whole column, and its row of actions stands at the end of the column (`actions/place`) (from `widths`) |  |
+| `page` | the style `h3` (30px), the tag `h1` (from `titles`) |  |
+| `section` | the style `h5` (20px), the tag of its place in the outline (`h2` under the page) (from `titles`) |  |
+| `part` | the style `h6` (16px, weight 700), the tag of its place (`h2` under the page, `h3` in a section); the components that draw a part give it already (the headline of mds-banner in the page, mds-push-notification-item, mds-file); an item of an accordion is a part, `h6` by default, its `tag` the level of its place (`h3` under a section `h2`) (from `titles`) |  |
+| `part-primary` | `variant="primary" tone="outline"`, in the accent one tone under strong; a part whose action is the primary action of the view (the only card of a sign-in page) keeps `strong` (from `actions`) |  |
+| `destructive-in-menu` | in the contextual menu of the entity, the last entry after an mds-separator: Elimina `variant="error" tone="text"` with its icon; the confirmation is a dialog (`confirm`) (from `actions`) |  |
+| `between-fields` | `gap-between-fields` (600) between two fields of a form, or two rows of data (from `rhythm`) |  |
+| `between-groups` | `gap-between-groups` (1000) between two groups of fields of one form (the fieldsets of personal data and of residence) (from `rhythm`) |  |
 
 ## Open choices
 
@@ -289,18 +270,14 @@ The default decides these; a product layer may narrow them.
 
 <!-- Generated from the frontmatter: edit it there, then run nx run stencil:generate.pattern -- --sync. -->
 
-Situations every application has, each with its case: they give the examples, the texts and the keywords. The situations of a product's own domain go in its layer.
+Situations every application has, each with the regions it shows: they give the examples, the texts and the keywords. The situations of a product's own domain go in its layer.
 
-| Situation | Case |
-| --- | --- |
-| The templates of the notices of an office, in groups by service, each changed beside the list | `beside` |
-| The roles of an application, each with its permissions, changed one at a time beside the list | `beside` |
-| The recent conversations of a chat, each opening beside the list, the open one current | `beside` |
-| The same templates on a phone | `folded` |
-| An item added to the list | `beside`: it opens at once as the current one, its first field ready to fill; when it needs data before it exists, a dialog asks for it first |
-| The item on screen deleted from its menu | `beside`: the menu holds Delete last (actions, destructive-in-menu) and confirm-action decides whether to ask; then the next item of the list opens, the one before when it was the last |
-| No item yet in the list | not here: `empty-state` |
-| An address that names an item deleted meanwhile | not here: `empty-state` |
+| Id | Situation | Regions |
+| --- | --- | --- |
+| `beside` | The templates of the notices of an office, in groups by service, each changed beside the list | `list`, `detail` |
+| `folded` | The same templates on a phone | `list`, `detail` |
+|  | No item yet in the list | not here: `empty-state` |
+|  | An address that names an item deleted meanwhile | not here: `empty-state` |
 
 ## Accessibility
 
@@ -336,8 +313,6 @@ Situations every application has, each with its case: they give the examples, th
 - `widths` has no box for the list beside a detail, nor a threshold named after it: the list is
   `6000` and the threshold the container `3xl`, values written here with their reason until
   `widths` gets the case (its custom property and its container).
-- Two patterns now lay out panels side by side, this one and `edit-with-preview`: whether they
-  are one section, the block of a workspace, is a question for a building block.
 
 ## Decisions
 
@@ -353,3 +328,5 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-11-27 | The cases `beside` and `folded` as rendered | vittorio, "va bene" on their renders: Add at the head of the list, the groups as headings with the link to their page, the head of the item (its name, its menu, what it does, what it reaches closed), every field in line; the parts of the studio of 2026-11-27, with the words of a product. |
 | 2026-11-27 | The focus stays on the item where the list is beside, and moves to the heading of the detail where it folds | The studio, which keeps it on the family; under the threshold the list closes under the focus, which needs a place. |
 | 2026-11-27 | An empty list is the empty state of a first use in the place of the list and the detail | `empty-state`, `add-the-first`: one action that adds; a list with nothing in it has nothing to show beside. |
+| 2026-12-02 | A layout, `kind: layout`, no more a pattern: the list, the detail and the form of each on a narrow window are regions | The epic #1487 (part 4, "list and detail, as a layout") and #1624: the arrangement of a whole view is a level of its own. The cases `beside` and `folded` become the situations of the same ids, with their previews; their parts become the regions `list` and `detail`, each with its narrow form; the rules of the domains the cases cited are cited by the layout. The other situations of the pattern (the roles, the recent conversations) stay among the examples of When to use it, the format giving a situation of a decided layout its own preview. |
+| 2026-12-02 | Used by the layout `workspace`, whose list region it is | The narrow workspace the maintainer chose on 2026-12-02 ("B, scena agganciata"): the list of a workspace folds as this layout folds (`.claude/research/design-decisions-register.md`, line 20, in the main checkout). |

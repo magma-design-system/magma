@@ -1040,6 +1040,88 @@ describe('the pattern tool', () => {
     );
   });
 
+  test('a layout answers each region in the form of the window, and the component tools name it (#1624)', async () => {
+    // a magma that ships a layout beside its patterns, used by one of them
+    const magma = mkdtempSync(path.join(tmpdir(), 'magma-layout-'));
+    cpSync(fakeMagma, magma, { recursive: true });
+    writeFileSync(
+      path.join(magma, 'agents/patterns/desk.md'),
+      [
+        '---',
+        'id: desk',
+        'kind: layout',
+        'title: Desk',
+        'group: input',
+        'layer: magma',
+        'status: decided',
+        'need: The person changes a thing while its result stays in view.',
+        'principle: The result stays in view.',
+        'keywords: [workspace, editor, live preview]',
+        'fits: [tool-over-time]',
+        'used-by: [confirm-action]',
+        'validated-on: []',
+        'variables:',
+        '  room: { values: [wide, narrow], means: "from 1024 px" }',
+        'regions:',
+        '  - id: controls',
+        '    required: true',
+        '    what: "the controls in the column of a form"',
+        '    use: ["mds-button variant=primary"]',
+        '    narrow: { becomes: stacked, what: "the controls take the window" }',
+        '  - id: result',
+        '    required: true',
+        '    what: "the result, the widest"',
+        '    use: ["mds-text tag=h2"]',
+        '    narrow: { becomes: docked, what: "the result small at the bottom, in view" }',
+        'always-true:',
+        '  - { id: inline, from: rhythm }',
+        'situations:',
+        '  - { id: wide, situation: A theme, room: wide }',
+        '  - { id: narrow, situation: A theme on a phone, room: narrow }',
+        '---',
+        '',
+        '# Desk',
+        '',
+      ].join('\n'),
+    );
+    const settings = {
+      ...context.settings,
+      documentation: path.join(magma, 'data/documentation.json'),
+    };
+    const tools = Object.fromEntries(
+      toolsOf({ ...context, settings }).map((tool) => [tool.name, tool]),
+    );
+    const list = (await tools.get_pattern!.run({})) as Result;
+    expect(list.patterns.find((one: { id: string }) => one.id === 'desk').kind).toBe('layout');
+    const narrow = (await tools.get_pattern!.run({
+      id: 'desk',
+      situation: { room: 'narrow' },
+    })) as Result;
+    expect(narrow.answer.kind).toBe('regions');
+    expect(
+      narrow.answer.regions.map((one: { id: string; becomes: string }) => [one.id, one.becomes]),
+    ).toEqual([
+      ['controls', 'stacked'],
+      ['result', 'docked'],
+    ]);
+    // the room unknown: each region with both forms
+    const open = (await tools.get_pattern!.run({ id: 'desk', situation: {} })) as Result;
+    expect(open.answer.regions[1].narrow).toMatchObject({ becomes: 'docked' });
+    // find_component: the layout the need names, and the one a component found fills
+    const found = (await tools.find_component!.run({ query: 'a live preview editor' })) as Result;
+    expect(found.layouts).toContainEqual(expect.objectContaining({ id: 'desk' }));
+    expect(found.layoutNote).toMatch(/get_pattern/);
+    // get_component: the layouts and regions the component fills; none for one no layout writes
+    const text = (await tools.get_component!.run({ tag: 'mds-text' })) as Result;
+    expect(text.layouts).toEqual([{ id: 'desk', title: 'Desk', regions: ['result'] }]);
+    const book = (await tools.get_component!.run({ tag: 'mds-book' })) as Result;
+    expect(book).not.toHaveProperty('layouts');
+  });
+
+  test('the instructions of the server send a whole view to its layout first (#1624)', () => {
+    expect(INSTRUCTIONS).toMatch(/whole view.*get_pattern for its layout first/);
+  });
+
   test('a building block gives the preview of the situation the values match exactly', async () => {
     const magma = mkdtempSync(path.join(tmpdir(), 'magma-block-'));
     cpSync(fakeMagma, magma, { recursive: true });
