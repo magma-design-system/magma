@@ -115,13 +115,18 @@ const splitTopLevel = (value: string): string[] => {
  * first or last, `inset`, two to four lengths, and colors as `rgb(r g b / a)`.
  * `channels` resolves a color written as `rgb(var(--name) / a)`: it receives the
  * custom property name and returns its `r g b` channels in the mode being built.
+ * `alpha` resolves an alpha written as a `var()` (the inset edge, #1627): it receives the
+ * custom property name and returns the alpha in the mode being built, from 0 to 1. A
+ * `var()` keeps its fallback in the CSS; the export takes the value the mode resolves to.
  */
 export const shadow = (
   css: string,
   channels: (name: string) => [number, number, number],
+  alpha?: (name: string) => number,
 ): DtcgShadowLayer[] =>
   splitTopLevel(css).map((layer) => {
-    const color = /rgba?\(([^()]*(?:\([^()]*\))?[^()]*)\)/.exec(layer);
+    // the inside of rgb(): plain text or groups one level deep, the var() it may hold
+    const color = /rgba?\(((?:[^()]|\([^()]*\))*)\)/.exec(layer);
     if (!color) throw new Error(`Shadow layer without an rgb() color: ${layer}`);
     const words = layer.replace(color[0], ' ').trim().split(/\s+/);
     const inset = words[0] === 'inset' || words[words.length - 1] === 'inset';
@@ -130,7 +135,7 @@ export const shadow = (
       throw new Error(`Shadow layer needs 2 to 4 lengths: ${layer}`);
     const zero: DtcgDimension = { value: 0, unit: 'px' };
     const out: DtcgShadowLayer = {
-      color: shadowColor(color[1], channels),
+      color: shadowColor(color[1], channels, alpha),
       offsetX: lengths[0],
       offsetY: lengths[1],
       blur: lengths[2] ?? zero,
@@ -140,15 +145,36 @@ export const shadow = (
     return out;
   });
 
-/** The inside of `rgb(...)`: `r g b / a`, `r, g, b`, or `var(--name) / a`. */
+/** `var(--name)` or `var(--name, fallback)`: the name, or undefined for anything else. */
+const varName = (css: string): string | undefined =>
+  /^var\((--[a-z0-9-]+)(?:\s*,[^()]*)?\)$/.exec(css)?.[1];
+
+/**
+ * The inside of `rgb(...)`: `r g b / a`, `r, g, b`, or `var(--name) / a`; the alpha a number,
+ * a percentage, or a `var()` that `alpha` resolves.
+ */
 const shadowColor = (
   inside: string,
   channels: (name: string) => [number, number, number],
+  alphaOf?: (name: string) => number,
 ): DtcgColor => {
   const [rgb, alpha] = inside.split('/').map((part) => part.trim());
-  const variable = /^var\((--[a-z0-9-]+)\)$/.exec(rgb);
+  const variable = varName(rgb);
   const values = variable
-    ? channels(variable[1])
+    ? channels(variable)
     : (rgb.split(/[\s,]+/).map(Number) as [number, number, number]);
-  return rgbColor(values, alpha === undefined ? undefined : Number(alpha));
+  return rgbColor(values, alpha === undefined ? undefined : alphaValue(alpha, alphaOf));
+};
+
+/** An alpha as CSS writes it, as a number from 0 to 1. */
+const alphaValue = (css: string, alphaOf?: (name: string) => number): number => {
+  const variable = varName(css);
+  if (variable) {
+    if (!alphaOf) throw new Error(`Shadow alpha ${css} needs a resolver`);
+    return round(alphaOf(variable), 6);
+  }
+  const percent = /^(-?[\d.]+)%$/.exec(css);
+  const value = percent ? round(Number(percent[1]) / 100, 6) : Number(css);
+  if (!Number.isFinite(value)) throw new Error(`Shadow alpha is no number: ${css}`);
+  return value;
 };

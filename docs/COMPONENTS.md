@@ -36,7 +36,7 @@ Pick by task, not by preference:
 | Typed prop value sets (what `tone` / `variant` / `size` accept) | [`components.d.ts`](../projects/stencil/src/components.d.ts) + [`type/*.ts`](../projects/stencil/src/type/) - the versioned source of truth |
 | Full type metadata, cross-references (for codemods / tooling)   | the per-component `documentation.json` after a build; otherwise build first or fall back to `components.d.ts`                              |
 
-Avoid loading `dist/documentation.json` as a default - it holds all 119 components (over 2 MB). Reach for the per-component one only when you specifically need the structured type metadata it carries.
+Avoid loading `dist/documentation.json` as a default - it holds all 120 components (over 2 MB). Reach for the per-component one only when you specifically need the structured type metadata it carries.
 
 ## The `usage/` contract
 
@@ -221,6 +221,7 @@ Parts (e.g. `mds-table-cell`, `mds-card-header`) always compose inside their par
 | `mds-policy-ai`    | -               | AI-policy disclosure badge for AI-assisted content.                                                                             |
 | `mds-keyboard`     | -               | Keyboard-shortcut combo display showing pressed-key state.                                                                      |
 | `mds-keyboard-key` | -               | Single key inside `mds-keyboard`.                                                                                               |
+| `mds-swatch`       | -               | Marker of one colour of the product, named by its label and value, with an inset edge that holds on any surface.                |
 
 ### Structure
 

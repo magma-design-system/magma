@@ -1,4 +1,6 @@
 import { render } from '@stencil/vitest';
+import base from '../../../../../styles/dist/css/base.css?raw';
+import typography from '../../../../../styles/dist/css/typography.css?raw';
 import { mockIconFetch } from '@test/fetch';
 import { useLanguage } from '@test/language';
 import { page, userEvent } from 'vitest/browser';
@@ -497,6 +499,103 @@ describe('mds-preview', () => {
       await vi.waitFor(() => expect(root).toHaveAttribute('zoomed'));
 
       expect(zoom).not.toHaveBeenCalled();
+    });
+
+    // docked, the result reserves its room at the end of the page, a rule of the styles
+    // (base.css), as mds-status-bar does (#1203): the small card plus rhythm/between-fields, no
+    // script that measures it and no padding the page writes
+    describe('the room on the page', () => {
+      const html = document.documentElement;
+      let sheet: HTMLStyleElement;
+      // the room is a box after the body: 0 while nothing docked asks for it
+      const room = () => {
+        const after = getComputedStyle(html, '::after');
+        return after.content === 'none' ? 0 : parseFloat(after.height);
+      };
+
+      beforeEach(() => {
+        sheet = document.createElement('style');
+        sheet.textContent = [typography, base].join('\n');
+        document.head.append(sheet);
+      });
+
+      afterEach(() => {
+        sheet.remove();
+        html.style.removeProperty('--magma-preview-room');
+      });
+
+      it.each([
+        ['with a headline', head, 0],
+        // no head: the lens sits on the image, so the room leaves the head (the lens, 48px) and
+        // rhythm/title-content (12px) empty
+        ['without a headline', '', 48 + 12],
+      ])('covers the small card %s and rhythm/between-fields', async (_, headline, empty) => {
+        const root = await preview(
+          `<mds-preview label="${LABEL}"${headline}><iframe></iframe></mds-preview>`,
+        );
+        const tray = part(root, '.box').getBoundingClientRect();
+
+        expect(room()).toBeGreaterThanOrEqual(tray.height + 24 - 1);
+        expect(room() - tray.height - 24).toBeLessThanOrEqual(empty + 1);
+        expect(parseFloat(getComputedStyle(html).scrollPaddingBottom)).toBeCloseTo(room(), 1);
+      });
+
+      it('reserves none with dock="none", from the desktop breakpoint, or once it leaves the page', async () => {
+        const root = await preview(
+          `<mds-preview label="${LABEL}"${head}><iframe></iframe></mds-preview>`,
+        );
+
+        expect(room()).toBeGreaterThan(0);
+        root.setAttribute('dock', 'none');
+        expect(room()).toBe(0);
+        root.removeAttribute('dock');
+        expect(room()).toBeGreaterThan(0);
+        await page.viewport(1280, 800);
+        expect(room()).toBe(0);
+        await page.viewport(768, 680);
+        root.remove();
+        expect(room()).toBe(0);
+      });
+
+      it('keeps a field focused at the end of the page above the docked card', async () => {
+        const { root } = await render<HTMLElement>(
+          `<div>
+             <div style="height: 1600px"></div>
+             <input id="last" aria-label="Colore del testo">
+             <mds-preview label="${LABEL}"${head}><iframe></iframe></mds-preview>
+           </div>`,
+        );
+        const docked = root.querySelector<HTMLMdsPreviewElement>('mds-preview')!;
+        await hydrated(docked);
+        const field = root.querySelector<HTMLInputElement>('#last')!;
+        field.focus();
+
+        expect(field.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+          part(docked, '.box').getBoundingClientRect().top,
+        );
+      });
+
+      it('holds the taller room with a visible mds-status-bar on the same edge', async () => {
+        const bar =
+          '<mds-status-bar visible description="Modifiche non salvate"><mds-button>Salva</mds-button></mds-status-bar>';
+        const { root } = await render<HTMLElement>(`<div>${bar}</div>`);
+        await vi.waitFor(() =>
+          expect(root.querySelector('mds-status-bar')).toHaveAttribute('hydrated'),
+        );
+        const barRoom = room();
+        const docked = document.createElement('div');
+        docked.innerHTML = `<mds-preview label="${LABEL}"${head}><iframe></iframe></mds-preview>`;
+        root.append(docked);
+        await hydrated(docked.firstElementChild!);
+        const previewRoom = room();
+
+        // the small card is the taller of the two
+        expect(previewRoom).toBeGreaterThan(barRoom);
+        // a product that docks a smaller result sets --magma-preview-room: the bar's room holds
+        html.style.setProperty('--magma-preview-room', '10px');
+        expect(room()).toBeCloseTo(barRoom, 1);
+        expect(parseFloat(getComputedStyle(html).scrollPaddingBottom)).toBeCloseTo(barRoom, 1);
+      });
     });
   });
 

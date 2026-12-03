@@ -3211,6 +3211,108 @@
     }
    }
   },
+  "rhythm": {
+   "$description": "The space of each relation of the rhythm, named after its rule (rhythm/between-fields is --magma-rhythm-between-fields): UI code writes the relation (gap-between-fields, p-inset), never its step, and a project that changes --spacing does not move it.",
+   "inline": {
+    "$type": "dimension",
+    "$value": "{size.300}",
+    "$description": "rhythm/inline: between elements side by side, such as the actions of a row (gap-inline).",
+    "$extensions": {
+     "it.maggioli.magma": {
+      "css": "--magma-rhythm-inline",
+      "tier": "semantic"
+     }
+    }
+   },
+   "title-content": {
+    "$type": "dimension",
+    "$value": "{size.300}",
+    "$description": "rhythm/title-content: between a title and its content (gap-title-content).",
+    "$extensions": {
+     "it.maggioli.magma": {
+      "css": "--magma-rhythm-title-content",
+      "tier": "semantic"
+     }
+    }
+   },
+   "label-control": {
+    "$type": "dimension",
+    "$value": "{size.300}",
+    "$description": "rhythm/label-control: between the label of a field and its control (gap-label-control).",
+    "$extensions": {
+     "it.maggioli.magma": {
+      "css": "--magma-rhythm-label-control",
+      "tier": "semantic"
+     }
+    }
+   },
+   "between-containers": {
+    "$type": "dimension",
+    "$value": "{size.400}",
+    "$description": "rhythm/between-containers: between containers with a boundary, such as the cards of a set (gap-between-containers).",
+    "$extensions": {
+     "it.maggioli.magma": {
+      "css": "--magma-rhythm-between-containers",
+      "tier": "semantic"
+     }
+    }
+   },
+   "between-fields": {
+    "$type": "dimension",
+    "$value": "{size.600}",
+    "$description": "rhythm/between-fields: between the fields of a form (gap-between-fields).",
+    "$extensions": {
+     "it.maggioli.magma": {
+      "css": "--magma-rhythm-between-fields",
+      "tier": "semantic"
+     }
+    }
+   },
+   "content-actions": {
+    "$type": "dimension",
+    "$value": "{size.600}",
+    "$description": "rhythm/content-actions: between the content of a container and the row of actions that closes it, such as the footer of a card (gap-content-actions).",
+    "$extensions": {
+     "it.maggioli.magma": {
+      "css": "--magma-rhythm-content-actions",
+      "tier": "semantic"
+     }
+    }
+   },
+   "inset": {
+    "$type": "dimension",
+    "$value": "{size.600}",
+    "$description": "rhythm/inset: inside a container of a part, such as a card or a banner, shared by its regions (p-inset).",
+    "$extensions": {
+     "it.maggioli.magma": {
+      "css": "--magma-rhythm-inset",
+      "tier": "semantic"
+     }
+    }
+   },
+   "between-groups": {
+    "$type": "dimension",
+    "$value": "{size.1000}",
+    "$description": "rhythm/between-groups: between the groups of fields of a form (gap-between-groups).",
+    "$extensions": {
+     "it.maggioli.magma": {
+      "css": "--magma-rhythm-between-groups",
+      "tier": "semantic"
+     }
+    }
+   },
+   "between-sections": {
+    "$type": "dimension",
+    "$value": "{size.1600}",
+    "$description": "rhythm/between-sections: between the sections of a page (gap-between-sections).",
+    "$extensions": {
+     "it.maggioli.magma": {
+      "css": "--magma-rhythm-between-sections",
+      "tier": "semantic"
+     }
+    }
+   }
+  },
   "width": {
    "$description": "The widths of the design language, named after their rule (widths/form is --magma-width-form): the measure of text, the column of a form, the frame of a page and the window of a dialog.",
    "$extensions": {

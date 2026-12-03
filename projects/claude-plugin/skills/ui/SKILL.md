@@ -41,8 +41,8 @@ The tools of the server, and what each one answers: [references/tools.md](refere
 - Paint with the semantic roles (`bg-surface-default`, `text-fg-muted`), never with Tailwind's palette or a literal colour (lint: `magma/no-raw-palette-classes`, `magma/no-raw-color`)
 - Never write dark mode by hand with a `prefers-color-scheme` query (lint: `magma/no-color-scheme-override`)
 - Set text with the semantic typography utilities (`text-title-h3`, `text-info-detail`), never composed from `font-*` and `text-*` primitives
-- Write the Magma spacing steps in full: `p-400` is 1rem, while Tailwind's `p-4` is 0.01rem
-- Space two elements by the step of their relation, never by a value picked by eye
+- Space two elements, or a container and its content, with the relation of the rhythm (`gap-inline`, `gap-between-fields`, `p-inset`), never with a numeric step or a value picked by eye (lint: `magma/rhythm-relations`)
+- Write the other Magma steps in full: `h-400` is 1rem, while Tailwind's `h-4` is 0.01rem
 - Reference an icon by a slug of the sets the project serves, never an inline `<svg>` or an imported icon package
 - Keep Magma's focus styles (`focus-bounce`, `focus-zoom`), never hand-rolled ones
 

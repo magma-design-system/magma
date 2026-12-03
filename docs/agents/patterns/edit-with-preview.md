@@ -67,7 +67,7 @@ cases:
 
   - id: docked-small
     room: narrow
-    where: "under the desktop breakpoint the result (`mds-preview`, the same markup as beside the controls) docks at the bottom of the window, in a tray on its bottom edge at the end side, over the controls and always in view: drawn at the width of the desktop and scaled to its card, its title and a lens; the lens zooms it to the width of the window between the gutters, its conditions coming in once it has grown, and the focus moving back to a control shrinks it; the controls take the window, scroll under it, and leave room for it under the last one"
+    where: "under the desktop breakpoint the result (`mds-preview`, the same markup as beside the controls) docks at the bottom of the window, in a tray on its bottom edge at the end side, over the controls and always in view: drawn at the width of the desktop and scaled to its card, its title and a lens; the lens zooms it to the width of the window between the gutters, its conditions coming in once it has grown, and the focus moving back to a control shrinks it; the controls take the window and scroll under it, and the styles keep room for it under the last one"
     use:
       - { role: "a control that changes the result, in the column of the controls", use: mds-input-field }
       - { role: "a choice among a few values, inside its field", use: mds-input-select }
@@ -158,7 +158,7 @@ A case that leaves a variable out holds for any of its values.
 | --- | --- | --- | --- |
 | `beside-own-page` | reach: page; room: wide | the controls in the column of a form at the start edge (`max-w-form`), the result beside them, an `mds-preview` drawn at the width of the desktop and scaled down to its panel, holding a document of its own, an `<iframe>` its `label` titles with what it shows and under which conditions; the two across the whole window under the bar, the content of the bar with them, since the result is a page judged at the widths of a window; two panels as tall as the window under the bar: only the column of the controls scrolls, the result keeps the whole height; the conditions in the head of the result | `widths/form`, `widths/start-edge`, `widths/workspace` |
 | `beside-in-page` | reach: part; room: wide | the controls in the column of a form at the start edge (`max-w-form`), the result beside them as a region of the page named by its heading, written with the components themselves, at the width it will have; the two in the frame of the page (`page-frame`) | `widths/form`, `widths/page`, `widths/start-edge` |
-| `docked-small` | room: narrow | under the desktop breakpoint the result (`mds-preview`, the same markup as beside the controls) docks at the bottom of the window, in a tray on its bottom edge at the end side, over the controls and always in view: drawn at the width of the desktop and scaled to its card, its title and a lens; the lens zooms it to the width of the window between the gutters, its conditions coming in once it has grown, and the focus moving back to a control shrinks it; the controls take the window, scroll under it, and leave room for it under the last one | `widths/form`, `widths/workspace` |
+| `docked-small` | room: narrow | under the desktop breakpoint the result (`mds-preview`, the same markup as beside the controls) docks at the bottom of the window, in a tray on its bottom edge at the end side, over the controls and always in view: drawn at the width of the desktop and scaled to its card, its title and a lens; the lens zooms it to the width of the window between the gutters, its conditions coming in once it has grown, and the focus moving back to a control shrinks it; the controls take the window and scroll under it, and the styles keep room for it under the last one | `widths/form`, `widths/workspace` |
 
 No gaps: every combination has a case or is not applicable.
 
@@ -218,8 +218,10 @@ The parts of each case, in the order of its preview: what each does in the case,
 - **Docked**: under the desktop breakpoint `mds-preview` docks by itself, with the same markup: a
   card in a tray on the bottom edge of the window, at the end side, as the one of `mds-status-bar`;
   small, its headline and its lens, a toggle of 48px, which zooms it to the width of the window
-  between the gutters; its conditions come in once it has grown. The column of the controls leaves
-  room under its last control for the docked card (`max-desktop:pb-7000`).
+  between the gutters; its conditions come in once it has grown. The styles of Magma keep room for
+  the docked card under the last control (`base.css`, as for `mds-status-bar`): the page writes no
+  padding for it, and a column that scrolls in a box of its own under the desktop breakpoint ends
+  with `var(--magma-preview-room, 0px)`.
 
 ## Behaviour over time
 
@@ -314,3 +316,4 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-11-23 | A result that is a page goes across the whole window; a part stays in the frame of the page. | The principle of `widths`, a box as wide as its role: a page is judged at the widths of a window, a part at its own; the object model, section 8: the scene does not fit beside the controls in 1280 px. |
 | 2026-11-27 | Points to `list-and-detail` where it named the candidate list and detail of #1262 | The pattern of #1262 is written; the two name each other in `not-for` and `related`. |
 | 2026-12-02 | The open choice `narrow-window` goes: no product may leave the editor out on a narrow window; the arrangement of the editor whose result is a page is the layout `workspace` | vittorio, 2026-11-30: a narrow window is a requirement of every product (`widths`, `reflow`, WCAG 2.2, 1.4.10), so a desktop-only editor is no longer a choice (#1487, "The studio's own choices"); the pilot of the layouts (#1624) writes the arrangement of the whole view as the layout `workspace`, which this pattern uses. |
+| 2026-12-03 | The room under the last control for the docked result is kept by the styles (`base.css`), not by a padding the page writes (`max-desktop:pb-7000` goes). | The rule of `mds-status-bar` (#1203): a class the page writes, a page forgets; and `magma/rhythm-relations` (#1630), from main, reports `pb-7000`, a space that is no relation between two elements. The room is the small card from the sheet of `mds-preview` plus `rhythm/between-fields`; with `mds-status-bar` on the same edge the taller holds. The maintainer's choice at the sync of the epic with main. |
