@@ -76,7 +76,7 @@ regions:
       - mds-input-select
     narrow:
       becomes: stacked
-      what: "the controls take the window, in one column under the folded list, and leave room under the last one for the docked result"
+      what: "the controls take the window, in one column under the folded list, and the styles keep room under the last one for the docked result"
   - id: result
     required: true
     what: "the result, the widest region: `mds-preview` in three parts of the room after the list against two of the controls, as tall as the window under the bar, never scrolling with the controls; its title and, in its head, the conditions it is judged under (`edit-with-preview`)"
@@ -171,7 +171,7 @@ A region shows where its When holds, in this order: a required one always, the o
 | --- | --- | --- | --- | --- | --- |
 | `bar` | any | yes | the bar of the application (`app-shell`), following the window: `--magma-width-page: none` on the element that holds the bar and the view, so the content of the bar and the regions start on one edge (`widths`, `workspace`); the view under it as tall as the window |  | menu: the bar of `app-shell` on a narrow window: its items in its menu |
 | `list` | list: beside | yes | the items, the list of `list-and-detail`: a column of `6000` (15rem) at the start edge, named by what it lists, with its own scroll; at its head the action that adds an item, then its groups and their items, each a link to its address, the one open current; the button that folds it on a narrow window stays hidden | `mds-button type=button variant=dark tone=weak icon-position=right label=<the name of the item open>`, `mds-button type=button variant=primary tone=outline`, `mds-text typography=part tag=h2`, `mds-list marker=none`, `mds-list-item`, `mds-button href=<the address of the item> variant=dark tone=text`, `mds-button href=<the address of the item> variant=dark tone=text current` | folded: one button above the controls, across their column, named by the item open with an arrow at its end; pressed, the list takes the place of the controls, Add at its head; choosing an item closes it and moves the focus to the name of the item (`list-and-detail`, folded) |
-| `controls` | any | yes | the controls of the open item at the start edge, or after the list, with its own scroll, two parts of the room after the list against three of the result and never wider than the column of a form (`max-w-form`): the name of the item, the heading of the view, with its menu and a line of what it does, then its fields in sections, each under its heading | `mds-text typography=page tag=h1 tabindex=-1`, `mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>`, `mds-text typography=detail tag=p`, `mds-text typography=section tag=h2`, `mds-input-field`, `mds-input`, `mds-input type=color`, `mds-input-select` | stacked: the controls take the window, in one column under the folded list, and leave room under the last one for the docked result |
+| `controls` | any | yes | the controls of the open item at the start edge, or after the list, with its own scroll, two parts of the room after the list against three of the result and never wider than the column of a form (`max-w-form`): the name of the item, the heading of the view, with its menu and a line of what it does, then its fields in sections, each under its heading | `mds-text typography=page tag=h1 tabindex=-1`, `mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>`, `mds-text typography=detail tag=p`, `mds-text typography=section tag=h2`, `mds-input-field`, `mds-input`, `mds-input type=color`, `mds-input-select` | stacked: the controls take the window, in one column under the folded list, and the styles keep room under the last one for the docked result |
 | `result` | any | yes | the result, the widest region: `mds-preview` in three parts of the room after the list against two of the controls, as tall as the window under the bar, never scrolling with the controls; its title and, in its head, the conditions it is judged under (`edit-with-preview`) | `mds-preview label=<what the result shows and under which conditions> headline=<the title of the result>`, `mds-tab slot=conditions size=sm`, `mds-tab-item label=<the condition>` | docked: the same mds-preview docked small at the bottom of the window, over the controls and always in view, with its title and its lens: the lens zooms it to the width of the window, its conditions coming in once it has grown, and the focus moving back to a control shrinks it |
 
 ## Layout
@@ -185,8 +185,9 @@ A region shows where its When holds, in this order: a required one always, the o
   page frame gives the gutters (`page-frame`).
 - **On a narrow window**: one column. The bar keeps its menu; the list folds into one button
   above the controls, named by the item open (`list-and-detail`, folded); the controls take the
-  window and leave room under the last one (`pb-7000`) for the result, docked small at the
-  bottom in `mds-preview`, which the lens zooms to the width of the window. The person changes a
+  window, and the styles keep room under the last one (`base.css`, no padding the page writes)
+  for the result, docked small at the bottom in `mds-preview`, which the lens zooms to the width
+  of the window. The person changes a
   value and sees its effect without leaving the screen.
 - **The order of reading** is the order of the regions: the list, the controls, the result
   (`edit-with-preview`, `controls-first`).
