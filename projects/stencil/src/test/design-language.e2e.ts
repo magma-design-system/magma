@@ -13,6 +13,7 @@ declare module 'vitest/browser' {
 }
 
 const RHYTHM: Array<[string, number]> = [
+  ['between-markers', 4],
   ['inline', 12],
   ['title-content', 12],
   ['label-control', 12],

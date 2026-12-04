@@ -4,12 +4,17 @@ import {
   accentTintDecls,
   contrastTintDecls,
   cssDecl,
+  EDGE_ALPHA,
+  EDGE_INK,
+  edgeAlphaLevel,
   emphasisRoles,
   hueContrastDecls,
   roleDescription,
+  roleDescriptions,
   scaleFamily,
   scaleTintDecls,
   type ContrastLevel,
+  type EdgeLevel,
   type SemanticDecl,
   type ThemeDef,
 } from './semantic.config';
@@ -90,6 +95,7 @@ const {
   hues,
   washLevels,
   shadowStep,
+  shadowEdge,
   hueRoles,
   neutralHueSteps,
   accents,
@@ -182,9 +188,38 @@ const washSection = (): SemanticSection => ({
 //    The composite `--shadow-*` tokens live one layer down (design-tokens cosmetic
 //    tokens) and cannot reference a role without inverting the layering.
 const shadowSection = (): SemanticSection => ({
-  title: 'Shadow ink - the colour of a projected shadow (spec 6.1c)',
-  decls: [role('shadow-ink', `magma-tint-scale-${shadowStep}`, 'shadow-ink')],
+  title:
+    'Shadow ink - the colour of a projected shadow (spec 6.1c); the ink and alpha of the inset edge (#1627)',
+  decls: [role('shadow-ink', `magma-tint-scale-${shadowStep}`, 'shadow-ink'), ...edgeDecls()],
 });
+
+// 2d. the colour of the inset edge (spec 6.1c, #1627): `--shadow-inset-edge` (cosmetic tokens)
+//     composes `rgb(var(--magma-shadow-edge-ink) / var(--magma-shadow-edge-alpha))`. The ink is
+//     an alias of a text role, so it follows the mode, the theme and the contrast promotion as
+//     that role does; no `tw`: a product writes the shadow, never the colour. The alpha points at
+//     the level of the contrast preference in play: the dark block flips the values of the
+//     levels (`darkDecls`), the contrast block repoints the pointer (`contrastDecls`), and as
+//     they set different properties a dark page under pref-contrast-more takes the dark value of
+//     `more` whichever selector is stronger.
+const percent = (value: number): string => `${value}%`;
+const EDGE_LEVELS = Object.keys(shadowEdge.alpha) as EdgeLevel[];
+/** A declaration of the edge, described from the table of the neutral roles. */
+const edgeDecl = (decl: SemanticDecl): SemanticDecl => ({
+  ...decl,
+  description: roleDescriptions[decl.name.replace(/^magma-/, '')],
+});
+/** The alpha of every level in one mode, as plain values. */
+const edgeAlphaDecls = (mode: 'light' | 'dark'): SemanticDecl[] =>
+  EDGE_LEVELS.map((level) => ({
+    name: edgeAlphaLevel(level),
+    value: percent(shadowEdge.alpha[level][mode]),
+  }));
+const edgeDecls = (): SemanticDecl[] =>
+  [
+    { name: EDGE_INK, ref: `magma-${shadowEdge.ink}` },
+    { name: EDGE_ALPHA, ref: edgeAlphaLevel('base') },
+    ...edgeAlphaDecls('light'),
+  ].map(edgeDecl);
 
 // 3. text roles - resolve through the tint-text indirection so a theme retints
 //    the foreground with its surface (values are the by-target --text-*, A7).
@@ -347,9 +382,12 @@ const accentSection = (accentRole: string, family: string): SemanticSection => {
 // their own.
 // That same pure black is what a projected shadow needs in dark (2c, #790): the
 // shadow ink takes the seed, whatever the theme, since a shadow is not retinted.
+// The inset edge (#1627) takes the dark alpha of each contrast level: its ink is a text role,
+// which flips by itself.
 const darkDecls = (): SemanticDecl[] => [
   ...(onEmphasisDark ? [pointer('text-on-emphasis', `magma-tint-${onEmphasisDark}`)] : []),
   role('shadow-ink', seed, 'shadow-ink'),
+  ...edgeAlphaDecls('dark'),
 ];
 
 // Contrast (spec 9.3): under `prefers-contrast: more` the text + border roles are
@@ -360,11 +398,14 @@ const darkDecls = (): SemanticDecl[] => [
 // Every colored hue promotes its own text + border roles off the SAME table. They
 // are stated as roles (not through a tint pointer) because a hue is not retinted
 // by a theme; the quintet shortcuts are var() of these roles, so they follow.
+// The inset edge takes the alpha of the level (#1627). Not restated per theme: no theme block
+// sets it, so the base contrast block reaches every theme.
 const contrastDecls = (): SemanticDecl[] => [
   ...contrastTintDecls(tint, CONTRAST_LEVEL),
   ...Object.entries(hues).flatMap(([hue, { roles, partial }]) =>
     partial || !roles ? [] : hueContrastDecls(hue, roles, CONTRAST_LEVEL),
   ),
+  { name: EDGE_ALPHA, ref: edgeAlphaLevel(CONTRAST_LEVEL) },
 ];
 
 // Named themes (spec 8): one override block per theme. A theme repoints the
