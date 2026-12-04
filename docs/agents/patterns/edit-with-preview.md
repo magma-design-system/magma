@@ -131,7 +131,7 @@ Something else fits better:
 - choosing one item of a list and changing it beside the list: `list-and-detail` (the editor of
   one item can be this pattern);
 - choosing among alternatives the application generated for one choice: the comparison of
-  #1489, of the same epic;
+  #1489, a pattern still to be written;
 - a page of another site shown to the person: `mds-url-view`, in a dialog;
 - the data of one record, read or changed on its page: `record-detail`.
 
