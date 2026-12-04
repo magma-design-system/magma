@@ -11,11 +11,17 @@ Ogni risposta dice da dove viene: **(persona)** l'ha detta o scelta chi bilancia
 **(proposta)** è un'inferenza da confermare. Lo stato del tema descritto è quello di Magma 3
 (branch `1292-magma-3` più la PR #1474).
 
+Rivisto con `v2:design-reframe`: il registro dei cambi, con le risposte di ogni giro, è la sezione
+12.
+
 ## 1. Obiettivo
 
 Alla fine c'è un **tema rilasciabile**: per Magma, il suo preset, con cui si compila; per un
 prodotto, il preset di Magma modificato ed esportato come preset suo, da installare nel suo
 progetto. Il flusso è **uno solo** per i due casi. (persona)
+
+**Opzione secondaria**: esportare colori per casi fuori da Magma, una palette che si usa altrove.
+Serve, ma non è il centro dello studio. (persona, 2026-11-26)
 
 **Fatto**, per un tema: nessuna coppia della verifica che blocca, e il tema giudicato sulla
 scena in chiaro e in scuro. Per l'insieme: ogni tema del preset così. (persona)
@@ -72,6 +78,9 @@ Domande aperte).
 - **Cosa può modificare**: tutto, comprese le rampe di tutti i token e i pesi, che
   stanno nel preset del prodotto, sopra quello di Magma. In futuro anche padding e
   scala dei componenti. Nessuna azione è riservata a chi bilancia Magma. (persona)
+- **Il numero dei gradini** cambia solo su una scala non integrata (persona, 2026-11-26). Una
+  scala non compatibile con Magma serve solo alle famiglie che non dipingono nulla di Magma, i
+  casi fuori da Magma: escono nei token, mai sul tema e sui suoi componenti. (persona, 2026-11-27)
 
 ### Fuori dallo studio
 
@@ -115,15 +124,27 @@ deciso il 2026-11-20 con `taxonomy` (persona). Quelle che toccano questo modello
   resta del componente;
 - **neutri**: il gruppo delle famiglie `tone`; **tono** resta la prop dei componenti;
 - **candidato**: un'alternativa generata e misurata, di un'eccezione o di un tema da un colore di
-  brand.
+  brand;
+- **integrata**: una scala di contrasto (o una variante) che arriva con il motore di
+  design-tokens; le altre scale non hanno un nome loro;
+- **compatibile con Magma**: una scala con tanti gradini quanti ne nominano i ruoli di Magma (oggi
+  dieci), e per estensione una famiglia su una scala così. (persona, 2026-11-26) Ogni famiglia
+  che dipinge Magma lo è; una scala che non lo è serve solo ai casi fuori da Magma. (persona,
+  2026-11-27)
+- **gruppo**: le famiglie di un tipo (`label`, `brand`), con le impostazioni comuni; il **gruppo
+  di export** è un'altra cosa, il file delle uscite in cui finisce una famiglia;
+- **casi fuori da Magma**: i colori che si esportano per un uso fuori da Magma, mai "eccezioni",
+  che restano lo sfondo di una funzione (persona, 2026-11-26); un videogioco di Maggioli che
+  genera i suoi colori come Magma, con gruppi e scale suoi. Escono dalla vista **Gruppi**, fuori
+  dai passi. (persona, 2026-11-27)
 
 ## 4. Entità
 
 ```
 Preset  (uno per host: quello di Magma, o quello di un prodotto sopra il preset di Magma)
 |- 1. Colori
-|  '- Famiglia -> Rampa (gradini per modalità)
-|     ... si riferisce a una Scala di contrasto (condivisa tra famiglie)
+|  '- Gruppo -> Famiglia -> Rampa (gradini per modalità)
+|     ... la famiglia si riferisce a una Scala di contrasto (condivisa tra famiglie)
 |- 2. Pesi
 |  |- superfici (5 ruoli), bordi (3), testi (4 obiettivi)
 |  '- ruoli trasparenti: velature, bande, tracce; intensità, alpha, inchiostro
@@ -131,6 +152,7 @@ Preset  (uno per host: quello di Magma, o quello di un prodotto sopra il preset 
 |  '- Tema: tinta -> Famiglia, accenti -> Famiglia, modalità
 |- 4. Eccezioni
 |  '- Eccezione (una funzione) -> componenti che la adottano -> stati -> Candidati
+|- Gruppi di export  (fuori dai passi: famiglie di qualunque gruppo, che escono insieme)
 '- Modifiche (prima e dopo, annulla)
 
 Accanto a ogni passo:
@@ -138,7 +160,7 @@ Accanto a ogni passo:
   Verifica   -> Coppie (primo piano, sfondo, modalità, tema) -> verdetto, filtrato sul passo
 ```
 
-Raggruppamento per passo e gerarchia confermati. (persona)
+Raggruppamento per passo e gerarchia confermati (persona); il Gruppo è entrato il 2026-11-26.
 
 Altre relazioni:
 - un Tema si riferisce a Famiglie, per la tinta e per gli accenti;
@@ -152,20 +174,60 @@ Altre relazioni:
 - **Scopo**: è ciò con cui si compila il colore di Magma o di un prodotto, ed è l'unità che esce
   dallo studio. (persona, con la gerarchia)
 - **Contiene**: le impostazioni globali (colorspace, smooth, formula, saturazione) e i gruppi di
-  export. (progetto: `.magma-design-tokensrc.json`)
+  export. (progetto: `.magma-design-tokensrc.json`) Una famiglia le eredita se non le cambia; la
+  vista dove si regolano non è ancora collocata (domanda 13).
+- **Ordine dei colori**: il preset li scrive raggruppati per gruppo e, dentro ogni gruppo, in
+  ordine cromatico, come li mostra lo studio; il primo salvataggio riordina una volta la
+  configurazione di Magma. (persona, 2026-11-26; la seconda frase è una conseguenza)
 - **Dove finisce**:
   - Magma: `.magma-design-tokensrc.json`, più i ruoli trasparenti, che oggi sono codice in
     `semantic.config.ts` e passano nel preset (persona: si regolano nello studio);
   - prodotto: il suo preset, esportato in JSON e installato nel suo progetto. (persona)
-- **Figli**: famiglie, scale di contrasto, pesi, temi, eccezioni, modifiche.
+- **Figli**: gruppi con le loro famiglie, scale di contrasto, pesi, temi, eccezioni, modifiche.
 - **Azioni**:
   - aprire: dal preset, da un tema pronto, da un colore di brand, dalla bozza;
   - salvare (nel comando di un progetto) o scaricare (su Pages);
   - annullare ogni passo. (persona)
-- **Stati**: modificato o no, rispetto a quello caricato; pronto a uscire, cioè verde e giudicato
-  sulla scena in ogni tema e modalità. (persona)
+- **Stati**:
+  - modificato o no, rispetto a quello caricato; pronto a uscire, cioè verde e giudicato sulla
+    scena in ogni tema e modalità (persona).
+  - Lo stato "vale come tema di Magma o no" del 2026-11-26 non c'è più: una scala non
+    compatibile serve solo alle famiglie che non dipingono, quindi non tocca il tema. (persona,
+    2026-11-27)
 - **Sempre visibile**: le modifiche fatte (quante, in quale passo); se l'host salva o scarica.
   (persona)
+
+### Gruppo
+
+- **Scopo**: le famiglie di un tipo, con le impostazioni che hanno in comune. (progetto: sezione
+  `groups` della configurazione)
+- **Contiene**: le sue famiglie (il prefisso del loro nome, `label.red`); scala di contrasto,
+  formula ed export, che una famiglia eredita se non li cambia. (progetto: `docs/groups.md`)
+- **Azioni**:
+  - crearlo, liberamente (persona, 2026-11-26);
+  - nasce con il suo primo colore: in "New color" il campo Gruppo accetta un nome nuovo, e un
+    "Nuovo gruppo" nell'elenco apre lo stesso dialogo (proposta);
+  - regolarne le impostazioni ed esportarne le famiglie, come fa oggi la pagina Groups
+    (progetto; persona: "funziona già"), nella vista Gruppi, fuori dai passi; la pagina Gruppo
+    decisa il 2026-11-26 non c'è più (persona, 2026-11-27).
+- **Regole** (progetto):
+  - il nome non è quello di un gruppo che il motore genera: `surface`, `border`, `text`, `wash`,
+    `emphasis`, `inverse`, `fg` (`DERIVED_GROUPS` in design-tokens, `src/lib/text-role.mts`);
+  - `variant` è dei soli riferimenti (`src/app.tsx`, il dialogo "New color"); `status` non
+    diventa mai un tema (`src/engine/groups.ts`).
+- **Ordine**: le varianti in cima, poi i gruppi nell'ordine della configurazione; uno nuovo va in
+  fondo. (proposta, sulla scelta del 2026-11-05)
+
+### Gruppo di export
+
+- **Scopo**: le famiglie che escono insieme nei loro file, per un caso fuori da Magma (un
+  videogioco) o per un altro uso del prodotto. (persona, 2026-11-27; progetto: pagina Groups)
+- **Contiene**: famiglie di qualunque gruppo, quelle del tema comprese. (persona, 2026-11-27)
+- **Dove finisce**: il nome nel campo `export` di ogni sua famiglia; i file JSON, CSS e GIMP che
+  la contengono. (progetto: `src/engine/exports.ts`)
+- **Azioni**: farlo spuntando famiglie di gruppi diversi, o scegliendo un export esistente;
+  salvarlo nel campo `export`; scaricarne i token in uno zip. (progetto: pagina Groups, "batch
+  export")
 
 ### Famiglia
 
@@ -173,20 +235,57 @@ Altre relazioni:
 - **Contiene**: colore chiave, colorspace, saturazione, spostamento di tonalità, scala di
   contrasto, formula, seed, adesione alle superfici, export, alias. (progetto: README di
   design-tokens)
-- **Figli**: la rampa per modalità, gradini 01..10 più il seed.
-- **Azioni**: aggiungere, cambiare, eliminare (con annulla), farne un alias. (progetto, proposta)
-- **Stati**: usata da un tema, come tinta o accento, oppure no. (persona)
+- **Figli**: la rampa per modalità, con tanti gradini quanti ne ha la sua scala (01..10 su una
+  scala compatibile con Magma) più il seed.
+- **Azioni**: aggiungere, cambiare, eliminare (con annulla), farne un alias (progetto,
+  proposta); da un valore ereditato, andare dove si decide: il suo gruppo nella vista Gruppi per
+  un valore del gruppo (persona, 2026-11-26; Gruppi dal 2026-11-27), la vista delle impostazioni
+  del preset per uno del preset (domanda 13).
+- **Stati**: usata da un tema, come tinta o accento, oppure no (persona); **fuori da Magma**
+  quando non dipinge nulla di Magma, né un componente né un tema (progetto: `src/engine/paints.ts`).
+  Solo una famiglia fuori da Magma usa una scala non compatibile: una che dipinge resta su una
+  compatibile, perché i ruoli nominano i suoi gradini per numero. (persona, 2026-11-27; progetto:
+  semantic `hueSteps`)
+- **Stati di un campo**: suo, oppure ereditato (persona, 2026-11-26). Dal gruppo: scala di
+  contrasto, formula, export; dal preset: colorspace, smooth, formula, saturazione. La formula
+  viene dal gruppo quando il gruppo la fissa, altrimenti dal preset. (progetto: `groups` e le
+  impostazioni globali della configurazione)
 - **Sempre visibile**: cosa dipinge (i componenti, il tema in cui si vede) e le coppie della
-  verifica che tocca. (persona)
+  verifica che tocca (persona); il badge della sua scala (proposta, 2026-11-26); per ogni campo
+  ereditato, da chi: il gruppo per nome, o il preset (persona, 2026-11-26).
+- **Ordine**: cromatico dentro il suo gruppo, ovunque compaia: l'elenco, i selettori, il preset e
+  i file esportati (persona, 2026-11-26). Il criterio, scelto sul render (persona, 2026-11-27,
+  opzione B): la tonalità OKLCH del colore chiave, da 0 gradi, cioè dal rosso; un riferimento
+  prende la tonalità della famiglia che segue; il gruppo dei neutri (`tone`) dal freddo al caldo,
+  sull'asse b di OKLab, così `porcelain` resta tra i grigi; in un altro gruppo un grigio, con croma
+  sotto 0.03 (la soglia `HUE_READABLE` di `ramp-grade.mts` in design-tokens, sotto la quale la
+  tonalità è rumore), va in testa, per luminosità.
 
 ### Scala di contrasto
 
-- **Scopo**: gli obiettivi dei dieci gradini, condivisi tra le famiglie che la usano. È
-  un'entità a sé. (persona)
-- **Contiene**: gradini, minimo, massimo, distribuzione (un easing o manuale). (progetto: README
-  dello studio)
-- **Azioni**: aggiungere, duplicare, rinominare, eliminare (con annulla), regolare. (progetto)
-- **Sempre visibile**: le famiglie che la usano. (proposta)
+- **Scopo**: gli obiettivi dei gradini, condivisi tra le famiglie che la usano. È un'entità a sé.
+  (persona)
+- **Contiene**: gradini, minimo, massimo, distribuzione (un easing o manuale). (progetto:
+  `docs/scale.md`)
+- **Tipi** (persona, 2026-11-26):
+  - integrata, cioè arrivata con il motore (`default`, `tint`, `tone`, `v1`, `v2`): gli obiettivi
+    si regolano, il numero dei gradini resta quello che ha;
+  - le altre, nuove o duplicate: anche il numero dei gradini si cambia, da 2 a 24.
+- **Azioni**: aggiungere, duplicare, rinominare, eliminare (con annulla), regolare; cambiare il
+  numero dei gradini, solo se non è integrata. (progetto; persona per l'ultima)
+- **Stati**: compatibile con Magma quando ha tanti gradini quanti ne nominano i ruoli (semantic
+  `scaleSteps`, oggi 10), altrimenti no. Integrata non vuol dire compatibile: `v1` ne ha 20.
+  (persona; progetto: `default-color.json`)
+- **Chi la usa**: una scala non compatibile solo le famiglie fuori da Magma, ed esce solo nei
+  token. Una integrata ridefinita dal preset con un altro numero di gradini, e usata da famiglie
+  che dipingono, è un errore: lo studio lo dice e offre di tornare ai gradini integrati, senza
+  conferma e con annulla. (persona, 2026-11-27: domanda 10)
+- **Perché conta**: i ruoli di Magma nominano i gradini per numero (la superficie di un colore è
+  il `09`, il testo il `05`). Con più gradini ogni ruolo cambia valore, con meno punta a gradini
+  che non ci sono. Spostare gli obiettivi invece è sicuro: il nome resta e la verifica misura.
+  (progetto: semantic `hueSteps`, `scaleSteps`)
+- **Sempre visibile**: le famiglie che la usano (proposta); il badge "compatibile con Magma" o no,
+  con una riga di perché. (persona, 2026-11-26)
 
 ### Pesi
 
@@ -199,6 +298,11 @@ Altre relazioni:
     delle velature.
 - **Dove finisce**: nel preset: il blocco `theme` della configurazione di oggi più i ruoli trasparenti.
 - **Azioni**: regolare con uno slider che mostra il valore; annullare. (persona)
+- **Regola**: in ogni modalità una superficie non è mai più chiara di quella sopra, nell'ordine di
+  profondità sunken <= muted <= default <= raised <= overlay. Non devono essere diverse: livelli
+  uguali sono ammessi, per scelta di design possono essere tutte uguali. Lo slider di una
+  superficie portato oltre la vicina la spinge con sé (persona, 2026-11-27, invece di fermarsi alla
+  vicina o di permettere e segnalare); un preset caricato fuori ordine è segnalato. (proposta)
 - **Stati**: un peso è sbagliato, oltre alla verifica, quando un elemento sparisce in un contesto
   (pagina, card, pozzo). (persona)
 - **Sempre visibile**: il verdetto e il contrasto delle coppie che la modifica sposta. (persona)
@@ -254,6 +358,8 @@ Altre relazioni:
 - **Contiene**: cosa è cambiato, in quale passo, prima e dopo. (proposta)
 - **Azioni**: annullare sempre; le azioni che tolgono lavoro non chiedono conferma. (persona)
 - **Si vede**: come prima e dopo sulla scena, rispetto all'ultima uscita. (persona)
+- **Si conta**: dall'ultima uscita; salvare o scaricare azzera il conto, aprire un preset lo fa
+  ripartire da quel preset, e la bozza lo tiene. (persona, 2026-11-27)
 
 ### Prove
 
@@ -287,19 +393,35 @@ Si va da un passo all'altro **in ordine**, avanti e indietro. (persona)
 
 ```
 Introduzione -> Partenza -> 1. Colori (-> Scala) -> 2. Pesi -> 3. Temi -> 4. Eccezioni -> Giro completo -> uscita
+fuori dai passi: Gruppi, la sezione Tema, le Regole
 ```
+
+Scala è una pagina laterale di Colori, non un passo: l'ordine dei passi non cambia. (persona,
+2026-11-26) Gruppi sta fuori dai passi, come la sezione Tema e le Regole: serve l'opzione
+secondaria dell'obiettivo e le impostazioni che i gruppi danno alle famiglie. (persona,
+2026-11-27)
 
 La barra dello studio porta sempre con sé:
 - le modifiche fatte e "salva o scarica", cioè ciò che del preset è sempre visibile;
 - l'uscita;
+- ciò che sta fuori dai passi: Gruppi (2026-11-27), la sezione Tema, le Regole;
 - le preferenze della persona.
+
+Costruita il 2026-11-27 (persona, sui render): le modifiche sono un pulsante con il loro numero,
+che le apre per passo, ognuna con il prima e il dopo; l'uscita è uno split button che salva o
+scarica il preset, con gli altri formati nel suo menu. I passi non stanno nella barra ma sotto,
+in una striscia di link, subito sopra il passo (sezione 8, "Passi in ordine").
 
 ### Introduzione
 
 - **Entità al centro**: nessuna, è un'introduzione. **Scopo**: dire a cosa serve lo studio. È la
   pagina Start di oggi e resta. (persona)
 - **Mai qui**: controlli del lavoro.
-- **Ingresso**: l'avvio, il nome dello studio nella barra. **Uscita**: Partenza.
+- **Intorno**: le viste in ordine, dalla Partenza al Giro completo, ognuna con quello che fa e un
+  link che la apre (persona, 2026-11-27); poi ciò che sta fuori dai passi, Gruppi compreso.
+  (proposta, 2026-11-27)
+- **Ingresso**: l'avvio, il nome dello studio nella barra. **Uscita**: Partenza; ogni vista,
+  dall'elenco. (persona, 2026-11-27)
 
 ### Partenza
 
@@ -311,6 +433,11 @@ La barra dello studio porta sempre con sé:
   - un colore di brand, con i candidati uno alla volta;
   - la bozza, da riprendere al passo dove era.
 - **Mai qui**: i controlli dei passi, la verifica.
+- **Come si apre** (persona, 2026-11-27): un tema pronto apre un tema del prodotto, una copia della
+  famiglia della sua tinta con i suoi accenti e le sue modalità (`my-editorial`); un colore di
+  brand apre un tema del prodotto con l'accento sul colore (`my-brand`). I candidati di un colore
+  di brand vengono dopo, con il lavoro del motore che li genera e li misura. Aprire sopra un lavoro
+  con modifiche si annulla da un toast, senza conferma.
 - **Ingresso**: Introduzione, o l'apertura senza una bozza. **Uscita**: Colori, o il passo della
   bozza. (proposta)
 
@@ -318,15 +445,29 @@ La barra dello studio porta sempre con sé:
 
 - **Entità al centro**: Famiglia. **Scopo**: regolare un colore e vedere cosa dipinge.
 - **Intorno**:
-  - le famiglie, in linea: elenco accanto per gruppo, menu o ricerca, oppure dalla scena;
+  - le famiglie, in linea: elenco accanto per gruppo, in ordine cromatico dentro il gruppo, menu o
+    ricerca, oppure dalla scena;
+  - un gruppo nuovo, con "Nuovo gruppo" nell'elenco o con un nome nuovo nel campo Gruppo di un
+    colore nuovo (proposta, 2026-11-26);
   - tutti i campi della famiglia, in linea;
-  - la scala, in linea per sceglierla; si modifica nella sua pagina, Scala;
+  - la scala, in linea per sceglierla, con il suo badge; si modifica nella sua pagina, Scala. Le
+    scale non compatibili si offrono solo a una famiglia fuori da Magma (persona, 2026-11-27);
+  - ogni campo ereditato dice da chi eredita, "eredita da `tone`" o "dal preset", con un link a
+    dove si decide: il gruppo in Gruppi per un valore del gruppo, la vista delle impostazioni del
+    preset per uno del preset (persona, 2026-11-26 e 2026-11-27; domanda 13);
   - la scena del passo, accanto: i componenti che la famiglia dipinge;
   - le coppie toccate, in linea;
   - i temi che la usano, nominati, con un link a Temi. (persona; proposta per gli ultimi due)
-- **Mai qui**: pesi, temi, eccezioni.
-- **Ingresso**: Partenza, o un elemento toccato sulla scena. **Uscita**: Scala; il passo dopo,
-  Pesi.
+- **Come si vede** (persona, sui render, 2026-11-27): l'elenco accanto, con "Aggiungi colore" e
+  "Nuovo gruppo" in testa (lo stesso dialogo, con il campo Gruppo libero) e accanto al nome di
+  ogni gruppo un'icona che lo apre in Gruppi; in testa alla famiglia, sotto il nome, cosa dipinge
+  e in quale tema, poi le coppie toccate in un dettaglio chiuso, con il numero e il verdetto nel
+  titolo; sotto un campo ereditato, la riga che dice da chi; la scala con il badge e il link a
+  Scala; la scena accanto, come oggi.
+- **Mai qui**: pesi, temi, eccezioni; le impostazioni di un gruppo e quelle del preset, che stanno
+  in Gruppi (domanda 13).
+- **Ingresso**: Partenza, un elemento toccato sulla scena, o una famiglia in Gruppi. **Uscita**:
+  Scala; Gruppi; il passo dopo, Pesi.
 
 ### Scala
 
@@ -334,11 +475,49 @@ La barra dello studio porta sempre con sé:
   pagina sua. (persona)
 - **Intorno**:
   - le famiglie che la usano, in linea, una come campione;
-  - la distribuzione dei gradini, in linea;
+  - il badge "compatibile con Magma" o no, accanto al nome, con una riga di perché (persona,
+    2026-11-26); una scala non compatibile dice che serve solo alle famiglie fuori da Magma
+    (persona, 2026-11-27);
+  - la distribuzione dei gradini, in linea; il loro numero solo su una scala non integrata, mentre
+    su una integrata una riga dice che per cambiarlo la si duplica (persona, 2026-11-26); una
+    integrata ridefinita con un altro numero e usata da famiglie che dipingono è un errore, con
+    l'azione che la riporta ai gradini integrati (persona, 2026-11-27);
   - la scena del campione, accanto: i suoi componenti in ogni stato;
   - le coppie toccate. (progetto, proposta)
-- **Ingresso**: la scala di una famiglia. **Uscita**: torna alla famiglia, con un link che la
-  nomina.
+- **Come si vede** (persona, sui render, 2026-11-27): una scala al centro, su una pagina sua; in
+  testa il ritorno che nomina da dove si è arrivati, il nome con i badge (integrata, compatibile
+  con Magma) e il menu (duplica, rinomina, elimina con annulla), la riga del perché; poi le coppie
+  toccate in un dettaglio chiuso, come in Colori; "Usata da", le famiglie per gruppo, quella
+  scelta è il campione; la distribuzione, senza aggiungere né togliere gradini su una integrata; gli
+  stati del campione accanto. Accanto al nome, la formula e la scala sono due selettori: si apre
+  qualunque scala, anche una che nessuna famiglia usa.
+- **Ingresso**: la scala di una famiglia in Colori, o quella di un gruppo in Gruppi (2026-11-26,
+  2026-11-27); un'altra scala, dai selettori della pagina. **Uscita**: torna da dove si è arrivati,
+  la famiglia o il gruppo, con un link che lo nomina.
+
+### Gruppi
+
+Fuori dai passi, come la sezione Tema e le Regole; è la pagina Groups di oggi, che resta (persona,
+2026-11-27). Prende il posto della pagina Gruppo decisa il 2026-11-26, mai costruita.
+
+- **Entità al centro**: Gruppo. **Scopo**: regolare ciò che le famiglie di ogni gruppo ereditano
+  (scala di contrasto, formula, export) e farne uscire le famiglie, per il tema e per i casi fuori
+  da Magma. (persona, 2026-11-27)
+- **Intorno**:
+  - in testa, il preset: le impostazioni che ogni famiglia eredita (colorspace, smooth, formula,
+    saturazione, spostamento di tonalità) (persona, 2026-11-27: domanda 13);
+  - ogni gruppo, con le sue famiglie in ordine cromatico e le loro rampe; segnate quelle che
+    cambiano un valore del gruppo (progetto: pagina Groups);
+  - la scala, in linea per sceglierla, con il suo badge e un link a Scala; la formula e l'export,
+    in linea (proposta, 2026-11-26);
+  - le famiglie spuntate tra gruppi diversi, o caricate da un export esistente, e le azioni su di
+    loro: salvarle in un gruppo di export, scaricarne i token (persona, 2026-11-27; progetto:
+    "batch export");
+  - ogni famiglia con un link a Colori. (proposta)
+- **Mai qui**: i campi di una famiglia, che stanno in Colori; la creazione di una famiglia, che
+  nasce in Colori anche fuori da Magma. (persona, 2026-11-27)
+- **Ingresso**: la barra; un campo ereditato dal gruppo in Colori. **Uscita**: Colori, sulla
+  famiglia; Scala. (proposta)
 
 ### 2. Pesi
 
@@ -349,7 +528,15 @@ La barra dello studio porta sempre con sé:
   - i gruppi in linea in una vista sola: superfici, bordi, testi, trasparenti;
   - la scena del passo, accanto: il prodotto intero, con il fondo come condizione;
   - le coppie toccate, le segnalate distinte e il debito. (persona)
-- **Mai qui**: palette, temi, eccezioni.
+- **Come si vede** (persona, sui render, 2026-11-27): in testa le schede Chiaro e Scuro, una
+  modalità alla volta, con la scena del prodotto accanto che segue la scheda; poi le coppie
+  toccate in un dettaglio chiuso, come in Colori; poi superfici, bordi e testi uno sotto l'altro, i
+  testi con un obiettivo solo per le due modalità, come il motore lo tiene. Costruita come dice
+  Magma oggi, senza `mds-preview`, finché #1487 non arriva in `main` (persona, 2026-11-27).
+- **Ordine delle superfici** (persona, 2026-11-27): uno slider di Superfici portato oltre la vicina
+  la spinge con sé, in su e in giù, così l'ordine di profondità resta (sezione 4, Pesi, Regola).
+- **Mai qui**: palette, temi, eccezioni; l'adesione alle superfici, che è un campo della famiglia
+  (in Colori) e del gruppo (in Gruppi) (persona, 2026-11-27).
 - **Ingresso**: Colori. **Uscita**: Temi.
 
 ### 3. Temi
@@ -359,10 +546,23 @@ La barra dello studio porta sempre con sé:
 - **Intorno**:
   - i temi, in un elenco accanto: predefiniti e del prodotto, con il verdetto per modalità come
     stato. Uno è al centro, con la sua scena accanto;
-  - tinta e accenti, in linea, scelti tra le famiglie (con il campione) o dalla scena;
+  - tinta e accenti, in linea, scelti tra le famiglie (con il campione, nello stesso ordine
+    dell'elenco di Colori) o dalla scena;
   - le modalità, in linea;
   - gli altri temi, con un avviso solo quando uno si rompe;
   - le famiglie, con un link a Colori. (persona)
+- **Come si vede** (persona, sui render, 2026-11-27): come Colori, l'elenco accanto, i temi pronti
+  e quelli del prodotto, ognuno con il verdetto per modalità, e "Nuovo tema" che porta alla
+  Partenza; al centro il tema, con una riga che dice cos'è, il verdetto e le sue coppie in un
+  dettaglio chiuso; poi nome, tinta, accenti con il loro campione in chiaro e in scuro, modalità.
+  La tinta di un tema del prodotto si sceglie tra le famiglie, in ordine cromatico, e sceglierla
+  sposta il tema sulla famiglia, con annulla; quella del tema di base e dei temi pronti resta, e
+  la riga dice perché. La scena del prodotto accanto, con Chiaro e Scuro e "Più contrasto"; la
+  tela delle superfici di oggi esce. Il CSS dei temi si scarica dal menu dell'uscita. Eliminare un
+  tema sta nel suo menu, con annulla; il tema di base non si elimina.
+- **Gli altri temi** (persona, 2026-11-27): un tema che passava all'ultima uscita e una modifica
+  rompe lo dice un toast che resta, con il link alla sua voce del Giro completo (`message-placement`,
+  caso `action-failed-elsewhere`); nessun toast per il tema al centro di Temi né nel Giro completo.
 - **Mai qui**: pesi, palette.
 - **Ingresso**: Pesi; un tema nuovo nasce nella Partenza. **Uscita**: Eccezioni.
 
@@ -379,6 +579,10 @@ La barra dello studio porta sempre con sé:
   - le misure;
   - il perché.
 - **Mai qui**: palette, tinta e accenti.
+- **Quando** (persona, 2026-11-27): dopo Magma 3. Le sue funzioni (banda, traccia, cornice dei
+  campi) sono ruoli di Magma 3, sul suo branch, e i loro pesi entrano nel preset con loro; i
+  candidati vogliono un motore che li genera e li misura. Fino ad allora il passo ha una pagina
+  che dice quando arriva. Un'issue a parte lo costruisce.
 - **Ingresso**: Temi, o un elemento toccato sulla scena. **Uscita**: Giro completo.
 
 ### Giro completo
@@ -389,6 +593,13 @@ La barra dello studio porta sempre con sé:
   - ogni tema per modalità, in linea, con il segno di "guardato";
   - la sua scena e le sue coppie: che bloccano, segnalate e debito;
   - l'uscita, salvare o scaricare, con una domanda se la verifica è rossa. (persona)
+- **Come si vede** (persona, sui render, 2026-11-27): come Colori e Temi, l'elenco accanto, ogni
+  tema per modalità con il segno (da guardare, guardato, cambiato dopo che lo hai guardato) e le
+  coppie che bloccano; al centro la voce, con "Segna come guardato" e, guardata, "Prossimo da
+  guardare"; le sue coppie in tre gruppi, che bloccano, segnalate e debito; la scena accanto nella
+  sua modalità. Il segno resta finché una modifica non tocca i colori delle coppie di quel tema in
+  quella modalità. Il link dalla coppia al suo passo non c'è ancora: il criterio lo decide il
+  pattern della revisione a voci (#1490). Costruita come dice Magma oggi.
 - **Ingresso**: Eccezioni, o l'avviso di un tema rotto. **Uscita**: l'uscita, oppure il passo a
   cui appartiene una coppia.
 
@@ -421,13 +632,15 @@ principio.
 | Introduzione | `app-shell` | `surfaces` (la banda che introduce) |
 | Partenza | `page-header` | `surfaces` (un elemento di un insieme), `actions` |
 | Colori, Temi | `record-detail` con l'elenco accanto; lacuna: lista e dettaglio (#1262) | `surfaces`, `rhythm` |
-| Scala | `record-detail` | `rhythm` |
+| Scala | `record-detail`; lo stato "compatibile con Magma" come `mds-badge` con la sua etichetta (`record-detail`, `labels-and-values`) | `rhythm` |
+| Gruppi | `list-with-filters`, caso `act-on-many` (una casella per famiglia, le azioni sulle spuntate con quante sono), `page-header`; la scala con il suo `mds-badge` (`labels-and-values`) (proposta, 2026-11-27, da `get_pattern`) | `rhythm` |
+| un valore ereditato | lacuna: nessun pattern dice da chi eredita un campo (cercato nei pattern il 2026-11-26) | |
 | Pesi | lacuna: spazio di lavoro con anteprima | `rhythm`, `titles` |
 | Eccezioni | lacuna: confrontare alternative | `density` |
 | Giro completo | lacuna: revisione a voci; `confirm-action` per uscire con la verifica rossa | `actions` |
 | annulla | `message-placement` (toast con Annulla) | `actions` (rimozione) |
 | la macchina | `loading` | |
-| un altro tema rotto | `message-placement` (toast con link) | |
+| un altro tema rotto | `message-placement`, caso `action-failed-elsewhere` (toast che resta, con link) | |
 
 ## 8. Conflitti
 
@@ -438,7 +651,16 @@ principio.
   non ha un pattern dei passi ordinati.
 - **Effetto**: senza una regola, l'ordine non si vede o si impone con un meccanismo inventato.
 - **Risoluzione** (persona): **decide il prodotto**, nel layer dello studio
-  (`/magma:pattern-layer`). Aperta finché il layer non la scrive.
+  (`/magma:pattern-layer`), in
+  [`magma/patterns/stages-in-order.md`](magma/patterns/stages-in-order.md). Scritta il 2026-11-27
+  sui render con un `mds-stepper-bar` sotto la barra e, in fondo a ogni passo, il passo prima e
+  il passo dopo; cambiata lo stesso giorno (#1595): uno stepper è un wizard, un compito fatto una
+  volta in ordine, e lo studio è uno strumento a cui si torna, avanti e indietro tra i passi, come
+  tra le parti di un record (`record-detail`; la ricerca dell'epic #1579). I passi sono una
+  striscia di link (`mds-tab`, `href` su ogni elemento, l'indirizzo tiene il passo) sotto la
+  barra, allineata col titolo della pagina, subito sopra il passo; ogni passo con la sua icona e
+  il suo nome, senza numero; il passo aperto selezionato, ogni passo a un clic. Nessuno stato per passo (fatto, modificato, da fare: servirebbe una task
+  list, che Magma non ha) e nessun piede: l'uscita sta nella barra. (persona)
 
 ### Spazio di lavoro
 
@@ -455,14 +677,33 @@ principio.
   zoom che tiene la posizione.
 - **Il design system dice**: nessun pattern per confrontare alternative.
 - **Risoluzione** (persona): **cambia il design system**: un pattern che parte dalla pagina della
-  board della cornice (versione 2). L'issue si apre sul sì della persona.
+  board della cornice (versione 2), #1489, da sola, fuori da ogni epica (persona, 2026-12-04,
+  decisione 9 del piano #1623). Si scrive dopo il passo Eccezioni, che arriva dopo Magma 3, dai
+  suoi render (persona, 2026-11-27).
 
 ### Revisione a voci
 
 - **Il modello dice**: ogni tema e modalità resta segnato come guardato, finché una modifica non
   lo tocca.
 - **Il design system dice**: nessun pattern.
-- **Risoluzione** (persona): **cambia il design system**. L'issue si apre sul sì della persona.
+- **Risoluzione** (persona): **cambia il design system**, #1490 nell'epica #1632 (persona,
+  2026-12-04, decisione 9 del piano #1623). Il Giro completo
+  è costruito come dice Magma oggi (#1404) e il pattern si scrive dai suoi render (persona,
+  2026-11-27), come #1262 dai render di Colori.
+
+### Valore ereditato
+
+- **Il modello dice**: un campo ereditato dice da chi eredita, il gruppo o il preset, e porta dove
+  si decide. (persona, 2026-11-26)
+- **Il design system dice**: nessun pattern per un valore che arriva da un'altra entità; i pattern
+  parlano di "inherit" solo per l'inchiostro CSS (`surfaces`).
+- **Effetto**: ogni campo ereditato rischia una forma sua.
+- **Risoluzione** (proposta, 2026-11-26): per ora si costruisce con ciò che c'è, il messaggio
+  del campo con un link a dove il valore si decide; se lo stesso bisogno torna in un prodotto,
+  diventa un caso di `form-and-validation`. Confermata sul render (persona, 2026-11-27, opzione
+  A): il messaggio di `mds-input-field` è solo testo, quindi è una riga sotto il campo, "Eredita
+  dal gruppo tone", "Eredita dal preset", con il nome in un `mds-link`; non sulla riga
+  dell'etichetta.
 
 Finché un conflitto non è risolto, si costruisce come dice il design system.
 
@@ -537,8 +778,113 @@ Finché un conflitto non è risolto, si costruisce come dice il design system.
    verifica fallirebbe? (dalla nota, non chiesta)
 9. **Solo desktop** e `app-shell`, che vuole la barra a ogni larghezza: la barra resta usabile
    stretta, lo spazio di lavoro no? (proposta)
+10. **Una scala integrata ridefinita** dal preset con un altro numero di gradini
+    (`builtin-overridden` in `src/scales.tsx`): il numero resta quello della configurazione
+    caricata, come fa oggi "Reset", o torna a quello integrato? (proposta, 2026-11-26)
+    **Risposta** (persona, 2026-11-27): una scala non compatibile serve solo alle famiglie che
+    non dipingono nulla di Magma; se la usano famiglie che dipingono è un errore, e lo studio
+    offre di tornare ai gradini integrati (sezione 4, Scala di contrasto).
+11. **La compatibilità controllata anche dal motore**: dove il preset diventa tema di Magma (la
+    build di design-tokens, la CI), una famiglia su una scala non compatibile ferma la build?
+    Il badge dello studio direbbe allora la stessa cosa del controllo. (proposta, 2026-11-26)
+    **Risposta** (persona, 2026-11-27): non in #1403. Lo studio impedisce l'errore (il campo
+    Scala di una famiglia che dipinge offre solo scale compatibili); un controllo nella build di
+    design-tokens, per un preset scritto a mano, sarebbe un'issue a parte.
+12. **Chi ordina i colori**: lo studio quando scrive il preset, o anche il motore di
+    design-tokens, così esce in ordine anche una configurazione scritta a mano? Proposta: un
+    solo ordinamento, nel motore, che lo studio riusa. (proposta, 2026-11-26)
+    **Risposta** (persona, 2026-11-27): lo studio ora, il motore poi. Una funzione pura nel motore
+    dello studio (`src/engine/`) ordina ogni elenco e il preset che lo studio scrive; spostarla in
+    design-tokens, perché anche una configurazione scritta a mano esca in ordine, è un'issue a
+    parte, con il rilascio di design-tokens.
+13. **Le impostazioni del preset** (colorspace, smooth, formula, saturazione): in quale vista si
+    regolano? Oggi stanno sotto le famiglie della Palette; nel flusso nessuna vista le ospita, e
+    un campo ereditato dal preset deve portare lì. Proposta: una pagina sua, come Scala, raggiunta
+    dai campi ereditati dal preset. (proposta, 2026-11-26)
+    **Risposta** (persona, 2026-11-27): in Gruppi, in testa: Gruppi è il posto di tutto ciò che le
+    famiglie ereditano, prima il preset e poi ogni gruppo; "Eredita dal preset" porta lì.
 
 ## 11. Deroghe ai principi
 
 Nessuna per ora. (Nel formato v2 la sezione si chiama "Exceptions": rinominata per non
 confondersi con le eccezioni dei componenti.)
+
+## 12. Reframe
+
+### 2026-11-26: il numero dei gradini
+
+- **Richiesta** (persona): proteggere il sistema dei colori, che salta quando una scala di
+  contrasto cambia il numero dei gradini, lasciando la libertà di oggi.
+- **L'obiettivo è ancora quello?** Sì: il tema rilasciabile. Il numero libero resta come oggi, ma
+  la funzione dice in modo esplicito che, finché non si torna a 10 gradini, il preset non vale come
+  tema di Magma. (persona)
+- **Dove si rallenta oggi?** Sempre nell'andare avanti e indietro tra i controlli e la scena.
+  (persona)
+- **Cosa è cambiato**: le parole integrata e compatibile con Magma (sezione 3 e
+  [`GLOSSARY.md`](GLOSSARY.md)); chi fa il tema di un prodotto (2); Preset, Famiglia e Scala di
+  contrasto (4); Colori, Scala, la barra e Giro completo, ritoccate (5); il badge nel design
+  system (7); le domande 10 e 11 (10). Introduzione, Partenza, Pesi, Temi ed Eccezioni non
+  cambiano. Nessun conflitto nuovo con il design system.
+
+### 2026-11-26: l'ordine dei colori e i gruppi
+
+- **Richiesta** (persona): le famiglie in ordine cromatico, da sole; aggiungere gruppi liberamente
+  e poi esportarli dalla sezione Groups.
+- **L'obiettivo è ancora quello?** Il principale sì: il tema rilasciabile. Si aggiunge, come
+  opzione secondaria, l'export di colori per casi fuori da Magma. (persona)
+- **Dove si rallenta oggi?** Sempre nell'andare avanti e indietro tra i controlli e la scena.
+  (persona)
+- **Cosa è cambiato**: l'opzione secondaria (1); le parole gruppo, gruppo di export e casi fuori
+  da Magma (3); il Gruppo, nuova entità, e l'ordine di Famiglia e Preset (4); Colori e Temi,
+  ritoccate (5); la domanda 12 (10). L'export resta quello della pagina Groups, che funziona già;
+  la pagina entra in Colori con #1403. Nessun conflitto nuovo con il design system.
+
+### 2026-11-26: i valori ereditati
+
+- **Richiesta** (persona): nel campo Ratios di una famiglia, "inherit (tone)" viene dal gruppo,
+  ma dal campo non si capisce da dove arriva né si va dove si cambia (la scala del gruppo si
+  sceglie oggi nella pagina Groups, i suoi obiettivi in Contrast scales).
+- **L'obiettivo è ancora quello?** Sì: il tema rilasciabile, con l'export fuori da Magma come
+  opzione secondaria. (persona)
+- **Dove si rallenta oggi?** Sempre nell'andare avanti e indietro tra i controlli e la scena.
+  (persona)
+- **Le risposte nuove** (persona): le impostazioni di un gruppo stanno in una pagina sua,
+  Gruppo, come Scala; dicono da chi ereditano sia i valori del gruppo sia quelli del preset.
+- **Cosa è cambiato**: Preset, Gruppo e Famiglia, con lo stato "ereditato" di un campo (4);
+  Colori e Scala ritoccate, Gruppo nuova, al posto della pagina Groups che il giro precedente
+  portava dentro Colori (5); Gruppo e la lacuna del valore ereditato nel design system (7); il
+  conflitto "Valore ereditato" (8); la domanda 13 (10). Introduzione, Partenza, Pesi, Temi,
+  Eccezioni e Giro completo non cambiano.
+
+### 2026-11-27: i casi fuori da Magma hanno un posto, Gruppi
+
+- **Richiesta** (persona, rispondendo alle domande 10 e 11): le scale non compatibili si usano
+  solo per esportare token, mai sul tema di Magma e sui suoi componenti. Il perché: un videogioco
+  di Maggioli che genera i suoi colori come Magma, con gruppi e scale diversi da quelli del tema.
+  Serve un posto dedicato, separato dal tema, che può comprendere anche le famiglie del tema: c'è
+  già, la pagina Groups.
+- **L'obiettivo è ancora quello?** Sì, com'è scritto: il tema rilasciabile, con l'export fuori da
+  Magma come opzione secondaria. (persona)
+- **Dove si rallenta oggi?** Sempre nell'andare avanti e indietro tra i controlli e la scena.
+  (persona)
+- **Le risposte nuove** (persona): una famiglia fuori da Magma nasce e si modifica in Colori, come
+  le altre; la pagina Groups resta, come vista Gruppi fuori dai passi, e la pagina Gruppo del
+  giro precedente non c'è più; da Gruppi escono gruppi di export, famiglie spuntate tra gruppi
+  diversi.
+- **Cosa è cambiato**: chi fa il tema di un prodotto (2); compatibile con Magma e casi fuori da
+  Magma (3); Preset senza lo stato "vale come tema di Magma", Gruppo, Gruppo di export (nuova),
+  Famiglia con lo stato "fuori da Magma", Scala di contrasto (4); la barra, Introduzione, Colori,
+  Scala e Giro completo ritoccate, Gruppi nuova al posto di Gruppo (5); Gruppi nel design system,
+  su `list-with-filters` (7); le domande 10 e 11 chiuse (10). Partenza, Pesi, Temi ed Eccezioni
+  non cambiano. Nessun conflitto nuovo con il design system.
+
+### 2026-11-27: i passi sono una striscia di link
+
+- **Richiesta** (persona, sulla ricerca dell'epic #1579): i passi di uno strumento usato nel tempo
+  non sono uno stepper, che è un wizard per un compito fatto una volta, ma `mds-tab` con `href` su
+  ogni elemento, come le parti di un record in `record-detail`.
+- **Le risposte nuove** (persona, sui render di #1595): nessuno stato per passo, la striscia e non
+  una task list; nessun piede con il passo prima e il passo dopo, perché la striscia apre ogni
+  passo e l'uscita sta nella barra; in ogni tab un'icona al posto del numero.
+- **Cosa è cambiato**: la barra, che porta i passi sotto di sé in una striscia di link (5); la
+  risoluzione del conflitto "Passi in ordine" (8). Le viste e le entità non cambiano.

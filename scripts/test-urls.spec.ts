@@ -63,7 +63,7 @@ describe('areaOf', () => {
       kind: 'stories',
       file: 'src/storybook/box-shadows.stories.tsx',
     });
-    assert.deepEqual(areaOf('projects/studio/src/routes.ts'), { kind: 'studio' });
+    assert.deepEqual(areaOf('projects/studio/src/app/router.ts'), { kind: 'studio' });
     assert.deepEqual(areaOf('projects/design-tokens/config/x.json'), { kind: 'tokens' });
     assert.deepEqual(areaOf('projects/styles/src/a.css'), { kind: 'styles' });
     assert.deepEqual(areaOf('docs/agents/patterns/previews/actions/banner.html'), {
@@ -133,10 +133,10 @@ describe('rowsOf', () => {
     );
   });
 
-  it('gives the studio its pages, the tokens the Colors pages, a preview its stage', () => {
+  it('gives the studio its pages, the tokens the stages, a preview its stage', () => {
     const rows = rowsOf(
       [
-        'projects/studio/src/app.tsx',
+        'projects/studio/src/app/shell.tsx',
         'projects/design-tokens/a.json',
         'docs/agents/patterns/previews/actions/banner.html',
       ],
@@ -148,8 +148,25 @@ describe('rowsOf', () => {
       ['studio', 'design tokens', 'preview actions/banner'],
     );
     assert.ok(rows[0].links.some((link) => link.url === 'http://localhost:5177/#/theme'));
-    assert.ok(
-      rows[1].links.every((link) => link.url.startsWith('http://localhost:5177/#/colors/')),
+    // the views of the flow and the stages (#1402, #1403, #1404)
+    for (const view of [
+      '#/introduction',
+      '#/opening',
+      '#/colours',
+      '#/weights',
+      '#/themes',
+      '#/full-review',
+      '#/groups',
+      '#/exceptions',
+    ])
+      assert.ok(
+        rows[0].links.some((link) => link.url === `http://localhost:5177/${view}`),
+        view,
+      );
+    // a change of the tokens: the stages that show the colours, then the view Groups (#1403, #1404)
+    assert.deepEqual(
+      rows[1].links.map((link) => link.url.replace('http://localhost:5177/', '')),
+      ['#/colours', '#/weights', '#/themes', '#/full-review', '#/groups'],
     );
     assert.deepEqual(rows[2].links, [
       { label: 'actions/banner', url: 'http://localhost:5180/view/previews/actions/banner' },
