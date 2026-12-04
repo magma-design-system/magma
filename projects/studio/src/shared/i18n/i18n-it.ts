@@ -115,6 +115,8 @@ export const IT_SHELL: Record<string, string> = {
   Texts: 'Testi',
   'Save the preset': 'Salva il preset',
   'Download the preset': 'Scarica il preset',
+  // a start of the work, in the opening and in the hero of the introduction (starts.tsx)
+  "Open Magma's preset": 'Apri il preset di Magma',
   // the changes in the bar (app/changes.tsx), what changed (engine/changes.ts)
   Preset: 'Preset',
   'No changes': 'Nessuna modifica',

@@ -225,8 +225,8 @@ test('the bar follows the window on a page of the work, the column of the page o
 })
 
 // The introduction comes before the stages (features/introduction/, the Start page until #1402):
-// a start with no address opens it, the name of the studio links back to it, and it leads out to
-// the opening
+// a start with no address opens it, the name of the studio links back to it, and its main action
+// leads out: with no draft, Magma's preset opened on Colours (starts.tsx, #1649)
 test('a start with no address opens the introduction, which the name of the studio links to', async () => {
   await at('')
   await vi.waitFor(() => expect(location.hash).toBe('#/introduction'))
@@ -237,8 +237,12 @@ test('a start with no address opens the introduction, which the name of the stud
   const nav = [...root.querySelectorAll('mds-header-bar > mds-button[slot="nav"]')]
   expect(nav.map((one) => one.getAttribute('tone'))).toEqual(['text', 'text', 'text', 'text'])
   expect(nav.some((one) => one.hasAttribute('current'))).toBe(false)
-  // its way out, the opening
-  expect(links(start).find(({ text }) => text === 'Get started')?.href).toBe('#/opening')
+  // its main action: with no draft, Magma's preset, opened on Colours
+  const action = [...(start?.querySelectorAll<HTMLElement>('mds-button') ?? [])].find(
+    (one) => textOf(one) === "Open Magma's preset",
+  )
+  action?.click()
+  await vi.waitFor(() => expect(location.hash).toBe('#/colours'))
 })
 
 test('the Theme section shows the theme in a document of its own, its controls in a bar over it', async () => {

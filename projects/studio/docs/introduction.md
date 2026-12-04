@@ -37,10 +37,14 @@ parts, chosen on their renders (2026-11-27):
   (`prefers-reduced-motion`) the play does not run by itself and the trays do not move. The
   elastic is a `linear()` curve of `introduction.css`, a light bounce beside it to compare
   (`--intro-ease-tray`); the banner is a document of its own (`applyFrame`), its height read by
-  the hero, which CSS cannot give an iframe. Under the text, **Get started**, the one way out of
-  the introduction, leads to the [opening](opening.md);
+  the hero, which CSS cannot give an iframe. Under the text, the main action (`starts.tsx`,
+  #1649; decided on 2026-11-30): **Resume the draft** when the studio holds one, at the stage it
+  was on, with a line beside it that says how many changes since the last exit and where; else
+  **Open Magma's preset**, on Colours. The studio holds a draft when its preset is not Magma's as
+  it ships (`hasDraft`), with changes or none: a preset taken out by the exit is still the work,
+  so the hero resumes it and never opens Magma's preset over it, which no toast would undo;
 - **how the work goes**: the views in order, from the opening to the full review (`FLOW`), a row
   each with its icon, its place, what it does and the link that opens it, in the primary weak
-  tone, so it reads as an action without competing with Get started; then the line of what is
+  tone, so it reads as an action without competing with the main action; then the line of what is
   outside the stages, the Theme section and the rules. The list is written in the classes of
   Magma; the sheet keeps the frame of the page and the hero.

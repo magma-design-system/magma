@@ -5,14 +5,16 @@ import { DEMO_STEPS, demoStep, type DemoReading, type DemoStep } from './demo.js
 import { msg, useT } from '../../shared/i18n/i18n.js';
 import { verdictLabel } from '../../shared/ui/verdict.js';
 import { hrefOf, STAGES, type Route, type StageId } from '../../shared/routes/routes.js';
+import { HeroAction } from './starts.js';
 import { IT_INTRODUCTION } from './i18n-it.js';
 
 /*
   The introduction (#693; the Start page until #1402, studio.object-model.md, section 5): no
-  entity at its centre, it says what the studio is for, with no control of the work. A hero shows
-  it and leads to the opening, its way out ("Get started"); then the stages in order, from the
-  opening to the full review, each with what it does and the link that opens it (vittorio,
-  2026-11-27, on the renders: the list, an action on each row, primary weak).
+  entity at its centre, it says what the studio is for, with no control of the stages (the rule
+  read again on 2026-11-30: no control of the stages; the starts here). A hero shows it, its main
+  action resuming the draft, else opening Magma's preset (starts.tsx, #1649); then the stages in
+  order, from the opening to the full review, each with what it does and the link that opens it
+  (vittorio, 2026-11-27, on the renders: the list, an action on each row, primary weak).
 
   The hero says what the studio is and what it offers, beside a short play run by the engine of
   the studio (demo.ts) on a banner of a product, painted with the configuration of Magma
@@ -166,7 +168,7 @@ function Reading({ reading }: { reading: DemoReading }) {
   );
 }
 
-function Hero() {
+function Hero({ onOpen }: { onOpen: (route: Route) => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const stage = useRef<HTMLElement>(null);
   const replayButton = useRef<HTMLMdsButtonElement>(null);
@@ -231,16 +233,8 @@ function Hero() {
                 'Magma Studio is where a product shapes its theme on Magma. You state how much contrast the text needs, and the studio picks the colours that meet it, in every theme and both modes.',
               )}
             </mds-text>
-            <div>
-              {/* the way out of the introduction: the opening (object model, section 5) */}
-              <mds-button
-                href={hrefOf({ section: 'opening' })}
-                variant="light"
-                icon="mi/baseline/arrow-forward"
-                icon-position="right"
-                label={t('Get started')}
-              ></mds-button>
-            </div>
+            {/* the main action: the draft resumed, else Magma's preset (starts.tsx, #1649) */}
+            <HeroAction onOpen={onOpen} />
           </div>
           <mds-list class="intro-features">
             {FEATURES.map((feature) => (
@@ -425,11 +419,14 @@ function Stages() {
   );
 }
 
-/** The introduction: the hero, then the stages in order. */
-export function IntroductionPage() {
+/**
+ * The introduction: the hero, then the stages in order. `onOpen` follows the address the work goes
+ * on from the main action of the hero: Colours, or the stage of the draft.
+ */
+export function IntroductionPage({ onOpen }: { onOpen: (route: Route) => void }) {
   return (
     <main class="studio-section relative grid min-h-0 flex-1 content-start gap-between-sections overflow-y-auto pb-between-sections">
-      <Hero />
+      <Hero onOpen={onOpen} />
       <Stages />
     </main>
   );

@@ -149,7 +149,9 @@ export function Studio({ state, router }: StudioProps = {}) {
             </div>
           )}
           {route.section === 'exceptions' && <ExceptionsPage />}
-          {route.section === 'introduction' && <IntroductionPage />}
+          {route.section === 'introduction' && (
+            <IntroductionPage onOpen={(next) => nav.navigate(next)} />
+          )}
           {route.section === 'opening' && <OpeningPage onOpen={(next) => nav.navigate(next)} />}
           {route.section === 'theme' && (
             <ThemePage

@@ -28,8 +28,12 @@ export const IT_INTRODUCTION: Record<string, string> = {
   'A banner painted with the configuration Magma builds with, drawn pale: its text pinned to pale steps of its ramp, under the floors of the contrast gate, and the ramp of its accent faded, so its text, its icon and its main action read poorly. Then the studio brings both back step by step, solving the colours again at each one, until every pair the gate judges meets its floor.':
     "Un banner dipinto con la configurazione con cui si compila Magma, resa pallida: il suo testo fissato su gradini chiari della sua rampa, sotto le soglie della verifica del contrasto, e la rampa del suo accento sbiadita, così il testo, l'icona e l'azione principale si leggono male. Poi lo studio li riporta indietro gradino per gradino, risolvendo di nuovo i colori a ogni passo, finché ogni coppia giudicata dalla verifica raggiunge la sua soglia.",
   'How the work goes': 'Come si lavora',
-  // the way out of the introduction, and the stages in order (introduction.tsx, #1402)
-  'Get started': 'Comincia',
+  // the main action of the hero (starts.tsx, #1649), and the stages in order (introduction.tsx)
+  'Resume the draft': 'Riprendi la bozza',
+  '{count} change, you were on {place}': '{count} modifica, eri su {place}',
+  '{count} changes, you were on {place}': '{count} modifiche, eri su {place}',
+  'No changes since the last exit, you were on {place}':
+    "Nessuna modifica dall'ultima uscita, eri su {place}",
   'One stage at a time, in order: each stage works on the one before, and the bar of the stages says where you are.':
     'Un passo alla volta, in ordine: ogni passo lavora su quello prima, e la barra dei passi ti dice dove sei.',
   'Before the stages': 'Prima dei passi',

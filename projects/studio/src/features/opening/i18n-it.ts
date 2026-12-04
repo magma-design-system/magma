@@ -20,7 +20,6 @@ export const IT_OPENING: Record<string, string> = {
   'Or the preset of a project of yours, from its JSON file.':
     'Oppure il preset di un tuo progetto, dal suo file JSON.',
   'Import a preset': 'Importa un preset',
-  "Open Magma's preset": 'Apri il preset di Magma',
   'A ready theme': 'Un tema pronto',
   'The themes Magma ships, with their tint, their accent and their modes.':
     'I temi che Magma rilascia, con la loro tinta, il loro accento e le loro modalità.',

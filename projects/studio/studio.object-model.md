@@ -421,12 +421,18 @@ menu sotto, perché la barra non va a capo da sola (#1650). L'uscita resta a un 
 
 - **Entità al centro**: nessuna, è un'introduzione. **Scopo**: dire a cosa serve lo studio. È la
   pagina Start di oggi e resta. (persona)
-- **Mai qui**: controlli del lavoro.
+- **Mai qui**: i controlli dei passi; qui le partenze (persona, 2026-11-30, ricerca
+  `studio-home-layout.md`, domanda 1: la regola vietava i controlli dei passi, non le partenze).
+- **Azione principale**: "Riprendi la bozza" quando lo studio ne tiene una, al passo dov'era, con
+  quante modifiche e dove; altrimenti "Apri il preset di Magma" (persona, 2026-11-30, domanda 3).
+  Una bozza è il preset che lo studio tiene quando non è quello di Magma com'è, con modifiche o
+  senza: un preset uscito resta il lavoro, e la home non ci apre sopra il preset di Magma
+  (proposta, 2026-12-04, parte #1649).
 - **Intorno**: le viste in ordine, dalla Partenza al Giro completo, ognuna con quello che fa e un
   link che la apre (persona, 2026-11-27); poi ciò che sta fuori dai passi, Gruppi compreso.
   (proposta, 2026-11-27)
-- **Ingresso**: l'avvio, il nome dello studio nella barra. **Uscita**: Partenza; ogni vista,
-  dall'elenco. (persona, 2026-11-27)
+- **Ingresso**: l'avvio, il nome dello studio nella barra. **Uscita**: Colori, o il passo della
+  bozza, dall'azione principale (2026-11-30); ogni vista, dall'elenco. (persona, 2026-11-27)
 
 ### Partenza
 
