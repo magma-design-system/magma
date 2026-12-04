@@ -111,7 +111,7 @@ function PairCell({ cell, border }: { cell: GateCell; border: boolean }) {
   const t = useFullReviewT();
   const verdict = VERDICTS[cell.state];
   return (
-    <div class="flex items-center gap-200">
+    <div class="flex items-center gap-inline">
       <span
         class="contrast-sample"
         style={
