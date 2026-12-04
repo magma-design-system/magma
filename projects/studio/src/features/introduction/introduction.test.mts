@@ -39,10 +39,13 @@ document.body.append(root)
 beforeEach(() => {
   vi.stubGlobal('fetch', () => Promise.reject(new Error('no server')))
   localStorage.clear()
+  // jsdom draws no WebGL: the magma of the band (magma.ts) stands aside, as in a browser without it
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
 })
 afterEach(() => {
   render(null, root)
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 /** The introduction drawn in a studio, in a language, the addresses it leads to collected. */

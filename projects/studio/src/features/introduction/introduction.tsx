@@ -6,6 +6,7 @@ import { msg, useT } from '../../shared/i18n/i18n.js';
 import { verdictLabel } from '../../shared/ui/verdict.js';
 import { hrefOf, STAGES, type Route, type StageId } from '../../shared/routes/routes.js';
 import { HeroAction } from './starts.js';
+import { MAGMA_KINDS, startMagma, type Magma, type MagmaKind } from './magma.js';
 import { IT_INTRODUCTION } from './i18n-it.js';
 
 /*
@@ -168,6 +169,34 @@ function Reading({ reading }: { reading: DemoReading }) {
   );
 }
 
+/** Which magma the hero paints while the two proposals are judged: `?magma=ropes`, else flow. */
+function magmaKind(): MagmaKind {
+  const asked = new URLSearchParams(globalThis.location?.search ?? '').get('magma');
+  return MAGMA_KINDS.find((kind) => kind === asked) ?? 'flow';
+}
+
+/**
+ * The magma behind the band (magma.ts): a canvas the hero moves while its play runs, still
+ * otherwise; hidden from assistive technologies, it says nothing. A prototype until one of the two
+ * proposals is chosen (`data-prototype`).
+ */
+function Backdrop({ moving }: { moving: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const magma = useRef<Magma | null>(null);
+  useEffect(() => {
+    const element = canvas.current;
+    const band = element?.parentElement;
+    if (!element || !band) return;
+    magma.current = startMagma(element, band, magmaKind(), band.querySelector('.intro-hero-head'));
+    return () => {
+      magma.current?.dispose();
+      magma.current = null;
+    };
+  }, []);
+  useEffect(() => magma.current?.move(moving), [moving]);
+  return <canvas ref={canvas} class="intro-magma" aria-hidden="true" data-prototype=""></canvas>;
+}
+
 function Hero({ onOpen }: { onOpen: (route: Route) => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const stage = useRef<HTMLElement>(null);
@@ -221,6 +250,8 @@ function Hero({ onOpen }: { onOpen: (route: Route) => void }) {
   const tray = (open: boolean) => ({ 'data-open': open ? '' : undefined, inert: !open });
   return (
     <section class="intro-hero" aria-labelledby="intro-title">
+      {/* the magma flows while the play fixes the banner, and stands still once it is fixed */}
+      <Backdrop moving={phase === 'problem' || phase === 'fixing'} />
       <div class="intro-frame intro-hero-grid">
         {/* the title and what the studio is, then what it offers, a group apart */}
         <header class="intro-hero-head">
