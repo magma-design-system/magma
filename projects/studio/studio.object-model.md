@@ -677,15 +677,17 @@ principio.
   zoom che tiene la posizione.
 - **Il design system dice**: nessun pattern per confrontare alternative.
 - **Risoluzione** (persona): **cambia il design system**: un pattern che parte dalla pagina della
-  board della cornice (versione 2), #1489 nell'epica #1487. Si scrive dopo il passo Eccezioni, che
-  arriva dopo Magma 3, dai suoi render (persona, 2026-11-27).
+  board della cornice (versione 2), #1489, da sola, fuori da ogni epica (persona, 2026-12-04,
+  decisione 9 del piano #1623). Si scrive dopo il passo Eccezioni, che arriva dopo Magma 3, dai
+  suoi render (persona, 2026-11-27).
 
 ### Revisione a voci
 
 - **Il modello dice**: ogni tema e modalità resta segnato come guardato, finché una modifica non
   lo tocca.
 - **Il design system dice**: nessun pattern.
-- **Risoluzione** (persona): **cambia il design system**, #1490 nell'epica #1487. Il Giro completo
+- **Risoluzione** (persona): **cambia il design system**, #1490 nell'epica #1632 (persona,
+  2026-12-04, decisione 9 del piano #1623). Il Giro completo
   è costruito come dice Magma oggi (#1404) e il pattern si scrive dai suoi render (persona,
   2026-11-27), come #1262 dai render di Colori.
 
