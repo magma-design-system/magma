@@ -13,6 +13,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { tsImport } from 'tsx/esm/api';
 import { describe, expect, test } from 'vitest';
 
 import {
@@ -36,14 +37,17 @@ import {
   renderPreview,
   renderPreviewImages,
   pageOf,
+  stepOf,
   STYLESHEETS,
   TAILWIND,
   tailwindOf,
   themesOf,
+  TIMEOUT,
 } from '../src/render.js';
+import type { Step } from '../src/render-page.js';
 import { createServer, INSTRUCTIONS, toolsList, toolsOf } from '../src/server.js';
 import { tokensOf, USE_OF_UTILITY } from '../src/tokens.js';
-import { context, data, fixtures, magma as fakeMagma } from './mcp-context.js';
+import { context, data, fixtures, launch, magma as fakeMagma } from './mcp-context.js';
 
 /** Every slug the iconsauce plugins serve, dumped by the stencil build (projects/stencil/SPEC.md, Icons). */
 const ICONS_DICTIONARY = path.join(
@@ -1757,6 +1761,38 @@ describe('render_preview', () => {
     expect(Date.now() - started).toBeLessThan(15_000);
   }, 30_000);
 
+  test('a step runs in a document none of whose scripts has run, on the source tsx sends', async () => {
+    // the source the build of the images sends, as tsx gives it: esbuild keeps the names of its
+    // functions with calls of __name, a helper it declares once per module, outside the function
+    const { inPage: compiled } = (await tsImport(
+      '../src/render-page.ts',
+      import.meta.url,
+    )) as typeof import('../src/render-page.js');
+    const source = String(compiled);
+    expect(source).toContain('__name(');
+    const browser = await launch();
+    try {
+      // a document that has run no script: no global of its own, no __name
+      const page = await browser.newPage();
+      expect(await page.evaluate('typeof __name')).toBe('undefined');
+      const png = (await page.screenshot({ type: 'png' })).toString('base64');
+      const args: Step = { step: 'pixels', png, scale: 1, regions: [] };
+      // the source alone fails there, as the build did on a busy machine (2026-12-02); the step
+      // declares the helper and runs to its answer: the blank page is one flat colour
+      await expect(page.evaluate(`(${source})(${JSON.stringify(args)})`)).rejects.toThrow(
+        '__name is not defined',
+      );
+      expect(await page.evaluate(stepOf(args, source))).toEqual([
+        expect.objectContaining({
+          kind: 'flat',
+          detail: expect.stringContaining('The whole image is one flat colour'),
+        }),
+      ]);
+    } finally {
+      await browser.close();
+    }
+  }, 30_000);
+
   test('a markup that renders well is representative: the image, its file and no problem', async () => {
     const result = await preview.run({ markup: '<mds-fixture>Salva</mds-fixture>', widths: [480] });
     expect(result).toMatchObject({ magma: '2.5.1', mode: 'light', representative: true });
@@ -2213,4 +2249,22 @@ describe.skipIf(!existsSync(BUILT) && !process.env.CI)('render_preview on the bu
     );
     expect(images[0]!.webp.equals(images[1]!.webp)).toBe(false);
   }, 60_000);
+
+  test('an image of the build waits for a page past the time render_preview gives it', async () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'magma-render-slow-'));
+    const built = { root, settings: { root } };
+    const [primary] = readPreviews(
+      path.join(import.meta.dirname, '../../../docs/agents/patterns'),
+    ).filter((one) => one.pattern === 'actions' && one.id === 'primary');
+    // a busy machine in one page: its script holds the parser past TIMEOUT, so the page loads
+    // later than render_preview waits for (#1641); in light only, the dark image as usual
+    const hold = `<script>if (!matchMedia('(prefers-color-scheme: dark)').matches) { const end = Date.now() + ${TIMEOUT + 1000}; while (Date.now() < end); }</script>`;
+    const images = await renderPreviewImages(built, [
+      { ...primary!, markup: hold + primary!.markup },
+    ]);
+    expect(images.map((one) => ({ mode: one.mode, problems: one.problems }))).toEqual([
+      { mode: 'light', problems: [] },
+      { mode: 'dark', problems: [] },
+    ]);
+  }, 120_000);
 });
