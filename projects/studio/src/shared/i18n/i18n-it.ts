@@ -118,6 +118,7 @@ export const IT_SHELL: Record<string, string> = {
   // the changes in the bar (app/changes.tsx), what changed (engine/changes.ts)
   Preset: 'Preset',
   'No changes': 'Nessuna modifica',
+  Changes: 'Modifiche',
   '{count} change': '{count} modifica',
   '{count} changes': '{count} modifiche',
   '{count} change since the last exit': "{count} modifica dall'ultima uscita",

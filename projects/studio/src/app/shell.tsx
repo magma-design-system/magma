@@ -5,7 +5,7 @@ import { createPortal } from 'preact';
 import logo from '@maggioli-design-system/identity/dist/internal/magma-design-system/logo-magma.svg?url';
 import logoWhite from '@maggioli-design-system/identity/dist/internal/magma-design-system/logo-magma-white.svg?url';
 import { useDarkMode } from '../dark-mode.js';
-import { ChangesButton, ChangesPanel } from './changes.js';
+import { ChangesButton, ChangesPanel, ChangesTip } from './changes.js';
 import { ConfigItems, useConfigMenu } from './config-menu.js';
 import { GateDialog } from '../features/full-review/gate-dialog.js';
 import { RulesPage } from '../features/rules/rules.js';
@@ -384,8 +384,8 @@ function MenuLinks<Id extends string>({
             href={hrefOf(routeOf(item.id))}
             icon={menuIcon(item.icon, item.id === current)}
             variant="dark"
-            tone={item.id === current ? 'weak' : 'text'}
-            aria-current={item.id === current ? 'page' : undefined}
+            tone="text"
+            current={item.id === current || undefined}
             class="studio-menu-link"
             label={t(item.label)}
           ></mds-button>
@@ -434,6 +434,14 @@ const behaviorRoute = (page: BehaviorPage): Route => ({ section: 'behavior', pag
  * render (vittorio, 2026-11-27, option A). The menu at the end, at every width, holds the
  * preferences of the person; on a narrow window, where the bar hides the rest, it holds that
  * first.
+ *
+ * At every width the bar holds the name of the studio, the changes and the button of the menu
+ * (`nav="all"`); the sections and the exit stand in it from the width of the desktop, in the menu
+ * under it (`studio-bar-wide`, style.css), as app-shell has the sections "in the bar from the width
+ * of the desktop, in the menu under it". The changes are an icon with their count, so they stay in
+ * view down to 320px (vittorio, 2026-12-04, option B over a labelled button shown only with
+ * changes: the bar held "No changes" in 173px of its 677, and the name of the studio wrapped one
+ * letter per line between 768 and 955px, #1650).
  */
 function StudioBar({ route }: { route: Route }) {
   const studio = useStudio();
@@ -454,7 +462,9 @@ function StudioBar({ route }: { route: Route }) {
     for (const menu of [behaviorMenu.current, changesPanel.current]) if (menu) menu.visible = false;
   }, [hrefOf(route)]);
   const behaviorPage = route.section === 'behavior' ? route.page : undefined;
-  const sectionTone = (section: Route['section']) => (route.section === section ? 'weak' : 'text');
+  // the section on screen, marked with current (app-shell, sections-are-links): a page of the
+  // rules is a page inside the section Behavior, which opens them from its menu (current-in-menu)
+  const current = (section: Route['section']) => route.section === section || undefined;
   const version = magmaVersionOf();
   const t = useT();
   const dark = useDarkMode();
@@ -462,7 +472,7 @@ function StudioBar({ route }: { route: Route }) {
   return (
     <>
       {/* the menu at every width: the preferences of the person are in it on a wide window too */}
-      <mds-header class="studio-header" menu="all">
+      <mds-header class="studio-header" menu="all" nav="all">
         <mds-header-bar>
           <a class="studio-product" href={hrefOf(HOME)}>
             {/* the Magma mark of identity, its white version in the dark mode, as the favicon
@@ -485,23 +495,27 @@ function StudioBar({ route }: { route: Route }) {
             slot="nav"
             href={hrefOf({ section: 'groups' })}
             variant="dark"
-            tone={sectionTone('groups')}
-            aria-current={route.section === 'groups' ? 'page' : undefined}
+            tone="text"
+            current={current('groups')}
+            class="studio-bar-wide"
             label={t('Groups')}
           ></mds-button>
           <mds-button
             slot="nav"
             href={hrefOf({ section: 'theme' })}
             variant="dark"
-            tone={sectionTone('theme')}
-            aria-current={route.section === 'theme' ? 'page' : undefined}
+            tone="text"
+            current={current('theme')}
+            class="studio-bar-wide"
             label={t('Theme')}
           ></mds-button>
           <mds-button
             slot="nav"
             id="studio-behavior"
             variant="dark"
-            tone={sectionTone('behavior')}
+            tone="text"
+            current={route.section === 'behavior' ? 'section' : undefined}
+            class="studio-bar-wide"
             icon="mi/baseline/expand-more"
             icon-position="right"
             label={t('Behavior')}
@@ -512,6 +526,7 @@ function StudioBar({ route }: { route: Route }) {
           <mds-button-dropdown
             slot="nav"
             id="studio-exit"
+            class="studio-bar-wide"
             icon={saves ? 'mi/baseline/save' : 'mi/baseline/file-download'}
             label={t(exit.label)}
             await={studio.saving.value || undefined}
@@ -528,8 +543,8 @@ function StudioBar({ route }: { route: Route }) {
               href={hrefOf({ section: 'groups' })}
               icon="mi/baseline/workspaces"
               variant="dark"
-              tone={sectionTone('groups')}
-              aria-current={route.section === 'groups' ? 'page' : undefined}
+              tone="text"
+              current={current('groups')}
               class="studio-menu-link"
               label={t('Groups')}
             ></mds-button>
@@ -537,8 +552,8 @@ function StudioBar({ route }: { route: Route }) {
               href={hrefOf({ section: 'theme' })}
               icon={THEME_PAGE.icon}
               variant="dark"
-              tone={sectionTone('theme')}
-              aria-current={route.section === 'theme' ? 'page' : undefined}
+              tone="text"
+              current={current('theme')}
               class="studio-menu-link"
               label={t(THEME_PAGE.label)}
             ></mds-button>
@@ -578,6 +593,7 @@ function StudioBar({ route }: { route: Route }) {
           <MenuLinks items={BEHAVIOR_PAGES} current={behaviorPage} routeOf={behaviorRoute} />
         </div>
       </mds-dropdown>
+      <ChangesTip />
       <ChangesPanel panel={changesPanel} />
     </>
   );

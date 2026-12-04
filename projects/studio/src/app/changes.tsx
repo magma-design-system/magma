@@ -43,19 +43,58 @@ export function changeLine(t: T, change: Change): string {
   return t(field ? '{field}: a new value' : 'a new value', vars);
 }
 
-/** The button of the bar: how many changes since the last exit. */
+/** The most changes the badge counts: more read as +99. */
+export const BADGE_MAX = 99;
+
+/**
+ * The button of the bar: an icon with how many changes since the last exit, in the bar at every
+ * width (vittorio, 2026-12-04, option B: the labelled button took 173px of the bar, and hid under
+ * the width of the desktop with the rest). Its name is its tooltip (ChangesTip). The count is an
+ * mds-notification on its corner, `info`: changes not yet out are news, not an error; with none it
+ * is dismissed, the icon alone. The badge describes the button (`aria-describedby`), so a screen
+ * reader reads "Changes, 3".
+ *
+ * The badge is anchored to the button (`target`), not put in its `notification` slot: in the slot
+ * it stands in the row of the button, and an icon-only mds-button is square, so it grew from 36 to
+ * 52px and the bar from 72 to 84px with the first change (a gap of mds-button, register line 23).
+ * It stands in the nav of the bar right after the button, positioned (`fixed`), so it takes no
+ * room in the row and is painted inside the bar, over it. Its `target` is written as an attribute
+ * (the ref): mds-notification does not reflect the prop, and its sheet floats the badge only on
+ * `[target]`, so the property Preact sets left it in the row (register line 24).
+ */
 export function ChangesButton() {
-  const t = useT();
   const count = useStudio().changes.value.length;
   return (
-    <mds-button
-      slot="nav"
-      id={CHANGES_ID}
-      variant="dark"
-      tone="outline"
-      icon="mi/baseline/difference"
-      label={countOf(t, count)}
-    ></mds-button>
+    <>
+      <mds-button
+        slot="nav"
+        id={CHANGES_ID}
+        variant="dark"
+        tone="text"
+        icon="mi/baseline/difference"
+      ></mds-button>
+      <mds-notification
+        slot="nav"
+        ref={(badge) => badge?.setAttribute('target', `#${CHANGES_ID}`)}
+        value={count}
+        max={BADGE_MAX}
+        variant="info"
+        dismissed={count === 0 || undefined}
+      ></mds-notification>
+    </>
+  );
+}
+
+/**
+ * The name of the button of the changes, in a tooltip (`relation="label"`, the name of an
+ * icon-only button). To its left, so the panel that opens under the button never covers it.
+ */
+export function ChangesTip() {
+  const t = useT();
+  return (
+    <mds-tooltip target={`#${CHANGES_ID}`} relation="label" placement="left">
+      {t('Changes')}
+    </mds-tooltip>
   );
 }
 

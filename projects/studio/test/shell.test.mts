@@ -57,7 +57,8 @@ const links = (scope: Element | null) =>
   [...(scope?.querySelectorAll('mds-button[href]') ?? [])].map((link) => ({
     text: textOf(link),
     href: link.getAttribute('href'),
-    current: link.getAttribute('aria-current'),
+    // the page on screen: current on an mds-button (app-shell), aria-current on a native link
+    current: link.getAttribute('current') ?? link.getAttribute('aria-current'),
   }))
 
 // The bar (#1402, option A of its renders): the product, the Theme section and the rules, then the
@@ -66,33 +67,50 @@ const links = (scope: Element | null) =>
 test('the bar names Groups, the Theme section and the rules, then the changes and the exit', async () => {
   await at('#/behavior/patterns')
   const nav = [...root.querySelectorAll('mds-header-bar > [slot="nav"]')]
-  // what stands outside the stages first: Groups (#1403), the Theme section, the rules
-  expect(nav.map((one) => [one.localName, textOf(one) ?? (one as { label?: string }).label])).toEqual([
+  // what stands outside the stages first: Groups (#1403), the Theme section, the rules; then the
+  // changes, an icon and the badge of their count, and the exit
+  expect(nav.map((one) => [one.localName, textOf(one) || one.id])).toEqual([
     ['mds-button', 'Groups'],
     ['mds-button', 'Theme'],
     ['mds-button', 'Behavior'],
-    ['mds-button', 'No changes'],
+    ['mds-button', 'studio-changes'],
+    ['mds-notification', ''],
     ['mds-button-dropdown', 'Download the preset'],
   ])
-  // the section of the page shown, marked; no menu of Colors, no Config
-  expect(nav[2].getAttribute('tone')).toBe('weak')
+  // the section that holds the page shown, marked with current="section" (app-shell,
+  // current-in-menu), no tone written by hand; no menu of Colors, no Config
+  expect(nav.slice(0, 3).map((one) => one.getAttribute('current'))).toEqual([null, null, 'section'])
+  expect(nav.slice(0, 3).map((one) => one.getAttribute('tone'))).toEqual(['text', 'text', 'text'])
+  expect(nav.some((one) => one.hasAttribute('aria-current'))).toBe(false)
   expect(root.querySelector('#studio-colors, #studio-config')).toBeNull()
   const behavior = [...root.querySelectorAll('mds-dropdown')].find(
     (menu) => String((menu as { target?: string }).target ?? menu.getAttribute('target')) === '#studio-behavior',
   )!
   expect(links(behavior).map(({ text }) => text)).toEqual(['Design language', 'Patterns', 'Blocks'])
-  expect(links(behavior).find(({ current }) => current === 'page')?.href).toBe('#/behavior/patterns')
+  expect(links(behavior).filter(({ current }) => current !== null).map(({ href }) => href)).toEqual(['#/behavior/patterns'])
 })
 
 test('the changes of the bar: how many since the last exit, listed by stage, each a link to it', async () => {
   const studio = createStudio({ api: false })
   await at('#/theme', studio)
-  const button = () => textOf(root.querySelector('#studio-changes'))
+  // the count is the badge anchored to the icon of the changes, dismissed with none; the name of
+  // the icon is its tooltip
+  const badge = () => root.querySelector('mds-header-bar > mds-notification')!
+  const button = () =>
+    badge().hasAttribute('dismissed') ? 'No changes' : `${badge().getAttribute('value')} changes`
   const panel = () =>
     [...root.querySelectorAll('mds-dropdown')].find(
       (menu) => String((menu as { target?: string }).target ?? menu.getAttribute('target')) === '#studio-changes',
     )!
   expect(button()).toBe('No changes')
+  expect(badge().getAttribute('target')).toBe('#studio-changes')
+  expect(badge().getAttribute('variant')).toBe('info')
+  expect(root.querySelector('#studio-changes')?.hasAttribute('label')).toBe(false)
+  const tip = [...root.querySelectorAll('mds-tooltip')].find(
+    (one) => String((one as { target?: string }).target ?? one.getAttribute('target')) === '#studio-changes',
+  )
+  expect(tip?.getAttribute('relation')).toBe('label')
+  expect(tip?.textContent).toBe('Changes')
   expect(panel().textContent).toContain('No changes since the last exit.')
   // two values of Colours, one of Weights
   studio.config.value = {
@@ -215,9 +233,10 @@ test('a start with no address opens the introduction, which the name of the stud
   const start = startPage()
   expect(start?.querySelector('mds-text[tag="h1"]')?.textContent?.trim()).toBe(START_TITLE)
   expect(product().getAttribute('href')).toBe('#/introduction')
-  // no section of the bar is the one on screen; the changes are outlined
+  // no section of the bar is the one on screen
   const nav = [...root.querySelectorAll('mds-header-bar > mds-button[slot="nav"]')]
-  expect(nav.map((one) => one.getAttribute('tone'))).toEqual(['text', 'text', 'text', 'outline'])
+  expect(nav.map((one) => one.getAttribute('tone'))).toEqual(['text', 'text', 'text', 'text'])
+  expect(nav.some((one) => one.hasAttribute('current'))).toBe(false)
   // its way out, the opening
   expect(links(start).find(({ text }) => text === 'Get started')?.href).toBe('#/opening')
 })
@@ -461,25 +480,36 @@ test('the menu of the bar holds the preferences of the person, at every width', 
   expect([...prefs.querySelectorAll('mds-pref-language-item')].map((one) => one.getAttribute('code'))).toEqual(['it', 'en'])
 })
 
-test('the menu hides its sections from the width the bar shows them, the tablet breakpoint of Magma', () => {
-  // a media query reads no custom property: the width of style.css is screen.tablet.min
-  const tablet = JSON.parse(readFileSync(join(here, '../../design-tokens/tokens/screen/default.json'), 'utf8'))
-    .screen.tablet.min.value
+test('the sections and the exit leave the bar for the menu under the desktop breakpoint of Magma', async () => {
+  // a media query reads no custom property: the width of style.css is screen.desktop.min
+  const desktop = JSON.parse(readFileSync(join(here, '../../design-tokens/tokens/screen/default.json'), 'utf8'))
+    .screen.desktop.min.value
   const css = readFileSync(join(here, '../src/style.css'), 'utf8')
-  expect(css).toMatch(new RegExp(`@media \\(width >= ${tablet}\\) \\{\\s*\\.studio-menu-nav \\{\\s*display: none;`))
-  // and mds-header-bar shows its sections from that breakpoint up (nav="desktop", the default)
-  const bar = readFileSync(join(here, '../../stencil/src/components/mds-header-bar/mds-header-bar.css'), 'utf8')
-  expect(bar).toMatch(/:host\(\[nav='desktop'\]\) \.nav \{\s*@apply max-tablet:hidden;/)
+  expect(css).toMatch(new RegExp(`@media \\(width < ${desktop}\\) \\{\\s*\\.studio-bar-wide \\{\\s*display: none;`))
+  expect(css).toMatch(new RegExp(`@media \\(width >= ${desktop}\\) \\{\\s*\\.studio-menu-nav \\{\\s*display: none;`))
+  // the name of the studio keeps its width: it no longer wraps one letter per line (#1650)
+  expect(css).toMatch(/\.studio-product \{[^}]*min-inline-size: max-content;/)
+  // the nav of the bar shows at every width; what folds is the sections and the exit, while the
+  // changes stay in view down to a phone
+  await at('#/colours')
+  expect(root.querySelector('mds-header')?.getAttribute('nav')).toBe('all')
+  const wide = [...root.querySelectorAll('mds-header-bar > [slot="nav"]')].filter((one) =>
+    one.classList.contains('studio-bar-wide'),
+  )
+  expect(wide.map((one) => one.id || textOf(one))).toEqual(['Groups', 'Theme', 'studio-behavior', 'studio-exit'])
 })
 
 test('the studio follows the language of <html lang> at once', async () => {
   document.documentElement.lang = 'it'
   try {
     await at('#/introduction')
-    const nav = () => [...root.querySelectorAll('mds-header-bar > mds-button[slot="nav"]')].map((one) => textOf(one))
-    expect(nav()).toEqual(['Gruppi', 'Tema', 'Regole', 'Nessuna modifica'])
+    const nav = () => [
+      ...[...root.querySelectorAll('mds-header-bar > mds-button[slot="nav"][label]')].map((one) => textOf(one)),
+      root.querySelector('mds-tooltip[relation="label"]')?.textContent,
+    ]
+    expect(nav()).toEqual(['Gruppi', 'Tema', 'Regole', 'Modifiche'])
     document.documentElement.lang = 'en'
-    await vi.waitFor(() => expect(nav()).toEqual(['Groups', 'Theme', 'Behavior', 'No changes']))
+    await vi.waitFor(() => expect(nav()).toEqual(['Groups', 'Theme', 'Behavior', 'Changes']))
   } finally {
     document.documentElement.lang = ''
   }

@@ -412,6 +412,11 @@ che le apre per passo, ognuna con il prima e il dopo; l'uscita è uno split butt
 scarica il preset, con gli altri formati nel suo menu. I passi non stanno nella barra ma sotto,
 in una striscia di link, subito sopra il passo (sezione 8, "Passi in ordine").
 
+Rifatta il 2026-12-04 (persona, opzione B sui render, parte #1649): le modifiche sono un'icona con
+il loro numero in un badge, nessun numero senza modifiche, nella barra a ogni larghezza; Gruppi, la
+sezione Tema, le Regole e l'uscita stanno nella barra dalla larghezza del desktop (1024 px) e nel
+menu sotto, perché la barra non va a capo da sola (#1650). L'uscita resta a un clic, nel menu.
+
 ### Introduzione
 
 - **Entità al centro**: nessuna, è un'introduzione. **Scopo**: dire a cosa serve lo studio. È la
