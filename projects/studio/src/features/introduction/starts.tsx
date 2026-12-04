@@ -45,7 +45,9 @@ export function draftPlace(t: T, route: Route): string {
 /**
  * The main action of the hero. With a draft, Resume the draft at the stage it was on, and beside
  * it how many changes since the last exit and where; else Open Magma's preset, on Colours. Light,
- * as the actions of a band painted with the accent (the coloured intro band of the introduction).
+ * as the actions of a band painted with the accent (the coloured intro band of the introduction),
+ * and large: a white button of the default size among the white texts and ticks of the band got
+ * lost (vittorio, 2026-12-04, on the render of piece 1: "bisognerebbe aumentare la taglia").
  */
 export function HeroAction({ onOpen }: { onOpen: (route: Route) => void }) {
   const t = useT(IT_INTRODUCTION);
@@ -55,6 +57,7 @@ export function HeroAction({ onOpen }: { onOpen: (route: Route) => void }) {
       <div>
         <mds-button
           variant="light"
+          size="lg"
           icon="mi/baseline/arrow-forward"
           icon-position="right"
           label={t("Open Magma's preset")}
@@ -72,6 +75,7 @@ export function HeroAction({ onOpen }: { onOpen: (route: Route) => void }) {
     <div class="flex flex-wrap items-center gap-inline">
       <mds-button
         variant="light"
+        size="lg"
         icon="mi/baseline/arrow-forward"
         icon-position="right"
         label={t('Resume the draft')}
