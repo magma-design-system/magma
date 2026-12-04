@@ -1,0 +1,172 @@
+<!--
+try: Su una finestra stretta: l'elenco si piega nel pulsante primary sopra i controlli, i controlli prendono la finestra e la scena resta piccola in basso, sempre in vista. Premi la lente: la scena si allarga alla finestra, con Chiaro e Scuro; torna con Tab ai controlli e si rimpicciolisce. Premi primary: l'elenco prende il posto dei controlli; scegli accent, l'elenco si richiude e il fuoco va sul nome.
+height: 720
+whole-page: true
+-->
+<div class="desktop:grid desktop:h-dvh desktop:grid-rows-[auto_minmax(0,1fr)] desktop:overflow-hidden" style="--magma-width-page: none">
+  <mds-header data-stage>
+    <mds-header-bar>
+      <mds-text typography="h6" tag="p">Studio di Magma</mds-text>
+      <mds-button slot="nav" href="#" variant="dark" tone="text" current>Colori</mds-button>
+      <mds-button slot="nav" href="#" variant="dark" tone="text">Pesi</mds-button>
+      <mds-button slot="nav" href="#" variant="dark" tone="text">Temi</mds-button>
+    </mds-header-bar>
+  </mds-header>
+  <main class="page-frame box-border grid w-full gap-between-sections desktop:min-h-0 desktop:grid-cols-[calc(var(--spacing)*6000)_minmax(0,2fr)_minmax(0,3fr)] desktop:grid-rows-[minmax(0,1fr)]">
+    <mds-button id="fold" type="button" variant="dark" tone="weak" icon="mi/baseline/expand-more" icon-position="right" label="primary" class="mt-between-sections w-full justify-between desktop:hidden" aria-expanded="false" aria-controls="items"></mds-button>
+    <aside id="items" class="content-start gap-between-fields py-between-sections max-desktop:pt-0 max-desktop:hidden desktop:grid desktop:overflow-y-auto" aria-label="I colori del tema">
+      <mds-button type="button" icon="mi/baseline/add" variant="primary" tone="outline" class="w-full">Aggiungi colore</mds-button>
+      <div class="grid gap-inline">
+        <mds-text typography="part" tag="h2">Brand</mds-text>
+        <mds-list marker="none" class="grid">
+          <mds-list-item><mds-button href="#primary" variant="dark" tone="text" icon="mi/baseline/palette" class="w-full justify-start" current>primary</mds-button></mds-list-item>
+          <mds-list-item><mds-button href="#accent" variant="dark" tone="text" icon="mi/baseline/palette" class="w-full justify-start">accent</mds-button></mds-list-item>
+        </mds-list>
+      </div>
+      <div class="grid gap-inline">
+        <mds-text typography="part" tag="h2">Neutri</mds-text>
+        <mds-list marker="none" class="grid">
+          <mds-list-item><mds-button href="#neutral" variant="dark" tone="text" icon="mi/baseline/palette" class="w-full justify-start">neutral</mds-button></mds-list-item>
+        </mds-list>
+      </div>
+      <div class="grid gap-inline">
+        <mds-text typography="part" tag="h2">Stati</mds-text>
+        <mds-list marker="none" class="grid">
+          <mds-list-item><mds-button href="#success" variant="dark" tone="text" icon="mi/baseline/palette" class="w-full justify-start">success</mds-button></mds-list-item>
+          <mds-list-item><mds-button href="#error" variant="dark" tone="text" icon="mi/baseline/palette" class="w-full justify-start">error</mds-button></mds-list-item>
+        </mds-list>
+      </div>
+    </aside>
+    <section id="controls" class="grid w-full max-w-form content-start gap-between-sections py-between-sections max-desktop:pt-0 desktop:overflow-y-auto desktop:pe-inset" aria-labelledby="name">
+      <header class="grid gap-title-content">
+        <div class="flex items-center gap-inline">
+          <mds-text id="name" typography="page" tag="h1" tabindex="-1">primary</mds-text>
+          <mds-button id="menu" type="button" icon="mi/baseline/more-vert" variant="dark" tone="text" aria-label="Azioni di primary"></mds-button>
+        </div>
+        <mds-text id="does" typography="detail" tag="p" class="text-fg-muted">Dipinge le azioni principali, i link e il focus del prodotto.</mds-text>
+      </header>
+      <div class="grid gap-between-fields">
+        <mds-text typography="section" tag="h2">Colore</mds-text>
+        <mds-input-field label="Nome"><mds-input id="field-name" value="primary"></mds-input></mds-input-field>
+        <mds-input-field label="Colore base"><mds-input type="color" value="#0a4ba6"></mds-input></mds-input-field>
+      </div>
+      <div class="grid gap-between-fields">
+        <mds-text typography="section" tag="h2">Rampa e contrasto</mds-text>
+        <mds-input-field label="Spazio colore">
+          <mds-input-select>
+            <option value="oklch" selected>OKLCH</option>
+            <option value="hsl">HSL</option>
+          </mds-input-select>
+        </mds-input-field>
+        <mds-input-field label="Saturazione">
+          <mds-input-select>
+            <option value="inherit" selected>Eredita dal gruppo</option>
+            <option value="custom">Personalizzata</option>
+          </mds-input-select>
+        </mds-input-field>
+      </div>
+    </section>
+    <mds-preview id="result" class="desktop:py-between-sections" label="Il colore primary su una pagina del prodotto, in chiaro" headline="Scena">
+      <mds-tab id="mode" slot="conditions" size="sm">
+        <mds-tab-item label="Chiaro" value="light" selected></mds-tab-item>
+        <mds-tab-item label="Scuro" value="dark"></mds-tab-item>
+      </mds-tab>
+      <iframe id="scene"></iframe>
+    </mds-preview>
+  </main>
+</div>
+<template id="product" data-stage>
+  <main class="page-frame grid max-w-form gap-between-sections py-between-sections">
+    <header class="grid gap-title-content">
+      <div class="flex flex-wrap items-center gap-inline">
+        <mds-text typography="page" tag="h1">Richiesta 2026/0118</mds-text>
+        <mds-badge variant="warning" label="In lavorazione"></mds-badge>
+      </div>
+      <mds-text tag="p">Cambio di indirizzo, da Via Roma 12 a Via Manzoni 3.</mds-text>
+    </header>
+    <mds-input-field label="Email"><mds-input type="email" placeholder="nome@esempio.it"></mds-input></mds-input-field>
+    <div class="flex flex-wrap gap-inline">
+      <mds-button id="s-action" variant="primary" tone="strong" label="Invia la richiesta"></mds-button>
+      <mds-button variant="primary" tone="text" label="Vedi lo stato"></mds-button>
+    </div>
+  </main>
+</template>
+<script>
+  /* the page of the product in a document of its own: the stylesheets and the loader of this
+     page, then the template; the iframe loads nothing (docs/PATTERNS.md, "A page of its own") */
+  const $ = (id) => document.getElementById(id);
+  const doc = $('scene').contentDocument;
+  doc.documentElement.lang = 'it';
+  doc.documentElement.setAttribute('data-magma-pref', '');
+  doc.documentElement.classList.add('pref-mode-light');
+  for (const el of document.head.children) {
+    if (el.localName !== 'script') {
+      doc.head.append(doc.importNode(el, true));
+      continue;
+    }
+    const copy = doc.createElement('script');
+    if (el.type) copy.type = el.type;
+    if (el.src) copy.src = el.src;
+    copy.textContent = el.textContent;
+    doc.head.append(copy);
+  }
+  doc.body.append(doc.importNode($('product').content, true));
+
+  const colours = {
+    primary: 'Dipinge le azioni principali, i link e il focus del prodotto.',
+    accent: "Dipinge cio' che il prodotto mette in evidenza, accanto al primary.",
+    neutral: 'Dipinge i fondi, i bordi e i testi del prodotto.',
+    success: "Dipinge cio' che e' andato a buon fine.",
+    error: 'Dipinge gli errori e le azioni che distruggono.',
+  };
+  const state = { open: 'primary', mode: 'light' };
+  function paint() {
+    const root = doc.documentElement;
+    root.classList.remove('pref-mode-light', 'pref-mode-dark');
+    root.classList.add('pref-mode-' + state.mode);
+    $('result').label = 'Il colore ' + state.open + ' su una pagina del prodotto, in ' + (state.mode === 'light' ? 'chiaro' : 'scuro');
+  }
+  function show(id) {
+    state.open = id;
+    $('name').textContent = id;
+    $('menu').setAttribute('aria-label', 'Azioni di ' + id);
+    $('does').textContent = colours[id] ?? '';
+    $('field-name').value = id;
+    $('fold').setAttribute('label', id);
+    for (const item of $('items').querySelectorAll('mds-list mds-button'))
+      item.toggleAttribute('current', item.getAttribute('href') === '#' + id);
+    paint();
+  }
+  /* narrow: the list folds into the button above the controls (list-and-detail, folded) */
+  const setOpen = (open) => {
+    $('fold').setAttribute('aria-expanded', String(open));
+    $('fold').setAttribute('icon', open ? 'mi/baseline/expand-less' : 'mi/baseline/expand-more');
+    $('items').classList.toggle('max-desktop:hidden', !open);
+    $('items').classList.toggle('max-desktop:grid', open);
+    $('controls').classList.toggle('max-desktop:hidden', open);
+  };
+  $('fold').addEventListener('click', () => setOpen($('fold').getAttribute('aria-expanded') !== 'true'));
+  $('items').addEventListener('click', (event) => {
+    const item = event.target.closest('mds-list mds-button');
+    if (!item) return;
+    event.preventDefault();
+    const id = item.getAttribute('href').slice(1);
+    if (id !== state.open) show(id);
+    if ($('fold').getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      $('name').focus();
+    }
+  });
+  $('field-name').addEventListener('mdsInputChange', (event) => {
+    const name = event.detail.value || state.open;
+    colours[name] = colours[state.open];
+    const item = $('items').querySelector('mds-button[href="#' + state.open + '"]');
+    item.textContent = name;
+    item.setAttribute('href', '#' + name);
+    show(name);
+  });
+  $('mode').addEventListener('mdsTabChange', (event) => {
+    state.mode = event.detail.value;
+    paint();
+  });
+</script>
