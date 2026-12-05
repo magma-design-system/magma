@@ -34,18 +34,27 @@ import { inStudio, startStudio } from '../../../test/studio.mjs'
 // jsdom does not upgrade the Magma components: the tests read the markup the page writes, the
 // native elements by their role and name, the Magma ones by their tag and attributes.
 
+// the magma behind the band (magma.ts) draws with WebGL, which jsdom has not: the tests read what
+// the hero asks of it, the region it keeps quiet and when it moves
+const magma = vi.hoisted(() => ({ started: 0, quiet: null as Element | null, moves: [] as boolean[] }))
+vi.mock('./magma.js', () => ({
+  startMagma: (_canvas: HTMLCanvasElement, _band: Element, quiet: Element | null) => {
+    magma.started++
+    magma.quiet = quiet
+    return { move: (moving: boolean) => void magma.moves.push(moving), dispose: () => undefined }
+  },
+}))
+
 const root = document.createElement('div')
 document.body.append(root)
 beforeEach(() => {
   vi.stubGlobal('fetch', () => Promise.reject(new Error('no server')))
   localStorage.clear()
-  // jsdom draws no WebGL: the magma of the band (magma.ts) stands aside, as in a browser without it
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  Object.assign(magma, { started: 0, quiet: null, moves: [] })
 })
 afterEach(() => {
   render(null, root)
   vi.unstubAllGlobals()
-  vi.restoreAllMocks()
 })
 
 /** The introduction drawn in a studio, in a language, the addresses it leads to collected. */
@@ -230,6 +239,24 @@ test('Replay plays it again from the problem, and the focus comes back to it at 
   await vi.waitFor(() => expect(document.activeElement).toBe(replay()), { timeout: 5_000 })
 }, 30_000)
 
+// the magma behind the band (vittorio, 2026-12-06, "A, colata"): decoration, out of reach of
+// assistive technologies, quiet over the text, moving only while the play runs, under five seconds
+// (WCAG 2.2.2), still once the banner is fixed
+test('the magma behind the band moves while the play fixes the banner, and stands still after', async () => {
+  motion(false)
+  showHero()
+  const canvas = hero().querySelector('canvas.intro-magma')!
+  expect(canvas.getAttribute('aria-hidden')).toBe('true')
+  expect(canvas).toBe(hero().firstElementChild)
+  // an effect starts it, after the paint
+  await vi.waitFor(() => expect(magma.started).toBe(1))
+  expect(magma.quiet).toBe(hero().querySelector('.intro-hero-head'))
+  await vi.waitFor(() => expect(phase()).toBe('problem'))
+  await vi.waitFor(() => expect(magma.moves.at(-1)).toBe(true))
+  await vi.waitFor(() => expect(phase()).toBe('fixed'), { timeout: 10_000 })
+  await vi.waitFor(() => expect(magma.moves.at(-1)).toBe(false))
+}, 30_000)
+
 test('with less motion asked, the play does not run by itself: the banner stands fixed, with Replay', async () => {
   motion(true)
   showHero()
@@ -241,6 +268,8 @@ test('with less motion asked, the play does not run by itself: the banner stands
   expect([...hero().querySelectorAll('mds-button, input, button')]).toEqual([action(), replay()])
   await new Promise((done) => setTimeout(done, 600))
   expect(open()).toEqual(['fixed'])
+  // nor does the magma behind the band
+  expect(magma.moves.includes(true)).toBe(false)
 })
 
 // written with Magma wherever Magma has the component: a list of text is an mds-list; the stages

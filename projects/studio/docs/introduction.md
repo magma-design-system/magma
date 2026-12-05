@@ -42,7 +42,15 @@ parts, chosen on their renders (2026-11-27):
   was on, with a line beside it that says how many changes since the last exit and where; else
   **Open Magma's preset**, on Colours. The studio holds a draft when its preset is not Magma's as
   it ships (`hasDraft`), with changes or none: a preset taken out by the exit is still the work,
-  so the hero resumes it and never opens Magma's preset over it, which no toast would undo;
+  so the hero resumes it and never opens Magma's preset over it, which no toast would undo. The
+  main action is large (`lg`): of the default size, white among the white texts of the band, it
+  got lost (vittorio, 2026-12-04). Behind the band, the **magma** (`magma.ts`, chosen on its
+  render on 2026-12-06 over ropy lava lines): molten stone, a fragment shader on a canvas, the band
+  the molten rock and darker stone dissolving in it. It paints only the accent fill and the fills
+  of its hover and active states, which keep the ink of the band, so the text never reads worse
+  than on the plain fill; it stays quiet over the text, a region it reads from the page at every
+  frame; it moves only while the play runs (under five seconds, WCAG 2.2.2) and never with less
+  motion asked; with no WebGL the band keeps its fill;
 - **how the work goes**: the views in order, from the opening to the full review (`FLOW`), a row
   each with its icon, its place, what it does and the link that opens it, in the primary weak
   tone, so it reads as an action without competing with the main action; then the line of what is

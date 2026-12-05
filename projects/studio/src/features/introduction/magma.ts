@@ -4,11 +4,10 @@
   the shaders of 21st.dev): a backdrop painted by a fragment shader on a canvas behind the band.
   Written here, not taken from those libraries: they are React, the studio is Preact.
 
-  Two proposals, to choose on their render (a prototype until then, `?magma=` picks one):
-  - `flow`, molten stone: the band is the molten rock, in its own colour, and darker stone floats
-    in it and dissolves, its plates warped by the flow;
-  - `ropes`, ropy lava (pahoehoe): fine lines of the colour of the band over a darker crust, bent
-    by a slow flow, two layers at two depths, as the strands of a lava river.
+  Molten stone: the band is the molten rock, in its own colour, and darker stone floats in it and
+  dissolves, its plates warped by the flow. Chosen on the render of two proposals (vittorio,
+  2026-12-06, "A, colata"): the other, ropy lava, drew fine lines of the colour of the band over a
+  darker crust, as the strands of a lava river.
 
   The colours are the roles of the band: the accent fill and the two fills of its states, hover
   and active (`--magma-accent-emphasis`, `-emphasis-hover`, `-emphasis-active`). A filled button
@@ -23,17 +22,12 @@
   its own fill.
 */
 
-export type MagmaKind = 'flow' | 'ropes';
-
-/** The kinds, in the order of the proposals. */
-export const MAGMA_KINDS: readonly MagmaKind[] = ['flow', 'ropes'];
-
 const VERTEX = `
 attribute vec2 a_position;
 void main() { gl_Position = vec4(a_position, 0.0, 1.0); }
 `;
 
-// value noise and its fractal sum, shared by both kinds
+// value noise and its fractal sum
 const NOISE = `
 precision highp float;
 uniform vec2 u_res;
@@ -81,7 +75,7 @@ float fbm(vec2 p) {
 
 // molten stone: the fill is the molten rock; darker stone floats in it, its plates warped twice
 // by the flow, a rim of the active fill where a plate is about to dissolve
-const FLOW = `${NOISE}
+const FRAGMENT = `${NOISE}
 void main() {
   vec2 uv = gl_FragCoord.xy / u_res.y;
   float t = u_time * 0.06;
@@ -97,32 +91,6 @@ void main() {
 }
 `;
 
-// ropy lava: lines of the fill over a crust of the two darker fills, bent by a slow flow, a near
-// layer of wider lines and a far one of finer, fainter lines
-const ROPES = `${NOISE}
-float strands(vec2 uv, float count, float width, float speed, float seed) {
-  float t = u_time * speed;
-  float bend = fbm(vec2(uv.x * 0.8 - t, uv.y * 0.5 + seed));
-  float y = uv.y + 0.85 * bend + 0.12 * sin(uv.x * 1.7 + t * 2.0 + seed);
-  float d = abs(fract(y * count) - 0.5);
-  float pixel = 1.5 * count / u_res.y;
-  return 1.0 - smoothstep(width, width + pixel, d);
-}
-
-void main() {
-  vec2 uv = gl_FragCoord.xy / u_res.y;
-  float crust = fbm(uv * 1.2 + vec2(u_time * 0.02, 0.0));
-  vec3 colour = mix(u_active, u_hover, smoothstep(0.3, 0.7, crust));
-  float far = strands(uv, 20.0, 0.03, 0.05, 3.0);
-  float near = strands(uv, 10.0, 0.035, 0.08, 0.0);
-  colour = mix(colour, mix(u_hover, u_fill, 0.6), far * 0.5);
-  colour = mix(colour, u_fill, near);
-  gl_FragColor = vec4(mix(u_fill, colour, strength()), 1.0);
-}
-`;
-
-const FRAGMENTS: Record<MagmaKind, string> = { flow: FLOW, ropes: ROPES };
-
 /** A role of the band, `r g b` as Magma writes it, in the 0-1 range of a shader. */
 function roleOf(style: CSSStyleDeclaration, name: string): [number, number, number] | null {
   const parts = style
@@ -134,7 +102,7 @@ function roleOf(style: CSSStyleDeclaration, name: string): [number, number, numb
   return [parts[0] / 255, parts[1] / 255, parts[2] / 255];
 }
 
-/** The time the still backdrop shows: a moment of the flow where stone and lines read well. */
+/** The time the still backdrop shows: a moment of the flow where the stone reads well. */
 const STILL_AT = 14;
 /** The densest pixel ratio drawn: a backdrop does not need the full density of a screen. */
 const MAX_RATIO = 1.5;
@@ -150,15 +118,14 @@ export interface Magma {
 const SOFT = 120;
 
 /**
- * Paints the magma of `kind` on `canvas`, in the roles of `band` (the element whose custom
- * properties hold the accent), quiet over `quiet` (the text of the band), read again at every
- * frame drawn, so it follows the layout at every width with no threshold of its own. Null when the
- * browser draws no WebGL: the band keeps its fill.
+ * Paints the magma on `canvas`, in the roles of `band` (the element whose custom properties hold
+ * the accent), quiet over `quiet` (the text of the band), read again at every frame drawn, so it
+ * follows the layout at every width with no threshold of its own. Null when the browser draws no
+ * WebGL: the band keeps its fill.
  */
 export function startMagma(
   canvas: HTMLCanvasElement,
   band: Element,
-  kind: MagmaKind,
   quiet: Element | null = null,
 ): Magma | null {
   let gl: WebGLRenderingContext | null = null;
@@ -176,7 +143,7 @@ export function startMagma(
   };
   const program = gl.createProgram()!;
   gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
-  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENTS[kind]));
+  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
