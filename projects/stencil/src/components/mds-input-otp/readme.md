@@ -256,6 +256,7 @@ document.querySelector('form').addEventListener('submit', (e) => {
 graph TD;
   mds-input-otp --> mds-input
   mds-input --> mds-button
+  mds-input --> mds-swatch
   mds-input --> mds-icon
   mds-input --> mds-input-tip
   mds-input --> mds-input-tip-item
@@ -263,6 +264,8 @@ graph TD;
   mds-button --> mds-icon
   mds-button --> mds-spinner
   mds-button --> mds-text
+  mds-swatch --> mds-tooltip
+  mds-tooltip --> mds-text
   mds-input-tip-item --> mds-text
   style mds-input-otp fill:#f9f,stroke:#333,stroke-width:4px
 ```

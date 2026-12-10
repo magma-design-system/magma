@@ -84,7 +84,7 @@ yarn add @maggioli-design-system/design-tokens
 | :--- | :--- |
 | `magma.resolver.json` | Which sets to merge, and in which order, for one mode and one theme ([resolver module](https://www.designtokens.org/TR/2025.10/resolver/)) |
 | `base.tokens.json` | Every token, in light mode and in the default theme |
-| `mode-dark.tokens.json` | What dark mode changes: the palette, the ring shadows, the ink on solid fills |
+| `mode-dark.tokens.json` | What dark mode changes: the palette, the ring shadows and the inset edge, the ink on solid fills |
 | `contrast-more.tokens.json` | The `pref-contrast-more` promotions of the default theme |
 | `theme-<name>.tokens.json` | What a named theme (`data-theme-name`) repoints |
 | `theme-<name>-contrast-more.tokens.json` | The contrast promotions of that theme, in its own family |
@@ -103,7 +103,7 @@ The theme and the contrast preference are one modifier because they are not inde
 | Path | Custom property | Content |
 | :--- | :--- | :--- |
 | `palette.<group>.<family>.<step>` | `--tone-neutral-08` | The color primitives. The family's own color is `$root` (`--status-info`), the paper of the mode is `seed`. Aliased families (`variant`) are aliases of the family they name. |
-| `magma.<group>.<key>` | `--magma-surface-default` | The semantic roles, as aliases of the primitive they point at. `magma.tint` holds the internal `--magma-tint-*` pointers that themes and contrast repoint; an accent with an infix is a group of its own (`magma.accent-ai`). |
+| `magma.<group>.<key>` | `--magma-surface-default` | The semantic roles, as aliases of the primitive they point at. `magma.tint` holds the internal `--magma-tint-*` pointers that themes and contrast repoint; an accent with an infix is a group of its own (`magma.accent-ai`). The alphas of the inset edge (`magma.shadow.edge-alpha`, `-base`, `-more`) are `number` tokens. |
 | `magma.rhythm.<id>`, `magma.width.<id>` | `--magma-rhythm-between-fields` | The roles of the design language (#1189): the space of each relation of the rhythm, an alias of its size step, and the widths. |
 | `font.<family>` | `--font-title` | Font families. |
 | `text-size.<family>.<style>` | `--text-size-title-h1` | The size of a style (`$root`) and its `font-weight`, `letter-spacing`, `line-height`. |
@@ -127,6 +127,8 @@ Where the JSON and the CSS write a value differently:
 - **Aspect ratios**: a `number` (`5/3` becomes `1.6666666666666667`); `cssValue` keeps the ratio.
 - **Alphas** of the transparent roles (#1472): a `number` (`--magma-band-alpha: 4.51%` becomes `0.0451`); `cssValue` keeps the percentage. The wash intensity is a `number` as the CSS writes it.
 - **Ring shadows** (`--shadow-ring*`): the CSS draws them with `--tone-neutral-01`; the JSON resolves that color, so `mode-dark` restates them.
+- **Inset edge** (`--shadow-inset-edge`, #1627): the CSS draws it with `--magma-shadow-edge-ink` at `--magma-shadow-edge-alpha` of the semantic layer, each with its light default as fallback, kept in `cssValue`; the JSON resolves both in each mode at the base contrast level, so `mode-dark` restates it. Its alpha under `pref-contrast-more` is `magma.shadow.edge-alpha-more`.
+- **Alphas** of the inset edge (`--magma-shadow-edge-alpha-*`): the CSS writes a percentage, kept in `cssValue`; the JSON gives the `number` from 0 to 1.
 - **No DTCG type**: the text measures `--container-phrase`, `-prose`, `-title` (in `ch`) and `-text` (`var()` of the reading measure), the widths `--magma-width-reading` (in `ch`), `-form` and `-dialog` (written from other roles), the `--transition-property-*` lists, and the transparent roles declared on every element (`--magma-band`, `--magma-band-selected`, `--magma-track`: a mix that resolves where it is used, in each set where it changes) are listed in the `cssOnly` extension of their group, each `{ css, value }`, with its `description` where it has one.
 - **Titles by role**: the CSS points at the custom property of the level (`--text-size-title-page: var(--text-size-title-h3)`), kept in `cssValue`; the JSON is an alias of the level.
 
@@ -303,6 +305,21 @@ root `theme` block, and each opted-in family additionally emits
 (text roles solved by APCA target against that family's own surfaces). These families are
 what the semantic color layer of `@maggioli-design-system/styles` points at.
 
+The same families, and every family opted into the band of a solid fill (`emphasis`, below),
+also get their **states**, generated in `src/lib/state-color.mts` (#1427), because no step of a
+contrast-solved ramp lies where a state must:
+`--wash-<name>-{soft-selected,soft,base,selected,strong}`, placed by OKLCH lightness at a fixed
+distance from the page of the family (`WASH_LEVELS` in `src/lib/wash.ts`), below it in light and
+above it in dark, with the chroma of the key colour bounded by the paler end;
+`--emphasis-<name>-{default,hover,active,selected}`, the solid fill and its states (ramp steps,
+`selected` at the OKLCH midpoint of rest and hover; `{ "dark": "lightness" }` places the dark
+band by lightness); for an accent (a solid fill with no surfaces of its own),
+`--fg-<name>-default`, its ink on a neutral surface, a step of its ramp per mode
+(`ACCENT_FG_STEPS` in `src/lib/emphasis.ts`, #1496: no single step carries the hue in both);
+and, for a tint, `--inverse-<name>-selected`. The text roles of these
+families are solved on their washes too, so a label holds the floor of the contrast gate on the
+wash it sits on.
+
 ### Configuration reference
 
 Root fields:
@@ -332,6 +349,7 @@ Fields of each entry in `colors` (per-color values override the root defaults):
 | `smooth`     | `boolean`         | root value     | Bezier smoothing for this color only                                                                             |
 | `seed`       | `object`          | none           | `{ "light": "#RRGGBB", "dark": "#RRGGBB" }`: emits the off-scale `seed` token instead of `color`. Used by tones for the pure extreme of the mode (white in light, black in dark): `--tone-neutral-seed`. It is not a surface |
 | `surface`    | `boolean` \| `object` | `false`   | Opts the family into the surface engine (see How generation works): `true` uses the root `theme` levels, `{ "surfaces": {...}, "borders": {...} }` overrides them for this family. Also settable per group |
+| `emphasis`   | `boolean` \| `object` | `false`   | Opts the family into the band of a solid fill (see How generation works): its washes, its text roles and its emphasis band are generated. `{ "dark": "lightness" }` places the dark band by lightness instead of the ramp steps. Also settable per group |
 | `hueShift`   | `object`          | root value     | Hue shifting for this color only; set angles to `0` to opt a color out of a root-level default                   |
 | `saturation` | `object`          | root value     | Saturation curve for this color only; set both ends to `0` to opt a color out of a root-level default            |
 | `disabled`   | `boolean`         | `false`        | Skips the color entirely: no tokens are generated for it                                                          |

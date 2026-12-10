@@ -25,7 +25,7 @@ with Tailwind's own palette:
 
 A role resolves per mode (light / dark), per named theme (`data-theme-name` retints the
 neutral scaffolding and the accent) and per contrast preference (`pref-contrast-more`
-promotes text and borders, and the page). A raw step (`tone-neutral-03`,
+promotes text and borders, the page, and the inset edge). A raw step (`tone-neutral-03`,
 `status-error-05`, `variant-primary-04`) only flips with the mode: it stays grey under a
 tinted theme and gains no contrast when the user asks for more.
 
@@ -71,9 +71,11 @@ named theme retints all of it at once.
 | `surface-sunken` | `bg-surface-sunken` | wells, insets, code blocks |
 | `surface-muted` | `bg-surface-muted` | same-plane grouping inside a component: zebra rows; never the background of a section (`surfaces/tints-in-components`) |
 | `wash-soft` / `wash-base` / `wash-strong` | `bg-wash-*` | a flat neutral pill or chip (no shadow), by how marked it is |
+| `wash-selected` / `wash-soft-selected` | `bg-wash-*-selected` | the area of the neutral control of the view you are in: between `wash-base` and its hover `wash-strong`, or between no area and its hover `wash-soft` (`mds-button current`) |
 | `band` / `band-selected` | `bg-band` / `bg-band-selected` | the band that holds the options you pick from (tabs, filters, pages) and its selected option, transparent over what lies beneath ([below](#band-and-track)) |
 | `track` | `bg-track` | the track of a quantity (a progress, a range, a scrollbar guide), transparent over what lies beneath |
 | `surface-inverse` / `surface-inverse-muted` | `bg-surface-inverse*` | the chip that flips with the mode (dark on a light UI) |
+| `surface-inverse-selected` | `bg-surface-inverse-selected` | the inverse fill of the control of the view you are in, between its rest and its hover |
 | `on-inverse` | `text-on-inverse` | text and icons on either inverse level |
 | `text-default` | `text-fg-default` | body text, titles, primary data |
 | `text-muted` | `text-fg-muted` | secondary text that is still essential (an address, a phone) |
@@ -88,8 +90,32 @@ named theme retints all of it at once.
 | `field-required` | `bg-field-required` | the marker of a required field while it is not in error |
 | `neutral-fg` / `neutral-border` | `text-neutral-fg` / `border-neutral-border` | neutral ink and border on a colored context |
 | `shadow-ink` | `shadow-shadow-ink` | the colour of a projected shadow; compose it with your own geometry and alpha |
+| `shadow-edge-ink`, `shadow-edge-alpha` | none: write `shadow-inset-edge` | the colour of the inset edge (below); never paint it yourself |
 
 `--magma-on-backdrop` (in `globals.css`) is the ink on the modal scrim, fixed in both modes.
+
+### The edge of content with its own colour
+
+Content that carries its own colour (a colour swatch, an avatar, a thumbnail) takes the inset
+edge, `shadow-inset-edge` in Tailwind and `var(--shadow-inset-edge)` in plain CSS: a 1px line
+drawn inside the box, in the ink of the mode (dark on a light page, light on a dark one) at a
+translucent alpha that `pref-contrast-more` raises, so the content stays visible on any surface
+whatever its colour. Write the shadow, never its colour, and never an opaque grey ring beside
+the colour: the ink and the alpha are tuned once for every product.
+
+A colour swatch is `mds-swatch`: it draws the colour, the edge and the name of the colour for
+assistive technologies (`<mds-swatch color="#c0392b" label="mattone"></mds-swatch>`). For any
+other content, an inset shadow is painted over the background of its element and under what the
+element holds. One element is enough when the colour is its own `background`; over an image, or
+over a child that fills the box, put the edge on a layer above it:
+
+```html
+<span class="block size-10 rounded-md shadow-inset-edge" style="background: url(texture.png)"></span>
+
+<span class="relative block size-10 rounded-full after:absolute after:inset-0 after:rounded-[inherit] after:pointer-events-none after:shadow-inset-edge">
+  <img class="size-full rounded-[inherit] object-cover" src="avatar.jpg" alt="Anna Rossi">
+</span>
+```
 
 How the five surfaces stack, their values in light and dark, why a raised element needs a
 shadow in light, and how themes and high contrast move them: [`theming.md`](theming.md#surfaces-and-elevation).
@@ -131,7 +157,7 @@ component with another role, set its own property (`--mds-tab-tabs-background`).
 
 ### Accent: actions and selection
 
-Two accents with the same nine roles: `accent` (the brand action colour) and `accent-ai`
+Two accents with the same roles: `accent` (the brand action colour) and `accent-ai`
 (AI-driven features). A named theme can repoint them. The interface is neutral where the
 person works, so the accent stays rare: a view has one primary action in it
 (`actions/primary`), and which weight every other action takes is the domain
@@ -143,11 +169,14 @@ person works, so the accent stays rare: a view has one primary action in it
 | --- | --- | --- |
 | `--magma-accent-emphasis` | `bg-accent-emphasis` | solid fill: the primary action, the band that introduces a page |
 | `--magma-accent-emphasis-hover` / `-emphasis-active` | `hover:bg-accent-emphasis-hover` | the fill hovered / pressed |
+| `--magma-accent-emphasis-selected` | `bg-accent-emphasis-selected` | the fill of the action of the view you are in (`mds-button current`), between its rest and its hover |
 | `--magma-accent-on-emphasis` | `text-accent-on-emphasis` | text and icons on the fill |
 | `--magma-accent-surface` | `bg-accent-surface` | tinted background: a selected row or chip |
 | `--magma-accent-surface-subtle` / `-surface-hover` | `bg-accent-surface-*` | the tinted background, lighter / hovered |
-| `--magma-accent-surface-selected` | `bg-accent-surface-selected` | the tinted background of the action of the view you are in (`mds-button current`): lighter than its hover. A status hue says it with `-wash-soft`; the solid fill has no selected step yet (#918) |
-| `--magma-accent-fg` | `text-accent-fg` | accent text or icon on a neutral surface (a link) |
+| `--magma-accent-surface-selected` | `bg-accent-surface-selected` | the tinted background of the action of the view you are in (`mds-button current`): between `surface` and its hover. A status hue says it with `-wash-selected` |
+| `--magma-accent-surface-subtle-selected` | `bg-accent-surface-subtle-selected` | the same for a control with no background at rest (a text button), between none and its hover `surface-subtle` |
+| `--magma-accent-text-default` / `-text-muted` / `-text-subtle` | `text-accent-fg-*` | accent text on a neutral surface or on the tinted background: the label of a weak button, of a text button on hover |
+| `--magma-accent-fg` | `text-accent-fg` | accent text or icon on a neutral surface: a link, the label of a text or outline button at rest. In dark it takes a step with more hue than the text ladder can, so the accent still reads as one |
 | `--magma-accent-border` | `border-accent-border` | tinted border |
 
 `accent-ai` is the same set with the infix: `--magma-accent-ai-emphasis`,
@@ -161,9 +190,10 @@ is `status-error`). A named theme never retints a status.
 | Token (`<hue>` = `info`, `success`, `warning`, `danger`) | Tailwind | Use |
 | --- | --- | --- |
 | `--magma-<hue>-wash-soft` / `-wash-base` / `-wash-strong` | `bg-<hue>-wash-*` | colored background, by how marked it is |
+| `--magma-<hue>-wash-selected` / `-wash-soft-selected` | `bg-<hue>-wash-*-selected` | the colored area of the control of the view you are in, between rest and hover |
 | `--magma-<hue>-text-default` / `-muted` / `-subtle` / `-disabled` | `text-<hue>-fg-*` | colored text on that wash |
 | `--magma-<hue>-border-muted` / `-default` / `-strong` | `border-<hue>-border-*` | colored border |
-| `--magma-<hue>-emphasis` (+ `-hover`, `-active`) | `bg-<hue>-emphasis*` | solid fill: a destructive button, a solid badge |
+| `--magma-<hue>-emphasis` (+ `-hover`, `-active`, `-selected`) | `bg-<hue>-emphasis*` | solid fill: a destructive button, a solid badge |
 | `--magma-<hue>-on-emphasis` | `text-<hue>-on-emphasis` | text and icons on the fill |
 
 Shortcuts at the default prominence, kept for brevity: `--magma-<hue>-surface` =
@@ -178,13 +208,18 @@ measured.
 - **`-fg` on a neutral surface, `-on-emphasis` on the fill.** `--magma-accent-fg` is ink
   for the page; on `--magma-accent-emphasis` use `--magma-accent-on-emphasis`. Swapping
   them is the quickest way to break contrast.
-- **Text on a wash is bounded.** `wash-soft` carries the whole text ladder, `wash-base`
-  carries `text-default` only, `wash-strong` carries icons only (no essential text). Same
-  rule for the neutral band and for every status.
+- **Text on a wash is bounded.** `wash-soft` and `wash-soft-selected` carry the whole text
+  ladder, `wash-base` and `wash-selected` carry `text-default` only, `wash-strong` carries
+  icons only (no essential text). Same rule for the neutral band, every status and the
+  tinted backgrounds of the accents. One exception: the hover of a control whose rest is
+  `wash-base` (`mds-button` weak) keeps its label on `wash-strong` in `text-default`, a
+  passage rather than a background to read on, held at 4.5:1 or more. Never place text on
+  `wash-strong` at rest.
 - **The band carries the text ladder; the track carries none.** The labels of a band (the
   unselected tabs and filters in `text-muted`, the pages in `text-default`) are measured on the
-  band laid over every surface; over a well `text-muted` lands just under its floor (73 Lc, as on
-  `wash-base`), so a band of essential labels goes on the page or a card. A track holds a quantity,
+  band laid over every surface; over a well, and over the overlay in dark, `text-muted` lands
+  just under its floor (73 Lc, as on `wash-base`), so a band of essential labels goes on the page
+  or a card. A track holds a quantity,
   not text.
 - **Hierarchy without dropping contrast.** `text-muted` is for essential secondary text,
   `text-subtle` only for what the user can skip. For more hierarchy use weight, size and
@@ -235,8 +270,10 @@ not compile (`dist/ios/`, `dist/flutter/fonts.dart`) are in
 
 ## Migrating Magma 1 colour classes
 
-Magma 1 code paints raw steps, often with a hand-tuned `dark:` override. These steps have
-a role with the same light value; switch to the role and delete the `dark:` override:
+Magma 1 code paints raw steps, often with a hand-tuned `dark:` override. Each of these steps
+has the role that took its place; switch to the role and delete the `dark:` override. The role
+has the light value of the step, but for the washes, placed at a distance from the page since
+Magma 2 (close to the step in light, lighter and less saturated in dark):
 
 | Magma 1 step | As | Role |
 | --- | --- | --- |

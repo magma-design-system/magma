@@ -68,10 +68,11 @@ Colours: purple ai, amber assets, teal visual, blue components, grey tooling, wh
 
 | Folder | What |
 | --- | --- |
-| `src/core/data.ts` | the data of the installed version: props and values from `documentation.json`, raw palette steps and the custom properties of the tokens from the DTCG of design-tokens, colour utilities from the consumption map of styles |
+| `src/core/data.ts` | the data of the installed version: props and values from `documentation.json`, raw palette steps, the custom properties of the tokens and the relations of the rhythm from the DTCG of design-tokens, colour utilities, the spacing multiplier and the spacing utilities from the consumption map of styles |
 | `src/core/element.ts` | the element the template rules check, whatever the template language |
 | `src/core/checks.ts` | one check per template rule, pure |
 | `src/core/colors.ts` | the colour literals of a CSS value |
+| `src/core/agents.ts` | the markers of the Magma block the install guides write into a consumer's agent file, which `check_setup` of the MCP server finds (#1524) |
 | `src/core/patterns.ts` | the patterns (#1174) and the domains of the design language (#1196): reading a pattern or a product layer, the checks of its format, cases, carriers, links and layer, the case for a situation, the sections written from the frontmatter ([`docs/PATTERNS.md`](../../docs/PATTERNS.md)) |
 | `src/eslint/adapters.ts` | one adapter per parser: HTML (`@html-eslint/parser`), JSX, Angular templates (`@angular-eslint/template-parser`) |
 | `src/eslint/index.ts` | the ESLint rules and presets |
@@ -119,6 +120,29 @@ picked by hand. The tools of the MCP server, which answer from this core, have t
   inline-template processor of angular-eslint (`agents/lint.md`); HTML written as a string in
   a script (`el.innerHTML`) is not, since ESLint parses a script with a script parser, which
   sees that HTML as a string.
+- **The relations of the rhythm** (`rhythm-relations`, `loadRhythm`, #1630): the relations
+  and their steps are read from the installed tokens, never listed. A relation is a token of
+  `magma.rhythm` in the DTCG base set of design-tokens whose id is a key of the spacing
+  namespace in the consumption map of styles (`spacing.keys`: the bridge `--spacing-<id>`, so
+  `gap-<id>` is a class, the carrier `rhythm.md` writes). Its step is the length of its value,
+  the alias followed to its dimension, over the spacing multiplier of the map
+  (`spacing.value`): the number of the numeric class of the same length, `{size.300}` is
+  `gap-300`. A rem meets a px at the CSS initial root font size, 16px, which Magma never
+  overrides (as `projects/styles/scripts/properties.ts` folds them); a value in another unit
+  has no step and its relation is left out, never guessed. What a relation is for is its
+  `$description`, which `role.json` writes `rhythm/<id>: <what it is for> (<its class>).`;
+  another form is kept whole. The utilities read are the roots of `spacing.utilities` in the
+  map that set a gap, the space between children or a padding, where the rhythm writes its
+  relations (`gap-<id>`, `p-inset`, `py-between-sections` in the previews); left out the
+  margins (the maintainer's choice of 2026-11-30), a negative root, which bleeds, and
+  `scroll-p*`, where a scroll stops. A step some relations take names them, each with what it
+  is for, since the step cannot tell them apart; any other step names the ladder, since
+  `ladder-only` admits "No other value"; `0`, a key and an arbitrary value are no step. The
+  message, the steps off the ladder, the utilities and the severities (a warning in
+  `recommended`, the previews held through `strict`) are the maintainer's choices of
+  2026-11-30. The tests run on fixtures cut from the built data and, when it is built, on the
+  data itself: every relation of `magma.rhythm` has a step, equal to the `size` its alias
+  names, and a meaning.
 - **The patterns** (`src/core/patterns.ts`, which `get_pattern` of the MCP server answers from):
   the format is [`docs/PATTERNS.md`](../../docs/PATTERNS.md), decided on #1174. A case holds for
   a combination when every variable it gives has that value (a list, any of its values) and a
@@ -204,6 +228,18 @@ picked by hand. The tools of the MCP server, which answer from this core, have t
   values show (#1396): every component outside `data-stage` named by the `use` of one of them,
   each required one shown; a region that is not required shows when there is something to put
   in it, and its `use` lists alternatives, so neither all of them nor their order is asked.
+- **The layouts** (`kind: layout`, `src/core/patterns.ts`, #1624): the arrangement of a whole
+  view, read as a block (`hasRegions`) with four differences, the format of
+  [`docs/PATTERNS.md`](../../docs/PATTERNS.md), "A layout". The variable `room` (`ROOM`,
+  `wide` and `narrow`) is required, since a narrow window is a requirement of every product
+  (`widths`, `reflow`: WCAG 2.2, 1.4.10, 320 CSS px); a region never names it in `when` and says
+  instead what it becomes there (`narrow.becomes`, one of `NARROW_FORMS`: the forms #1624 lists
+  and the two of the narrow workspace the maintainer chose on 2026-12-02); `regionsFor` gives
+  each region in the form the room asks (`regionInRoom`), so the preview of a narrow situation is
+  held against the narrow uses. A decided layout gives every region its narrow form and a
+  situation with `room: narrow`. `fits` takes the words the usage files of #1579 use for the kind
+  of work (`LAYOUT_FITS`), and `used-by` one pattern or layout at least (`LAYOUT_USED_BY`), a
+  view not being a section that comes back.
 - **What a rule says about itself** (the documentation site reads it from the installed
   package, magma-design-system/docs#1): the same fields on both plugins, a description and the
   URL of its section of `agents/lint.md` (an ESLint rule in `meta.docs`, a Stylelint rule in

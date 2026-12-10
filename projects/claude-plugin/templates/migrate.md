@@ -1,6 +1,6 @@
 ---
 name: migrate
-description: Migrate a project to Magma 3 (@maggioli-design-system/magma) with the official codemod, from Magma 2 or, through Magma 2, from Magma 1. Find which major the code is written for, run the codemod as a dry run, review its report and what it leaves to a human, write the changes on a clean git tree, then fix what the build and the Magma lint report. Use when asked to upgrade or migrate Magma, or when code uses names or colour forms the installed Magma no longer has.
+description: Migrate a project to Magma 3 with the official codemod, from Magma 2 or, through Magma 2, from Magma 1 - dry run, its report, the write on a clean git tree, then what the build and the lint report. Use when asked to upgrade or migrate Magma, or when code uses names or colours Magma no longer has.
 license: MIT
 compatibility: A project in git with Magma 2 or Magma 1 code. Runs the codemod with npx.
 metadata:

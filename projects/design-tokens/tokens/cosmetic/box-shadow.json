@@ -57,6 +57,10 @@
       "inset-xl": {
         "value": "inset 0 20px 25px -5px rgb(0 0 0 / 0.1), inset 0 0 0 1px rgb(0 0 0 / 0.04)"
       },
+      "inset-edge": {
+        "description": "1px edge drawn inside content that carries its own colour (a swatch, an avatar, a thumbnail), over its background: the ink of the mode at its alpha, from the semantic layer (--magma-shadow-edge-*), the fallbacks its light default",
+        "value": "inset 0 0 0 1px color-mix(in srgb, var(--magma-shadow-edge-ink, rgb(5 5 5)) var(--magma-shadow-edge-alpha, 20%), transparent)"
+      },
       "glow-near-strong": {
         "value": "rgb(0 0 0 / 0.2) 0px 12px 28px 0px, rgb(0 0 0 / 0.1) 0px 2px 4px 0px"
       },

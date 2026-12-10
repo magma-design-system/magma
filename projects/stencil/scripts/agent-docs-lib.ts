@@ -10,6 +10,7 @@
  * the link rewriting and the rendering directly.
  */
 import path from 'path';
+import { MAGMA_BLOCK_END, MAGMA_BLOCK_START } from '../../lint/src/core/agents';
 import { isPublic, type ContractStyle } from './style-contract-lib';
 
 /** Folder of one component's docs inside the magma package. */
@@ -31,6 +32,28 @@ export const SHARED_FRAGMENTS = [
   'lint.md',
   'mcp.md',
 ] as const;
+
+/**
+ * The block the install guide of `pkg` writes into the consumer's root `AGENTS.md` (and
+ * `CLAUDE.md`, when Claude Code reads that instead), step 3.8 of its `AGENTS.md`, between the
+ * markers of the lint core that check_setup finds it by (lint/src/core/agents.ts): what an agent
+ * opening the project needs to know first. No agent reads the guide inside `node_modules` by
+ * itself: without the block, an agent opening the project later does not know Magma is there,
+ * nor that Claude Code has a plugin for it (#1524).
+ */
+export function magmaBlock(pkg: string): string {
+  return [
+    MAGMA_BLOCK_START,
+    '## Magma',
+    '',
+    'This project uses Magma, the design system of Maggioli. Its guide for agents is',
+    `\`node_modules/${pkg}/AGENTS.md\`.`,
+    'Before UI work, read its section "Using the components" and build with its components.',
+    'Claude Code: when the `magma:*` skills are not among your skills, read its section',
+    '"Claude Code: the Magma plugin" and propose the plugin.',
+    MAGMA_BLOCK_END,
+  ].join('\n');
+}
 
 /** Collapses common non-ASCII punctuation to ASCII, then drops anything left. */
 export function toAscii(text: string): string {
@@ -566,7 +589,7 @@ ${rows.join('\n')}
 export interface PatternEntry {
   id: string;
   title: string;
-  /** pattern, block or design-language; a domain of the design language has no group. */
+  /** pattern, block, layout or design-language; a domain of the design language has no group. */
   kind?: string;
   group?: string;
   status: string;
@@ -577,7 +600,8 @@ export interface PatternEntry {
 /**
  * The body of agents/patterns.md: the domains of the design language first (#1196), the rules
  * of composition the patterns stand on, then the building blocks (#1210), the sections of a page
- * they come back in, then a section of patterns per group, in the order of `groups`; each
+ * they come back in, then the layouts (#1624), the arrangement of a whole view, then a section
+ * of patterns per group, in the order of `groups`; each
  * linked to its file in agents/patterns/, with its need and where it stands (#1174). A section
  * with nothing in it is left out.
  */
@@ -603,14 +627,18 @@ ${rows.map(row).join('\n')}
       : '';
   const isDomain = (one: PatternEntry) => one.kind === 'design-language';
   const isBlock = (one: PatternEntry) => one.kind === 'block';
+  const isLayout = (one: PatternEntry) => one.kind === 'layout';
   return [
     section('Design language', 'Domain', patterns.filter(isDomain)),
     section('Building blocks', 'Block', patterns.filter(isBlock)),
+    section('Layouts', 'Layout', patterns.filter(isLayout)),
     ...Object.entries(groups).map(([group, title]) =>
       section(
         title,
         'Pattern',
-        patterns.filter((one) => !isDomain(one) && !isBlock(one) && one.group === group),
+        patterns.filter(
+          (one) => !isDomain(one) && !isBlock(one) && !isLayout(one) && one.group === group,
+        ),
       ),
     ),
   ]

@@ -27,8 +27,9 @@ keep in step.
   Storybook: `storybook` at the top is its address, `storybook` on a component the id of its
   docs page, which opens at `<storybook>?path=/docs/<id>` (#1148). Beside it, `studio` is the
   address of the published studio, whose pages open at `<studio>#/<page>` (`#/theme`,
-  `#/colors/palette`, #1294). Both are folders of the GitHub Pages site of the repository, where
-  `deploy-site.yml` publishes the site of `main`, and both stand at the top of the
+  `#/colours`, #1294; the addresses of the pages #1403 and #1404 replaced still open). Both are folders of
+  the GitHub Pages site of the repository, where `deploy-site.yml` publishes the site of `main`,
+  and both stand at the top of the
   `documentation.json` of each component too. And `usage` on each
   component: its hand-written files, keyed by the file name without `.md`, `1. Description`,
   `2. Examples` and `3. Mistakes` (the number only sets the order; `USAGE_FILES` in
@@ -49,7 +50,7 @@ keep in step.
 - **Read by**: the lint core (`projects/lint/src/core/data.ts`), the component tools of the MCP
   server, the per-component `AGENTS.md` (`component-docs.ts`), `check.usage-docs`, the codemod
   manifest ([`projects/codemod/README.md`](../projects/codemod/README.md), "Regenerating the
-  manifest from the docs"), the studio (`projects/studio/magma-api.ts`: the `variant` and the
+  manifest from the docs"), the studio (`projects/studio/build/magma-api.ts`: the `variant` and the
   `tone` of each component, for the previews of a colour), the docs site. The docs site reads
   `usage` in
   `src/loaders/components.ts` of `magma-design-system/docs`: the description is the overview of
@@ -76,8 +77,8 @@ keep in step.
 - **Contract**: [`projects/stencil/SPEC.md`](../projects/stencil/SPEC.md), "Public API
   snapshot"; [`docs/WORKFLOW.md`](WORKFLOW.md), "6. Review by risk level".
 - **Read by**: `check.pr-risk` (the review level and the semver check posted on every pull
-  request), the reviewers, the skill `/magma-figma-component`
-  (`.claude/skills/magma-figma-component/scripts/magma_api.py`: the props, values and defaults
+  request), the reviewers, the skill `/magma-dev:magma-figma-component`
+  (`.claude/skills/magma-dev/skills/magma-figma-component/scripts/magma_api.py`: the props, values and defaults
   each component of the Figma library must have).
 - **Held by**: `check.api-snapshot` (the committed file equals the built API);
   `api-snapshot-lib.spec.ts`, `pr-risk-lib.spec.ts`.
@@ -96,14 +97,18 @@ keep in step.
 - **Read by**: the token tools of the MCP server (`projects/mcp/src/tokens.ts`: the value
   is `cssValue`, else the DTCG value by its type), the lint core (the raw palette steps; the
   custom properties a domain of the design language names as carriers, `css` of the tokens that
-  are not internal and of the `cssOnly` entries), the DTCG globals of styles (their aliases), the
-  docs site, the codemod (`generate.colors`: the custom properties of the tokens typed `color`,
-  every tier, which the v2 -> v3 colour rule rewrites; `projects/codemod/README.md`,
+  are not internal and of the `cssOnly` entries; the relations of the rhythm of
+  `rhythm-relations`, the tokens of `magma.rhythm` with their `$description` and their value,
+  the alias followed to its dimension in px or rem), the DTCG globals of styles (their
+  aliases), the docs site, the codemod (`generate.colors`: the custom properties of the tokens
+  typed `color`, every tier, which the v2 -> v3 colour rule rewrites; `projects/codemod/README.md`,
   "Regenerating the colour list").
 - **Held by**: the design-tokens build fails on a group with no `$description` or a stale one
   (`describeGroups`, `staleDescriptions`); the lint tests run every value of the built data
-  when it is there; the codemod's `manifest-v3.test.ts` fails when its committed colour list
-  differs from the built sets.
+  when it is there, and hold every relation of `magma.rhythm` to a step equal to the `size` it
+  names and to a meaning read from its description (`rhythm/<id>: <what it is for> (<its
+  class>).`); the codemod's `manifest-v3.test.ts` fails when its committed colour list differs
+  from the built sets.
 
 ## The DTCG globals and the consumption map of styles
 
@@ -113,13 +118,16 @@ keep in step.
 - **Produced by**: the styles build.
 - **Contract**: [`projects/styles/README.md`](../projects/styles/README.md), "Token data" and
   "consumption.json"; [`projects/styles/SPEC.md`](../projects/styles/SPEC.md).
-- **Read by**: the lint core (the colour utilities of `no-raw-palette-classes`), the token tools
+- **Read by**: the lint core (the colour utilities of `no-raw-palette-classes`; the spacing
+  multiplier, the spacing utilities and the keys of the spacing namespace of
+  `rhythm-relations`, `spacing.value`, `spacing.utilities` and `spacing.keys`), the token tools
   of the MCP server (`explain_class`; `suggest_role`, whose `USE_OF_UTILITY` says what each
   colour utility paints), the docs site, the codemod (`generate.colors` reads the colours of
   the DTCG globals, `--magma-backdrop-color` and the others, with those of design-tokens).
 - **Held by**: the lint tests hold `USE_OF_UTILITY` to the roots of the `--color` namespace, in
-  the fixtures and in the built map; the codemod's `manifest-v3.test.ts` holds its colour list
-  to the built sets.
+  the fixtures and in the built map, and the relations of the rhythm to a key of the spacing
+  namespace each, with the gap and padding utilities among `spacing.utilities`; the codemod's
+  `manifest-v3.test.ts` holds its colour list to the built sets.
 
 ## `typography.css` (design-tokens)
 
@@ -166,8 +174,28 @@ keep in step.
 - **Held by**: `test/theme-manifest.test.mts` of design-tokens (the block of a single-mode
   theme, the shipped themes declare nothing); `src/common/test/preference-modes.spec.ts` of
   stencil (the name the producer exports, the values read); the `mds-pref-theme` e2e;
-  `test/themes.test.mts` of the studio (the export of a theme of one mode, the base one under its
-  name, each choice of the modes a value of `color.modes`).
+  `src/engine/theme-list.test.mts` of the studio (the CSS of the themes with a theme of one mode,
+  the base one under its name) and `src/features/themes/themes.test.mts` (each choice of the modes
+  a value of `color.modes`).
+
+## The roles of the semantic model
+
+- **What**: `semanticModel()` of `projects/design-tokens/semantic.model.ts`, every `--magma-*`
+  role of the semantic colour layer, by block (base, dark, contrast, the named themes), each with
+  the custom property it resolves to (`ref`) or a value of its own (`value`: the alphas of the
+  inset edge, #1627; `declValue` prints either); a source module, read without a build.
+- **Produced by**: design-tokens, from `semantic.config.ts`.
+- **Contract**: [`projects/styles/SEMANTIC_COLOR_SPEC.md`](../projects/styles/SEMANTIC_COLOR_SPEC.md)
+  and the JSDoc of the module.
+- **Read by**: the styles build (`scripts/semantic.ts`, which prints `semantic.css`, the
+  Tailwind bridge and `themes.css`); the DTCG export of design-tokens (`scripts/dtcg/`); the
+  spec of `magma/host-knobs` (`projects/stencil/scripts/stylelint-host-knobs.spec.ts`), which
+  holds the rule's names of the colours to the roles, with the colours of
+  `projects/styles/css/globals.css` and of the roles a component passes down.
+- **Held by**: `test/dtcg-export.test.mts`, `test/theme-manifest.test.mts` and
+  `test/shadow-edge.test.mts` of design-tokens, `test/shadow-edge.test.mts` of styles (the blocks
+  of the inset edge as `semantic.css` prints them); the host-knobs spec, on the names the
+  component sheets read.
 
 ## Icon slugs
 
@@ -199,6 +227,21 @@ keep in step.
 - **Held by**: the `check_setup` test, which collects every line that sets the path from the
   code blocks of the guides.
 
+## `identity.json` (identity)
+
+- **What**: one entry per family of artworks of the identity package: its name as the artwork
+  writes it, owner, kind, product line, `rights` (`trademark`, `proprietary` or `mit`, #1528)
+  and every variant with its path, form, colour, background and size.
+- **Produced by**: `projects/identity/scripts/manifest.ts`, from the SVG files and the
+  `identity.meta.json` written beside them.
+- **Contract**: [`projects/identity/README.md`](../projects/identity/README.md), "What each
+  artwork is" and "License and trademarks"; the `rights` values are defined by the package
+  `LICENSE`.
+- **Read by**: the docs site (`src/lib/identity.mjs`, the Brand pages); consumer agents, through
+  [`docs/agents/assets.md`](agents/assets.md), "Identity / brand".
+- **Held by**: the build of identity, which stops on an SVG no family lists, a listed file that
+  does not exist, and a family without `rights`.
+
 ## The agent guides
 
 - **What**: what the agent of a consumer project reads: the `AGENTS.md` and `agents/*.md` of
@@ -211,14 +254,22 @@ keep in step.
 - **Contract**: [`docs/agents/SPEC.md`](agents/SPEC.md) (the entry point and the targets);
   [`projects/stencil/SPEC.md`](../projects/stencil/SPEC.md), "Per-component usage docs".
 - **Read by**: the agents of consumer projects, the MCP `get_guide`, the skills of the Claude
-  Code plugin (`projects/claude-plugin/scripts/skills.ts`), the docs site; the studio reads the
-  tables of the section Variants of `docs/agents/variants.md` and of its section Tones, from the
-  repository (`projects/studio/src/paints.ts`: the colour variants, their kinds, the order of
-  the tones).
+  Code plugin (`projects/claude-plugin/scripts/skills.ts`: the targets of `docs/agents/SPEC.md`,
+  the rules of `docs/agents/lint.md`, and the rule in bold that opens each item of
+  `docs/agents/mistakes.md`, with the rules of the lint the item names, #1581), the docs site;
+  the studio reads the tables of the section Variants of `docs/agents/variants.md` and of its
+  section Tones, from the repository (`projects/studio/src/engine/paints.ts`: the colour variants,
+  their kinds, the order of the tones).
 - **Held by**: `check.usage-docs` (every symbol a guide names exists); `component-docs.ts` fails
   the build on a relative link of a shipped guide that does not resolve inside its package;
-  `agent-docs-lib.spec.ts`; `nx run claude-plugin:check`; for the studio,
-  `projects/studio/test/paints.test.mts` (the kinds and the tones it reads).
+  `agent-docs-lib.spec.ts`; `nx run claude-plugin:check` (an item of `mistakes.md` without its
+  rule in bold, or naming a rule the lint does not have, stops it); for the studio,
+  `projects/studio/src/engine/paints.test.mts` (the kinds and the tones it reads).
+- **The Magma block** (#1524): what the install guide writes into a consumer's root agent file
+  (step 3.8), between the markers of `projects/lint/src/core/agents.ts`; `magmaBlock` of
+  `agent-docs-lib.ts` writes it, `check_setup` (`agent-context`, `projects/mcp/src/checks.ts`)
+  finds it. Held by `agent-docs-lib.spec.ts` (the block written carries the markers),
+  `projects/lint/test/agents.test.ts` and the `check_setup` tests of mcp.
 
 ## The patterns
 
@@ -229,7 +280,8 @@ keep in step.
   catalogue `agents/patterns.md` and the preview of each case
   (`agents/patterns/previews/<id>/<case>.html`, of a rule of a domain `<domain>/<rule>.html`, of
   a situation of a block `<block>/<situation>.html`, the other examples of each `<id>.<n>.html`
-  from 2, #1221: the stage, its context marked `data-stage` (#1396), what to try in it, an optional
+  from 2, #1221: the stage, its context marked `data-stage` (#1396), the markup that stands in
+  for a component Magma lacks marked `data-prototype="<tag>"` (#1492), what to try in it, an optional
   height and `whole-page`, a stage with a frame of its own that takes no inset; never a page,
   the reader adds the stylesheets and the loader, compiles its Tailwind classes with the entry
   point of `agents/assets.md`, "Tailwind (optional)" (#1220), and runs it in a document of its
@@ -243,6 +295,10 @@ keep in step.
   the building blocks (`kind: block`, #1210), the sections of a page that come back in two
   patterns or more, with `regions` in the order of the page in place of cases and the patterns
   that use them (`used-by`);
+  the layouts (`kind: layout`, #1624), the arrangement of a whole view, with `regions` as a
+  block, each with its form on a narrow window (`narrow`), the variable `room`, the kind of work
+  it fits (`fits`) and the patterns or layouts that use it (`used-by`); the docs site does not
+  read this kind yet (its own issue, once the pilot is weighed);
   and the layer a product keeps in its own repository, `magma/patterns/<id>.md`, of the same
   shape.
 - **Produced by**: the maintainers, in `docs/agents/patterns/` (the template
@@ -252,7 +308,7 @@ keep in step.
   of the build of magma, renders the images of the previews (`renderPreviewImages` of
   `projects/mcp/src/render.ts`, the frame `PREVIEW_IMAGE` of the core).
 - **Contract**: [`docs/PATTERNS.md`](PATTERNS.md), "The format", "A domain of the design
-  language", "The preview of a case" and "Product layers"; the reader side in
+  language", "A building block", "A layout", "The preview of a case" and "Product layers"; the reader side in
   `projects/lint/src/core/patterns.ts` and
   [`projects/lint/README.md`](../projects/lint/README.md), "Where each answer comes from" (what
   `get_pattern` answers of them: [`projects/mcp/README.md`](../projects/mcp/README.md), the same
@@ -339,11 +395,13 @@ keep in step.
   a render loads, and when it is ready).
 - **Read by**: the MCP `render_preview` (`projects/mcp/src/render.ts`, `render-page.ts`);
   `mcp:serve.previews` (`projects/mcp/scripts/serve-previews.ts`), on the same page; the pages
-  of the studio (`projects/studio/vendor.ts`), through `stylesheetImports`, `loaderOf` and
+  of the studio (`projects/studio/build/vendor.ts`), through `stylesheetImports`, `loaderOf` and
   `fileOf` of the render, with paths relative to the page; the static site of the studio
-  (`projects/studio/site.ts`, on GitHub Pages), which writes as files what `fileOf` serves: the
-  stylesheets its pages import and what they load, the folder of the loader, and every icon slug
-  of the installed sets (`slugFiles` of `projects/mcp/src/icons.ts`).
+  (`projects/studio/build/site.ts`, on GitHub Pages), which writes as files what `fileOf` serves:
+  the stylesheets its pages import and what they load, the folder of the loader, and every icon slug
+  of the installed sets (`slugFiles` of `projects/mcp/src/icons.ts`); the Tailwind entry of the
+  studio (`projects/studio/src/tailwind.css`, #1401), the block of the guide with the theme of
+  Magma imported as `reference`, so its utilities read the variables of the installed sheets.
 - **Held by**: the `render_preview` tests: `STYLESHEETS` and `TAILWIND` equal the blocks of the
   guide, the Magma utilities compile on the classes of the markup, the widths
   and the themes come from the installed styles, and `mds-button` renders hydrated and
@@ -351,8 +409,11 @@ keep in step.
   artifact); `projects/studio/test/vendor.test.mts` (the imports of a page of the studio in the
   order and the layers of the list, the files served from the installed packages);
   `projects/studio/test/site.test.mts` (the static site, served by a server of files only,
-  opens each page with the icons and the fonts and nothing missing); the test of `slugFiles`
-  in `projects/mcp/test/mcp-tools.test.ts` (each slug is the file `fileOf` serves).
+  opens each page with the icons and the fonts and nothing missing);
+  `projects/studio/test/tailwind.test.mts` (each name of the theme the installed sheets do not
+  define falls back on one they define, the literals listed with their reason; the bundle declares
+  none, and every class a page writes reaches it); the test of `slugFiles` in
+  `projects/mcp/test/mcp-tools.test.ts` (each slug is the file `fileOf` serves).
 
 ## The sources of the wrappers
 
@@ -377,4 +438,7 @@ of one of them changes what it decides, the code and the line that cites it chan
 | MCP specification 2025-11-25 | the protocol of the server, the image content of a result | `projects/mcp/src/protocol.ts` |
 | Playwright (playwright.dev/docs/browsers, docs/api) | the browser channels a render tries, the API floor of the peer range (1.9) | `projects/mcp/src/render.ts` |
 | Claude Code (CHANGELOG 2.1.122, MCP docs), Anthropic vision docs | the 2000 px cap on a side of an image, the 25,000 tokens of a tool result | `projects/mcp/src/render.ts` |
-| Claude Code memory docs | how `CLAUDE.md` and `AGENTS.md` load, nested ones included | `CLAUDE.md` |
+| `known-css-properties`, resolved from stylelint | the CSS properties a knob's name may end with, the list of `property-no-unknown` | `projects/stencil/scripts/stylelint-host-knobs.mjs` |
+| Tailwind 4, its utility namespaces (`ease-*`, `shadow-*`, `rounded-*`, `z-*`, `bg-*`) | the family of design decisions of a class applied with `@apply` | `projects/stencil/scripts/stylelint-host-knobs.mjs`, held by its spec on the built theme |
+| Claude Code memory docs | how `CLAUDE.md` and `AGENTS.md` load, nested ones included | `CLAUDE.md`, the Magma block of the install guides (`projects/stencil/scripts/agent-docs-lib.ts`) |
+| Claude Code plugin docs (plugins/install, plugins/loading, mcp: "Plugin-provided MCP servers"), `claude plugin --help` 2.1.325 | the install scopes and their settings files, that a committed project setting does not download a plugin, `/reload-plugins`, `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` | the install guides (`projects/stencil/scripts/sync-agent-docs.ts`), `docs/agents/mcp.md`, the launcher of the plugin (`projects/claude-plugin/bin/magma-mcp.mjs`), `projects/mcp/src/checks.ts` |

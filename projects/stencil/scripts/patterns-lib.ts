@@ -10,6 +10,7 @@ import { PROJECT_DIR } from './meta';
 import {
   BLOCK,
   DESIGN_LANGUAGE,
+  LAYOUT,
   PATTERN_GROUPS,
   readPatternDir,
   type ListEntry,
@@ -25,6 +26,8 @@ export const TEMPLATE = join(PROJECT_DIR, 'template/pattern.md');
 export const DESIGN_LANGUAGE_TEMPLATE = join(PROJECT_DIR, 'template/design-language.md');
 /** The template of a new building block (kind block, #1210). */
 export const BLOCK_TEMPLATE = join(PROJECT_DIR, 'template/block.md');
+/** The template of a new layout (kind layout, #1624). */
+export const LAYOUT_TEMPLATE = join(PROJECT_DIR, 'template/layout.md');
 
 export const readPatterns = (dir = PATTERNS_DIR): PatternFile[] => readPatternDir(dir);
 
@@ -48,7 +51,7 @@ export const fromTemplate = (template: string, fields: NewPattern): string =>
   );
 
 export interface ListFilter {
-  /** pattern, block or design-language. */
+  /** pattern, block, layout or design-language. */
   kind?: string;
   group?: string;
   status?: string;
@@ -56,7 +59,7 @@ export interface ListFilter {
   notValidated?: boolean;
 }
 
-/** The list as the maintainer reads it in a terminal: the domains of the design language, the building blocks, then the patterns by group, one line each. */
+/** The list as the maintainer reads it in a terminal: the domains of the design language, the building blocks, the layouts, then the patterns by group, one line each. */
 export const renderList = (entries: ListEntry[], filter: ListFilter = {}): string => {
   const shown = entries.filter(
     (one) =>
@@ -70,6 +73,7 @@ export const renderList = (entries: ListEntry[], filter: ListFilter = {}): strin
   const sections: [string, ListEntry[]][] = [
     ['Design language', shown.filter((one) => one.kind === DESIGN_LANGUAGE)],
     ['Building blocks', shown.filter((one) => one.kind === BLOCK)],
+    ['Layouts', shown.filter((one) => one.kind === LAYOUT)],
     ...Object.entries(PATTERN_GROUPS).map(
       ([group, title]) =>
         [title, shown.filter((one) => one.kind === 'pattern' && one.group === group)] as [
@@ -93,8 +97,9 @@ export const renderList = (entries: ListEntry[], filter: ListFilter = {}): strin
   const decided = shown.filter((one) => one.status === 'decided').length;
   const domains = shown.filter((one) => one.kind === DESIGN_LANGUAGE).length;
   const blocks = shown.filter((one) => one.kind === BLOCK).length;
+  const layouts = shown.filter((one) => one.kind === LAYOUT).length;
   out.push(
-    `${shown.length - domains - blocks} pattern(s), ${blocks} building block(s) and ${domains} domain(s) of the design language, ${decided} decided.`,
+    `${shown.length - domains - blocks - layouts} pattern(s), ${blocks} building block(s), ${layouts} layout(s) and ${domains} domain(s) of the design language, ${decided} decided.`,
   );
   return `${out.join('\n')}\n`;
 };

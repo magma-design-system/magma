@@ -10,9 +10,10 @@ The domains of the design language (rhythm, density, actions, titles, surfaces, 
 are files of the same format, of a third kind: the rules of composition the patterns stand on
 (A domain of the design language, below). The building blocks are files of the same format too:
 the sections of a page that come back in the same arrangement in two patterns or more (A
-building block, below).
+building block, below). So are the layouts: the arrangement of a whole view for a kind of work,
+its regions and what each becomes on a narrow window (A layout, below).
 
-The three kinds together, the design language, the building blocks and the patterns, are
+The kinds together, the design language, the building blocks, the layouts and the patterns, are
 **Behavior**: how an interface is put together and behaves, next to how it looks (its colors
 and its theme). The header of the studio names them so (#695). On the docs site, Foundation is
 the umbrella of the decisions Magma stands on (principles, accessibility, color, typography,
@@ -25,12 +26,13 @@ illustration, content), and the design language is one group of it, Design langu
 | The patterns, one file each | `docs/agents/patterns/<id>.md`, written by the maintainers of Magma |
 | The domains of the design language, one file each | the same folder, `kind: design-language`: one catalogue, told apart by kind |
 | The building blocks, one file each | the same folder, `kind: block` |
+| The layouts, one file each | the same folder, `kind: layout` |
 | The preview of each case | `docs/agents/patterns/previews/<id>/<case>.html` (#1186); of a rule of a domain `<domain>/<rule>.html`, and the other examples of a case or a rule `<case>.2.html`, `<case>.3.html` (#1221) |
 | What ships | `agents/patterns/<id>.md`, the previews in `agents/patterns/previews/` and the catalogue `agents/patterns.md` in the three entry packages, written by `projects/stencil/scripts/sync-agent-docs.ts` before the build |
 | Who reads them | the `get_pattern` tool of the MCP server, the `ui` and `review` skills of the Claude Code plugin, the agents of the products, the docs site |
 | The format and its checks | `projects/lint/src/core/patterns.ts`, which ships inside `magma` |
-| The template | `projects/stencil/template/pattern.md`; for a domain, `projects/stencil/template/design-language.md`; for a block, `projects/stencil/template/block.md` |
-| The contributor skills | `.claude/skills/pattern-new`, `pattern-change`, `pattern-preview`, `pattern-list` (not in the plugin that ships) |
+| The template | `projects/stencil/template/pattern.md`; for a domain, `projects/stencil/template/design-language.md`; for a block, `projects/stencil/template/block.md`; for a layout, `projects/stencil/template/layout.md` |
+| The contributor skills | `.claude/skills/magma-dev/skills/pattern-new`, `pattern-change`, `pattern-preview`, `pattern-list` (the maintainers' plugin `magma-dev`, not the plugin that ships) |
 | A product layer | `magma/patterns/<id>.md` in the product's own repository |
 
 ## The method
@@ -41,9 +43,16 @@ illustration, content), and the design language is one group of it, Design langu
   color roles, accessibility). Then a decision says what the pattern stands on: the component as
   it is, the component changed (an issue the pattern waits on or carries), a new component only
   when none holds the role, or the simpler way that already exists, since two ways to do one
-  thing are a defect. What the new pattern makes redundant is deprecated in its favour or
-  overwritten. The steps are those of `/pattern-new`, step 2, which `/pattern-change` follows
+  thing are a defect. A new component comes as a proposal attached to the pattern: its intent,
+  its API and what it is built on, with a prototype rendered in the draft preview; on the
+  maintainer's yes it becomes an issue the pattern waits on. What the new pattern makes redundant is deprecated in its favour or
+  overwritten. The steps are those of `/magma-dev:pattern-new`, step 2, which `/magma-dev:pattern-change` follows
   when a change swaps the components of a case or replaces a pattern (#1394).
+- **Every proposal is seen before it is kept.** A new pattern, block or domain, and a change to
+  one, is shown rendered with the real components of the build before it is written as decided:
+  each case as a draft preview (`.claude/previews`, served live by `mcp:serve.previews`), and each
+  decision with its options side by side. The maintainer corrects it there, and sees the
+  correction rendered again (the maintainer's rule, 2026-11-23).
 - **The variables of the situation, never a domain.** A pattern is defined on the few questions
   that decide the case (for `message-placement`: what the message is about, its outcome, whether
   its place is on screen, now or later, whether a decision is needed, what an action changed).
@@ -67,7 +76,7 @@ A Markdown file: the frontmatter is the data, the body is for people and agents 
 | --- | --- |
 | `id` | Kebab-case, the file name. A contract: the products and their agents cite it. |
 | `aliases` | The old ids after a rename. A reference to an alias fails the check; `get_pattern` resolves it. |
-| `kind` | `pattern`; `block` for a building block, a section of a page that comes back in two patterns or more; `design-language` for a domain of the design language (`foundation` in magma 2.11 and before, #1253). |
+| `kind` | `pattern`; `block` for a building block, a section of a page that comes back in two patterns or more; `layout` for a layout, the arrangement of a whole view (#1624); `design-language` for a domain of the design language (`foundation` in magma 2.11 and before, #1253). |
 | `title`, `group`, `layer` | The group is one of `navigation`, `data`, `input`, `messages-and-states`, `ai` (the groups of the docs site); a domain has none. The layer is `magma`. |
 | `status` | `candidate` (a need Magma knows, not defined: only `id`, `kind`, `title`, `group`, `layer`, `need`), `draft`, `decided` (no gaps left). |
 | `need` | What the person must do or know, in one sentence, with no component in it. |
@@ -80,8 +89,9 @@ A Markdown file: the frontmatter is the data, the body is for people and agents 
 | `always-true` | `{ id, rule, checked-by: review or lint, lint, lint-planned, note }`: what holds in every product, which a product layer cannot change. A rule of another pattern is cited as `{ id, from: <pattern> }`; a rule or a relation of a domain as `{ id, from: <domain> }`. |
 | `open-choices` | `{ id, default, may }`: what a product layer may narrow. |
 | `situations` | `{ situation, case, note }`, or `{ situation, use: <pattern> }` when another pattern answers it; in a block, `{ id, situation, <variable>: <value>, note }` with every variable, the id kebab-case and unique in the block, the name of its preview (required once the block is decided). |
-| `regions` | In a block only, in place of `cases`, `gaps` and `not-applicable`: `{ id, when, required, what, use }` in the order of the page. `when` gives the values of the variables it shows for, as a case does (left out: every combination); `required: true` shows it wherever its `when` holds, the others show when there is something to put in them. |
-| `used-by` | In a block only: the patterns it comes back in, two at least, each naming the block among its `related`. |
+| `regions` | In a block and a layout, in place of `cases`, `gaps` and `not-applicable`: `{ id, when, required, what, use }` in the order of the page. `when` gives the values of the variables it shows for, as a case does (left out: every combination); `required: true` shows it wherever its `when` holds, the others show when there is something to put in them. In a layout each region adds `narrow`, what it becomes on a narrow window (A layout, below). |
+| `used-by` | In a block: the patterns it comes back in, two at least, each naming the block among its `related`. In a layout: the patterns or layouts that use it, one at least, each naming it among its `related`. |
+| `fits` | In a layout only: the kinds of work it fits, `tool-over-time`, `task-once`, `page-read-once`. |
 | `serves` | In a domain only, on each case and each rule: the principle it serves, `inclusive`, `enabling`, `intuitive` or `flexible`, or a list of them. |
 | `carried-by`, `carried-by-planned` | In a domain only, on a case or a rule: where it lives, strongest first, and where it will live once built. |
 
@@ -224,6 +234,47 @@ format with `kind: block`, read, listed, searched and checked as a pattern is. W
   choice on 2026-11-03, for the round of the building blocks; the check lists the situations of
   a decided block with no preview, as it lists the cases.
 
+## A layout
+
+A layout (#1624, epic #1487) is the arrangement of a whole view for a kind of work: a tool used
+over time beside its live result (`workspace`), a list beside the item it opens
+(`list-and-detail`). The usage files of a component reach one component, a block a section of a
+page, a pattern a task, the design language the rules of composition; where the panels of a
+view go, what stays in view and what a narrow window shows is a level of its own. It is a file
+of the format with `kind: layout`, read, listed, searched and checked as a block is. What
+changes from a block:
+
+- **The whole view**: its regions in the order of the view (the bar, the list, the controls,
+  the result...), each naming in `what` the block, the pattern or the component that fills it
+  and in `use` the components it writes.
+- **The narrow form, required.** A narrow window is a requirement of every product (`widths`,
+  `reflow`: 320 CSS px, WCAG 2.2, 1.4.10; the maintainer, 2026-11-30). A layout has the variable
+  `room`, values `wide` and `narrow`, its threshold in `means`; each region says what it becomes
+  on a narrow window, `narrow: { becomes, what, use }`, where `becomes` is one of `stacked` (in
+  the one column, in reading order), `folded` (into one button that names what is open), `docked`
+  (small at an edge, always in view, zoomed on request), `menu` (behind the menu of the bar),
+  `select` (a strip of choices becomes a select) or `left-out` (with a message that says where the
+  person does it), and `use` names its components when they change. A region holds on every
+  window: its `when` never names `room`. A decided layout gives every region its narrow form and
+  shows it in a situation with `room: narrow`, with its preview; the check fails otherwise.
+- **The kind of work it fits** (`fits`), in the words of the usage files of #1579: a tool used
+  over time, a task done once, a page read once.
+- **`used-by`, one at least**: a view is not a section that comes back, so one pattern or
+  layout that uses it is enough, and it names the layout among its `related`.
+- **Sections**: those of a block (Regions, generated, with a column for the narrow form; Layout,
+  required, how the regions stand on a wide and on a narrow window) and Behaviour over time,
+  optional, since a whole view changes as the person works in it.
+- **The answer**: `get_pattern` with the values of its variables gives the regions as a block
+  does, each in the form of the window: with `room: narrow` what each becomes there (`becomes`,
+  its `what` and `use`), with the room unknown both, the narrow form in `narrow`. Its situations
+  have a preview each, as those of a block. `get_component` names the layouts and regions a
+  component fills, `find_component` the layouts a need points to, and the instructions of the
+  server send a whole view to its layout first: where an agent looks before it asks for a
+  pattern (the measure on the view cases, 2026-12-02).
+
+The first two layouts are a pilot (2026-12-02), measured on the view cases of the evals of the
+Claude Code plugin (`projects/claude-plugin/evals`, #1617) before the others are written.
+
 ## The preview of a case
 
 Each case of a pattern has a preview: the case working, with the real components, so the docs
@@ -237,10 +288,10 @@ after the id of the situation, and everything below holds for it as for a case:
 <!--
 try: Press Salva: the error shows above the form, and what was written stays.
 -->
-<div style="display: grid; gap: calc(var(--spacing) * 300)">
-  <mds-banner id="message" variant="error" headline="Salvataggio non riuscito" style="display: none">
+<form class="grid gap-between-fields">
+  <mds-banner id="message" variant="error" headline="Salvataggio non riuscito" hidden>
     ...
-</div>
+</form>
 <script>
   ...
 </script>
@@ -253,7 +304,8 @@ try: Press Salva: the error shows above the form, and what was written stays.
   the components.
 - **Laid out with Tailwind**, the default (#1220): the classes of Magma's Tailwind layer, as a
   product with Tailwind writes them: the carriers (`page-frame`, `field-group`, `max-w-form`),
-  the rhythm (`gap-between-fields`, `gap-title-content`), the steps (`gap-300`, `p-400`), the
+  the rhythm (`gap-between-fields`, `gap-title-content`, never a numeric step for a space:
+  `magma/rhythm-relations` holds them), the steps of the other lengths (`min-h-6000`), the
   variants (`dark:`, `@max-actions:`). The page around compiles them with Tailwind 4 and the
   entry point of `agents/assets.md`, "Tailwind (optional)", so `render_preview` and
   `serve.previews` show them; a product without Tailwind writes the custom property a class
@@ -276,6 +328,15 @@ try: Press Salva: the error shows above the form, and what was written stays.
   preview, so an agent that reads the markup tells the context from the solution too; it is the
   maintainer's choice on #1396 (2026-11-13), over a wrapper around the solution, which changes
   the layout of the stage and splits when the solution does.
+- **A prototype** (#1492). A component the pattern proposes and Magma lacks is stood in for by
+  markup, in a draft and in the preview of a case that waits on it (`magma-gap`): plain
+  elements and the components Magma has, the outermost one marked with the tag the proposal
+  gives the component, `data-prototype="mds-preview"`. `render_preview` names it in
+  `prototypes` instead of reporting a problem, and reports it (`prototype-shipped`) once the
+  build has the component, so the change that ships the component writes it in the previews
+  (the skill `/magma-dev:component-new`, which builds the component from its issue and its prototype).
+  It is the maintainer's choice on #1492 (2026-11-23), over writing the proposed tag itself,
+  an element the page does not know, with no shadow tree, styled by hand.
 - **What to try**, required: one line, what to do in the preview ("Press Salva: ..."), or what
   to look at when there is nothing to do. The page shows it under the stage. A live preview with
   nothing said is a still form; the maintainer chose the line and no animation (#1186).
@@ -286,7 +347,11 @@ try: Press Salva: the error shows above the form, and what was written stays.
   in the stage. A banner that is the message of a modal goes in its `window` slot. Every stage
   gets an inset from the page around it; `whole-page: true`, optional, takes it away from a
   stage that is a whole page and lays out its own frame (`widths/page`: the bar and the gutter
-  of the page start at the edge of the document, as in an application).
+  of the page start at the edge of the document, as in an application). A stage that needs a
+  document of its own, the result of an editor (`edit-with-preview`), holds an `<iframe>` with no
+  `src` nor `srcdoc`: its document is a `<template data-stage>` of the stage, which the script of
+  the preview copies into it with the stylesheets and the loader of the page, so it loads nothing
+  (the maintainer's choice on #1488, 2026-11-23; `LOADING_IFRAME` in `projects/lint/src/core/patterns.ts`).
 - **Who reads it.** The docs site from `node_modules`; `get_pattern` gives its path on each case
   of a pattern, on each rule of a domain and on each situation of a block, the paths of the
   other examples in `examples`, and in the answer for a situation the parts of the case (`use`),
@@ -333,8 +398,10 @@ try: Press Salva: the error shows above the form, and what was written stays.
   stage: the repository's `.vscode/settings.json` maps the entry point the server writes,
   `.claude/previews/tailwind.css` (`docs/EDITOR_TOKENS.md`, "Tailwind classes").
 
-`/pattern-preview <id>` makes the previews a pattern lacks; `/pattern-new` and
-`/pattern-change` call it at the end, so a new or changed case leaves with its preview.
+`/magma-dev:pattern-preview <id>` makes the previews a pattern lacks. `/magma-dev:pattern-new` and `/magma-dev:pattern-change`
+show every case as a draft preview while the proposal is written, so the maintainer corrects
+it before it is kept (The method, "Every proposal is seen before it is kept"), and call it again
+to save the previews, so a new or changed case leaves with its preview.
 
 ## The check
 
@@ -346,6 +413,9 @@ try: Press Salva: the error shows above the form, and what was written stays.
   cases on one combination are a conflict, a gap or a not-applicable entry may overlap;
 - the regions of a block: each `when` on the block's variables, a required region in every
   combination, `used-by` naming two patterns or more that name the block back;
+- a layout: the regions as a block, the variable `room` (`wide`, `narrow`), `fits`, `used-by`
+  naming one pattern or layout at least that names it back, and its narrow form: once decided,
+  every region with `narrow` and a situation with `room: narrow`;
 - the release: every component and attribute named exists in `dist/documentation.json`, with a
   value it takes;
 - the parts of a case (#1396): in a pattern and a block of Magma every entry of a case with its
@@ -385,6 +455,16 @@ to the lint rules (a product may name rules of its own) nor to the generated bod
 generator does not ship). A pattern that comes back in the layers of two or three products is
 proposed for the default.
 
+The rule of the method holds in a product too: nothing of a layer or of a pattern of the
+product is written before the person has seen it rendered (`render_preview`, on the release
+the product installed), each choice with its options side by side, each case of its own
+pattern as the product writes it. A case of a product that needs a component Magma lacks uses
+a prototype of it, markup marked `data-prototype="<tag>"`, which `render_preview` names in
+`prototypes` instead of reporting it, and reports (`prototype-shipped`) once the release has
+the component; the component is proposed to Magma with its API and the image of the prototype
+(`agents/reporting.md`, "A component Magma lacks"), which becomes the issue a pattern of Magma
+waits on, as a proposal of `/magma-dev:pattern-new` does (#1492).
+
 The products learn the format from the section "A product's layer" of the shipped catalogue
 (`agents/patterns.md`, written by `sync-agent-docs.ts`), and write a layer with the plugin
 skill `/magma:pattern-layer`, in the file `get_pattern` names: `layerFile` with the id,
@@ -401,23 +481,26 @@ check on a product's folder.
 
 With Claude Code on this repository:
 
-- `/pattern-new <the need>`: checks the list first, then the components that hold the role,
+- `/magma-dev:pattern-new <the need>`: checks the list first, then the components that hold the role,
   turns a candidate into a pattern or starts a new one, researches the sources, writes the
-  file, runs the check, asks only the decisions the sources do not settle, opens the pull
-  request;
-- `/pattern-change <id>`: shows why the current answer was decided, asks whether the change is
-  the default or one product's layer, keeps the old id on a rename, checks the components that
-  hold the role when a change swaps them;
-- `/pattern-preview <id>`: for each case with no preview, shows two options live and saves the
+  file, shows every case rendered as a draft for the maintainer to correct, runs the check, asks
+  only the decisions the sources do not settle with their options rendered, attaches the
+  proposal of a component the pattern needs and Magma lacks, opens the pull request;
+- `/magma-dev:pattern-change <id>`: shows why the current answer was decided, asks whether the change is
+  the default or one product's layer, shows the case as it is and as changed, rendered, before
+  writing it, keeps the old id on a rename, checks the components that hold the role when a
+  change swaps them;
+- `/magma-dev:pattern-preview <id>`: for each case with no preview, shows two options live and saves the
   one the maintainer chooses; its drafts and the saved previews open in `mcp:serve.previews`,
   for the maintainer to adjust by hand;
-- `/pattern-list`: the list, read only.
+- `/magma-dev:pattern-list`: the list, read only.
 
 Without Claude:
 
 ```bash
 nx run stencil:generate.pattern <id> --group <group> --need "<the need>"  # a draft from the template
 nx run stencil:generate.pattern <id> --kind block --group <group> --need "<the need>"  # a block
+nx run stencil:generate.pattern <id> --kind layout --group <group> --need "<the need>"  # a layout
 nx run stencil:generate.pattern <id> --kind design-language --need "<what it settles>"  # a domain
 nx run stencil:generate.pattern -- --sync     # the generated parts, from the frontmatter
 nx run stencil:check.patterns                 # after nx run stencil:build

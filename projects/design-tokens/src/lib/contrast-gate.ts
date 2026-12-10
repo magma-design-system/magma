@@ -17,6 +17,9 @@
  *  - REPORT-ONLY (`warn`/`info`, never fails): hue-fg (no numeric target in the
  *    spec) and borders (the spec de-emphasizes border contrast; decorative
  *    borders have no 3:1 floor). Surfaced so they can be tuned, not gated.
+ *  - the inset edge (#1627, `evaluateEdge`, in `gatePairs` with `edges`): reported
+ *    with no preference, enforced at 3:1 under pref-contrast-more, whose alpha is
+ *    raised for that.
  *
  * Contrast bounds live in `contrast-range.ts` (A5, issue #578); the enforced
  * floors here are the per-role targets from section 9.1.
@@ -25,7 +28,11 @@ import { APCAcontrast, sRGBtoY } from 'apca-w3';
 import chroma from 'chroma-js';
 // which text roles each wash level must carry (spec 9.1): one table for the gate, the semantic
 // layer and the text-role engine, which solves the text against it (#1414)
-import { WASH_TEXT_ENFORCED } from './wash.js';
+import { WASH_TEXT_ENFORCED, type WashLevel } from './wash.js';
+// the states of the band of a solid fill (spec 6.6, #1427), and the family the generated
+// groups key a ramp by: the same definitions the semantic layer reads
+import { EMPHASIS_STATES } from './emphasis.js';
+import { familyOfRamp } from './family.js';
 
 export type Mode = 'light' | 'dark';
 export type Severity = 'error' | 'warn' | 'info';
@@ -37,6 +44,7 @@ export type Category =
   | 'on-emphasis'
   | 'hue-fg'
   | 'border'
+  | 'edge'
   | 'field'
   | 'text-on-band'
   | 'transparent';
@@ -175,26 +183,34 @@ export interface SemanticMapping {
   /** Surface role the fill ink takes in dark instead of the seed (spec 6.5); optional. */
   onEmphasisDark?: string;
   hues: Record<string, { family: string; roles?: string; partial?: boolean }>;
-  hueSteps: { surface: string; fg: string; border: string; emphasis: string };
-  accentSteps?: Partial<{ surface: string; fg: string; border: string; emphasis: string }>;
+  /** Ramp steps of the quintet roles that are still ramp steps (spec 6.5). */
+  hueSteps: { fg: string; border: string };
+  accentSteps?: Partial<{ border: string }>;
   neutralHueSteps: { fg: string; border: string; emphasis: string; emphasisMuted?: string };
   accents: Record<string, string>;
   /**
-   * Solid-fill interaction-state steps (spec 6.6); optional. The `emphasis-*`
-   * entries apply to the accents AND to the colored hues, the `surface-*` ones to
-   * the accents only - see `emphasisStateSteps()` in semantic.config.
+   * The roles of an accent that name a generated primitive of its family, role ->
+   * `<group>-<level>` (`surface` -> `wash-base`, #1427); optional. See `accentRoles` in
+   * semantic.config. The band of the solid fill (`EMPHASIS_STATES`) applies to the accents
+   * and to the colored hues alike.
    */
-  accentStateSteps?: Record<string, string>;
+  accentRoles?: Record<string, string>;
   /**
-   * Wash levels, level -> ramp step: the neutral band (`--magma-wash-*`, spec
-   * 6.1b, on the tint ramp) and every colored hue (`--magma-<hue>-wash-*`, spec
-   * 6.4, on its own family). One map for both, so they cannot drift; optional.
+   * Wash levels: the neutral band (`--magma-wash-*`, spec 6.1b, on the generated washes of the
+   * tint) and every colored hue (`--magma-<hue>-wash-*`, spec 6.4, on its own family). One list
+   * for both, so they cannot drift; optional.
    */
-  washSteps?: Record<string, string>;
+  washLevels?: readonly string[];
   /** Which published role each legacy quintet alias shortcuts to; optional. */
   hueRoles?: { surface: string; text: string; border: string };
   /** Ramp step the shadow ink names in light; in dark it is the seed (spec 6.1c); optional. */
   shadowStep?: string;
+  /**
+   * The colour of the inset edge (#1627): the role its ink aliases, without `magma-`, and its
+   * alpha in percent by contrast level (`base`, `more`) and mode; optional. Mirrors `shadowEdge`
+   * in semantic.config.
+   */
+  shadowEdge?: { ink: string; alpha: Partial<Record<'base' | 'more', Record<Mode, number>>> };
   /**
    * Ramp family behind `--magma-tint-scale-*`, when it is not the tint's own tone
    * scale. Mirrors `scaleFamily()` in semantic.config, which the gate cannot
@@ -262,87 +278,100 @@ function baseAliases(m: SemanticMapping): Record<string, string> {
   m.textRoles.forEach((r) => set(`text-${r}`, `text-${m.tint}-${r}`));
   set('text-on-emphasis', m.seed);
   m.borderRoles.forEach((r) => set(`border-${r}`, `border-${m.tint}-${r}`));
-  // focus follows the accent named by borderFocus, at its emphasis step
-  set('border-focus', `${m.accents[m.borderFocus]}-${m.hueSteps.emphasis}`);
-  // the neutral wash band (spec 6.1b): named steps of the ACTIVE TINT ramp, which
-  // is what `scaleFamily(tint)` resolves to - not the surface band, which is
-  // elevation and cannot hold these values in both modes.
+  // focus follows the accent named by borderFocus, at the rest of its emphasis band
+  set('border-focus', `emphasis-${familyOfRamp(m.accents[m.borderFocus])}-default`);
+  // the ramp of the ACTIVE TINT, which is what `scaleFamily(tint)` resolves to
   const rampFamily = m.scale ?? `tone-${m.tint}`; // = scaleFamily(tint) in semantic.config
   // the shadow ink (spec 6.1c): a colour, gated for resolution only - a shadow has
   // no text contrast floor of its own.
   if (m.shadowStep) set('shadow-ink', `${rampFamily}-${m.shadowStep}`);
-  Object.entries(m.washSteps ?? {}).forEach(([level, step]) =>
-    set(`wash-${level}`, `${rampFamily}-${step}`),
-  );
+  // the neutral wash band (spec 6.1b): the generated washes of the tint (#1427) - not the
+  // surface band, which is elevation and cannot hold these values in both modes.
+  (m.washLevels ?? []).forEach((level) => set(`wash-${level}`, `wash-${m.tint}-${level}`));
+  // the emphasis band of a family, generated (#1427): `emphasis` is its rest
+  const band = (prefix: string, family: string) =>
+    EMPHASIS_STATES.forEach((state) =>
+      set(
+        state === 'default' ? `${prefix}emphasis` : `${prefix}emphasis-${state}`,
+        `emphasis-${family}-${state}`,
+      ),
+    );
 
   // A colored hue publishes the same vocabulary as the neutral scaffolding on its
-  // own family: wash levels from named ramp steps, text + border from the family's
-  // GENERATED role scales. The quintet aliases are shortcuts onto those roles, so
+  // own family: wash levels, text + border from the family's GENERATED role scales,
+  // the generated emphasis band. The quintet aliases are shortcuts onto those roles, so
   // the gate resolves them to the same primitive the layer does. A `partial` hue
   // (neutral) still borrows ramp steps and publishes no ladder of its own.
-  Object.entries(m.hues).forEach(([hue, { family, roles, partial }]) => {
-    if (partial || !roles) {
-      const steps = partial ? m.neutralHueSteps : m.hueSteps;
+  Object.entries(m.hues).forEach(([hue, { roles, partial }]) => {
+    if (partial) {
+      const steps = m.neutralHueSteps;
       // the neutral hue is the active tint's own ramp: the layer names it through
       // `--magma-tint-scale-*` so it retints with a named theme (#731), which for
-      // the gate means the same `rampFamily` the wash band resolves to
-      const source = partial ? rampFamily : family;
-      if (!partial) set(`${hue}-surface`, `${family}-${m.hueSteps.surface}`);
-      set(`${hue}-fg`, `${source}-${steps.fg}`);
-      set(`${hue}-border`, `${source}-${steps.border}`);
+      // the gate means the same `rampFamily` the shadow ink resolves to
+      set(`${hue}-fg`, `${rampFamily}-${steps.fg}`);
+      set(`${hue}-border`, `${rampFamily}-${steps.border}`);
       // the partial hue's emphasis pair is the inverse surface role (spec 6.4), under the names
       // the layer publishes: its old names neutral-emphasis / -on-emphasis went with magma 3
-      set(partial ? 'surface-inverse' : `${hue}-emphasis`, `${source}-${steps.emphasis}`);
-      set(partial ? 'on-inverse' : `${hue}-on-emphasis`, m.seed);
-      // the inverse surface's less marked level (spec 6.1d): a fill that carries
-      // on-inverse text, gated like an emphasis state
-      if (partial && m.neutralHueSteps.emphasisMuted) {
+      set('surface-inverse', `${rampFamily}-${steps.emphasis}`);
+      set('on-inverse', m.seed);
+      // the inverse surface's less marked level (spec 6.1d) and its selected level (#1427):
+      // fills that carry on-inverse text, gated like an emphasis state
+      if (m.neutralHueSteps.emphasisMuted) {
         set('surface-inverse-muted', `${rampFamily}-${m.neutralHueSteps.emphasisMuted}`);
+        set('surface-inverse-selected', `inverse-${m.tint}-selected`);
         set('on-inverse', m.seed);
       }
       return;
     }
-    Object.entries(m.washSteps ?? {}).forEach(([level, step]) =>
-      set(`${hue}-wash-${level}`, `${family}-${step}`),
-    );
+    // as the semantic model does: a colored hue with no generated roles has nothing to point at
+    if (!roles)
+      throw new Error(`contrast-gate: the colored hue "${hue}" declares no "roles" family`);
+    (m.washLevels ?? []).forEach((level) => set(`${hue}-wash-${level}`, `wash-${roles}-${level}`));
     m.textRoles.forEach((r) => set(`${hue}-text-${r}`, `text-${roles}-${r}`));
     m.borderRoles.forEach((r) => set(`${hue}-border-${r}`, `border-${roles}-${r}`));
-    set(`${hue}-emphasis`, `${family}-${m.hueSteps.emphasis}`);
-    // the emphasis band's interaction states, shared with the accents (spec 6.6).
-    // Same predicate as `emphasisStateSteps()` in semantic.config: the surface-band
-    // states are accent-only, a hue says that with wash levels.
-    Object.entries(m.accentStateSteps ?? {})
-      .filter(([state]) => state.startsWith('emphasis-'))
-      .forEach(([state, step]) => set(`${hue}-${state}`, `${family}-${step}`));
+    // the solid fill and its states, shared with the accents (spec 6.6)
+    band(`${hue}-`, roles);
     set(`${hue}-on-emphasis`, m.seed);
     const shortcut = m.hueRoles;
     if (shortcut) {
-      set(`${hue}-surface`, `${family}-${(m.washSteps ?? {})[shortcut.surface]}`);
+      set(`${hue}-surface`, `wash-${roles}-${shortcut.surface}`);
       set(`${hue}-fg`, `text-${roles}-${shortcut.text}`);
       set(`${hue}-border`, `border-${roles}-${shortcut.border}`);
     }
   });
 
-  // accents (variant): the standout quintet, one per fixed role (spec 8). They
-  // share the colored-hue steps (but for `accentSteps`) and resolve to the accent's mapped family. The
-  // general `accent` role carries no infix (bare `--magma-accent-*`); others infix
-  // their name - mirrors `accentInfix` in semantic.config and scripts/semantic.ts.
+  // accents (variant): the standout quintet, one per fixed role (spec 8). `border` is a ramp
+  // step of the accent's mapped family; its ink (`fg`, a step per mode, #1496), its washes, its
+  // band and its text are the primitives generated for it (#1427). The general `accent` role carries no infix (bare
+  // `--magma-accent-*`); others infix their name - mirrors `accentInfix` and
+  // `accentTintDecls` in semantic.config.
   const accentSteps = { ...m.hueSteps, ...m.accentSteps };
   Object.entries(m.accents).forEach(([role, family]) => {
     const infix = role === 'accent' ? '' : `${role}-`;
-    set(`accent-${infix}surface`, `${family}-${accentSteps.surface}`);
-    set(`accent-${infix}fg`, `${family}-${accentSteps.fg}`);
+    const generated = familyOfRamp(family);
+    set(`accent-${infix}fg`, `fg-${generated}-default`);
     set(`accent-${infix}border`, `${family}-${accentSteps.border}`);
-    set(`accent-${infix}emphasis`, `${family}-${accentSteps.emphasis}`);
+    band(`accent-${infix}`, generated);
     set(`accent-${infix}on-emphasis`, m.seed);
-    // interaction states (spec 6.6 accent exception): each names an existing ramp
-    // step of the same family, mirroring scripts/semantic.ts.
-    Object.entries(m.accentStateSteps ?? {}).forEach(([state, step]) =>
-      set(`accent-${infix}${state}`, `${family}-${step}`),
-    );
+    Object.entries(m.accentRoles ?? {}).forEach(([key, groupLevel]) => {
+      const [group, ...level] = groupLevel.split('-');
+      set(`accent-${infix}${key}`, `${group}-${generated}-${level.join('-')}`);
+    });
   });
   return map;
 }
+
+/**
+ * The background of an accent at each wash level: an accent names its washes by state (#606),
+ * the level its `surface*` role names in `accentRoles` of semantic.config.
+ */
+const ACCENT_WASH: Record<WashLevel, string> = {
+  'soft-selected': 'surface-subtle-selected',
+  soft: 'surface-subtle',
+  base: 'surface',
+  selected: 'surface-selected',
+  strong: 'surface-hover',
+};
 
 /** A contrast level's role promotions (role -> stronger same-family role). */
 export type ContrastPromotions = {
@@ -509,7 +538,8 @@ function recorder(tree: ColorTree, aliases: AliasMap, out: PairResult[]): Record
 }
 
 /**
- * A colour at an alpha laid over another, as the browser draws a transparent role (#1472):
+ * A colour at an alpha laid over another, as the browser draws a transparent role (#1472) and
+ * the line of the inset edge (#1627):
  * `color-mix(in oklab, ink p%, transparent)` is the ink itself at alpha p (the mix with
  * `transparent` takes no colour from it), and the browser composites it over what is beneath in
  * gamma-encoded sRGB, channel by channel.
@@ -533,17 +563,22 @@ export const TRANSPARENT_SURFACES = ['sunken', 'default', 'raised', 'overlay'] a
 export const BAND_TEXT = ['default', 'muted', 'subtle', 'disabled'] as const;
 
 /**
- * The text roles the band carries but the gate only REPORTS, by the surface it lies on (#1472,
- * decided by vittorio 2026-11-20). Over a well, in light, `text-muted` lands at 73.1 Lc on the band
- * (bisque 73.2, porcelain 73.5) against its floor of 75: the same bound as on `wash-base`, which
- * carries `text-default` only for that reason (spec 9.1). Holding it would take the band to 2.1
- * from the page instead of the decided 3.3, or the muted text one step of the ramp darker in the
- * whole system; the band keeps its weight, and the pair is measured and reported, at the
- * report-only target of the hues, every other role and surface enforced.
+ * The text roles the band carries but the gate only REPORTS, by the surface it lies on and the
+ * mode (#1472). Measured, and reported at the report-only target of the hues; every other role,
+ * surface and mode is enforced.
+ * - Over a well (decided by vittorio 2026-11-20): in light, `text-muted` lands at 73.1 Lc on the
+ *   band (bisque 73.2, porcelain 73.5) against its floor of 75: the same bound as on `wash-base`,
+ *   which carries `text-default` only for that reason (spec 9.1). Holding it would take the band
+ *   to 2.1 from the page instead of the decided 3.3, or the muted text one step of the ramp
+ *   darker in the whole system; the band keeps its weight. Both modes, as decided.
+ * - Over the overlay, in dark (decided by vittorio 2026-12-10, at the sync with `main`): the
+ *   overlay of the dark mode generated by #1427 leaves `text-muted` at 75.2 Lc on it bare, so any
+ *   band lands it under 75 (73.5, editorial 73.9). No alpha of the band holds it; the muted text
+ *   one step lighter would move every muted text of the dark mode. The band keeps its weight.
  */
 export const BAND_TEXT_REPORTED: Partial<
-  Record<(typeof TRANSPARENT_SURFACES)[number], readonly string[]>
-> = { sunken: ['muted'] };
+  Record<(typeof TRANSPARENT_SURFACES)[number], Partial<Record<Mode, readonly string[]>>>
+> = { sunken: { light: ['muted'], dark: ['muted'] }, overlay: { dark: ['muted'] } };
 
 /**
  * The bands and the tracks over every surface they lie on, in one mode (#1472), and the text on
@@ -596,7 +631,8 @@ function transparentPairs(
     if (!t.roles.band) continue;
     const band = at('band', surface.hex);
     report(band, surface);
-    for (const name of BAND_TEXT) text(name, band, BAND_TEXT_REPORTED[surf]?.includes(name));
+    for (const name of BAND_TEXT)
+      text(name, band, BAND_TEXT_REPORTED[surf]?.[mode]?.includes(name));
     if (!t.roles['band-selected']) continue;
     // the selected option lies on the band: its label is the default text
     const selected = at('band-selected', band.hex);
@@ -668,16 +704,42 @@ export function evaluatePairs(
     }
     // 2b'. the inverse surface's less marked level carries on-inverse text too
     //      (enforced): the weak dark variants and the hover of the strong one.
-    if (aliases['--magma-surface-inverse-muted']) {
+    for (const inverse of ['surface-inverse-muted', 'surface-inverse-selected']) {
+      if (!aliases[`--magma-${inverse}`]) continue;
       push(
         'on-emphasis',
         'error',
         'apca',
         '--magma-on-inverse',
-        '--magma-surface-inverse-muted',
+        `--magma-${inverse}`,
         targets.onEmphasis[mode],
         mode,
       );
+    }
+    // the text of an accent on its own washes (#1427), the pairs of a hue: the label of a weak
+    // or a text button on the tinted area of its states
+    for (const accent of ['accent', 'accent-ai']) {
+      for (const [level, enforced] of Object.entries(WASH_TEXT_ENFORCED) as [
+        WashLevel,
+        readonly string[],
+      ][]) {
+        const bg = `--magma-${accent}-${ACCENT_WASH[level]}`;
+        if (!aliases[bg]) continue;
+        for (const [role, floor] of Object.entries(targets.text)) {
+          const fg = `--magma-${accent}-text-${role}`;
+          if (!aliases[fg]) continue;
+          const gated = enforced.includes(role);
+          push(
+            'text-on-hue',
+            gated ? 'error' : 'warn',
+            'apca',
+            fg,
+            bg,
+            gated ? floor : targets.hueFg,
+            mode,
+          );
+        }
+      }
     }
     // 2c. every hue's text ladder on its OWN wash levels. This is the pair a
     //     banner, toast or badge actually renders, and the one that had no name in
@@ -787,6 +849,82 @@ export function evaluateFieldContrast(
   return out.map((r) => ({ ...r, key: `${prefix}more:${r.key}`, bgToken: `${r.bgToken} (more)` }));
 }
 
+/** The contrast levels the inset edge has an alpha for, and how the gate treats each. */
+const EDGE_LEVELS = { base: 'info', more: 'error' } as const satisfies Record<string, Severity>;
+
+/**
+ * The inset edge (#1627, spec 6.1c) on every surface, in both modes, at each contrast level: its
+ * ink at the alpha of the level laid over the paper of the mode (the seed: white in light, black
+ * in dark), against the surface around the content. The paper is the content farthest from the
+ * ink, where the line lands closest to the surface (a black swatch on a dark page, a white one
+ * on a light page), so every other content gives the line more contrast. A boundary, measured
+ * as WCAG 2 against the 3:1 of 1.4.11: `base` is reported (the edge decided on 2026-11-30 is a
+ * light line, not a 3:1 boundary), `more` is enforced, since pref-contrast-more raises the alpha
+ * for exactly that. Under `more` the surfaces are the promoted ones: pass the aliases of
+ * `contrastAliasesFromConfig`. A mapping with no `shadowEdge` has no pair.
+ */
+export function evaluateEdge(
+  tree: ColorTree,
+  aliases: AliasMap,
+  m: SemanticMapping,
+  level: keyof typeof EDGE_LEVELS,
+  targets: GateTargets = DEFAULT_TARGETS,
+): PairResult[] {
+  const alpha = m.shadowEdge?.alpha[level];
+  if (!m.shadowEdge || !alpha) return [];
+  const fgToken = level === 'base' ? 'shadow-edge' : `shadow-edge-${level}`;
+  return MODES.flatMap((mode) => {
+    const role = (token: string): string => {
+      const alias = aliases[token];
+      if (!alias) throw new Error(`contrast-gate: ${token} is not in the semantic config`);
+      return resolvePrimitive(tree, typeof alias === 'string' ? alias : alias[mode], mode);
+    };
+    const ink = role(`--magma-${m.shadowEdge!.ink}`);
+    const paper = resolvePrimitive(tree, `--${m.seed}`, mode);
+    const fgHex = over(ink, alpha[mode] / 100, paper);
+    return SURFACES.map((surf): PairResult => {
+      const bgHex = role(`--magma-surface-${surf}`);
+      const achieved = round1(wcag2Ratio(fgHex, bgHex));
+      return {
+        category: 'edge',
+        key: `${fgToken}|surface-${surf}|${mode}`,
+        fgToken,
+        bgToken: `surface-${surf}`,
+        fgHex,
+        bgHex,
+        mode,
+        metric: 'wcag2',
+        achieved,
+        target: targets.borderState,
+        pass: achieved >= targets.borderState,
+        severity: EDGE_LEVELS[level],
+      };
+    });
+  });
+}
+
+/**
+ * The inset edge of one mapping at every contrast level (#1627): base, then the promoted one. A
+ * theme whose ramp comes from another group than `tone` (a studio theme on `label-blue`) has no
+ * seed of its own, so the page the promotion gives it names nothing: its edge is measured at the
+ * base level only, as the field frame skips the same promotion (#1466).
+ */
+export function evaluateEdges(
+  tree: ColorTree,
+  m: SemanticMapping & { contrast?: ContrastPromotions },
+  targets: GateTargets = DEFAULT_TARGETS,
+): PairResult[] {
+  const seeded = !m.scale || m.scale.startsWith('tone-');
+  return [
+    ...evaluateEdge(tree, aliasesFromConfig(m), m, 'base', targets),
+    ...(seeded ? evaluateEdge(tree, contrastAliasesFromConfig(m), m, 'more', targets) : []),
+  ];
+}
+
+/** Results in the order the gate measures them: every pair in light, then every pair in dark. */
+const byMode = (results: PairResult[]): PairResult[] =>
+  MODES.flatMap((mode) => results.filter((r) => r.mode === mode));
+
 /** A named theme as the config writes it: a surface family, or the object form. */
 export type ThemeDefLike =
   string | { surface?: string; accents?: Record<string, string>; scale?: string };
@@ -841,20 +979,30 @@ export function evaluateTheme(
   }));
 }
 
+/** What `gatePairs` measures beside the semantic pairs. */
+export interface GateOptions {
+  /**
+   * The inset edge at every contrast level (#1627). The CLI and the tests of this package
+   * measure it; it is off by default until the studio shows its category (epic #1632): the
+   * Contrast check page of the studio lists the categories it knows, and a pair it does not
+   * show would count without being seen.
+   */
+  edges?: boolean;
+}
+
 /**
  * Every pair the gate measures on a token tree: the base layer, then each named theme that
- * repoints something, in its own family and accents (#692). The CLI (scripts/check-contrast.ts)
- * prints them and the studio (projects/studio) sums them up, so both judge the same pairs.
+ * repoints something, in its own family and accents (#692), each in light then in dark; with
+ * `edges`, the inset edge too (#1627). The CLI (scripts/check-contrast.ts) prints them and the
+ * studio (projects/studio) sums them up, so both judge the same pairs.
  */
 export function gatePairs(
   tree: ColorTree,
   m: SemanticMapping & { contrast?: ContrastPromotions },
   themes: Record<string, ThemeDefLike>,
   targets: GateTargets = DEFAULT_TARGETS,
+  { edges = false }: GateOptions = {},
 ): { base: PairResult[]; themes: Array<{ name: string; results: PairResult[] }> } {
-  // every pair in light, then every pair in dark, as evaluatePairs gives them
-  const byMode = (results: PairResult[]): PairResult[] =>
-    MODES.flatMap((mode) => results.filter((r) => r.mode === mode));
   // The contrast promotion takes the page to the seed of the tint's own tone ramp
   // (`contrastTintDecls`: `tone-<family>-seed`). A theme on a ramp of another group (a studio
   // theme on `label-blue`) has none, so its frame under the preference is not measured rather
@@ -867,12 +1015,21 @@ export function gatePairs(
       ? evaluateFieldContrast(tree, mapping, targets, prefix)
       : [];
   return {
-    base: byMode([...evaluatePairs(tree, aliasesFromConfig(m), targets, m), ...fieldContrast(m)]),
+    base: byMode([
+      ...evaluatePairs(tree, aliasesFromConfig(m), targets, m),
+      ...fieldContrast(m),
+      ...(edges ? evaluateEdges(tree, m, targets) : []),
+    ]),
     themes: themeMappingsFromConfig(m, themes).map((theme) => ({
       name: theme.name,
       results: byMode([
         ...evaluateTheme(tree, theme, targets),
         ...fieldContrast(theme.mapping, `${theme.name}:`),
+        // the mapping of a theme spreads the base one, its contrast promotions included
+        ...(edges ? evaluateEdges(tree, theme.mapping, targets) : []).map((r) => ({
+          ...r,
+          key: `${theme.name}:${r.key}`,
+        })),
       ]),
     })),
   };
@@ -962,6 +1119,7 @@ export function formatTable(results: PairResult[], outcome?: GateOutcome): strin
     'on-emphasis',
     'hue-fg',
     'border',
+    'edge',
     'field',
     'text-on-band',
     'transparent',

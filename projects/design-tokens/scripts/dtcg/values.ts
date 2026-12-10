@@ -111,30 +111,36 @@ const splitTopLevel = (value: string): string[] => {
 };
 
 /**
- * A color faded to a percentage: `color-mix(in srgb, <color> N%, transparent)`, where
- * the color is a token (`var(--name)`) or a literal `rgb()`.
+ * A color faded to a percentage: `color-mix(in srgb, <color> <alpha>, transparent)`, where
+ * the color is a token (`var(--name)`, its fallback a literal `rgb()` or none) or a literal
+ * `rgb()`, and the alpha a percentage or a token that holds one (`var(--name, N%)`, the
+ * alpha of the inset edge, #1627).
  */
 const MIX =
-  /color-mix\(in srgb, (?:var\((--[a-z0-9-]+)\)|rgba?\(([\d\s.,/]+)\)) (\d*\.?\d+)%, transparent\)/;
+  /color-mix\(in srgb, (?:var\((--[a-z0-9-]+)(?:,\s*rgba?\([\d\s.,/]+\))?\)|rgba?\(([\d\s.,/%]+)\)) (\d*\.?\d+%|var\(--[a-z0-9-]+(?:,\s*\d*\.?\d+%)?\)), transparent\)/;
 
-/** A literal color: `rgb(r g b)`, `rgb(r g b / a)` or `rgb(r, g, b)`. */
-const LITERAL_RGB = /rgba?\(([\d\s.,/]+)\)/;
+/** A literal color: `rgb(r g b)`, `rgb(r g b / a)` (a number or a percentage) or `rgb(r, g, b)`. */
+const LITERAL_RGB = /rgba?\(([\d\s.,/%]+)\)/;
 
-/** Mixing with `transparent` in srgb keeps the channels and scales the alpha. */
-const faded = (color: DtcgColor, percent: string): DtcgColor =>
-  rgbColor(colorChannels(color), round(((color.alpha ?? 1) * Number(percent)) / 100, 6));
+/** Mixing with `transparent` in srgb keeps the channels and scales the alpha (0 to 1). */
+const faded = (color: DtcgColor, alpha: number): DtcgColor =>
+  rgbColor(colorChannels(color), round((color.alpha ?? 1) * alpha, 6));
 
 /**
  * A CSS `box-shadow` as DTCG shadow layers. Accepts the forms Magma writes: the color
  * first or last, `inset`, two to four lengths, and colors as a literal `rgb(r g b / a)`
- * or faded with `color-mix(in srgb, <color> N%, transparent)`, which scales only the
+ * or faded with `color-mix(in srgb, <color> <alpha>, transparent)`, which scales only the
  * alpha. `channels` resolves a token there: it receives the custom property name and
- * returns its `r g b` channels in the mode being built. Any other color
- * (`rgb(var(--name) / a)`, invalid since the tokens hold full colors) throws.
+ * returns its `r g b` channels in the mode being built. `alpha` resolves an alpha written
+ * as a `var()` (the inset edge, #1627): it receives the custom property name and returns
+ * the alpha in the mode being built, from 0 to 1. A `var()` keeps its fallback in the CSS;
+ * the export takes the value the mode resolves to. Any other color (`rgb(var(--name) / a)`,
+ * invalid since the tokens hold full colors) throws.
  */
 export const shadow = (
   css: string,
   channels: (name: string) => [number, number, number],
+  alpha?: (name: string) => number,
 ): DtcgShadowLayer[] =>
   splitTopLevel(css).map((layer) => {
     const mix = MIX.exec(layer);
@@ -149,7 +155,7 @@ export const shadow = (
     const zero: DtcgDimension = { value: 0, unit: 'px' };
     const mixed = mix && (mix[1] ? rgbColor(channels(mix[1])) : literalColor(mix[2]));
     const out: DtcgShadowLayer = {
-      color: mixed ? faded(mixed, mix![3]) : literalColor(literal![1]),
+      color: mixed ? faded(mixed, alphaValue(mix![3], alpha)) : literalColor(literal![1]),
       offsetX: lengths[0],
       offsetY: lengths[1],
       blur: lengths[2] ?? zero,
@@ -163,5 +169,22 @@ export const shadow = (
 const literalColor = (inside: string): DtcgColor => {
   const [rgb, alpha] = inside.split('/').map((part) => part.trim());
   const values = rgb.split(/[\s,]+/).map(Number) as [number, number, number];
-  return rgbColor(values, alpha === undefined ? undefined : Number(alpha));
+  return rgbColor(values, alpha === undefined ? undefined : alphaValue(alpha));
+};
+
+/** `var(--name)` or `var(--name, fallback)`: the name, or undefined for anything else. */
+const varName = (css: string): string | undefined =>
+  /^var\((--[a-z0-9-]+)(?:\s*,[^()]*)?\)$/.exec(css)?.[1];
+
+/** An alpha as CSS writes it (a number, a percentage, a `var()` of one), from 0 to 1. */
+const alphaValue = (css: string, alphaOf?: (name: string) => number): number => {
+  const variable = varName(css);
+  if (variable) {
+    if (!alphaOf) throw new Error(`Shadow alpha ${css} needs a resolver`);
+    return round(alphaOf(variable), 6);
+  }
+  const percent = /^(-?[\d.]+)%$/.exec(css);
+  const value = percent ? round(Number(percent[1]) / 100, 6) : Number(css);
+  if (!Number.isFinite(value)) throw new Error(`Shadow alpha is no number: ${css}`);
+  return value;
 };

@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review code that uses the Magma design system against its rules. Run the Magma lint, check templates and stylesheets with the magma MCP server, compare with the rules of the installed guides, and report each finding with its fix. Use when asked to review, check or audit UI code in a Magma project, or after finishing UI work there.
+description: Review code that uses Magma against its rules - the Magma lint, the checks of the magma MCP server, the rules of the installed guides - each finding with its fix. Use when asked to review, check or audit UI code in a Magma project, or after finishing UI work there.
 license: MIT
 compatibility: A project with @maggioli-design-system/magma installed. Uses the magma MCP server of this plugin and the project's ESLint and Stylelint.
 metadata:
@@ -24,6 +24,7 @@ Run the project's ESLint and Stylelint on those files. When the Magma presets ar
 | `magma/accessible-name` | A component that takes an `icon` next to a `label` or a default slot, shown with its icon alone, needs a name: without `label` or `aria-label`, `mds-button` is announced by the slug of its icon, which names the icon and not the action. |
 | `magma/no-deprecated` | A deprecated prop still works, and the next major removes it. |
 | `magma/no-raw-palette-classes` | A colour class names a role (`color.md`), never Tailwind's palette (`bg-white`, `text-gray-700`), which ignores Magma, nor a raw Magma step (`bg-tone-neutral-03`, `border-surface-neutral-default`), which follows the mode only. |
+| `magma/rhythm-relations` | A space between two elements, or between a container and its content, is the relation of the rhythm the two have (`patterns/rhythm.md`), never a numeric step (`gap-300`, `p-600`): the relation says why the space is there, and a density or a theme moves it with every other space of its relation. |
 | `magma/no-color-scheme-override` | A `prefers-color-scheme` media query follows the OS, not the mode the user picked (`mds-pref-mode`). |
 | `magma/no-raw-color` | A hex, `rgb()`, `hsl()`, `oklch()` or other colour literal where a role belongs. |
 | `magma/no-internal-tokens` | An `--mds-*` custom property, set or read, that no component promises. |

@@ -1,11 +1,11 @@
 @import './css/mds-pref-theme-item-fouc.css';
 
 /**
- * @prop --mds-pref-theme-item-color-background: Public. Background color of a theme item: the wash of the theme it names.
- * @prop --mds-pref-theme-item-color-status-error: Color representing an error status for a theme item.
- * @prop --mds-pref-theme-item-color-status-success: Color representing a success status for a theme item.
- * @prop --mds-pref-theme-item-color-status-warning: Color representing a warning status for a theme item.
- * @prop --mds-pref-theme-item-color-variant-primary: Color for the primary variant item: the accent of the theme it names.
+ * @prop --mds-pref-theme-item-color-background: Public. The wash of the theme the item names, the first swatch of its preview.
+ * @prop --mds-pref-theme-item-color-status-error: The error emphasis of the page, the fifth swatch of the preview.
+ * @prop --mds-pref-theme-item-color-status-success: The success emphasis of the page, the third swatch of the preview.
+ * @prop --mds-pref-theme-item-color-status-warning: The warning emphasis of the page, the fourth swatch of the preview.
+ * @prop --mds-pref-theme-item-color-variant-primary: The accent of the theme the item names, the second swatch of the preview.
  */
 
 /* the preview of the theme the item names (#692): the component sets --private-theme-wash and
@@ -29,54 +29,9 @@
 }
 
 .theme-preview {
-  background-color: var(--mds-pref-theme-item-color-background);
-
-  /* 12px on a 24px box was a circle: the pill, out of the corner axis */
-  border-radius: var(--magma-radius-full);
-  box-shadow: var(--shadow-ring-weak);
-  box-sizing: border-box;
   display: inline-flex;
   flex: none;
-  flex-wrap: wrap;
-  gap: --spacing(100);
-  height: --spacing(600);
-  margin: 1px;
-  padding: --spacing(100);
-  width: --spacing(600);
-}
 
-/* the wash of the theme the item names, under the colour of each dot; 16px on a 6px dot was a
-   circle, the pill */
-
-.theme-color {
-  background-color: var(--mds-pref-theme-item-color-background);
-  border-radius: var(--magma-radius-full);
-  height: --spacing(150);
-  position: relative;
-  width: --spacing(150);
-}
-
-.theme-color::after {
-  border-radius: inherit;
-  box-shadow: var(--shadow-ring-weak) inset;
-  content: '';
-  display: flex;
-  inset: 0;
-  position: absolute;
-}
-
-.theme-color--variant-primary {
-  background-color: var(--mds-pref-theme-item-color-variant-primary);
-}
-
-.theme-color--status-success {
-  background-color: var(--mds-pref-theme-item-color-status-success);
-}
-
-.theme-color--status-warning {
-  background-color: var(--mds-pref-theme-item-color-status-warning);
-}
-
-.theme-color--status-error {
-  background-color: var(--mds-pref-theme-item-color-status-error);
+  /* a row of markers of one group: the colours of one theme */
+  gap: var(--magma-rhythm-between-markers);
 }

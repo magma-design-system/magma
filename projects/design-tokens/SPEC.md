@@ -211,8 +211,9 @@ What it checks (spec sections 9.1 / 9.2):
 | `<hue>-fg` on `surface-default` / `-raised` (accents included) | APCA Lc | 60 | report-only |
 | `border-*` on the adjacent surface | WCAG2 | 3:1 | report-only (decorative borders have no floor) |
 | every `field-*` role on every `surface-*`, also under the contrast promotions | WCAG2 | 3:1 | enforced (`field`, #1466): the edge of a field is what shows where to type; the light `strong` border level is set by it (62%: at 64% the edge was 2.82:1 on `sunken`) |
-| every `text-*` on the band laid over `surface-sunken` / `-default` / `-raised` / `-overlay`, and `text-default` on the selected option over the band, also under the contrast promotions | APCA Lc | the text floors above | enforced (`text-on-band`, #1472): the band is transparent, so the gate composites it over each surface first; `text-muted` over a well (73.1 in light, the bound of `muted` on `wash-base`) is reported |
+| every `text-*` on the band laid over `surface-sunken` / `-default` / `-raised` / `-overlay`, and `text-default` on the selected option over the band, also under the contrast promotions | APCA Lc | the text floors above | enforced (`text-on-band`, #1472): the band is transparent, so the gate composites it over each surface first; `text-muted` over a well (73.1 in light, the bound of `muted` on `wash-base`) and over the overlay in dark (73.5: the dark overlay leaves `muted` at 75.2 bare) is reported |
 | the band, the track and the selected option on the surface (or band) beneath | WCAG2 | none | reported (`transparent`): they carry no information of their own |
+| the inset edge (`--shadow-inset-edge`, #1627): its ink at its alpha over the paper of the mode, on every `surface-*`, every theme | WCAG2 | 3:1 | report-only with no preference (`shadow-edge`), enforced under `pref-contrast-more` (`shadow-edge-more`); category `edge`, measured by the CLI and the tests (`gatePairs` with `edges`), not yet by the studio (#1632) |
 
 Enforced failures must be listed in `contrast-baseline.json` (the known-offenders
 list, to be tuned in issue #571); the gate fails on a NEW enforced failure or on
@@ -311,11 +312,11 @@ bridges them in `tailwind-theme-typography.css`.
 | `actions/stacked` | `--magma-container-actions` | `23.75rem` (380px) | `--container-actions`, its literal: `@actions:`, `@max-actions:` |
 | `titles/<role>` | `--text-size-title-<role>` and its three companions | `var()` of the level (page `h3`, section and dialog `h5`, part and group `h6`) | `text-title-<role>` utilities of styles |
 
-- **The relations of the rhythm**: `inline`, `title-content`, `label-control` (300),
-  `between-containers` (400), `between-fields`, `content-actions`, `inset` (600), `between-groups` (1000),
-  `between-sections` (1600). Each is a literal, so a project that changes `--spacing` in its
-  `@theme` does not move it; `test/roles.test.mts` holds the values and `rhythm/step-ratio`
-  (each relation at least 1.5 times the one it contains).
+- **The relations of the rhythm**: `between-markers` (100), `inline`, `title-content`,
+  `label-control` (300), `between-containers` (400), `between-fields`, `content-actions`, `inset`
+  (600), `between-groups` (1000), `between-sections` (1600). Each is a literal, so a project
+  that changes `--spacing` in its `@theme` does not move it; `test/roles.test.mts` holds the
+  values and `rhythm/step-ratio` (each relation at least 1.5 times the one it contains).
 - **The threshold of a row of actions**: under `--magma-container-actions` of its container a
   row of actions stacks. A container query reads no `var()`, so the Tailwind bridge holds the
   literal (`role.container` of `tokens/sizing/role.json`, `--container-<key>`), and a theme that

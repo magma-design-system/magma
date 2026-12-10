@@ -22,10 +22,10 @@
     `ui-chip--docs`), so no address is written without the index. Storybook's address: the port
     the `start` script of projects/stencil/package.json pins (`storybook dev -p <port>`);
   - the studio (`projects/studio/`): its pages and their addresses from
-    projects/studio/src/routes.ts (`COLORS_PAGES`, `BEHAVIOR_PAGES`, `hrefOf`), at the port of
-    `server.port` in projects/studio/vite.config.ts;
+    projects/studio/src/shared/routes/routes.ts (`STAGES`, `BEHAVIOR_PAGES`, `hrefOf`), at the port
+    of `server.port` in projects/studio/vite.config.ts;
   - design tokens and styles (`projects/design-tokens/`, `projects/styles/`): no page of their
-    own; the Colors pages of the studio are the views of the tokens (routes.ts), the components
+    own; the stages of the studio are the views of the tokens (routes.ts), the components
     show the styles in Storybook;
   - a preview of a case (`<SOURCES.previews>/<folder>/<name>.html`): `/view/previews/<folder>/<name>`
     of serve.previews (`SOURCES`, `PORT` and the routes of projects/mcp/scripts/serve-previews.ts);
@@ -36,7 +36,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PORT as PREVIEWS_PORT, SOURCES } from '../projects/mcp/scripts/serve-previews.ts';
-import { BEHAVIOR_PAGES, COLORS_PAGES, hrefOf, type Route } from '../projects/studio/src/routes.ts';
+import {
+  BEHAVIOR_PAGES,
+  HOME,
+  hrefOf,
+  type Route,
+} from '../projects/studio/src/shared/routes/routes.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -117,10 +122,27 @@ const storyUrl = (base: string, entry: StoryEntry) =>
 
 const studioPages = (base: string, only?: 'colors'): { label: string; url: string }[] => {
   const routes: { label: string; route: Route }[] = [
-    ...COLORS_PAGES.map((page) => ({
-      label: `Colors / ${page.label}`,
-      route: { section: 'colors', view: page.id } as Route,
-    })),
+    // the views of the flow before the stages (#1402), for a change of the studio
+    ...(only
+      ? []
+      : [
+          { label: 'Introduction', route: HOME },
+          { label: 'Opening', route: { section: 'opening' } as Route },
+        ]),
+    // the stage Colours, the family at its centre (#1403): where a change of a colour shows first;
+    // then the stage Weights, the surfaces, borders and texts of a mode (#1403)
+    { label: 'Colours', route: { section: 'colours' } as Route },
+    { label: 'Weights', route: { section: 'weights' } as Route },
+    // the page beside Weights (#1472): the band and the track on their grounds, the wash of a theme
+    ...(only ? [] : [{ label: 'Band and track', route: { section: 'band-and-track' } as Route }]),
+    // the stage Themes and the full review (#1404): the themes judged on the scene, then every
+    // theme in every mode before the exit
+    { label: 'Themes', route: { section: 'themes' } as Route },
+    { label: 'Full review', route: { section: 'full-review' } as Route },
+    // the view Groups, outside the stages: what the families inherit, the ramps of every group
+    { label: 'Groups', route: { section: 'groups' } as Route },
+    // the stage with no page of Colors (#1402)
+    ...(only ? [] : [{ label: 'Exceptions', route: { section: 'exceptions' } as Route }]),
     ...(only ? [] : [{ label: 'Theme', route: { section: 'theme' } as Route }]),
     ...(only
       ? []

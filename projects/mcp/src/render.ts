@@ -15,6 +15,10 @@
   domain, and another example of any (<id>.<n>.html, #1221), with the height of its page and
   the language of its words, so the check of the image runs on every preview.
 
+  A prototype of a component proposed to Magma (markup marked data-prototype="<tag>", #1492) is
+  no problem of the image: the answer names it in prototypes, so the agent says which part of
+  the image is a proposal, until the installed Magma has that component (./render-page.ts).
+
   The same render makes the images magma ships of its previews (#1243, renderPreviewImages):
   the build of magma renders every preview in the frame of PREVIEW_IMAGE of the core, light and
   dark, and fails on an image with a problem, so no image ships that the check did not pass.
@@ -26,7 +30,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   magmaRoot,
-  BLOCK,
+  hasRegions,
   examplesOf,
   indexPatterns,
   ownRules,
@@ -49,7 +53,14 @@ import {
 } from './context.js';
 import { folderOf, slugFile } from './icons.js';
 import { ToolError, withImages, type Tool } from './protocol.js';
-import { inPage, PREVIEW_ID, type Inspection, type PageProblem, type Step } from './render-page.js';
+import {
+  inPage,
+  PREVIEW_ID,
+  type Inspection,
+  type PageProblem,
+  type Prototype,
+  type Step,
+} from './render-page.js';
 
 /** The origin the page is served from: `.invalid` never resolves (RFC 2606), https makes it a secure context. */
 const ORIGIN = 'https://preview.magma.invalid';
@@ -185,13 +196,28 @@ export const ICON_PATH = '/svg/';
 /**
  * The first script of the page, before the loader: mds-icon reads its path before the first
  * icon renders; Stencil emits appload once the components of the first load are ready
- * (./render-page.ts); `__name` is the helper a TypeScript runner that keeps function names
- * (tsx) puts in the source sent to the page. In the page, not in an init script of the
- * driver, so that the page serve.previews shows (scripts/serve-previews.ts) is this one.
+ * (./render-page.ts). In the page, not in an init script of the driver, so that the page
+ * serve.previews shows (scripts/serve-previews.ts) is this one.
  */
 export const INIT_SCRIPT = `sessionStorage.setItem('mdsIconSvgPath', '${ICON_PATH}');
-addEventListener('appload', () => { window.magmaAppLoaded = true; });
-globalThis.__name = (fn) => fn;`;
+addEventListener('appload', () => { window.magmaAppLoaded = true; });`;
+
+/** The source of the part of the render that runs in the page, sent as text (./render-page.ts). */
+const IN_PAGE = String(inPage);
+
+/**
+ * A step of the page as one expression: the source of inPage called with its arguments, inside
+ * a function that declares `__name`. A TypeScript runner that keeps function names (tsx, which
+ * runs the build of the images and serve.previews: esbuild with keepNames) wraps each named
+ * function of the source in a call of `__name`, a helper it declares once per module, outside
+ * the function, so the text page.evaluate sends calls it and does not declare it. The call
+ * declares it itself instead of reading the global the head of the page used to set, so that it
+ * runs in any document, whatever of its scripts has run: that global was missing when a step ran
+ * in 4 builds of 6 on a busy machine on 2026-12-02 (`ReferenceError: __name is not defined`,
+ * #1641). The source is a parameter for the test that sends the one tsx gives.
+ */
+export const stepOf = (args: Step, source = IN_PAGE): string =>
+  `((__name) => (${source}))((fn) => fn)(${JSON.stringify(args)})`;
 
 export const MODES = ['light', 'dark'] as const;
 
@@ -265,7 +291,8 @@ interface Route {
 interface Page {
   on: (event: string, listener: (value: never) => void) => void;
   goto: (url: string, options?: Record<string, unknown>) => Promise<unknown>;
-  evaluate: <T>(fn: (args: Step) => Promise<T>, args: Step) => Promise<T>;
+  waitForLoadState: (state: string, options?: Record<string, unknown>) => Promise<void>;
+  evaluate: <T>(expression: string) => Promise<T>;
   setViewportSize: (size: { width: number; height: number }) => Promise<void>;
   screenshot: (options?: Record<string, unknown>) => Promise<Buffer>;
 }
@@ -431,10 +458,21 @@ export interface Image {
   file: string;
   representative: boolean;
   problems: PageProblem[];
+  /** The markup that stands in for components proposed to Magma (data-prototype). */
+  prototypes: Prototype[];
 }
 
 /** How long a page may take to load and settle. */
-const TIMEOUT = 15_000;
+export const TIMEOUT = 15_000;
+
+/**
+ * How long a page of the images of the build may take to load and settle
+ * (renderPreviewImages). No one waits for them, so it is only the time the build gives a page
+ * before it calls it hung: a busy machine slows a page far past what an agent waits for. On
+ * 2026-12-02 a page of a build that ran beside another did not even commit in TIMEOUT (#1641);
+ * the slowest render measured on a busy runner took 58 s (three browsers on 4 cores, #1241).
+ */
+export const PREVIEW_IMAGE_TIMEOUT = 60_000;
 
 /**
  * A call to the page that answers in ms, or an error that says the page stopped answering.
@@ -477,7 +515,13 @@ const capture = async (
   width: number,
   options: Options,
   frame?: Frame,
-): Promise<{ png: Buffer; webp?: Buffer; height: number; problems: PageProblem[] }> => {
+): Promise<{
+  png: Buffer;
+  webp?: Buffer;
+  height: number;
+  problems: PageProblem[];
+  prototypes: Prototype[];
+}> => {
   const timeout = options.timeout ?? TIMEOUT;
   // no call to the page waits longer than the page may take to load
   const answer = <T>(call: Promise<T>, what: string) => within(call, timeout, what);
@@ -526,10 +570,20 @@ const capture = async (
       problems.push({ kind: 'console-error', detail: error.message }),
     );
 
-    await page.goto(`${ORIGIN}/`, { waitUntil: 'networkidle', timeout });
-    await answer(page.evaluate(inPage, { step: 'settle', timeout: timeout / 2 }), 'it settled');
+    // the steps run on a page that has loaded (the scripts of its head ran, its stylesheets and
+    // its images arrived), then once its network is quiet (the chunks and the icons its
+    // components ask for after the load). networkidle alone says nothing of the document: the
+    // driver fires it 500 ms after the last request it saw, which a busy machine reaches before
+    // the load (in 77 pages of 111 with the renderer slowed 100 times, #1641); all in the time
+    // the page has to load
+    const loading = Date.now();
+    await page.goto(`${ORIGIN}/`, { waitUntil: 'load', timeout });
+    await page.waitForLoadState('networkidle', {
+      timeout: Math.max(1, timeout - (Date.now() - loading)),
+    });
+    await answer(page.evaluate(stepOf({ step: 'settle', timeout: timeout / 2 })), 'it settled');
     let inspection = (await answer(
-      page.evaluate(inPage, { step: 'inspect' }),
+      page.evaluate(stepOf({ step: 'inspect' })),
       'it was inspected',
     )) as Inspection;
     const height = frame?.height ?? options.height ?? Math.min(inspection.height, MAX_SIDE);
@@ -539,11 +593,11 @@ const capture = async (
       // the viewport as tall as the content: a layout that depends on the height settles again
       await answer(page.setViewportSize({ width, height }), 'it was resized');
       await answer(
-        page.evaluate(inPage, { step: 'settle', timeout: Math.min(2000, timeout / 2) }),
+        page.evaluate(stepOf({ step: 'settle', timeout: Math.min(2000, timeout / 2) })),
         'it settled',
       );
       inspection = (await answer(
-        page.evaluate(inPage, { step: 'inspect' }),
+        page.evaluate(stepOf({ step: 'inspect' })),
         'it was inspected',
       )) as Inspection;
     }
@@ -561,22 +615,26 @@ const capture = async (
         )
       : inspection.regions;
     const flat = (await answer(
-      page.evaluate(inPage, {
-        step: 'pixels',
-        png: png.toString('base64'),
-        scale: frame?.scale ?? 1,
-        regions,
-      }),
+      page.evaluate(
+        stepOf({
+          step: 'pixels',
+          png: png.toString('base64'),
+          scale: frame?.scale ?? 1,
+          regions,
+        }),
+      ),
       'its image was checked',
     )) as PageProblem[];
     const webp = frame
       ? Buffer.from(
           (await answer(
-            page.evaluate(inPage, {
-              step: 'encode',
-              png: png.toString('base64'),
-              quality: frame.quality,
-            }),
+            page.evaluate(
+              stepOf({
+                step: 'encode',
+                png: png.toString('base64'),
+                quality: frame.quality,
+              }),
+            ),
             'its image was encoded',
           )) as string,
           'base64',
@@ -589,7 +647,13 @@ const capture = async (
       const key = JSON.stringify(one);
       return !seen.has(key) && seen.add(key);
     });
-    return { png, ...(webp ? { webp } : {}), height, problems: unique };
+    return {
+      png,
+      ...(webp ? { webp } : {}),
+      height,
+      problems: unique,
+      prototypes: inspection.prototypes,
+    };
   } finally {
     await session.close();
   }
@@ -656,12 +720,28 @@ export const render = async (
       const problems = [...untailwinded, ...captured.problems];
       const file = path.join(out, `${id}-${width}-${options.mode}.png`);
       writeFileSync(file, png);
-      images.push({ width, height, file, png, representative: !problems.length, problems });
+      images.push({
+        width,
+        height,
+        file,
+        png,
+        representative: !problems.length,
+        problems,
+        prototypes: captured.prototypes,
+      });
     }
     return images;
   } finally {
     await browser.close();
   }
+};
+
+/** The prototypes of the images, each once: the same markup at every width. */
+const prototypesOf = (images: Image[]): { prototypes?: Prototype[] } => {
+  const seen = new Map<string, Prototype>();
+  for (const one of images.flatMap((image) => image.prototypes))
+    seen.set(`${one.tag} ${one.element}`, one);
+  return seen.size ? { prototypes: [...seen.values()] } : {};
 };
 
 /** The image of a preview Magma ships in one mode, as WebP, and what is wrong in it. */
@@ -677,7 +757,8 @@ export interface PreviewImage {
  * PREVIEW_IMAGE of the core, checked as render_preview checks an image and encoded as WebP from
  * the capture it checked; its words in the language of the previews and a whole page without
  * the inset, as render_preview renders a preview. One browser, a few previews at a time (a page
- * waits mostly for its components and its fonts); the images in the order of the previews.
+ * waits mostly for its components and its fonts); each page with PREVIEW_IMAGE_TIMEOUT to load
+ * and settle; the images in the order of the previews.
  */
 export const renderPreviewImages = async (
   context: ToolContext,
@@ -705,7 +786,7 @@ export const renderPreviewImages = async (
             browser,
             html,
             PREVIEW_IMAGE.width,
-            { ...options, widths: [PREVIEW_IMAGE.width], mode },
+            { ...options, widths: [PREVIEW_IMAGE.width], mode, timeout: PREVIEW_IMAGE_TIMEOUT },
             PREVIEW_IMAGE,
           );
           made.push({ preview, mode, webp: webp!, problems: [...untailwinded, ...problems] });
@@ -753,7 +834,7 @@ const shippedPreview = (
     );
   const { kind, id } = wanted;
   // the situations of a block stand where the cases of a pattern do: each has its preview
-  const isBlock = data.kind === BLOCK;
+  const isBlock = hasRegions(data.kind);
   const cases = isBlock ? situationIds(data) : (data.cases ?? []).map((one) => one.id);
   const noun = isBlock && kind === 'case' ? 'situation' : kind;
   const rules = ownRules(data);
@@ -786,14 +867,14 @@ export const renderPreview = (context: ToolContext): Tool => ({
   name: 'render_preview',
   title: 'Render Magma markup as an image',
   description:
-    'Render HTML with Magma components on the magma installed in the project, offline, and get the image (to look at, and to show the person) with its file, and a report of what in it is not representative: a component unknown or not hydrated, an element with no size, a component that shows one flat colour, a console error, an icon, a font or an image that did not load, a word broken across lines, content cut. Instead of markup, pattern and case render the preview Magma ships for that case of a pattern (for a building block, case is the id of one of its situations), pattern and rule the preview of a rule of a domain of the design language, and example another example of either. Render each option before asking a person to decide on an interface. Needs playwright-core in the project and Chrome or Edge on the machine; writes the image into node_modules/.cache/magma/previews.',
+    'Render HTML with Magma components on the magma installed in the project, offline, and get the image (to look at, and to show the person) with its file, and a report of what in it is not representative: a component unknown or not hydrated, an element with no size, a component that shows one flat colour, a console error, an icon, a font or an image that did not load, a word broken across lines, content cut. Markup that stands in for a component you propose to Magma, marked data-prototype="<its tag>", is named in prototypes instead, until the installed Magma has that component. Instead of markup, pattern and case render the preview Magma ships for that case of a pattern (for a building block, case is the id of one of its situations), pattern and rule the preview of a rule of a domain of the design language, and example another example of either. Render each option before asking a person to decide on an interface. Needs playwright-core in the project and Chrome or Edge on the machine; writes the image into node_modules/.cache/magma/previews.',
   inputSchema: {
     type: 'object',
     properties: {
       markup: {
         type: 'string',
         description:
-          'The HTML to render, the body of a page: mds-* components, plain elements, a <style> for the layout; a <script> runs, offline. Images as data: URLs.',
+          'The HTML to render, the body of a page: mds-* components, plain elements, a <style> for the layout; a <script> runs, offline. Images as data: URLs. A component Magma lacks is stood in for by plain markup marked data-prototype="<the tag you propose>".',
       },
       pattern: {
         type: 'string',
@@ -861,6 +942,16 @@ export const renderPreview = (context: ToolContext): Tool => ({
         required: ['pattern', 'file'],
       },
       representative: { type: 'boolean' },
+      prototypes: {
+        type: 'array',
+        description:
+          'The markup that stands in for components proposed to Magma (data-prototype): the tag of each and the element. Name them next to the image.',
+        items: {
+          type: 'object',
+          properties: { tag: string, element: string },
+          required: ['tag', 'element'],
+        },
+      },
       images: {
         type: 'array',
         items: {
@@ -986,6 +1077,7 @@ export const renderPreview = (context: ToolContext): Tool => ({
             }
           : {}),
         representative: images.every((one) => one.representative),
+        ...prototypesOf(images),
         images: images.map(({ width, height, file, representative, problems }) => ({
           width,
           height,

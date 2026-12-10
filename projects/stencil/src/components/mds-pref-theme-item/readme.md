@@ -9,7 +9,7 @@
 
 ### 1. Description
 
-The `<mds-pref-theme-item>` web component is a single selectable theme entry inside the [`<mds-pref-theme>`](../../mds-pref-theme) preference picker. It renders as a borderless button that pairs a color-swatch preview of the theme with its label.
+The `<mds-pref-theme-item>` web component is a single selectable theme entry inside the [`<mds-pref-theme>`](../../mds-pref-theme) preference picker. It renders as a borderless button that pairs its label with a preview of the theme: a row of five [`<mds-swatch>`](../../mds-swatch), the colours of the theme.
 
 #### Semantic Behavior
 
@@ -17,7 +17,7 @@ The `<mds-pref-theme-item>` web component is a single selectable theme entry ins
 - **Selection is parent-driven**: On click each item emits `mdsPrefThemeItemSelect` (carrying `{ name, scheme }`), and the parent responds by clearing the siblings and selecting the clicked one. Setting `selected` directly on a single item does not coordinate the others.
 - **Click bubbles up**: The emitted event is what the parent listens to in order to apply the theme to the document and persist the choice.
 - **Auto-derived label**: If `label` is omitted, it is generated from `name` by capitalizing the first letter and replacing hyphens with spaces (e.g. `maggioli-editore` becomes `Maggioli editore`).
-- **Preview of the theme it names**: The preview background and the primary dot show the wash and the accent of the theme named by `name`, which the styles of that theme publish as `--magma-preview-<name>-wash` and `--magma-preview-<name>-accent` (`themes.css` does for every theme Magma ships), so each item of the picker shows its own theme whatever the active one. The success, warning and error dots are the page's status emphases, which no theme retints. A theme that publishes no preview shows the active theme. The `--mds-pref-theme-item-*` CSS custom properties paint all of it and still override it.
+- **Preview of the theme it names**: The preview is a row of five small swatches at the rhythm between markers: the first two show the wash and the accent of the theme named by `name`, which the styles of that theme publish as `--magma-preview-<name>-wash` and `--magma-preview-<name>-accent` (`themes.css` does for every theme Magma ships), so each item of the picker shows its own theme whatever the active one. The success, warning and error swatches that follow are the page's status emphases, which no theme retints. The preview is hidden from assistive technologies: the label names the theme. A theme that publishes no preview shows the active theme. The `--mds-pref-theme-item-*` CSS custom properties paint all of it and still override it.
 
 #### Properties & Visual Configurations
 
@@ -99,10 +99,10 @@ Declare it on the parent, not with `selected`: when it loads, `<mds-pref-theme>`
 
 #### CSS Customization via Documented Properties
 
-Override the swatch only through the public `--mds-pref-theme-item-color-background` CSS custom property, the background behind the preview dots; the dots themselves are painted by the component. Set it on the host element or a parent selector and name a semantic role for the colour value, `var(--magma-<role>)` ([`docs/agents/color.md`](../../../../../../docs/agents/color.md)), so mode, theme and contrast keep working. It replaces the preview of the theme the item names.
+Override the preview only through the public `--mds-pref-theme-item-color-background` CSS custom property, the wash of the theme, the first swatch of the preview; the other swatches are painted by the component. Set it on the host element or a parent selector and name a semantic role for the colour value, `var(--magma-<role>)` ([`docs/agents/color.md`](../../../../../../docs/agents/color.md)), so mode, theme and contrast keep working. It replaces the preview of the theme the item names.
 
 ```css
-/* override the swatch background of one theme item */
+/* override the wash in the preview of one theme item */
 mds-pref-theme-item[name="editorial"] {
   --mds-pref-theme-item-color-background: var(--magma-wash-strong);
 }
@@ -219,13 +219,13 @@ mds-pref-theme-item[name="editorial"] {
 
 ## CSS Custom Properties
 
-| Name                                          | Description                                                               |
-| --------------------------------------------- | ------------------------------------------------------------------------- |
-| `--mds-pref-theme-item-color-background`      | Public. Background color of a theme item: the wash of the theme it names. |
-| `--mds-pref-theme-item-color-status-error`    | Color representing an error status for a theme item.                      |
-| `--mds-pref-theme-item-color-status-success`  | Color representing a success status for a theme item.                     |
-| `--mds-pref-theme-item-color-status-warning`  | Color representing a warning status for a theme item.                     |
-| `--mds-pref-theme-item-color-variant-primary` | Color for the primary variant item: the accent of the theme it names.     |
+| Name                                          | Description                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------ |
+| `--mds-pref-theme-item-color-background`      | Public. The wash of the theme the item names, the first swatch of its preview. |
+| `--mds-pref-theme-item-color-status-error`    | The error emphasis of the page, the fifth swatch of the preview.               |
+| `--mds-pref-theme-item-color-status-success`  | The success emphasis of the page, the third swatch of the preview.             |
+| `--mds-pref-theme-item-color-status-warning`  | The warning emphasis of the page, the fourth swatch of the preview.            |
+| `--mds-pref-theme-item-color-variant-primary` | The accent of the theme the item names, the second swatch of the preview.      |
 
 
 ## Dependencies
@@ -233,14 +233,18 @@ mds-pref-theme-item[name="editorial"] {
 ### Depends on
 
 - [mds-button](../mds-button)
+- [mds-swatch](../mds-swatch)
 
 ### Graph
 ```mermaid
 graph TD;
   mds-pref-theme-item --> mds-button
+  mds-pref-theme-item --> mds-swatch
   mds-button --> mds-icon
   mds-button --> mds-spinner
   mds-button --> mds-text
+  mds-swatch --> mds-tooltip
+  mds-tooltip --> mds-text
   style mds-pref-theme-item fill:#f9f,stroke:#333,stroke-width:4px
 ```
 

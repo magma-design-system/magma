@@ -869,7 +869,13 @@ export class MdsInput {
 
     this.recognition = new SpeechRecognition();
     this.recognition.continuous = true;
-    this.recognition.lang = navigator.language || 'it-IT';
+    // the language of the field's own part of the page (a `lang` on an ancestor, else the page's),
+    // the language of what is dictated into it; the browser's only when none is declared
+    this.recognition.lang =
+      this.el.closest('[lang]')?.getAttribute('lang') ||
+      document.documentElement.lang ||
+      navigator.language ||
+      'it-IT';
     this.recognition.interimResults = true;
     this.recognition.maxAlternatives = 1;
 
@@ -1000,17 +1006,20 @@ export class MdsInput {
             part="counter-button-decrease"
           ></mds-button>
         )}
-        {/* The swatch of a colour field, where the icon goes: the colour of the value. A click
-            opens the picker, a shortcut for the pointer; the picker button at the end is the
-            control, in the order of the keyboard and with its name, so the swatch is hidden from
-            assistive technologies instead of being a second button that does the same. */}
+        {/* The swatch of a colour field, where the icon goes: the colour of the value, drawn by
+            mds-swatch (#1628) as large as the glyph of an icon of the field (lg at lg and md, md
+            at sm). A click opens the picker, a shortcut for the pointer; the picker button at the
+            end is the control, in the order of the keyboard and with its name, so the swatch is
+            hidden from assistive technologies instead of being a second button that does the
+            same. */}
         {this.isColor() && (
-          <div
+          <mds-swatch
             aria-hidden="true"
             class={clsx('swatch', !this.canEdit() && 'swatch--still')}
+            color={this.value || undefined}
             onClick={this.openColorPicker}
-            style={{ backgroundColor: this.value || undefined }}
-          ></div>
+            size={this.size === 'sm' ? 'md' : 'lg'}
+          ></mds-swatch>
         )}
         {this.type === 'textarea' ? (
           <textarea

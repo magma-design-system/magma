@@ -7,17 +7,24 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { tsImport } from 'tsx/esm/api';
 import { describe, expect, test } from 'vitest';
 
-import { readPreviews, webpSize } from '@maggioli-design-system/magma/lint';
+import {
+  MAGMA_BLOCK_END,
+  MAGMA_BLOCK_START,
+  readPreviews,
+  webpSize,
+} from '@maggioli-design-system/magma/lint';
 import { checkSetup, mcpEntries, pluginEnabled, satisfies } from '../src/checks.js';
 import { distance, parseColor } from '../src/color.js';
-import { GAP } from '../src/context.js';
+import { GAP, type ToolContext } from '../src/context.js';
 import { folderOf, slugFiles } from '../src/icons.js';
 import {
   breakpointsOf,
@@ -30,14 +37,17 @@ import {
   renderPreview,
   renderPreviewImages,
   pageOf,
+  stepOf,
   STYLESHEETS,
   TAILWIND,
   tailwindOf,
   themesOf,
+  TIMEOUT,
 } from '../src/render.js';
+import type { Step } from '../src/render-page.js';
 import { createServer, INSTRUCTIONS, toolsList, toolsOf } from '../src/server.js';
 import { tokensOf, USE_OF_UTILITY } from '../src/tokens.js';
-import { context, data, fixtures, magma as fakeMagma } from './mcp-context.js';
+import { context, data, fixtures, launch, magma as fakeMagma } from './mcp-context.js';
 
 /** Every slug the iconsauce plugins serve, dumped by the stencil build (projects/stencil/SPEC.md, Icons). */
 const ICONS_DICTIONARY = path.join(
@@ -95,15 +105,23 @@ describe('a question Magma has nothing for', () => {
   });
 
   test('the instructions and the answers point at a section the reporting guide has', () => {
-    const section = 'A tool or an answer the MCP server is missing';
-    expect(INSTRUCTIONS).toContain(`get_guide reporting`);
-    expect(INSTRUCTIONS).toContain(section);
-    expect(GAP).toContain(section);
     const guide = readFileSync(
       path.join(import.meta.dirname, '../../../docs/agents/reporting.md'),
       'utf8',
     );
-    expect(guide).toMatch(new RegExp(`^## \\d+\\. ${section}$`, 'm'));
+    expect(INSTRUCTIONS).toContain(`get_guide reporting`);
+    // a missing tool or answer, and a missing component with its prototype (#1492)
+    for (const section of [
+      'A tool or an answer the MCP server is missing',
+      'A component Magma lacks',
+    ]) {
+      expect(INSTRUCTIONS).toContain(section);
+      expect(GAP).toContain(section);
+      expect(guide).toMatch(new RegExp(`^## \\d+\\. ${section}$`, 'm'));
+    }
+    // the marker of a prototype the guide asks for is the one render_preview reads
+    expect(guide).toContain('data-prototype="<the tag you propose>"');
+    expect(INSTRUCTIONS).toContain('data-prototype="<the tag you propose>"');
   });
 });
 
@@ -1026,6 +1044,88 @@ describe('the pattern tool', () => {
     );
   });
 
+  test('a layout answers each region in the form of the window, and the component tools name it (#1624)', async () => {
+    // a magma that ships a layout beside its patterns, used by one of them
+    const magma = mkdtempSync(path.join(tmpdir(), 'magma-layout-'));
+    cpSync(fakeMagma, magma, { recursive: true });
+    writeFileSync(
+      path.join(magma, 'agents/patterns/desk.md'),
+      [
+        '---',
+        'id: desk',
+        'kind: layout',
+        'title: Desk',
+        'group: input',
+        'layer: magma',
+        'status: decided',
+        'need: The person changes a thing while its result stays in view.',
+        'principle: The result stays in view.',
+        'keywords: [workspace, editor, live preview]',
+        'fits: [tool-over-time]',
+        'used-by: [confirm-action]',
+        'validated-on: []',
+        'variables:',
+        '  room: { values: [wide, narrow], means: "from 1024 px" }',
+        'regions:',
+        '  - id: controls',
+        '    required: true',
+        '    what: "the controls in the column of a form"',
+        '    use: ["mds-button variant=primary"]',
+        '    narrow: { becomes: stacked, what: "the controls take the window" }',
+        '  - id: result',
+        '    required: true',
+        '    what: "the result, the widest"',
+        '    use: ["mds-text tag=h2"]',
+        '    narrow: { becomes: docked, what: "the result small at the bottom, in view" }',
+        'always-true:',
+        '  - { id: inline, from: rhythm }',
+        'situations:',
+        '  - { id: wide, situation: A theme, room: wide }',
+        '  - { id: narrow, situation: A theme on a phone, room: narrow }',
+        '---',
+        '',
+        '# Desk',
+        '',
+      ].join('\n'),
+    );
+    const settings = {
+      ...context.settings,
+      documentation: path.join(magma, 'data/documentation.json'),
+    };
+    const tools = Object.fromEntries(
+      toolsOf({ ...context, settings }).map((tool) => [tool.name, tool]),
+    );
+    const list = (await tools.get_pattern!.run({})) as Result;
+    expect(list.patterns.find((one: { id: string }) => one.id === 'desk').kind).toBe('layout');
+    const narrow = (await tools.get_pattern!.run({
+      id: 'desk',
+      situation: { room: 'narrow' },
+    })) as Result;
+    expect(narrow.answer.kind).toBe('regions');
+    expect(
+      narrow.answer.regions.map((one: { id: string; becomes: string }) => [one.id, one.becomes]),
+    ).toEqual([
+      ['controls', 'stacked'],
+      ['result', 'docked'],
+    ]);
+    // the room unknown: each region with both forms
+    const open = (await tools.get_pattern!.run({ id: 'desk', situation: {} })) as Result;
+    expect(open.answer.regions[1].narrow).toMatchObject({ becomes: 'docked' });
+    // find_component: the layout the need names, and the one a component found fills
+    const found = (await tools.find_component!.run({ query: 'a live preview editor' })) as Result;
+    expect(found.layouts).toContainEqual(expect.objectContaining({ id: 'desk' }));
+    expect(found.layoutNote).toMatch(/get_pattern/);
+    // get_component: the layouts and regions the component fills; none for one no layout writes
+    const text = (await tools.get_component!.run({ tag: 'mds-text' })) as Result;
+    expect(text.layouts).toEqual([{ id: 'desk', title: 'Desk', regions: ['result'] }]);
+    const book = (await tools.get_component!.run({ tag: 'mds-book' })) as Result;
+    expect(book).not.toHaveProperty('layouts');
+  });
+
+  test('the instructions of the server send a whole view to its layout first (#1624)', () => {
+    expect(INSTRUCTIONS).toMatch(/whole view.*get_pattern for its layout first/);
+  });
+
   test('a building block gives the preview of the situation the values match exactly', async () => {
     const magma = mkdtempSync(path.join(tmpdir(), 'magma-block-'));
     cpSync(fakeMagma, magma, { recursive: true });
@@ -1153,7 +1253,7 @@ describe('the check tools', () => {
     ]);
     // the palette rule reads the tokens and the consumption map of the context
     const apply = await run('check_markup', {
-      code: '.a { @apply p-400 bg-tone-neutral-03; }',
+      code: '.a { @apply p-inset bg-tone-neutral-03; }',
       language: 'css',
       preset: 'recommended',
     });
@@ -1162,6 +1262,30 @@ describe('the check tools', () => {
         rule: 'magma/no-raw-palette-classes',
         severity: 'warning',
         message: expect.stringMatching(/^bg-tone-neutral-03 paints with a raw Magma step/),
+      }),
+    ]);
+    // so does the rhythm rule, in the templates and in @apply
+    const rhythm = await run('check_markup', {
+      code: '<div class="flex gap-300"><mds-button label="Go"></mds-button></div>',
+      language: 'html',
+    });
+    expect(rhythm.findings).toEqual([
+      expect.objectContaining({
+        rule: 'magma/rhythm-relations',
+        severity: 'error',
+        message: expect.stringMatching(/^gap-300 is a numeric step: .*: gap-inline, between/),
+      }),
+    ]);
+    const rhythmApply = await run('check_markup', {
+      code: '.a { @apply gap-200; }',
+      language: 'css',
+      preset: 'recommended',
+    });
+    expect(rhythmApply.findings).toEqual([
+      expect.objectContaining({
+        rule: 'magma/rhythm-relations',
+        severity: 'warning',
+        message: expect.stringMatching(/^gap-200 is no step of the rhythm/),
       }),
     ]);
     expect(
@@ -1466,10 +1590,82 @@ describe('the check tools', () => {
       ok: false,
       detail: expect.stringMatching(/runs the server twice/),
     });
+    // enabled in the local settings only, the plugin starts the server as well (#1524)
+    rmSync(path.join(start, '.claude/settings.json'));
+    writeFileSync(
+      path.join(start, '.claude/settings.local.json'),
+      JSON.stringify({ enabledPlugins: { 'magma@magma': true } }),
+    );
+    expect(mcpOf(await setupIn())).toMatchObject({
+      ok: false,
+      detail: expect.stringMatching(/runs the server twice/),
+    });
+    rmSync(path.join(start, '.claude'), { recursive: true });
     // a context with no start folder reads the root only, and reports no rootFrom
     const alone = (await checkSetup({ ...context, root }).run({})) as Result;
     expect(alone.rootFrom).toBeUndefined();
     expect(mcpOf(alone).ok).toBe(false);
+  });
+
+  test('check_setup counts the plugin that started the server, at any scope (#1524)', async () => {
+    // installed for the person in every project: no settings of the project name it, its
+    // launcher says it started the server
+    const root = mkdtempSync(path.join(tmpdir(), 'magma-plugin-user-'));
+    writeFileSync(path.join(root, 'package.json'), '{}');
+    const mcpOf = async (extra: Partial<ToolContext>) =>
+      ((await checkSetup({ ...context, root, ...extra }).run({})) as Result).checks.find(
+        (check: { id: string }) => check.id === 'mcp',
+      );
+    expect(await mcpOf({ startedBy: 'claude-plugin' })).toMatchObject({
+      ok: true,
+      detail: 'the Magma plugin of Claude Code starts magma-mcp.',
+    });
+    expect((await mcpOf({})).ok).toBe(false);
+    // with an .mcp.json entry as well, Claude Code runs the server twice
+    writeFileSync(
+      path.join(root, '.mcp.json'),
+      JSON.stringify({ mcpServers: { magma: { command: 'npx', args: ['--no', 'magma-mcp'] } } }),
+    );
+    expect(await mcpOf({ startedBy: 'claude-plugin' })).toMatchObject({
+      ok: false,
+      detail: expect.stringMatching(/runs the server twice/),
+    });
+  });
+
+  test('check_setup finds the Magma block in the agent file Claude Code reads (#1524)', async () => {
+    // the markers of the lint core; the block the install guide writes is held to them by
+    // agent-docs-lib.spec.ts of stencil
+    const block = `${MAGMA_BLOCK_START}\n## Magma\n${MAGMA_BLOCK_END}`;
+    const react = JSON.stringify({ dependencies: { '@maggioli-design-system/magma-react': '*' } });
+    // no agent file: the block is missing, and the guide is the one of the package installed
+    expect((await setupOf({ 'package.json': react }))['agent-context']).toMatchObject({
+      ok: false,
+      detail: expect.stringMatching(
+        /^AGENTS\.md of the project has no Magma block: .* step 3\.8 of node_modules\/@maggioli-design-system\/magma-react\/AGENTS\.md says\.$/,
+      ),
+    });
+    expect((await setupOf({ 'AGENTS.md': `# App\n\n${block}\n` }))['agent-context']).toEqual({
+      id: 'agent-context',
+      ok: true,
+      detail: 'AGENTS.md carries the Magma block.',
+      guide: 'node_modules/@maggioli-design-system/magma/AGENTS.md (step 3.8)',
+    });
+    // a CLAUDE.md: Claude Code reads it instead of AGENTS.md, unless it imports AGENTS.md
+    expect(
+      (await setupOf({ 'AGENTS.md': block, 'CLAUDE.md': '# App\n' }))['agent-context'],
+    ).toMatchObject({
+      ok: false,
+      detail: expect.stringMatching(/^CLAUDE\.md of the project has no/),
+    });
+    expect(
+      (await setupOf({ 'AGENTS.md': block, 'CLAUDE.md': '@AGENTS.md\n' }))['agent-context'].ok,
+    ).toBe(true);
+    expect(
+      (await setupOf({ 'AGENTS.md': block, 'CLAUDE.md': `# App\n\n${block}\n` }))['agent-context'],
+    ).toMatchObject({ ok: true, detail: 'AGENTS.md and CLAUDE.md carry the Magma block.' });
+    expect((await setupOf({ 'CLAUDE.md': '# App\n' }))['agent-context'].detail).toMatch(
+      /^AGENTS\.md and CLAUDE\.md of the project have no Magma block/,
+    );
   });
 
   test('check_setup names the folder it found no package.json in, and how it found it', () => {
@@ -1647,6 +1843,38 @@ describe('render_preview', () => {
     expect(Date.now() - started).toBeLessThan(15_000);
   }, 30_000);
 
+  test('a step runs in a document none of whose scripts has run, on the source tsx sends', async () => {
+    // the source the build of the images sends, as tsx gives it: esbuild keeps the names of its
+    // functions with calls of __name, a helper it declares once per module, outside the function
+    const { inPage: compiled } = (await tsImport(
+      '../src/render-page.ts',
+      import.meta.url,
+    )) as typeof import('../src/render-page.js');
+    const source = String(compiled);
+    expect(source).toContain('__name(');
+    const browser = await launch();
+    try {
+      // a document that has run no script: no global of its own, no __name
+      const page = await browser.newPage();
+      expect(await page.evaluate('typeof __name')).toBe('undefined');
+      const png = (await page.screenshot({ type: 'png' })).toString('base64');
+      const args: Step = { step: 'pixels', png, scale: 1, regions: [] };
+      // the source alone fails there, as the build did on a busy machine (2026-12-02); the step
+      // declares the helper and runs to its answer: the blank page is one flat colour
+      await expect(page.evaluate(`(${source})(${JSON.stringify(args)})`)).rejects.toThrow(
+        '__name is not defined',
+      );
+      expect(await page.evaluate(stepOf(args, source))).toEqual([
+        expect.objectContaining({
+          kind: 'flat',
+          detail: expect.stringContaining('The whole image is one flat colour'),
+        }),
+      ]);
+    } finally {
+      await browser.close();
+    }
+  }, 30_000);
+
   test('a markup that renders well is representative: the image, its file and no problem', async () => {
     const result = await preview.run({ markup: '<mds-fixture>Salva</mds-fixture>', widths: [480] });
     expect(result).toMatchObject({ magma: '2.5.1', mode: 'light', representative: true });
@@ -1712,6 +1940,40 @@ describe('render_preview', () => {
     expect(
       kinds(await shoot('<div style="width: 80px">Salva e chiudi la scheda</div>')),
     ).not.toContain('broken-word');
+  }, 60_000);
+
+  test('names a prototype of a proposed component, and reports it once the component ships', async () => {
+    // markup that stands in for a component Magma lacks, marked with the tag proposed (#1492):
+    // named in the answer, no problem of the image
+    const result = await preview.run({
+      markup:
+        '<section data-prototype="mds-preview" style="padding: 8px"><mds-fixture>Ingrandisci</mds-fixture></section>',
+      widths: [480, 600],
+    });
+    expect(result).toMatchObject({
+      representative: true,
+      prototypes: [{ tag: 'mds-preview', element: 'section "Ingrandisci"' }],
+    });
+    // a render with no prototype has no field for them
+    const plain = await preview.run({ markup: '<mds-fixture>Salva</mds-fixture>', widths: [480] });
+    expect(plain).not.toHaveProperty('prototypes');
+
+    // the installed Magma has the component now: write it instead of its prototype
+    const shipped = await shoot('<div data-prototype="mds-fixture">Salva</div>');
+    expect(shipped.problems).toContainEqual(
+      expect.objectContaining({
+        kind: 'prototype-shipped',
+        element: 'div "Salva"',
+        detail: expect.stringContaining('mds-fixture is a component of the installed Magma now'),
+      }),
+    );
+    expect(shipped.prototypes).toEqual([]);
+    // a marker with no tag in it names nothing
+    for (const bare of [
+      '<div data-prototype>Salva</div>',
+      '<div data-prototype="preview">Salva</div>',
+    ])
+      expect(kinds(await shoot(bare))).toContain('prototype-unnamed');
   }, 60_000);
 
   test('catches a blank or grey region: a component whose content does not show, an empty image', async () => {
@@ -2069,4 +2331,22 @@ describe.skipIf(!existsSync(BUILT) && !process.env.CI)('render_preview on the bu
     );
     expect(images[0]!.webp.equals(images[1]!.webp)).toBe(false);
   }, 60_000);
+
+  test('an image of the build waits for a page past the time render_preview gives it', async () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'magma-render-slow-'));
+    const built = { root, settings: { root } };
+    const [primary] = readPreviews(
+      path.join(import.meta.dirname, '../../../docs/agents/patterns'),
+    ).filter((one) => one.pattern === 'actions' && one.id === 'primary');
+    // a busy machine in one page: its script holds the parser past TIMEOUT, so the page loads
+    // later than render_preview waits for (#1641); in light only, the dark image as usual
+    const hold = `<script>if (!matchMedia('(prefers-color-scheme: dark)').matches) { const end = Date.now() + ${TIMEOUT + 1000}; while (Date.now() < end); }</script>`;
+    const images = await renderPreviewImages(built, [
+      { ...primary!, markup: hold + primary!.markup },
+    ]);
+    expect(images.map((one) => ({ mode: one.mode, problems: one.problems }))).toEqual([
+      { mode: 'light', problems: [] },
+      { mode: 'dark', problems: [] },
+    ]);
+  }, 120_000);
 });

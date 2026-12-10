@@ -159,7 +159,10 @@ answer comes from".
   Stylelint 16 the `stylelint` key of `package.json` and the search places of cosmiconfig 9.
   The MCP server is started by the file each client reads, in the project and in the folder the
   client starts the server in, where the client keeps it when the project is another folder:
-  `.mcp.json` (`mcpServers`) or the Magma plugin in `.claude/settings.json` for Claude Code,
+  `.mcp.json` (`mcpServers`) or the Magma plugin for Claude Code, enabled in
+  `.claude/settings.json` or `.claude/settings.local.json` (the project's files where Claude Code
+  reads `enabledPlugins`), or at any scope when the launcher of the plugin started the server
+  (`MAGMA_MCP_STARTED_BY=claude-plugin`, #1524),
   `.vscode/mcp.json` (`servers`), `.cursor/mcp.json` (`mcpServers`), and for OpenCode
   `opencode.json` and `opencode.jsonc`, in the root and in `.opencode/` (`names` of its
   `ConfigDiscovery`), these read as JSONC as OpenCode reads them, with the servers where its
@@ -170,6 +173,14 @@ answer comes from".
   (`@maggioli-design-system/magma/dist/mcp/cli.js`, `BIN_FILE` of `src/root.ts`, held to the
   `bin` of magma by `test/shipped.test.ts`), which a client running node on the installed copy
   names.
+- **The Magma block of `check_setup`** (`agent-context`, #1524): the block the install guide
+  writes into the project's root agent file (step 3.8 of the packages' `AGENTS.md`), found by
+  its markers, which the install guide and the check take from the lint core
+  (`src/core/agents.ts` of `projects/lint`). It is wanted in `AGENTS.md`, and in `CLAUDE.md` too
+  when the root has one that does not import `AGENTS.md` (`@AGENTS.md`): Claude Code reads
+  `AGENTS.md` only when there is no `CLAUDE.md`
+  ([memory docs](https://code.claude.com/docs/en/memory.md), "AGENTS.md"). The guide it names
+  is the `AGENTS.md` of the wrapper the project declares, else of magma.
 - **The sources `check_setup` reads** (where the icon path is set, `sourceFiles` of
   `src/checks.ts`): the files of the project's root, where Vite starts from `index.html` and a
   page served as it is keeps its HTML, and its source folders `src` (Vite, Angular CLI),
@@ -194,6 +205,16 @@ answer comes from".
   map, so a new root fails a test instead of reading as a background. A role is matched in
   its family, `--magma-shadow-ink` for a shadow (or a fill, for a glow), and the class keeps
   the utility and the opacity of the class given.
+- **The layouts named by the component tools** (#1624): `get_component` names the layouts
+  whose regions write the component, on a wide or a narrow window (`layoutsOfComponent` of the
+  core), and `find_component` the layouts whose keywords (3) or title (2) hold a word of the
+  need, two at most, then those the first three components found fill a region of; both with
+  `layoutNote`, that a whole view starts from its layout and its narrow form is asked with `room:
+  narrow`. Why there and not only in `get_pattern`: on the view cases of the evals (#1617,
+  2026-12-02) Haiku loaded the skill `ui` in no run and asked `get_pattern` in 2 of 25, while it
+  asks `find_component` and `get_component` in every run; with the layout named there, and in
+  the instructions of the server, it asked the layout in 23 of 25 (the measure of the two arms
+  of #1624, in its pull request).
 - **The answers of `get_pattern`** (`src/patterns.ts`, on the patterns core of the lint, whose
   choices are in [`projects/lint/README.md`](../lint/README.md): the format, when a case holds,
   the layers, the files of the previews): a search by need scores the words of the need
@@ -218,7 +239,11 @@ answer comes from".
   preview. The preview of a rule of a domain of the design language: `get_pattern` names its path on the
   rule and on the rules of an answer, `get_guide` lists the previews of a domain with the kind
   of each, case or rule, and `render_preview` takes `rule`, telling a rule asked as a case
-  apart.
+  apart. A layout (`kind: layout`, #1624) answers as a block, its regions in the order of the
+  view (`regionsFor` of the core), each in the form of the window: with `room: narrow` the
+  narrow form takes the place of `what` and `use` and says what it `becomes`, since that is the
+  view the agent builds there; with the room unknown each region carries both, the narrow form
+  in `narrow`, so the agent that asked once still learns that the view has a narrow form.
 - **The rules of the design language in the answers** (`get_guide`, `get_pattern`,
   `get_component`, #1198): found where the agent already looks (#1189, "The context for the
   agents", point 2). `get_guide` serves each domain of `agents/patterns/` as a guide, named by
@@ -260,13 +285,23 @@ answer comes from".
   `data-magma-pref` and `pref-mode-<mode>` on `<html>` (`projects/styles/SPEC.md`), since a
   browser gives a frame the `prefers-color-scheme` of the system whatever the `color-scheme`
   of the frame (Chrome 154), and a test proves the image is the one of the emulated mode, pixel
-  by pixel, both ways. The page is ready when Stencil has emitted
+  by pixel, both ways. The part of the render that runs in the page (`inPage` of
+  `render-page.ts`) is sent as text, each step one expression (`stepOf`) that declares `__name`
+  around it: tsx, which runs the build of the images, wraps each named function in a call of that
+  helper and declares it outside the function, and a global of the page could be missing when the
+  call runs (4 builds of 6 failed so on a busy machine, 2026-12-02). The page is ready when it has
+  loaded (`load`: the scripts of its head ran, its stylesheets and images arrived) and then its
+  network is quiet (`networkidle`, which alone says nothing of the document: the driver fires it
+  500 ms after the last request it saw, before the load on a busy machine), Stencil has emitted
   `appload` on window, every component defined carries the flag `styles/dist/css/hydrated.css`
   hides it by (`[hydrated]` or `.hydrated`), `document.fonts` is ready and every animation is
   finished (an infinite one paused). The page has 15 s to load and settle, and no call of the
   render waits on it longer: a page whose script never yields answers no call of the driver and
   gives no image (Chrome draws it no frame), so the render ends with an error that says the page
-  stopped answering (#1271). An image is not representative when the page reports a
+  stopped answering (#1271). A page of the images of the build (`renderPreviewImages`) has 60 s
+  (`PREVIEW_IMAGE_TIMEOUT`): no one waits for them, and a busy machine slows a page far past
+  15 s (a build beside another one, #1641; 58 s for the slowest render on a busy runner, #1241).
+  An image is not representative when the page reports a
   problem: a tag the loader did not define, a component without the flag, a component or an
   image displayed with no width or height (`display: none` is a choice, not a failure, and so is
   the empty box of an element whose content stands out of it by design: fixed on the viewport,
@@ -280,7 +315,13 @@ answer comes from".
   narrow width: the image holds a slice of it at most, and the page where the rest would be), a
   console error or an uncaught exception, a request the page cannot be served, a font family the
   text asks for with no face loaded, a word (the run between two places a line may break: a
-  space, a hyphen, a dash, a slash) on more than one line, content taller than the image. An
+  space, a hyphen, a dash, a slash) on more than one line, content taller than the image. A
+  prototype is none of these (#1492): the markup that stands in for a component proposed to
+  Magma, marked `data-prototype="<tag>"`, is named in `prototypes` of the answer, so the agent
+  says which part of the image is a proposal; it is a problem when its tag is a component the
+  loader defined (`prototype-shipped`: the component ships, write it) or not the name of a
+  custom element (`prototype-unnamed`). The maintainer chose the marker on plain markup over the
+  proposed tag itself, an unknown element with no shadow tree, styled by hand. An
   image is at most 2000 px a side, the cap of Claude Code (CHANGELOG 2.1.122) and of the
   Anthropic API for a request with many images, and four of them stay under the 25,000 tokens
   Claude Code allows a tool result. The driver is the
@@ -363,7 +404,12 @@ nothing for a well-formed question, or a tool that says it does not know, carrie
 (`GAP` of `src/context.ts`), and the instructions of the server tell the agent, then,
 to propose an issue on Magma as `agents/reporting.md` describes ("A tool or an answer the
 MCP server is missing"), only with the user's agreement. An input error never carries
-`gap`, and neither does a weak match: the agent judges that one from the instructions.
+`gap`, and neither does a weak match: the agent judges that one from the instructions. A
+component Magma lacks is reported as a proposal (#1492, "A component Magma lacks" of the same
+guide): its API and a prototype the person has seen rendered, which the issue carries and the
+component, once approved, is scaffolded from (`projects/stencil/SPEC.md`, "Scaffolding a new
+component"); `GAP` and the instructions name that section too, and a test holds every section
+they name to the guide.
 ## Serving the previews
 
 ```bash
