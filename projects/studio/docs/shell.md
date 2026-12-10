@@ -15,15 +15,16 @@ from, and the mark flips with the roles (the mode in the menu, light, dark or sy
 a theme is locked to).
 
 The studio is one flow, the views of [`studio.object-model.md`](../studio.object-model.md) (section
-5), in order (#1402): the **introduction** (`#/introduction`), the **opening** (`#/opening`), then
-the stages, **Colours**, **Weights**, **Themes**, **Exceptions**, and the **full review**, then the
-exit. A start with no address opens the introduction, and so does `#/start`, the address of the
-Start page it was (the router writes `#/introduction` in its place); the name of the studio at the
-start of the bar links to it.
+5), in order (#1402): the **introduction** (`#/introduction`), the home, with the starts of the
+work (the view **opening** until #1649), then the stages, **Colours**, **Weights**, **Themes**,
+**Exceptions**, and the **full review**, then the exit. A start with no address opens the
+introduction, and so does `#/start`, the address of the Start page it was; `#/opening` opens it
+at its starts (`#/introduction/starts`): the router writes the address of the page in their place.
+The name of the studio at the start of the bar links to it.
 
 | Where | What it holds (`src/app/`) |
 | --- | --- |
-| **The bar** (`shell.tsx`, option A of its renders, 2026-11-27) | the product; what stands outside the stages, **Groups** (#1403), the **Theme** section and the **rules** (Behavior, a menu); then the work, always in view: the **changes** since the last exit, a button with their count that opens them by stage (`changes.tsx`), and the **exit**, a split button that saves the preset where a command takes saves and downloads it otherwise, through the contrast gate, the other formats in its menu (`config-menu.tsx`); the menu of the person at the end |
+| **The bar** (`shell.tsx`, option A of its renders, 2026-11-27) | the product; what stands outside the stages, **Groups** (#1403), the **Theme** section and the **rules** (Behavior, a menu); then the work, always in view: the **changes** since the last exit, an icon with their count that opens them by stage (`changes.tsx`: an `mds-notification` `info` anchored to the button, none with no changes, the name in a tooltip; option B, 2026-12-04), and the **exit**, a split button that saves the preset where a command takes saves and downloads it otherwise, through the contrast gate, the other formats in its menu (`config-menu.tsx`); the menu of the person at the end. At every width the bar holds the name, the changes and the menu; Groups, Theme, the rules and the exit stand in it from the width of the desktop (1024px, `screen.desktop.min`) and in the menu under it (`.studio-bar-wide`, `.studio-menu-nav` in `src/style.css`), since the bar of Magma does not fold by itself yet (#1650) |
 | **The stages** (`stages.tsx`, #1595) | under the bar and its notices, on a stage and on a page beside one, aligned with the title of the page and right above it: a strip of links, an `mds-tab` with one `mds-tab-item href` per stage in their order, its icon and name with no number, the address holding the stage, the open one selected, every stage one click away; no status per stage and no foot, the exit is the bar's |
 
 The bar and the page follow the window, the gutter at their sides, and start on one edge: the
@@ -58,13 +59,13 @@ name the theme and the mode it opens on, `#/theme/editorial/dark`, and its addre
 choices made there, replaced in place, so a reload or a link shows the same theme in the same
 mode. A hash that does not start with `#/` is left alone: the anchor of a heading of a page that
 hosts the studio. The work is the state's, not a page's (`src/state/`, #1400): a view is mounted
-only while it is shown, and the bar, the Theme section, the introduction and the opening read the
-same state, which keeps where the work was too (`workPlace`, the last stage or page beside one, in
-the draft), so the opening resumes it there. Each view opens with the head of the page-header
+only while it is shown, and the bar, the Theme section and the introduction read the same state,
+which keeps where the work was too (`workPlace`, the last stage or page beside one, in the draft),
+so the main action of the introduction resumes it there. Each view opens with the head of the page-header
 block, the first thing of the region that scrolls: the title with the verdict of the contrast gate
 beside it, then one line of what it holds. No view has a Save or a Reset of its own (they went
 with the Palette, vittorio, 2026-11-27): what takes a preset out is the exit of the bar, what
-brings one in the opening, and the actions are the state's (`src/state/work.ts`,
+brings one in the starts of the introduction, and the actions are the state's (`src/state/work.ts`,
 `src/state/exports.ts`, `src/state/opening.ts`), so they work from any page. What keeps the preset
 from loading or saving shows over every page (`WorkNotices` of `src/app/shell.tsx`), and what
 takes work away asks nothing and is undone from a toast (`Toasts`, confirm-action

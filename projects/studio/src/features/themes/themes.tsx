@@ -17,7 +17,7 @@ import { ACCENT_ROLES, accentOfTheme } from '../../engine/themes.js';
 import { cellsOfTheme, touchedPairs } from '../../engine/touched.js';
 import { Check, Field, Select, TextInput } from '../../shared/magma/magma.js';
 import { msg, rich, useT, type T } from '../../shared/i18n/i18n.js';
-import { hrefOf, stageOf, themeRoute } from '../../shared/routes/routes.js';
+import { hrefOf, stageOf, STARTS, themeRoute } from '../../shared/routes/routes.js';
 import { ThemeScene } from '../../shared/ui/theme-scene.js';
 import { TouchedPairs } from '../../shared/ui/touched-pairs.js';
 import { GateBadge, ThemeVerdict } from '../../shared/ui/verdict.js';
@@ -35,8 +35,8 @@ import './themes.css';
   product, each with the verdict of the contrast check per mode; the theme at the centre with its
   verdict, its pairs in a closed detail as in Colours, then its fields in line, the tint and the
   accents among the families with their sample and a link to Colours; the scene of the product
-  beside, in a mode and a contrast. A new theme is born in the opening. The other themes speak only
-  when one breaks: the toast of the shell (app/shell.tsx, BrokenThemes). Built as Magma says today:
+  beside, in a mode and a contrast. A new theme is born in the starts of the introduction. The
+  other themes speak only when one breaks: the toast of the shell (app/shell.tsx, BrokenThemes). Built as Magma says today:
   record-detail with the list beside, as Colours, until list and detail (#1262) lands.
 */
 
@@ -288,16 +288,19 @@ function ThemeList({
       }
       aria-label={t('The themes of the preset')}
     >
-      {/* a new theme is born in the opening (the model, section 5): the way there, the main
-        action of the list, a part of the page (actions.md, part-primary) */}
+      {/* a new theme is born in the starts of the introduction (the model, section 5; the view
+        Opening until #1649, a dialog of its own here with the part of Themes, #1632): the way
+        there, the main action of the list, a part of the page (actions.md, part-primary) */}
       <mds-button
-        href={hrefOf({ section: 'opening' })}
+        href={hrefOf(STARTS)}
         icon="mi/baseline/add"
         variant="primary"
         tone="outline"
         class="w-full"
         label={t('New theme')}
-        title={t('A new theme is born in the opening, from a ready theme or a brand colour')}
+        title={t(
+          'A new theme is born in the starts of the introduction, from a ready theme or a brand colour',
+        )}
       ></mds-button>
       {LIST_GROUPS.map((group) => {
         const themes = rows.filter((row) => group.kinds.includes(row.kind));
@@ -421,7 +424,7 @@ function ThemeFields({
               ? t('The tint of the base theme is the neutral family of Magma.')
               : theme.kind === 'ready'
                 ? t(
-                    'The tint of a ready theme comes with its file: open it in the opening to make a theme of your own.',
+                    'The tint of a ready theme comes with its file: start from it in the introduction to make a theme of your own.',
                   )
                 : undefined
           }

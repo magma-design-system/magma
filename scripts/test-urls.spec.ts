@@ -151,7 +151,7 @@ describe('rowsOf', () => {
     // the views of the flow and the stages (#1402, #1403, #1404)
     for (const view of [
       '#/introduction',
-      '#/opening',
+      '#/introduction/starts',
       '#/colours',
       '#/weights',
       '#/themes',

@@ -40,6 +40,7 @@ import {
   BEHAVIOR_PAGES,
   HOME,
   hrefOf,
+  STARTS,
   type Route,
 } from '../projects/studio/src/shared/routes/routes.ts';
 
@@ -122,12 +123,13 @@ const storyUrl = (base: string, entry: StoryEntry) =>
 
 const studioPages = (base: string, only?: 'colors'): { label: string; url: string }[] => {
   const routes: { label: string; route: Route }[] = [
-    // the views of the flow before the stages (#1402), for a change of the studio
+    // the introduction, and its starts, where the view Opening went (#1649), for a change of the
+    // studio
     ...(only
       ? []
       : [
           { label: 'Introduction', route: HOME },
-          { label: 'Opening', route: { section: 'opening' } as Route },
+          { label: 'Starts', route: STARTS },
         ]),
     // the stage Colours, the family at its centre (#1403): where a change of a colour shows first;
     // then the stage Weights, the surfaces, borders and texts of a mode (#1403)

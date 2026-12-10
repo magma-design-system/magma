@@ -24,8 +24,8 @@ the named easings of the engine, `easing.mts`, which the hue shift ramps with to
 regenerate live from steps/min/max, or go `manual` by dragging a marker or editing a stop
 directly; picked from `manual`, an easing starts from the stops on screen. **Reset**, beside the
 distribution, takes a scale back to the steps of the configuration last loaded, on `manual`: the
-one the studio opened with (the bundled one, or the file a command serves) or the one the opening
-opened; a save loads nothing. It is off when the scale holds those steps already, and on a scale
+one the studio opened with (the bundled one, or the file a command serves) or the one a start of
+the introduction opened; a save loads nothing. It is off when the scale holds those steps already, and on a scale
 that configuration did not have; the draft keeps what was loaded over a reload (#1330). Scale
 values are contrast against the theme background (0 = on the background, max = strongest
 contrast), so the same scale yields dark-on-light in light mode and light-on-dark in dark mode.

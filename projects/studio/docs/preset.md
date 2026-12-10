@@ -1,13 +1,15 @@
 # The preset in and out
 
-How a preset comes into the studio and goes out of it: the opening brings one in, the exit of the
-bar takes it out, from any page; the draft keeps the work over a reload.
+How a preset comes into the studio and goes out of it: the starts of the introduction bring one in,
+the exit of the bar takes it out, from any page; the draft keeps the work over a reload.
 
-Addresses: none of their own. The opening is `#/opening`; the exit and its menu stand in the bar of
-every page ([The shell](shell.md)), the [full review](full-review.md) included.
+Addresses: none of their own. The starts are `#/introduction/starts` (`#/opening`, the address of
+the view they were until #1649, opens them too); the exit and its menu stand in the bar of every
+page ([The shell](shell.md)), the [full review](full-review.md) included.
 
-The studio works with any configuration, not just the repo one. The opening brings one in
-(**Import a preset**, a `.magma-design-tokensrc.json` from disk; an error shows on the opening),
+The studio works with any configuration, not just the repo one. The starts of the
+[introduction](introduction.md) bring one in (**Import a preset**, a `.magma-design-tokensrc.json`
+from disk; an error shows over the starts),
 and the exit of the bar takes it out, from any page, with its families in their order: the split
 button saves or downloads the preset, and its menu holds the other formats, the badge of each
 naming it:

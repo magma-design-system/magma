@@ -72,6 +72,11 @@ test('an alias opens its page and writes the address of the page in its place', 
   expect(router.route.value).toEqual({ section: 'introduction' })
   // in place: back leads to the page before it, not to the alias
   expect(location.entries).toEqual(['#/introduction', '#/themes', '#/introduction'])
+  // 2026-11-30: the address of the opening opens the introduction at its starts, which took its
+  // place
+  location.go('#/opening')
+  expect(router.route.value).toEqual({ section: 'introduction', at: 'starts' })
+  expect(location.read()).toBe('#/introduction/starts')
   // #1403: the address of the Palette opens Colours, which took its place
   location.go('#/colors/palette')
   expect(router.route.value).toEqual({ section: 'colours' })

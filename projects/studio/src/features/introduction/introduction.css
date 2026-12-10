@@ -35,7 +35,22 @@
   background-color: rgb(var(--magma-accent-emphasis));
   color: rgb(var(--magma-accent-on-emphasis));
   container: intro-hero / inline-size;
+  isolation: isolate;
+  overflow: clip;
   padding-block: var(--magma-rhythm-between-sections);
+  position: relative;
+}
+
+/* the magma behind the band (magma.ts): under its content, over its fill, which stands alone
+   where WebGL draws nothing */
+.intro-magma {
+  block-size: 100%;
+  display: block;
+  inline-size: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
 }
 
 .intro-hero-grid {
@@ -56,9 +71,12 @@
   gap: var(--magma-rhythm-between-groups);
 }
 
+/* the title and its text, then the main action that closes them, at the distance of the row of
+   actions of a container (rhythm content-actions): at title-content it read as one more line of
+   the text (vittorio, 2026-12-10) */
 .intro-hero-intro {
   display: grid;
-  gap: var(--magma-rhythm-title-content);
+  gap: var(--magma-rhythm-content-actions);
 }
 
 /* what the studio offers, a group apart from the intro, a line each opened by the mark of what is

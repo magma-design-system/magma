@@ -90,9 +90,9 @@ test('the list holds the ready themes, the base first, then the product\'s, each
     'The contrast gate on editorial',
     'The contrast gate on porcelain',
   ])
-  // a new theme is born in the opening
+  // a new theme is born in the starts of the introduction (the view Opening until #1649)
   const born = [...list().querySelectorAll('mds-button')].find((one) => one.getAttribute('label') === 'New theme')
-  expect(born?.getAttribute('href')).toBe('#/opening')
+  expect(born?.getAttribute('href')).toBe('#/introduction/starts')
 })
 
 test('the theme at the centre is the one the address names, by its name or its family, else the base', async () => {
@@ -164,7 +164,7 @@ test('the tint of a theme of the product is a select of the families; the base a
   await show('editorial')
   expect(field('Tint')).toBeNull()
   expect(root.querySelector('main')!.textContent).toContain(
-    'The tint of a ready theme comes with its file: open it in the opening to make a theme of your own.',
+    'The tint of a ready theme comes with its file: start from it in the introduction to make a theme of your own.',
   )
   await show()
   expect(root.querySelector('main')!.textContent).toContain('The tint of the base theme is the neutral family of Magma.')
@@ -175,7 +175,7 @@ test('each family the theme takes a colour from links to it in Colours, which sh
   const links = [...root.querySelectorAll('main section mds-link')]
   // editorial points its accent at variant.secondary, as its file says
   expect(links.map((one) => one.closest('mds-text')?.textContent?.trim())).toEqual([
-    'tone.bisque, in Colors The tint of a ready theme comes with its file: open it in the opening to make a theme of your own.',
+    'tone.bisque, in Colors The tint of a ready theme comes with its file: start from it in the introduction to make a theme of your own.',
     'variant.secondary, in Colors',
     'variant.ai, in Colors',
   ])

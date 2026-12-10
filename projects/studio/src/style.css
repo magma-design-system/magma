@@ -46,10 +46,15 @@
   display: none;
 }
 
+/* the name of the studio never shrinks: mds-header-bar gives way at its start, where the product
+   stands, while its nav keeps its width, so between 768 and 955px the name wrapped one letter per
+   line (#1650). Until the bar holds its start, the product keeps its own width, and what does not
+   fit beside it leaves the bar for the menu (studio-bar-wide, below). */
 .studio-product {
   display: flex;
   gap: var(--magma-rhythm-inline);
   align-items: center;
+  min-inline-size: max-content;
   color: inherit;
   text-decoration: none;
 }
@@ -103,12 +108,20 @@
   gap: var(--magma-rhythm-inline);
 }
 
-/* the sections of the menu stand for those of the bar, which mds-header-bar hides on a window
-   narrower than its `tablet` breakpoint (`nav="desktop"`, `max-tablet:hidden`): from that width
-   the bar shows them, and the menu holds the preferences alone. A media query reads no custom
-   property, so the width is written here: 768px is `screen.tablet.min` of design-tokens
-   (--breakpoint-tablet), and test/shell.test.mts holds it to that token. */
-@media (width >= 768px) {
+/* the sections and the exit stand in the bar from the width of the desktop, and in the menu under
+   it (app-shell: "in the bar from the width of the desktop, in the menu under it"); the name of
+   the studio, the changes and the button of the menu stay in the bar at every width (nav="all",
+   app/shell.tsx). Under 1024px the bar holds the sections, the changes and the exit only by
+   crushing the name, 955px of content (#1650). A media query reads no custom property, so the
+   width is written here: 1024px is `screen.desktop.min` of design-tokens (--breakpoint-desktop),
+   and test/shell.test.mts holds it to that token. */
+@media (width < 1024px) {
+  .studio-bar-wide {
+    display: none;
+  }
+}
+
+@media (width >= 1024px) {
   .studio-menu-nav {
     display: none;
   }

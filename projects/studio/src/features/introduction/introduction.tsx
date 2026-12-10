@@ -2,17 +2,28 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import './introduction.css';
 import { applyFrame } from '../../shared/frames/frame.js';
 import { DEMO_STEPS, demoStep, type DemoReading, type DemoStep } from './demo.js';
-import { msg, useT } from '../../shared/i18n/i18n.js';
+import { msg, rich, useT } from '../../shared/i18n/i18n.js';
 import { verdictLabel } from '../../shared/ui/verdict.js';
-import { hrefOf, STAGES, type Route, type StageId } from '../../shared/routes/routes.js';
+import {
+  BEHAVIOR_PAGES,
+  hrefOf,
+  STAGES,
+  type Route,
+  type StageId,
+} from '../../shared/routes/routes.js';
+import { HeroAction, Starts, STARTS_ID } from './starts.js';
+import { startMagma, type Magma } from './magma.js';
 import { IT_INTRODUCTION } from './i18n-it.js';
 
 /*
   The introduction (#693; the Start page until #1402, studio.object-model.md, section 5): no
-  entity at its centre, it says what the studio is for, with no control of the work. A hero shows
-  it and leads to the opening, its way out ("Get started"); then the stages in order, from the
-  opening to the full review, each with what it does and the link that opens it (vittorio,
-  2026-11-27, on the renders: the list, an action on each row, primary weak).
+  entity at its centre, it says what the studio is for, with no control of the stages (the rule
+  read again on 2026-11-30: no control of the stages; the starts here). A hero shows it, its main
+  action resuming the draft, else opening Magma's preset, and under it the starts of the work
+  (starts.tsx, #1649: the view Opening went, its starts came here); then the parts of the theme,
+  in the order of the stages, from Colours to the full review, each with what it is in the theme
+  and the link that opens its view (vittorio, 2026-11-27, on the renders: the list, an action on
+  each row, primary weak; 2026-12-10: the parts that make the theme, not the steps of a work).
 
   The hero says what the studio is and what it offers, beside a short play run by the engine of
   the studio (demo.ts) on a banner of a product, painted with the configuration of Magma
@@ -166,7 +177,28 @@ function Reading({ reading }: { reading: DemoReading }) {
   );
 }
 
-function Hero() {
+/**
+ * The magma behind the band (magma.ts, molten stone): a canvas the hero moves while its play runs,
+ * still otherwise; hidden from assistive technologies, it says nothing.
+ */
+function Backdrop({ moving }: { moving: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const magma = useRef<Magma | null>(null);
+  useEffect(() => {
+    const element = canvas.current;
+    const band = element?.parentElement;
+    if (!element || !band) return;
+    magma.current = startMagma(element, band, band.querySelector('.intro-hero-head'));
+    return () => {
+      magma.current?.dispose();
+      magma.current = null;
+    };
+  }, []);
+  useEffect(() => magma.current?.move(moving), [moving]);
+  return <canvas ref={canvas} class="intro-magma" aria-hidden="true"></canvas>;
+}
+
+function Hero({ onOpen }: { onOpen: (route: Route) => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const stage = useRef<HTMLElement>(null);
   const replayButton = useRef<HTMLMdsButtonElement>(null);
@@ -219,28 +251,24 @@ function Hero() {
   const tray = (open: boolean) => ({ 'data-open': open ? '' : undefined, inert: !open });
   return (
     <section class="intro-hero" aria-labelledby="intro-title">
+      {/* the magma flows while the play fixes the banner, and stands still once it is fixed */}
+      <Backdrop moving={phase === 'problem' || phase === 'fixing'} />
       <div class="intro-frame intro-hero-grid">
         {/* the title and what the studio is, then what it offers, a group apart */}
         <header class="intro-hero-head">
           <div class="intro-hero-intro">
-            <mds-text typography="page" tag="h1" id="intro-title">
-              {t('The theme of your product, readable by everyone')}
-            </mds-text>
-            <mds-text typography="detail" tag="p">
-              {t(
-                'Magma Studio is where a product shapes its theme on Magma. You state how much contrast the text needs, and the studio picks the colours that meet it, in every theme and both modes.',
-              )}
-            </mds-text>
-            <div>
-              {/* the way out of the introduction: the opening (object model, section 5) */}
-              <mds-button
-                href={hrefOf({ section: 'opening' })}
-                variant="light"
-                icon="mi/baseline/arrow-forward"
-                icon-position="right"
-                label={t('Get started')}
-              ></mds-button>
+            <div class="grid gap-title-content">
+              <mds-text typography="page" tag="h1" id="intro-title">
+                {t('The theme of your product, readable by everyone')}
+              </mds-text>
+              <mds-text typography="detail" tag="p">
+                {t(
+                  'Magma Studio is where a product shapes its theme on Magma. You state how much contrast the text needs, and the studio picks the colours that meet it, in every theme and both modes.',
+                )}
+              </mds-text>
             </div>
+            {/* the main action: the draft resumed, else Magma's preset (starts.tsx, #1649) */}
+            <HeroAction onOpen={onOpen} />
           </div>
           <mds-list class="intro-features">
             {FEATURES.map((feature) => (
@@ -319,19 +347,45 @@ function Hero() {
   );
 }
 
-/** The views of the flow the introduction lists: the opening, then the stages. */
-type ViewId = 'opening' | StageId;
+/** The views of the flow the introduction lists: the stages (the opening went in #1649). */
+type ViewId = StageId;
 
-/** What each view does, in a sentence: its aim in the object model (section 5). */
+/**
+ * What each part of the theme is, in a sentence: the aim of the entity its view works on in the
+ * object model (section 4: Famiglia, Pesi, Tema, Eccezione); the full review is no part, it judges
+ * the whole theme (Verifica). The section says what the theme is made of, so a person who uses
+ * Magma sees its architecture and opens the part they need (vittorio, 2026-12-10).
+ */
 const DOES: Record<ViewId, string> = {
-  opening: msg("Open the preset to work on: Magma's, a ready theme, a brand colour or your draft."),
-  colours: msg('Shape a colour and see what it paints, with its scales and its groups.'),
-  weights: msg('Balance surfaces, borders, text and transparent roles, one mode at a time.'),
-  themes: msg('Choose the tint, the accents and the modes of each theme, judged on the scene.'),
+  colours: msg(
+    'The families of the palette, each a colour and its ramp: every colour of the theme comes from them.',
+  ),
+  weights: msg(
+    'How much each neutral element weighs, surfaces, borders, texts and transparent roles, in light and in dark.',
+  ),
+  themes: msg(
+    'The themes a page wears: the tint of each, its accents and its modes, chosen from the families.',
+  ),
   exceptions: msg(
-    'Decide how a function shared by several components paints, in every state and on every ground.',
+    'How a function shared by several components paints, in every state and on every ground: the band of the tabs, the track, the frame of the fields.',
   ),
   'full-review': msg('Judge every theme in every mode, then save or download the preset.'),
+};
+
+/**
+ * The link of each part, named by the work it opens on that part, not by the view it opens
+ * (vittorio, 2026-12-10, on the render of piece 3: "non tanto apri, ma l'azione correlata con
+ * quello che potresti fare rispetto a quella parte del tema"). Each verb is the aim of the view in
+ * the object model (section 5): Colori "regolare un colore", Pesi "bilanciare", Temi "tinta,
+ * accenti e modalita'" of a theme, Eccezioni "scegliere come la funzione dipinge", Giro completo
+ * "giudicare ogni tema in ogni modalita'".
+ */
+const ACTS: Record<ViewId, string> = {
+  colours: msg('Shape the colours'),
+  weights: msg('Balance the weights'),
+  themes: msg('Edit the themes'),
+  exceptions: msg('Decide the exceptions'),
+  'full-review': msg('Check the whole theme'),
 };
 
 /** A view of the flow as the list shows it. */
@@ -345,55 +399,79 @@ export interface FlowView {
   route: Route;
 }
 
-/** The views of the flow, in order: the opening, then the stages of the table of the pages. */
-export const FLOW: FlowView[] = [
-  {
-    id: 'opening',
-    label: msg('Opening'),
-    icon: 'mi/baseline/login',
-    caption: { text: msg('Before the stages') },
-    route: { section: 'opening' },
-  },
-  ...STAGES.map((stage, index) => ({
-    id: stage.id,
-    label: stage.label,
-    icon: stage.icon,
-    caption: stage.numbered
-      ? { text: msg('Stage {number}'), vars: { number: index + 1 } }
-      : { text: msg('After the stages') },
-    route: stage.route,
-  })),
-];
+/** The views of the flow, in order: the stages of the table of the pages. */
+export const FLOW: FlowView[] = STAGES.map((stage, index) => ({
+  id: stage.id,
+  label: stage.label,
+  icon: stage.icon,
+  caption: stage.numbered
+    ? { text: msg('Part {number}'), vars: { number: index + 1 } }
+    : { text: msg('The whole theme') },
+  route: stage.route,
+}));
 
 /**
- * The stages in order, one row each: its icon, its caption and name, what it does, and the link
- * that opens it, in the primary weak tone so it reads as an action without competing with Get
- * started (vittorio, 2026-11-27). Written in the classes of Magma.
+ * The parts of the theme, in the order the stages take them, one row each: its icon, its caption
+ * and name, what it is in the theme, and the link that opens its view, in the primary weak tone so
+ * it reads as an action without competing with Get started (vittorio, 2026-11-27). The section
+ * tells the architecture of the theme a product takes from Magma, and that any part opens alone:
+ * the weights with no touch to colours that already suit, or the exceptions (vittorio, 2026-12-10,
+ * on the render of piece 3: "non e' tanto i passi, ma quanto le parti che compongono il tema").
+ * The rows close with a rule under the last, as each opens with one, so the table stands apart
+ * from the line under it (vittorio, 2026-12-10). Written in the classes of Magma.
+ *
+ * The icon of a stage is an mds-avatar of the primary weak tone, as the kind of a start: a colour
+ * and a ground of its own; a bare mds-icon came out black, since it paints with `fill` and the
+ * class of a text colour never reached it (vittorio, 2026-12-10, on the starts).
+ *
+ * The links are all as wide as the widest: actions of the same kind, each the work on its part,
+ * on one level, not a stair from the shortest to the longest (vittorio, 2026-12-10). Each row is a
+ * subgrid of the list, so the column of the links is one for all the rows, sized by the widest
+ * link, and each link stretches over it.
+ *
+ * The four columns of a row (icon, name, sentence, link) stand side by side from
+ * `--container-stage-row` of the section (its criterion in tailwind.css). Narrower, three columns:
+ * the icon at the left, its gap a margin of its own; the name and the sentence one under the other
+ * over the two columns beside it; the link under them in the first of the two, the column of the
+ * links, at the distance of an action from its text (content-actions, vittorio, 2026-12-10 on the
+ * hero). The name and the sentence span a flexible column, so they leave the width of the column
+ * of the links to the links alone: at 320px the icon and the widest link take 259px of 272px. At
+ * 320px a single row of four columns overflowed the page by 27px. In one row the link centres
+ * itself, since mds-button sets its own `align-self` on its host.
  */
 function Stages() {
   const t = useIntroT();
   return (
-    <section class="intro-frame grid gap-between-containers" aria-labelledby="intro-stages">
+    <section
+      class="intro-frame @container/stages grid gap-between-containers"
+      aria-labelledby="intro-stages"
+    >
       <header class="grid gap-title-content">
         <mds-text typography="section" tag="h2" id="intro-stages">
-          {t('How the work goes')}
+          {t('The parts of the theme')}
         </mds-text>
         <mds-text typography="detail" tag="p" class="max-w-text text-fg-muted">
           {t(
-            'One stage at a time, in order: each stage works on the one before, and the bar of the stages says where you are.',
+            'The theme your product takes from Magma is made of parts, each built on the one before. Open the one you need: if your colours already suit you, work on the weights alone, or go straight to the exceptions.',
           )}
         </mds-text>
       </header>
       {/* an li, not an mds-list-item: a list item of Magma holds text only, a row holds a title,
           a sentence and a link */}
       <ol
-        class="m-0 grid list-none grid-cols-[auto_auto_minmax(0,1fr)_auto] gap-x-between-containers gap-y-inline p-0"
+        class="m-0 grid list-none grid-cols-[auto_auto_minmax(0,1fr)] gap-y-inline border-b border-border-muted p-0 pb-inline @min-stage-row/stages:grid-cols-[auto_auto_minmax(0,1fr)_auto] @min-stage-row/stages:gap-x-between-containers"
         role="list"
       >
         {FLOW.map((view) => (
-          <li class="col-span-full grid grid-cols-subgrid items-baseline border-t border-border-muted pt-inline">
-            <mds-icon name={view.icon} class="text-fg-muted" aria-hidden="true"></mds-icon>
-            <div class="grid">
+          <li class="col-span-full grid grid-cols-subgrid items-start border-t border-border-muted pt-inline @min-stage-row/stages:items-center">
+            <mds-avatar
+              icon={view.icon}
+              variant="primary"
+              tone="weak"
+              aria-hidden="true"
+              class="row-span-3 mr-between-containers @min-stage-row/stages:row-span-1 @min-stage-row/stages:mr-0"
+            ></mds-avatar>
+            <div class="col-span-2 grid @min-stage-row/stages:col-span-1">
               <mds-text typography="caption" tag="p" class="text-fg-muted">
                 {t(view.caption.text, view.caption.vars)}
               </mds-text>
@@ -401,7 +479,11 @@ function Stages() {
                 {t(view.label)}
               </mds-text>
             </div>
-            <mds-text typography="detail" tag="p" class="max-w-text">
+            <mds-text
+              typography="detail"
+              tag="p"
+              class="col-span-2 mt-title-content max-w-text @min-stage-row/stages:col-span-1 @min-stage-row/stages:mt-0"
+            >
               {t(DOES[view.id])}
             </mds-text>
             <mds-button
@@ -411,25 +493,75 @@ function Stages() {
               size="sm"
               icon="mi/baseline/arrow-forward"
               icon-position="right"
-              label={t('Open {view}', { view: t(view.label) })}
+              label={t(ACTS[view.id])}
+              class="mt-content-actions justify-self-stretch @min-stage-row/stages:mt-0 @min-stage-row/stages:self-center"
             ></mds-button>
           </li>
         ))}
       </ol>
+      {/* what stands outside the stages, as the bar holds it (Groups, the Theme section, the rules,
+          shell.tsx): each a link, since on a narrow screen the bar folds them into its menu */}
       <mds-text typography="detail" tag="p" class="max-w-text text-fg-muted">
-        {t(
-          'Outside the stages, from the bar: the Theme section, where you judge the theme on a page of a product, and the rules of Magma, read only.',
+        {rich(
+          t,
+          'Also in the bar: {groups}, with the settings of the preset and of its groups; {theme}, where you judge the theme on a page of a product; the {rules} of Magma, read only.',
+          {
+            groups: <mds-link href={hrefOf({ section: 'groups' })}>{t('Groups')}</mds-link>,
+            theme: (
+              <mds-link href={hrefOf({ section: 'theme' })}>{t('the Theme section')}</mds-link>
+            ),
+            rules: (
+              <mds-link href={hrefOf({ section: 'behavior', page: BEHAVIOR_PAGES[0].id })}>
+                {t('rules')}
+              </mds-link>
+            ),
+          },
         )}
       </mds-text>
     </section>
   );
 }
 
-/** The introduction: the hero, then the stages in order. */
-export function IntroductionPage() {
+/**
+ * The introduction: the hero, the starts of the work, then the parts of the theme. `at` opens it at
+ * its starts, for `#/introduction/starts` and the address of the opening; `onOpen` follows the
+ * address the work goes on once a start opened it: Colours, or the page of the draft.
+ */
+export function IntroductionPage({
+  at,
+  onOpen,
+}: {
+  at?: 'starts';
+  onOpen: (route: Route) => void;
+}) {
+  // opened at its starts: the section comes to the top of the page, which scrolls (jsdom has no
+  // scrollIntoView). The components of the page come up after the first paint and lay it out
+  // again, and before them the page may be too short to scroll: until the section stands at the
+  // top of its region, it is brought there again at the next frame, for a second at most. Once
+  // there, the scroll anchoring of the browser keeps it there while the hero above takes its height
+  useEffect(() => {
+    if (at !== 'starts') return;
+    let frames = 0;
+    let frame = 0;
+    const bring = () => {
+      const section = document.getElementById(STARTS_ID);
+      const region = section?.closest('main');
+      if (!section || !region) return;
+      section.scrollIntoView?.({ block: 'start' });
+      const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      const off = section.getBoundingClientRect().top - region.getBoundingClientRect().top - margin;
+      if (Math.abs(off) > 2 && frames++ < 60 && typeof requestAnimationFrame === 'function')
+        frame = requestAnimationFrame(bring);
+    };
+    bring();
+    return () => {
+      if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
+    };
+  }, [at]);
   return (
     <main class="studio-section relative grid min-h-0 flex-1 content-start gap-between-sections overflow-y-auto pb-between-sections">
-      <Hero />
+      <Hero onOpen={onOpen} />
+      <Starts onOpen={onOpen} />
       <Stages />
     </main>
   );
