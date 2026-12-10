@@ -12,7 +12,7 @@ is the marketplace `magma`, whose plugin `magma` is this folder.
 | `/magma:review` | the person, or Claude after UI work | checks the changed files: the lint, `check_markup`, the rules of the guides |
 | `/magma:migrate` | the person | Magma 1 to 2 with the codemod: dry run, report, write, lint |
 | `/magma:pattern-layer` | the person, or Claude when a product wants a pattern narrowed | writes the layer of a Magma pattern for the product (`magma/patterns/<id>.md`: its open choices, its situations) and checks it with `get_pattern` until it is applied |
-| `/magma:ui` | Claude, on UI work in a Magma project | writes UI with the tools of the server: a path for each job (build with what Magma has, report what it lacks, let the person decide), the rules every path follows, the checks and the report at the end |
+| `/magma:ui` | Claude, on UI work in a Magma project | writes UI with the tools of the server: a path for each job (build with what Magma has, report what it lacks, let the person decide), a view built one piece at a time with an ok on each (in one block only when what it uses is proven), the rules every path follows, the checks and the report at the end |
 
 The skills are procedures, not data: the API, the tokens and the rules come from the MCP
 server and the guides of the version installed in the project. So the plugin carries no

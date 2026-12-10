@@ -23,7 +23,13 @@ All true: the piece is proven, and the proven pieces can be built in one block. 
 1. Build the piece, and run `check_markup` on it.
 2. Show it rendered at both widths (`render_preview`, the images sent as path 3 says), with one line of what to try or what to look at.
 3. Wait for "ok" or what is wrong before the next piece. When the answer may come later, prepare only the pieces that do not depend on it.
-4. A correction: fix it, say where it belongs and keep it for the next pieces. A choice of this product goes into its layer (`/magma:pattern-layer`); something Magma decides wrong or lacks goes into the report of "When you are done", as path 2 says.
+4. A correction: fix it, run `check_markup` again, and show it at the one width it concerns, not at every width and mode. Say where it belongs, and keep it for the next pieces:
+   - this piece only: the product's code, nothing more;
+   - a choice of this product on a Magma pattern (an open choice it fixes, a situation it maps to a case), or a pattern of its own: its layer, `/magma:pattern-layer`, with the person's reason and the date under `## Why`;
+   - something Magma decides wrong or lacks (a component, a pattern, a block, a layout, a rule of the design language): applied in the product's code meanwhile, and proposed as an issue on Magma in the report of "When you are done", with the person's words and the date, as path 2 says.
+
+   When the place is not clear, ask the person with the piece: a choice of the product and a default of Magma read alike.
+5. Once the piece is approved, and before the next one starts: render it at every width the view supports, in both modes, light and dark, and in the product's theme when it sets one (`render_preview` with `widths`, `mode` and `theme`), with the project's lint and type check. Only what these checks find is shown again. So the review of the whole view finds them done, and a correction does not wait for every width to render again.
 
 ## In one block
 
