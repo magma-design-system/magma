@@ -33,8 +33,8 @@ import { IT_INTRODUCTION } from './i18n-it.js';
   Open it too, when the hero resumes the draft). Each card says how it starts the theme of the
   product (vittorio, 2026-12-10, on the render of piece 2: "scegli da dove partire, ogni card
   dovrebbe spiegare di iniziare a costruire il tema"; the preset of Magma last; business and
-  editorial told apart by their grounds). Each start is an mds-card, its header the muted
-  icon and the title, its content what it holds, its footer its action. Two a row where the
+  editorial told apart by their grounds). Each start is an mds-card, its header the icon of its
+  kind in an mds-avatar (a colour and a ground of its own) and the title, its content what it holds, its footer its action. Two a row where the
   section holds them (`--container-two-cards`), in rows as tall as the tallest (`auto-rows-fr`),
   each card the height of its row, so the footers line up (the maintainer, 2026-11-30, on the
   renders of the trial branch); one under the other on a narrow window, each its own height.
@@ -171,7 +171,10 @@ function StartCard({
     <mds-card class="h-full">
       <mds-card-header>
         <div class="flex flex-wrap items-center gap-inline">
-          <mds-icon name={icon} class="text-fg-muted" aria-hidden="true"></mds-icon>
+          {/* the kind of the start, an icon with a colour and a ground of its own: an mds-avatar
+              of an entity that is not a person (its usage); a bare mds-icon painted black, since
+              it takes `fill`, not `color` (vittorio, 2026-12-10, on the render of piece 2) */}
+          <mds-avatar icon={icon} variant="primary" tone="weak" aria-hidden="true"></mds-avatar>
           <mds-text typography="h5" tag="h3">
             {title}
           </mds-text>

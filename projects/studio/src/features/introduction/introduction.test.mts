@@ -360,6 +360,14 @@ test("choose where to start: a brand colour, the ready themes, Magma's preset la
   // right under the hero
   expect(hero().nextElementSibling).toBe(region)
   expect(cardTitles(region)).toEqual(['A brand colour', 'business', 'editorial', "Magma's preset"])
+  // the kind of each start, an icon in an mds-avatar of the primary weak tone: a colour and a
+  // ground of its own (a bare mds-icon took no colour, vittorio, 2026-12-10)
+  for (const card of region.querySelectorAll('mds-card')) {
+    const kind = card.querySelector('mds-card-header mds-avatar')!
+    expect([kind.getAttribute('variant'), kind.getAttribute('tone'), kind.getAttribute('aria-hidden')]).toEqual(['primary', 'weak', 'true'])
+    expect(kind.getAttribute('icon')).toMatch(/^mi\/baseline\//)
+  }
+  expect(region.querySelector('mds-card-header mds-icon')).toBeNull()
   // each says how it starts the theme of the product
   const says = (title: string) => cardOf(title).querySelector('mds-card-content > mds-text[typography="detail"]')?.textContent
   expect(says('A brand colour')).toBe(
