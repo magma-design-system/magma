@@ -44,7 +44,9 @@ parts, chosen on their renders (2026-11-27):
   it ships (`hasDraft`), with changes or none: a preset taken out by the exit is still the work,
   so the hero resumes it and never opens Magma's preset over it, which no toast would undo. The
   main action is large (`lg`): of the default size, white among the white texts of the band, it
-  got lost (vittorio, 2026-12-04). Behind the band, the **magma** (`magma.ts`, chosen on its
+  got lost (vittorio, 2026-12-04). It stands apart from the title and its text as the row of
+  actions that closes a container (rhythm `content-actions`, 600): at `title-content` it read as
+  one more line of the text (vittorio, 2026-12-10). Behind the band, the **magma** (`magma.ts`, chosen on its
   render on 2026-12-06 over ropy lava lines): molten stone, a fragment shader on a canvas, the band
   the molten rock and darker stone dissolving in it. It paints only the accent fill and the fills
   of its hover and active states, which keep the ink of the band, so the text never reads worse

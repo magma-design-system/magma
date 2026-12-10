@@ -71,9 +71,12 @@
   gap: var(--magma-rhythm-between-groups);
 }
 
+/* the title and its text, then the main action that closes them, at the distance of the row of
+   actions of a container (rhythm content-actions): at title-content it read as one more line of
+   the text (vittorio, 2026-12-10) */
 .intro-hero-intro {
   display: grid;
-  gap: var(--magma-rhythm-title-content);
+  gap: var(--magma-rhythm-content-actions);
 }
 
 /* what the studio offers, a group apart from the intro, a line each opened by the mark of what is

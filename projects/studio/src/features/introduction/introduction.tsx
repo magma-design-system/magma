@@ -249,14 +249,16 @@ function Hero({ onOpen }: { onOpen: (route: Route) => void }) {
         {/* the title and what the studio is, then what it offers, a group apart */}
         <header class="intro-hero-head">
           <div class="intro-hero-intro">
-            <mds-text typography="page" tag="h1" id="intro-title">
-              {t('The theme of your product, readable by everyone')}
-            </mds-text>
-            <mds-text typography="detail" tag="p">
-              {t(
-                'Magma Studio is where a product shapes its theme on Magma. You state how much contrast the text needs, and the studio picks the colours that meet it, in every theme and both modes.',
-              )}
-            </mds-text>
+            <div class="grid gap-title-content">
+              <mds-text typography="page" tag="h1" id="intro-title">
+                {t('The theme of your product, readable by everyone')}
+              </mds-text>
+              <mds-text typography="detail" tag="p">
+                {t(
+                  'Magma Studio is where a product shapes its theme on Magma. You state how much contrast the text needs, and the studio picks the colours that meet it, in every theme and both modes.',
+                )}
+              </mds-text>
+            </div>
             {/* the main action: the draft resumed, else Magma's preset (starts.tsx, #1649) */}
             <HeroAction onOpen={onOpen} />
           </div>
