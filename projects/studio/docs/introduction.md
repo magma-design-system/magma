@@ -72,15 +72,21 @@ starts here), in three parts (2026-11-27, on their renders; the starts since #16
   one under the other below it, each its own height. Every start opens a whole work and leads on
   to Colours; over work with changes a toast brings it back (`src/state/opening.ts`), which the
   line under the title says. The draft is never a card: the hero resumes it;
-- **how the work goes**: the stages in order, from Colours to the full review (`FLOW`), a row
-  each with its icon, its place, what it does and the link that opens it, in the primary weak
-  tone, so it reads as an action without competing with the main action. The icon is an
-  `mds-avatar` of the primary weak tone, as the kind of a start (a bare `mds-icon` paints with
-  `fill`, so the class of a text colour left it black; vittorio, 2026-12-10). A row stands in one
-  line from `--container-stage-row` of the section (`calc(40ch + 362px)`: the sentence keeps 40
-  characters a line beside the icon, the name and the link, its criterion in `src/tailwind.css`);
-  narrower, the name, the sentence and the link stand one under the other beside the icon, the
-  link at the distance of an action from its text. Then the line of what is outside the stages,
-  as the bar holds it (object model, section 5): Groups, the Theme section and the rules, each a
+- **the parts of the theme** (vittorio, 2026-12-10, on the render of piece 3: the section tells
+  the architecture of the theme a product takes from Magma, the parts that make it, not the
+  steps of a work): Colours, Weights, Themes and Exceptions, each built on the one before, in the
+  order of the stages (`FLOW`), then the full review, the whole theme. A row each with its icon,
+  its place ("Part 1", "The whole theme"), what it is in the theme (the aim of the entity its view
+  works on, object model, section 4) and the link that opens its view, in the primary weak tone,
+  so it reads as an action without competing with the main action; the line under the title says
+  that any part opens alone (the weights, when the colours already suit). The rows close with a
+  rule under the last, as each opens with one, so the table stands apart from the line under it.
+  The icon is an `mds-avatar` of the primary weak tone, as the kind of a start (a bare `mds-icon`
+  paints with `fill`, so the class of a text colour left it black; vittorio, 2026-12-10). A row
+  stands in one line from `--container-stage-row` of the section (`calc(40ch + 362px)`: the
+  sentence keeps 40 characters a line beside the icon, the name and the link, its criterion in
+  `src/tailwind.css`); narrower, the name, the sentence and the link stand one under the other
+  beside the icon, the link at the distance of an action from its text. Then the line of what
+  else the bar holds (object model, section 5): Groups, the Theme section and the rules, each a
   link to its page, since on a narrow screen the bar folds them into its menu. The list is written
   in the classes of Magma; the sheet keeps the frame of the page and the hero.

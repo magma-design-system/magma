@@ -443,9 +443,12 @@ menu sotto, perché la barra non va a capo da sola (#1650). L'uscita resta a un 
   (`my-editorial`); un colore di brand apre un tema del prodotto con l'accento sul colore
   (`my-brand`). Ogni partenza apre un lavoro intero; aprire sopra un lavoro con modifiche si
   annulla da un toast, senza conferma. (persona, 2026-11-27)
-- **Intorno**: le viste in ordine, da Colori al Giro completo, ognuna con quello che fa e un link
-  che la apre (persona, 2026-11-27); poi ciò che sta fuori dai passi, Gruppi compreso.
-  (proposta, 2026-11-27)
+- **Intorno**: le parti del tema, Colori, Pesi, Temi ed Eccezioni, nell'ordine dei passi, poi il
+  Giro completo, il tema intero: ognuna con cosa è nel tema e un link che apre la sua vista
+  (persona, 2026-11-27). La sezione dice com'è fatto il tema che un prodotto prende da Magma, e che
+  ogni parte si apre da sola: i pesi senza toccare i colori che vanno già bene, o le eccezioni
+  (persona, 2026-12-10, sul render: "non è tanto i passi, ma quanto le parti che compongono il
+  tema"). Poi cos'altro tiene la barra, Gruppi compreso, ognuno un link. (proposta, 2026-11-27)
 - **Ingresso**: l'avvio, il nome dello studio nella barra; `#/opening`, l'indirizzo della vista
   Partenza, apre le partenze. **Uscita**: Colori, o il passo della bozza, dall'azione principale e
   dalle partenze (2026-11-30); ogni vista, dall'elenco. (persona, 2026-11-27)

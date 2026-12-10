@@ -20,9 +20,10 @@ import { IT_INTRODUCTION } from './i18n-it.js';
   entity at its centre, it says what the studio is for, with no control of the stages (the rule
   read again on 2026-11-30: no control of the stages; the starts here). A hero shows it, its main
   action resuming the draft, else opening Magma's preset, and under it the starts of the work
-  (starts.tsx, #1649: the view Opening went, its starts came here); then the stages in order, from
-  Colours to the full review, each with what it does and the link that opens it (vittorio,
-  2026-11-27, on the renders: the list, an action on each row, primary weak).
+  (starts.tsx, #1649: the view Opening went, its starts came here); then the parts of the theme,
+  in the order of the stages, from Colours to the full review, each with what it is in the theme
+  and the link that opens its view (vittorio, 2026-11-27, on the renders: the list, an action on
+  each row, primary weak; 2026-12-10: the parts that make the theme, not the steps of a work).
 
   The hero says what the studio is and what it offers, beside a short play run by the engine of
   the studio (demo.ts) on a banner of a product, painted with the configuration of Magma
@@ -349,13 +350,24 @@ function Hero({ onOpen }: { onOpen: (route: Route) => void }) {
 /** The views of the flow the introduction lists: the stages (the opening went in #1649). */
 type ViewId = StageId;
 
-/** What each view does, in a sentence: its aim in the object model (section 5). */
+/**
+ * What each part of the theme is, in a sentence: the aim of the entity its view works on in the
+ * object model (section 4: Famiglia, Pesi, Tema, Eccezione); the full review is no part, it judges
+ * the whole theme (Verifica). The section says what the theme is made of, so a person who uses
+ * Magma sees its architecture and opens the part they need (vittorio, 2026-12-10).
+ */
 const DOES: Record<ViewId, string> = {
-  colours: msg('Shape a colour and see what it paints, with its scales and its groups.'),
-  weights: msg('Balance surfaces, borders, text and transparent roles, one mode at a time.'),
-  themes: msg('Choose the tint, the accents and the modes of each theme, judged on the scene.'),
+  colours: msg(
+    'The families of the palette, each a colour and its ramp: every colour of the theme comes from them.',
+  ),
+  weights: msg(
+    'How much each neutral element weighs, surfaces, borders, texts and transparent roles, in light and in dark.',
+  ),
+  themes: msg(
+    'The themes a page wears: the tint of each, its accents and its modes, chosen from the families.',
+  ),
   exceptions: msg(
-    'Decide how a function shared by several components paints, in every state and on every ground.',
+    'How a function shared by several components paints, in every state and on every ground: the band of the tabs, the track, the frame of the fields.',
   ),
   'full-review': msg('Judge every theme in every mode, then save or download the preset.'),
 };
@@ -377,15 +389,20 @@ export const FLOW: FlowView[] = STAGES.map((stage, index) => ({
   label: stage.label,
   icon: stage.icon,
   caption: stage.numbered
-    ? { text: msg('Stage {number}'), vars: { number: index + 1 } }
-    : { text: msg('After the stages') },
+    ? { text: msg('Part {number}'), vars: { number: index + 1 } }
+    : { text: msg('The whole theme') },
   route: stage.route,
 }));
 
 /**
- * The stages in order, one row each: its icon, its caption and name, what it does, and the link
- * that opens it, in the primary weak tone so it reads as an action without competing with Get
- * started (vittorio, 2026-11-27). Written in the classes of Magma.
+ * The parts of the theme, in the order the stages take them, one row each: its icon, its caption
+ * and name, what it is in the theme, and the link that opens its view, in the primary weak tone so
+ * it reads as an action without competing with Get started (vittorio, 2026-11-27). The section
+ * tells the architecture of the theme a product takes from Magma, and that any part opens alone:
+ * the weights with no touch to colours that already suit, or the exceptions (vittorio, 2026-12-10,
+ * on the render of piece 3: "non e' tanto i passi, ma quanto le parti che compongono il tema").
+ * The rows close with a rule under the last, as each opens with one, so the table stands apart
+ * from the line under it (vittorio, 2026-12-10). Written in the classes of Magma.
  *
  * The icon of a stage is an mds-avatar of the primary weak tone, as the kind of a start: a colour
  * and a ground of its own; a bare mds-icon came out black, since it paints with `fill` and the
@@ -408,18 +425,18 @@ function Stages() {
     >
       <header class="grid gap-title-content">
         <mds-text typography="section" tag="h2" id="intro-stages">
-          {t('How the work goes')}
+          {t('The parts of the theme')}
         </mds-text>
         <mds-text typography="detail" tag="p" class="max-w-text text-fg-muted">
           {t(
-            'One stage at a time, in order: each stage works on the one before, and the bar of the stages says where you are.',
+            'The theme your product takes from Magma is made of parts, each built on the one before. Open the one you need: if your colours already suit you, work on the weights alone, or go straight to the exceptions.',
           )}
         </mds-text>
       </header>
       {/* an li, not an mds-list-item: a list item of Magma holds text only, a row holds a title,
           a sentence and a link */}
       <ol
-        class="m-0 grid list-none gap-y-inline p-0 @min-stage-row/stages:grid-cols-[auto_auto_minmax(0,1fr)_auto] @min-stage-row/stages:gap-x-between-containers"
+        class="m-0 grid list-none gap-y-inline border-b border-border-muted p-0 pb-inline @min-stage-row/stages:grid-cols-[auto_auto_minmax(0,1fr)_auto] @min-stage-row/stages:gap-x-between-containers"
         role="list"
       >
         {FLOW.map((view) => (
@@ -463,7 +480,7 @@ function Stages() {
       <mds-text typography="detail" tag="p" class="max-w-text text-fg-muted">
         {rich(
           t,
-          'Outside the stages, in the bar: {groups}, with the settings of the preset and of its groups; {theme}, where you judge the theme on a page of a product; the {rules} of Magma, read only.',
+          'Also in the bar: {groups}, with the settings of the preset and of its groups; {theme}, where you judge the theme on a page of a product; the {rules} of Magma, read only.',
           {
             groups: <mds-link href={hrefOf({ section: 'groups' })}>{t('Groups')}</mds-link>,
             theme: (
@@ -482,7 +499,7 @@ function Stages() {
 }
 
 /**
- * The introduction: the hero, the starts of the work, then the stages in order. `at` opens it at
+ * The introduction: the hero, the starts of the work, then the parts of the theme. `at` opens it at
  * its starts, for `#/introduction/starts` and the address of the opening; `onOpen` follows the
  * address the work goes on once a start opened it: Colours, or the page of the draft.
  */

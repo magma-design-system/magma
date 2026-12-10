@@ -508,12 +508,13 @@ test('opened at its starts, the page brings the section to its top', async () =>
   }
 })
 
-// the stages in order, from Colours to the full review (studio.object-model.md, section 5; the
-// opening went in #1649, its starts are a section of the page), each with what it does and the link
-// that opens it, in the primary weak tone (vittorio, 2026-11-27)
-test('the stages in order, each with what it does and the link that opens it', () => {
+// the parts of the theme, in the order of the stages, from Colours to the full review
+// (studio.object-model.md, section 5; the opening went in #1649), each with what it is in the theme
+// and the link that opens its view, in the primary weak tone (vittorio, 2026-11-27): the section
+// tells the architecture of the theme, and that any part opens alone (vittorio, 2026-12-10)
+test('the parts of the theme in order, each with what it is and the link that opens it', () => {
   intro()
-  const work = within(root).getByRole('region', { name: 'How the work goes' })
+  const work = within(root).getByRole('region', { name: 'The parts of the theme' })
   const rows = within(work).getAllByRole('listitem')
   const row = (one: Element) => ({
     caption: one.querySelector('mds-text[typography="caption"]')?.textContent,
@@ -521,12 +522,18 @@ test('the stages in order, each with what it does and the link that opens it', (
     link: [textOf(one.querySelector('mds-button')), one.querySelector('mds-button')?.getAttribute('href')],
   })
   expect(rows.map(row)).toEqual([
-    { caption: 'Stage 1', name: 'Colors', link: ['Open Colors', '#/colours'] },
-    { caption: 'Stage 2', name: 'Weights', link: ['Open Weights', '#/weights'] },
-    { caption: 'Stage 3', name: 'Themes', link: ['Open Themes', '#/themes'] },
-    { caption: 'Stage 4', name: 'Exceptions', link: ['Open Exceptions', '#/exceptions'] },
-    { caption: 'After the stages', name: 'Full review', link: ['Open Full review', '#/full-review'] },
+    { caption: 'Part 1', name: 'Colors', link: ['Open Colors', '#/colours'] },
+    { caption: 'Part 2', name: 'Weights', link: ['Open Weights', '#/weights'] },
+    { caption: 'Part 3', name: 'Themes', link: ['Open Themes', '#/themes'] },
+    { caption: 'Part 4', name: 'Exceptions', link: ['Open Exceptions', '#/exceptions'] },
+    { caption: 'The whole theme', name: 'Full review', link: ['Open Full review', '#/full-review'] },
   ])
+  expect(work.querySelector('header mds-text[tag="p"]')?.textContent).toBe(
+    'The theme your product takes from Magma is made of parts, each built on the one before. Open the one you need: if your colours already suit you, work on the weights alone, or go straight to the exceptions.',
+  )
+  // the rows close with a rule under the last, as each opens with one (vittorio, 2026-12-10)
+  expect([...work.querySelector('ol')!.classList]).toEqual(expect.arrayContaining(['border-b', 'border-border-muted', 'pb-inline']))
+  expect(rows.every((one) => one.classList.contains('border-t'))).toBe(true)
   // the stages are those of the table of the pages, in its order
   expect(FLOW.map(({ route }) => hrefOf(route))).toEqual(STAGES.map(({ route }) => hrefOf(route)))
   // each says what it does; its link an action, in the primary weak tone; its icon in an
@@ -547,9 +554,9 @@ test('the stages in order, each with what it does and the link that opens it', (
 // a stage in one row from --container-stage-row of the section (its criterion in tailwind.css);
 // narrower, the name, the sentence and the link one under the other beside the icon, the link at
 // the distance of an action from its text: at 320px the link of the last stage overflowed by 27px
-test('a stage stands in one row only where the section holds it, else beside its icon, one under the other', () => {
+test('a part stands in one row only where the section holds it, else beside its icon, one under the other', () => {
   intro()
-  const work = within(root).getByRole('region', { name: 'How the work goes' })
+  const work = within(root).getByRole('region', { name: 'The parts of the theme' })
   expect(work.classList).toContain('@container/stages')
   const list = work.querySelector('ol')!
   expect(list.classList).toContain('@min-stage-row/stages:grid-cols-[auto_auto_minmax(0,1fr)_auto]')
@@ -567,14 +574,14 @@ test('a stage stands in one row only where the section holds it, else beside its
   expect(beside.lastElementChild!.tagName).toBe('MDS-BUTTON')
 })
 
-// what stands outside the stages, as the bar holds it: Groups, the Theme section, the rules; each a
-// link, since on a narrow screen the bar folds them into its menu (#1649)
-test('the line outside the stages names what the bar holds, each a link to its page', () => {
+// what else the bar holds, beside the stages: Groups, the Theme section, the rules; each a link,
+// since on a narrow screen the bar folds them into its menu (#1649)
+test('the line under the parts names what else the bar holds, each a link to its page', () => {
   intro()
-  const work = within(root).getByRole('region', { name: 'How the work goes' })
+  const work = within(root).getByRole('region', { name: 'The parts of the theme' })
   const line = work.querySelector(':scope > mds-text[typography="detail"]')!
   expect(line.textContent).toBe(
-    'Outside the stages, in the bar: Groups, with the settings of the preset and of its groups; the Theme section, where you judge the theme on a page of a product; the rules of Magma, read only.',
+    'Also in the bar: Groups, with the settings of the preset and of its groups; the Theme section, where you judge the theme on a page of a product; the rules of Magma, read only.',
   )
   expect([...line.querySelectorAll('mds-link')].map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
     ['Groups', '#/groups'],
@@ -596,12 +603,12 @@ test('the introduction speaks Italian from its own catalogue, the names of the s
   expect(textOf(button('Parti da editorial'))).toBe('Parti da editorial')
   expect(textOf(button('Importa un preset'))).toBe('Importa un preset')
   expect(within(startsIt).getAllByText('Sfondi e testo')).toHaveLength(2)
-  const work = within(root).getByRole('region', { name: 'Come si lavora' })
+  const work = within(root).getByRole('region', { name: 'Le parti del tema' })
   const names = within(work).getAllByRole('listitem').map((one) => textOf(one.querySelector('mds-button')))
   expect(names).toEqual([
     'Apri Colori', 'Apri Pesi', 'Apri Temi', 'Apri Eccezioni', 'Apri Giro completo',
   ])
   expect(work.querySelector(':scope > mds-text[typography="detail"]')?.textContent).toBe(
-    'Fuori dai passi, nella barra: Gruppi, con le impostazioni del preset e dei suoi gruppi; la sezione Tema, dove giudichi il tema su una pagina di prodotto; le regole di Magma, in sola lettura.',
+    'Nella barra anche: Gruppi, con le impostazioni del preset e dei suoi gruppi; la sezione Tema, dove giudichi il tema su una pagina di prodotto; le regole di Magma, in sola lettura.',
   )
 })

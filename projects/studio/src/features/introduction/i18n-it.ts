@@ -28,8 +28,8 @@ export const IT_INTRODUCTION: Record<string, string> = {
   Replay: 'Rivedi',
   'A banner painted with the configuration Magma builds with, drawn pale: its text pinned to pale steps of its ramp, under the floors of the contrast gate, and the ramp of its accent faded, so its text, its icon and its main action read poorly. Then the studio brings both back step by step, solving the colours again at each one, until every pair the gate judges meets its floor.':
     "Un banner dipinto con la configurazione con cui si compila Magma, resa pallida: il suo testo fissato su gradini chiari della sua rampa, sotto le soglie della verifica del contrasto, e la rampa del suo accento sbiadita, così il testo, l'icona e l'azione principale si leggono male. Poi lo studio li riporta indietro gradino per gradino, risolvendo di nuovo i colori a ogni passo, finché ogni coppia giudicata dalla verifica raggiunge la sua soglia.",
-  'How the work goes': 'Come si lavora',
-  // the main action of the hero (starts.tsx, #1649), and the stages in order (introduction.tsx)
+  'The parts of the theme': 'Le parti del tema',
+  // the main action of the hero (starts.tsx, #1649), and the parts of the theme (introduction.tsx)
   'Resume the draft': 'Riprendi la bozza',
   "Open Magma's preset": 'Apri il preset di Magma',
   '{count} change, you were on {place}': '{count} modifica, eri su {place}',
@@ -63,24 +63,24 @@ export const IT_INTRODUCTION: Record<string, string> = {
   'Start from the preset Magma builds with: its families, its weights and its themes. Or import the preset of a project of yours, from its JSON file.':
     'Comincia dal preset con cui si compila Magma: le sue famiglie, i suoi pesi e i suoi temi. Oppure importa il preset di un tuo progetto, dal suo file JSON.',
   'Import a preset': 'Importa un preset',
-  'One stage at a time, in order: each stage works on the one before, and the bar of the stages says where you are.':
-    'Un passo alla volta, in ordine: ogni passo lavora su quello prima, e la barra dei passi ti dice dove sei.',
-  'Stage {number}': 'Passo {number}',
-  'After the stages': 'Dopo i passi',
+  'The theme your product takes from Magma is made of parts, each built on the one before. Open the one you need: if your colours already suit you, work on the weights alone, or go straight to the exceptions.':
+    'Il tema che il tuo prodotto prende da Magma è fatto di parti, ognuna costruita su quella prima. Apri quella che ti serve: se i colori ti vanno già bene, lavori solo sui pesi, o vai dritto alle eccezioni.',
+  'Part {number}': 'Parte {number}',
+  'The whole theme': 'Il tema intero',
   'Open {view}': 'Apri {view}',
-  'Shape a colour and see what it paints, with its scales and its groups.':
-    'Regola un colore e vedi cosa dipinge, con le sue scale e i suoi gruppi.',
-  'Balance surfaces, borders, text and transparent roles, one mode at a time.':
-    'Bilancia superfici, bordi, testi e ruoli trasparenti, una modalità alla volta.',
-  'Choose the tint, the accents and the modes of each theme, judged on the scene.':
-    'Scegli tinta, accenti e modalità di ogni tema, giudicati sulla scena.',
-  'Decide how a function shared by several components paints, in every state and on every ground.':
-    'Decidi come dipinge una funzione condivisa da più componenti, in ogni stato e su ogni fondo.',
+  'The families of the palette, each a colour and its ramp: every colour of the theme comes from them.':
+    'Le famiglie della palette, ognuna un colore e la sua rampa: ogni colore del tema viene da loro.',
+  'How much each neutral element weighs, surfaces, borders, texts and transparent roles, in light and in dark.':
+    'Quanto pesa ogni elemento neutro, superfici, bordi, testi e ruoli trasparenti, in chiaro e in scuro.',
+  'The themes a page wears: the tint of each, its accents and its modes, chosen from the families.':
+    'I temi che una pagina indossa: la tinta di ognuno, i suoi accenti e le sue modalità, scelti tra le famiglie.',
+  'How a function shared by several components paints, in every state and on every ground: the band of the tabs, the track, the frame of the fields.':
+    'Come dipinge una funzione condivisa da più componenti, in ogni stato e su ogni fondo: la banda delle tab, la traccia, la cornice dei campi.',
   'Judge every theme in every mode, then save or download the preset.':
     'Giudica ogni tema in ogni modalità, poi salva o scarica il preset.',
-  // the line of what stands outside the stages, its places links (#1649)
-  'Outside the stages, in the bar: {groups}, with the settings of the preset and of its groups; {theme}, where you judge the theme on a page of a product; the {rules} of Magma, read only.':
-    'Fuori dai passi, nella barra: {groups}, con le impostazioni del preset e dei suoi gruppi; {theme}, dove giudichi il tema su una pagina di prodotto; le {rules} di Magma, in sola lettura.',
+  // the line of what else the bar holds, its places links (#1649)
+  'Also in the bar: {groups}, with the settings of the preset and of its groups; {theme}, where you judge the theme on a page of a product; the {rules} of Magma, read only.':
+    'Nella barra anche: {groups}, con le impostazioni del preset e dei suoi gruppi; {theme}, dove giudichi il tema su una pagina di prodotto; le {rules} di Magma, in sola lettura.',
   'the Theme section': 'la sezione Tema',
   rules: 'regole',
 };
