@@ -21,6 +21,7 @@ The `<mds-input-select>` web component is the Magma Design System single- and mu
 - **Disabled fieldset**: A disabled `<fieldset>` around the component disables it as `disabled` does, like a native control: it cannot be changed and its value is left out of the form, until the fieldset is enabled.
 - **Form validity**: A `required` select left empty is reported to the form as a native one: it matches `:invalid` and stops the submit, with a message in the page language. A disabled select is left out, and `novalidate` on the `<form>` turns the check off.
 - **Value syncing**: Changing the selection (by user input, the `setValue()` method, or the prop) emits `mdsInputSelectChange` with `{ value, values }` in `detail`: `value` is the first selected option as a string, `values` the values of every selected option, the placeholder left out. Like a native `<select>`, it is not emitted on load: the selection the component starts with reaches the form, not the event. A `value` set by code selects its `<option>` alone, as `select.value` does, and a value cleared by code goes back to the placeholder.
+- **Focus**: `setFocus()` moves the focus to the native `<select>`, which `focus()` on the host does not reach; the label of an `mds-input-field` around the component calls it on click, as a native `<label>` focuses its control.
 - **Placeholder option**: When `placeholder` is set, a leading empty-value `<option>` is injected as the first entry; if `required` is set that placeholder is disabled so it cannot be re-selected after a valid choice.
 - **Default selection fallback**: With no explicit value, the options the markup marks `selected` become the selection; without them, the placeholder or, with no placeholder, the first option of a single select. A `defaultValue` seeds `value` at load.
 - **Status tip**: A status tip surfaces verbose state - a disabled notice, and for required fields a `required` / `required-success` message that expands while the control has focus. It stands on the top border of the field, half outside, clear of its rounded corner, and stays there while the control has the focus, as on `mds-input`: the arrow keeps its place.
@@ -348,6 +349,18 @@ mds-input-select::part(select) {
 
 
 ## Methods
+
+### `setFocus() => Promise<void>`
+
+Moves the focus to the native `<select>` in the shadow root, as `setFocus()` of `mds-input`
+does: `focus()` on the host does nothing, since the host does not delegate it. An
+`mds-input-field` around the component calls it when its label is clicked.
+
+#### Returns
+
+Type: `Promise<void>`
+
+
 
 ### `setValue(value: string | number | null) => Promise<void>`
 
