@@ -6,6 +6,7 @@ import initialConfig from '@maggioli-design-system/design-tokens/.magma-design-t
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs'
 import { LangProvider } from '../src/i18n.js'
 import { RolesPreview } from '../src/roles-page.js'
+import { resetThemeChoices, themeChoices } from '../src/theme-choices.js'
 import {
   GROUNDS,
   ROLES,
@@ -102,7 +103,10 @@ test('the measure of a cell is written under it', () => {
 
 const root = document.createElement('div')
 document.body.append(root)
-afterEach(() => act(() => render(null, root)))
+afterEach(() => {
+  act(() => render(null, root))
+  resetThemeChoices()
+})
 
 const emit = (element: Element, type: string, detail?: unknown) =>
   act(() => {
@@ -130,7 +134,7 @@ const loaded = () => {
   return frames
 }
 
-test('the page shows a role in both modes and follows the intensity and the role chosen', () => {
+test('the page shows a role in both modes, the ranges of its category, and the wash it sets reaches the frames', () => {
   act(() =>
     render(h(LangProvider, { value: 'en' }, h(RolesPreview, { config: initialConfig as unknown as MagmaConfig })), root),
   )
@@ -140,25 +144,93 @@ test('the page shows a role in both modes and follows the intensity and the role
     'Band on its grounds, dark mode',
   ])
   const html = (index: number) => frames[index].contentDocument!.documentElement
+  const css = (index: number) => frames[index].contentDocument!.getElementById('studio-configuration')!.textContent!
   expect(html(0).classList.contains('pref-mode-light')).toBe(true)
   expect(html(1).classList.contains('pref-mode-dark')).toBe(true)
   for (const index of [0, 1]) {
-    expect(html(index).style.getPropertyValue('--magma-wash-intensity')).toBe('1')
     expect(html(index).querySelectorAll('#roles .roles-slot > mds-tab')).toHaveLength(GROUNDS.length)
+    expect(css(index)).not.toContain('the wash of')
   }
   expect(root.querySelector('.roles-about')!.textContent).toContain('4.51%')
 
-  // the intensity multiplies every alpha: it reaches both frames at once
-  emit(root.querySelector('.roles-intensity mds-input-range')!, 'mdsInputRangeChange', 1.5)
-  expect(root.querySelector('.roles-intensity mds-text')!.textContent).toBe('Wash intensity: 1.50')
-  for (const index of [0, 1]) expect(html(index).style.getPropertyValue('--magma-wash-intensity')).toBe('1.5')
+  // the intensity of the theme, then the roles of the category: the band and the selected option,
+  // each a row with a range per mode, as the levels of Semantic surface
+  const wash = (id: string, mode: string) =>
+    root.querySelector<HTMLElement>(`.roles-wash[data-wash="${id}"][data-mode="${mode}"]`)!
+  const rangeOf = (id: string, mode: string) => wash(id, mode).querySelector('mds-input-range')!
+  expect([...root.querySelectorAll('.roles-wash-head')].map((head) => head.textContent)).toEqual([
+    'Light',
+    'Dark',
+    'Light',
+    'Dark',
+  ])
+  expect(wash('intensity', 'light').closest('.roles-category')).toBeNull()
+  expect([...root.querySelectorAll<HTMLElement>('.roles-category .roles-wash-name')].map((one) => one.dataset.wash)).toEqual([
+    'band',
+    'band-selected',
+  ])
+  // the selected option has no alpha in light: the white chip
+  expect(wash('band-selected', 'light')).toBeNull()
+  expect(root.querySelector('.roles-wash-none[data-wash="band-selected"][data-mode="light"]')!.textContent).toBe(
+    'The white chip of surface-overlay: no alpha in this mode.',
+  )
+  // each range stops where the gate fails the text on the band in its mode, and says which pair
+  const max = Number(rangeOf('band', 'light').getAttribute('max'))
+  expect(max).toBeGreaterThanOrEqual(1.25)
+  expect(max).toBeLessThan(1.3)
+  expect(wash('band', 'light').querySelector('.roles-bound')!.textContent).toMatch(
+    /^Up to ×1\.2\d: beyond it, text-muted on band@default in light falls to Lc 7\d\.\d, under 75\.$/,
+  )
+  expect(rangeOf('band', 'dark').getAttribute('max')).toBe('2')
+  expect(wash('band', 'light').querySelector('.roles-properties')!.textContent).toBe('--magma-band-alpha: 4.51%')
+  expect(wash('band', 'dark').querySelector('.roles-properties')!.textContent).toBe('--magma-band-alpha: 3.33%')
+  expect(wash('band-selected', 'dark').querySelector('.roles-properties')!.textContent).toBe(
+    '--magma-band-selected-alpha: 8.82%',
+  )
 
-  // the track: its components in the same frames
-  emit(root.querySelector('.roles-controls mds-tab')!, 'mdsTabChange', { id: 1, value: 'track' })
+  // a multiplier is a choice of the theme in its mode: the export writes it, the frames paint it,
+  // and dark keeps its own value
+  emit(rangeOf('band', 'light'), 'mdsInputRangeChange', 1.1)
+  expect(themeChoices().wash).toEqual({ neutral: { light: { roles: { band: 1.1 } } } })
+  expect(wash('band', 'light').querySelector('.roles-wash-value')!.textContent).toBe('×1.10')
+  expect(wash('band', 'dark').querySelector('.roles-wash-value')!.textContent).toBe('×1.00')
+  for (const index of [0, 1]) {
+    expect(css(index)).toContain(':root {\n  --magma-band-alpha: 4.96%;\n}')
+    expect(css(index)).toContain('--magma-band-alpha: 3.33%;')
+  }
+  expect(root.querySelector('.roles-about')!.textContent).toContain('4.96%')
+  // the intensity of light has less room under a stronger band; the one of dark none less
+  expect(Number(rangeOf('intensity', 'light').getAttribute('max'))).toBeLessThan(max)
+  expect(rangeOf('intensity', 'dark').getAttribute('max')).toBe('2')
+  emit(rangeOf('intensity', 'dark'), 'mdsInputRangeChange', 0.8)
+  expect(themeChoices().wash.neutral).toEqual({ light: { roles: { band: 1.1 } }, dark: { intensity: 0.8 } })
+  expect(css(1)).toContain('--magma-wash-intensity: 0.8;')
+
+  // back to the calibrated values: the theme sets nothing, the button goes
+  const reset = root.querySelector('.roles-reset')!
+  expect(reset.getAttribute('label')).toBe('Back to the calibrated values')
+  act(() => {
+    reset.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  })
+  expect(themeChoices().wash).toEqual({})
+  expect(root.querySelector('.roles-reset')).toBeNull()
+  expect(css(0)).not.toContain('the wash of')
+
+  // the track: its components in the same frames, its range up to the top, no text on it
+  emit(root.querySelector('.roles > mds-tab')!, 'mdsTabChange', { id: 1, value: 'track' })
   expect(frames.map((frame) => frame.getAttribute('title'))).toEqual([
     'Track on its grounds, light mode',
     'Track on its grounds, dark mode',
   ])
   expect(html(0).querySelectorAll('#roles .roles-slot > mds-progress')).toHaveLength(GROUNDS.length)
+  expect([...root.querySelectorAll<HTMLElement>('.roles-category .roles-wash-name')].map((one) => one.dataset.wash)).toEqual([
+    'track',
+  ])
+  for (const mode of ['light', 'dark']) {
+    expect(rangeOf('track', mode).getAttribute('max')).toBe('2')
+    expect(wash('track', mode).querySelector('.roles-bound')!.textContent).toBe(
+      'Up to ×2.00, the top of the range: no text on it falls under its floor.',
+    )
+  }
   expect(root.querySelector('.roles-about')!.textContent).toContain('10.39%')
 })

@@ -1,6 +1,7 @@
 /*
-  The page Band and track (roles-page.tsx, #1472): the controls on a row, the text that says the
-  alphas of the role, then its frames, light and dark side by side where the page is wide enough,
+  The page Band and track (roles-page.tsx, #1472): the controls on a row (the theme, the reset),
+  the wash intensity, the categories, the ranges of the roles of the one chosen, light and dark in
+  columns, the text that says the alphas of the role, then its frames, light and dark side by side where the page is wide enough,
   one under the other where it is not.
 */
 
@@ -22,10 +23,52 @@
   min-inline-size: calc(var(--spacing) * 5000);
 }
 
-.roles-intensity {
+/* a range of the wash in one mode: its value, the range, the property it writes, its bound */
+.roles-wash {
   display: grid;
   gap: var(--magma-rhythm-inline);
-  min-inline-size: calc(var(--spacing) * 6000);
+  min-inline-size: 0;
+}
+
+.roles-wash code {
+  overflow-wrap: anywhere;
+}
+
+/* a value over its bound: the gate fails it until the range is moved */
+.roles-over {
+  color: var(--magma-danger-text-default);
+}
+
+/*
+  The values of the wash as Semantic surface lays out its levels: the name, then a column per mode
+  the theme is used in (--roles-wash-modes), so light and dark line up; where the page is narrow
+  the name goes over its ranges, the head of the names away. 48rem: the name takes one part of five
+  of the row and each range two, so a range keeps about 18rem, the measure its bound reads in on
+  two lines; narrower, the name column would squeeze them.
+*/
+.roles-wash-grid {
+  align-items: start;
+  display: grid;
+  gap: var(--magma-rhythm-label-control) var(--magma-rhythm-between-fields);
+  grid-template-columns: minmax(0, 1fr) repeat(var(--roles-wash-modes), minmax(0, 2fr));
+}
+
+.roles-wash-head {
+  color: var(--magma-text-muted);
+}
+
+@container roles-page (width < 48rem) {
+  .roles-wash-grid {
+    grid-template-columns: repeat(var(--roles-wash-modes), minmax(0, 1fr));
+  }
+
+  .roles-wash-grid > .roles-wash-name {
+    grid-column: 1 / -1;
+  }
+
+  .roles-wash-grid > .roles-wash-corner {
+    display: none;
+  }
 }
 
 .roles-frames {

@@ -28,6 +28,7 @@ test('the choices of the Themes page reach the frame: the name, and a theme of o
     names: { porcelain: 'cold-desk' },
     accents: {},
     modes: { porcelain: ['dark'] },
+    wash: {},
   })!
   expect(style.themes[1]).toEqual({ name: 'cold-desk', family: 'porcelain', modes: ['dark'] })
   // the block the export of the Themes page prints, the lock first

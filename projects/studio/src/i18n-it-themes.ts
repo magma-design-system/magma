@@ -140,7 +140,22 @@ export const IT_THEMES: Record<string, string> = {
   'A preview per transparent role: the components of its category on the page, a card, a well and a coloured fill, with the distance (OKLab L x 100, negative = darker) and the ratio of the role to its ground under each.':
     "Un'anteprima per ruolo trasparente: i componenti della sua categoria sulla pagina, su una card, in un incassato e su un fondo colorato, con sotto ognuno la distanza (L di OKLab x 100, negativa = più scuro) e il rapporto tra il ruolo e il suo fondo.",
   'Wash intensity': 'Intensità delle velature',
-  'Wash intensity: {value}': 'Intensità delle velature: {value}',
+  'The wash of the theme, light and dark apart: the intensity multiplies every alpha, and each role is a multiple of its calibrated alpha, 1 the value of Magma. Each range stops where the text on the band would fall under its floor in its mode; the theme exports them.':
+    "La velatura del tema, chiaro e scuro separati: l'intensità moltiplica ogni alfa, e ogni ruolo è un multiplo del suo alfa calibrato, dove 1 è il valore di Magma. Ogni range si ferma dove il testo sulla banda scenderebbe sotto il suo minimo nel suo modo; il tema li esporta.",
+  'The white chip of surface-overlay: no alpha in this mode.':
+    'La pastiglia bianca di surface-overlay: nessun alfa in questo modo.',
+  Category: 'Categoria',
+  'Selected option': 'Opzione selezionata',
+  'Up to {max}, the top of the range: no text on it falls under its floor.':
+    'Fino a {max}, la cima del range: nessun testo che ci sta sopra scende sotto il suo minimo.',
+  'Up to {max}: beyond it, {fg} on {bg} in {mode} falls to Lc {achieved}, under {target}.':
+    'Fino a {max}: oltre, {fg} su {bg} in modo {mode} scende a Lc {achieved}, sotto {target}.',
+  '{fg} on {bg} fails in {mode} even with no ink: Lc {achieved}, under {target}.':
+    '{fg} su {bg} non passa in modo {mode} neanche senza inchiostro: Lc {achieved}, sotto {target}.',
+  'Set at {value}, over the bound: the gate fails it until the range is moved.':
+    'Impostato a {value}, oltre il limite: il gate lo boccia finché il range non si sposta.',
+  'Back to the calibrated values': 'Torna ai valori calibrati',
+  'Back to the wash of {theme}': 'Torna alla velatura di {theme}',
   '{role} on its grounds, light mode': '{role} sui suoi fondi, modo chiaro',
   '{role} on its grounds, dark mode': '{role} sui suoi fondi, modo scuro',
   Band: 'Banda',
