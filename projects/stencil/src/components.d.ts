@@ -1955,6 +1955,10 @@ export namespace Components {
          */
         "rows"?: number;
         /**
+          * Moves the focus to the native `<select>` in the shadow root, as `setFocus()` of `mds-input` does: `focus()` on the host does nothing, since the host does not delegate it. An `mds-input-field` around the component calls it when its label is clicked.
+         */
+        "setFocus": () => Promise<void>;
+        /**
           * Sets the value of the component
          */
         "setValue": (value: string | number | null) => Promise<void>;

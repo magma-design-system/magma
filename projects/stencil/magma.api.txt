@@ -850,6 +850,7 @@ mds-input-select prop size (attr size) [reflect]: "lg" | "md" | "sm" | undefined
 mds-input-select prop value (attr value) [reflect]: null | number | string | undefined = ''
 mds-input-select prop variant (attr variant) [reflect]: "error" | "info" | "success" | "warning" | undefined
 mds-input-select event mdsInputSelectChange: MdsInputSelectEventDetail [bubbles, cancelable, composed]
+mds-input-select method setFocus() => Promise<void>
 mds-input-select method setValue(value: string | number | null) => Promise<void>
 mds-input-select slot (default)
 mds-input-select part select
