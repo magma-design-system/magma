@@ -424,13 +424,20 @@ export const FLOW: FlowView[] = STAGES.map((stage, index) => ({
  * and a ground of its own; a bare mds-icon came out black, since it paints with `fill` and the
  * class of a text colour never reached it (vittorio, 2026-12-10, on the starts).
  *
- * The four columns of a row stand side by side from `--container-stage-row` of the section (its
- * criterion in tailwind.css): the inner wrappers are `contents` there, so the name, the sentence
- * and the link are cells of the columns of the list. Narrower, the icon stands at the left and the
- * name, the sentence and the link one under the other beside it, the link at the distance of an
- * action from its text (content-actions, vittorio, 2026-12-10 on the hero): at 320px the link of
- * the last stage overflowed the page by 27px. In one row the link centres itself, since mds-button
- * sets its own `align-self` on its host.
+ * The links are all as wide as the widest: actions of the same kind, each the work on its part,
+ * on one level, not a stair from the shortest to the longest (vittorio, 2026-12-10). Each row is a
+ * subgrid of the list, so the column of the links is one for all the rows, sized by the widest
+ * link, and each link stretches over it.
+ *
+ * The four columns of a row (icon, name, sentence, link) stand side by side from
+ * `--container-stage-row` of the section (its criterion in tailwind.css). Narrower, three columns:
+ * the icon at the left, its gap a margin of its own; the name and the sentence one under the other
+ * over the two columns beside it; the link under them in the first of the two, the column of the
+ * links, at the distance of an action from its text (content-actions, vittorio, 2026-12-10 on the
+ * hero). The name and the sentence span a flexible column, so they leave the width of the column
+ * of the links to the links alone: at 320px the icon and the widest link take 259px of 272px. At
+ * 320px a single row of four columns overflowed the page by 27px. In one row the link centres
+ * itself, since mds-button sets its own `align-self` on its host.
  */
 function Stages() {
   const t = useIntroT();
@@ -452,42 +459,43 @@ function Stages() {
       {/* an li, not an mds-list-item: a list item of Magma holds text only, a row holds a title,
           a sentence and a link */}
       <ol
-        class="m-0 grid list-none gap-y-inline border-b border-border-muted p-0 pb-inline @min-stage-row/stages:grid-cols-[auto_auto_minmax(0,1fr)_auto] @min-stage-row/stages:gap-x-between-containers"
+        class="m-0 grid list-none grid-cols-[auto_auto_minmax(0,1fr)] gap-y-inline border-b border-border-muted p-0 pb-inline @min-stage-row/stages:grid-cols-[auto_auto_minmax(0,1fr)_auto] @min-stage-row/stages:gap-x-between-containers"
         role="list"
       >
         {FLOW.map((view) => (
-          <li class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-between-containers border-t border-border-muted pt-inline @min-stage-row/stages:col-span-full @min-stage-row/stages:grid-cols-subgrid @min-stage-row/stages:items-center">
+          <li class="col-span-full grid grid-cols-subgrid items-start border-t border-border-muted pt-inline @min-stage-row/stages:items-center">
             <mds-avatar
               icon={view.icon}
               variant="primary"
               tone="weak"
               aria-hidden="true"
+              class="row-span-3 mr-between-containers @min-stage-row/stages:row-span-1 @min-stage-row/stages:mr-0"
             ></mds-avatar>
-            <div class="grid justify-items-start gap-content-actions @min-stage-row/stages:contents">
-              <div class="grid gap-title-content @min-stage-row/stages:contents">
-                <div class="grid">
-                  <mds-text typography="caption" tag="p" class="text-fg-muted">
-                    {t(view.caption.text, view.caption.vars)}
-                  </mds-text>
-                  <mds-text typography="part" tag="h3">
-                    {t(view.label)}
-                  </mds-text>
-                </div>
-                <mds-text typography="detail" tag="p" class="max-w-text">
-                  {t(DOES[view.id])}
-                </mds-text>
-              </div>
-              <mds-button
-                href={hrefOf(view.route)}
-                variant="primary"
-                tone="weak"
-                size="sm"
-                icon="mi/baseline/arrow-forward"
-                icon-position="right"
-                label={t(ACTS[view.id])}
-                class="@min-stage-row/stages:self-center"
-              ></mds-button>
+            <div class="col-span-2 grid @min-stage-row/stages:col-span-1">
+              <mds-text typography="caption" tag="p" class="text-fg-muted">
+                {t(view.caption.text, view.caption.vars)}
+              </mds-text>
+              <mds-text typography="part" tag="h3">
+                {t(view.label)}
+              </mds-text>
             </div>
+            <mds-text
+              typography="detail"
+              tag="p"
+              class="col-span-2 mt-title-content max-w-text @min-stage-row/stages:col-span-1 @min-stage-row/stages:mt-0"
+            >
+              {t(DOES[view.id])}
+            </mds-text>
+            <mds-button
+              href={hrefOf(view.route)}
+              variant="primary"
+              tone="weak"
+              size="sm"
+              icon="mi/baseline/arrow-forward"
+              icon-position="right"
+              label={t(ACTS[view.id])}
+              class="mt-content-actions justify-self-stretch @min-stage-row/stages:mt-0 @min-stage-row/stages:self-center"
+            ></mds-button>
           </li>
         ))}
       </ol>

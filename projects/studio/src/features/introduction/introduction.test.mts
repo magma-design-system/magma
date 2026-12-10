@@ -553,27 +553,29 @@ test('the parts of the theme in order, each with what it is and the link that op
   expect(work.querySelector('li mds-icon')).toBeNull()
 })
 
-// a stage in one row from --container-stage-row of the section (its criterion in tailwind.css);
-// narrower, the name, the sentence and the link one under the other beside the icon, the link at
-// the distance of an action from its text: at 320px the link of the last stage overflowed by 27px
-test('a part stands in one row only where the section holds it, else beside its icon, one under the other', () => {
+// a part in one row from --container-stage-row of the section (its criterion in tailwind.css);
+// narrower, the name and the sentence one under the other beside the icon, the link under them at
+// the distance of an action from its text: at 320px the link of the last stage overflowed by 27px.
+// The links all as wide as the widest, on one level (vittorio, 2026-12-10): each row a subgrid of
+// the list, the column of the links one for all the rows, each link stretched over it
+test('a part stands in one row only where the section holds it, its link as wide as the others', () => {
   intro()
   const work = within(root).getByRole('region', { name: 'The parts of the theme' })
   expect(work.classList).toContain('@container/stages')
   const list = work.querySelector('ol')!
+  expect(list.classList).toContain('grid-cols-[auto_auto_minmax(0,1fr)]')
   expect(list.classList).toContain('@min-stage-row/stages:grid-cols-[auto_auto_minmax(0,1fr)_auto]')
-  expect(list.classList).not.toContain('grid-cols-[auto_auto_minmax(0,1fr)_auto]')
-  const row = list.querySelector('li')!
-  expect(row.classList).toContain('grid-cols-[auto_minmax(0,1fr)]')
-  expect(row.classList).toContain('@min-stage-row/stages:grid-cols-subgrid')
-  // beside the icon, the text and the link at content-actions, the name and the sentence at
-  // title-content; in one row, the wrappers give their cells to the columns of the list
-  const beside = row.querySelector('mds-avatar')!.nextElementSibling!
-  expect([...beside.classList]).toEqual(expect.arrayContaining(['gap-content-actions', '@min-stage-row/stages:contents']))
-  expect([...beside.firstElementChild!.classList]).toEqual(
-    expect.arrayContaining(['gap-title-content', '@min-stage-row/stages:contents']),
-  )
-  expect(beside.lastElementChild!.tagName).toBe('MDS-BUTTON')
+  for (const row of list.querySelectorAll('li')) {
+    expect([...row.classList]).toEqual(expect.arrayContaining(['col-span-full', 'grid-cols-subgrid']))
+    // narrower: the icon beside three rows, the name and the sentence over two columns, the link
+    // in the column of the links, at content-actions from the sentence
+    expect(row.querySelector('mds-avatar')!.classList).toContain('row-span-3')
+    expect(row.querySelector('mds-text[typography="part"]')!.parentElement!.classList).toContain('col-span-2')
+    const sentence = row.querySelector('mds-text[typography="detail"]')!
+    expect([...sentence.classList]).toEqual(expect.arrayContaining(['col-span-2', 'mt-title-content']))
+    const link = row.querySelector('mds-button')!
+    expect([...link.classList]).toEqual(expect.arrayContaining(['justify-self-stretch', 'mt-content-actions']))
+  }
 })
 
 // what else the bar holds, beside the stages: Groups, the Theme section, the rules; each a link,

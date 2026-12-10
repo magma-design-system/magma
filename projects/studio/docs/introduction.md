@@ -87,7 +87,9 @@ starts here), in three parts (2026-11-27, on their renders; the starts since #16
   stands in one line from `--container-stage-row` of the section (`calc(40ch + 399px)`: the
   sentence keeps 40 characters a line beside the icon, the name and the link, its criterion in
   `src/tailwind.css`); narrower, the name, the sentence and the link stand one under the other
-  beside the icon, the link at the distance of an action from its text. Then the line of what
+  beside the icon, the link at the distance of an action from its text. The links are all as wide
+  as the widest, on one level (vittorio, 2026-12-10): each row is a subgrid of the list, so the
+  column of the links is one for every row, and each link stretches over it. Then the line of what
   else the bar holds (object model, section 5): Groups, the Theme section and the rules, each a
   link to its page, since on a narrow screen the bar folds them into its menu. The list is written
   in the classes of Magma; the sheet keeps the frame of the page and the hero.
