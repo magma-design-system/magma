@@ -419,6 +419,20 @@ keep in step.
 - **Read by**: the wrapper packages.
 - **Held by**: `nx run stencil-react:test`, `nx run stencil-angular:test`.
 
+## The pages of the studio
+
+- **What**: the table of the pages of the studio and their addresses: the stages (`STAGES`), the
+  pages of the rules (`BEHAVIOR_PAGES`), the introduction (`HOME`) and its starts (`STARTS`,
+  where the view Opening went in #1649), and `hrefOf`, the address of a route.
+- **Produced by**: `projects/studio/src/shared/routes/routes.ts`.
+- **Contract**: [`projects/studio/README.md`](../projects/studio/README.md), the table of the
+  views; [`projects/studio/docs/shell.md`](../projects/studio/docs/shell.md), the addresses that
+  still open (`#/start`, `#/opening`).
+- **Read by**: `scripts/test-urls.ts` (`magma:test.urls`), the pages to open for a change of the
+  studio.
+- **Held by**: `scripts/test-urls.spec.ts` (`magma:epic.test`), which checks the address of each
+  page it lists.
+
 ## External sources
 
 What the code follows from outside the repository, and where each is cited. When a new version
