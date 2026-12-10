@@ -67,7 +67,12 @@ export const IT_INTRODUCTION: Record<string, string> = {
     'Il tema che il tuo prodotto prende da Magma è fatto di parti, ognuna costruita su quella prima. Apri quella che ti serve: se i colori ti vanno già bene, lavori solo sui pesi, o vai dritto alle eccezioni.',
   'Part {number}': 'Parte {number}',
   'The whole theme': 'Il tema intero',
-  'Open {view}': 'Apri {view}',
+  // the link of each part, named by the work it opens on it
+  'Shape the colours': 'Regola i colori',
+  'Balance the weights': 'Bilancia i pesi',
+  'Edit the themes': 'Modifica i temi',
+  'Decide the exceptions': 'Decidi le eccezioni',
+  'Check the whole theme': 'Verifica il tema intero',
   'The families of the palette, each a colour and its ramp: every colour of the theme comes from them.':
     'Le famiglie della palette, ognuna un colore e la sua rampa: ogni colore del tema viene da loro.',
   'How much each neutral element weighs, surfaces, borders, texts and transparent roles, in light and in dark.':

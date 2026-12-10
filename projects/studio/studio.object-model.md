@@ -445,7 +445,8 @@ menu sotto, perché la barra non va a capo da sola (#1650). L'uscita resta a un 
   annulla da un toast, senza conferma. (persona, 2026-11-27)
 - **Intorno**: le parti del tema, Colori, Pesi, Temi ed Eccezioni, nell'ordine dei passi, poi il
   Giro completo, il tema intero: ognuna con cosa è nel tema e un link che apre la sua vista
-  (persona, 2026-11-27). La sezione dice com'è fatto il tema che un prodotto prende da Magma, e che
+  (persona, 2026-11-27), detto con il lavoro che apre su quella parte, non "Apri": "Bilancia i
+  pesi", "Modifica i temi" (persona, 2026-12-10). La sezione dice com'è fatto il tema che un prodotto prende da Magma, e che
   ogni parte si apre da sola: i pesi senza toccare i colori che vanno già bene, o le eccezioni
   (persona, 2026-12-10, sul render: "non è tanto i passi, ma quanto le parti che compongono il
   tema"). Poi cos'altro tiene la barra, Gruppi compreso, ognuno un link. (proposta, 2026-11-27)

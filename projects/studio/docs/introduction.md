@@ -77,13 +77,14 @@ starts here), in three parts (2026-11-27, on their renders; the starts since #16
   steps of a work): Colours, Weights, Themes and Exceptions, each built on the one before, in the
   order of the stages (`FLOW`), then the full review, the whole theme. A row each with its icon,
   its place ("Part 1", "The whole theme"), what it is in the theme (the aim of the entity its view
-  works on, object model, section 4) and the link that opens its view, in the primary weak tone,
-  so it reads as an action without competing with the main action; the line under the title says
+  works on, object model, section 4) and the link that opens its view, named by the work it opens
+  on that part, not by the view (Balance the weights, Edit the themes; vittorio, 2026-12-10), in
+  the primary weak tone, so it reads as an action without competing with the main action; the line under the title says
   that any part opens alone (the weights, when the colours already suit). The rows close with a
   rule under the last, as each opens with one, so the table stands apart from the line under it.
   The icon is an `mds-avatar` of the primary weak tone, as the kind of a start (a bare `mds-icon`
   paints with `fill`, so the class of a text colour left it black; vittorio, 2026-12-10). A row
-  stands in one line from `--container-stage-row` of the section (`calc(40ch + 362px)`: the
+  stands in one line from `--container-stage-row` of the section (`calc(40ch + 399px)`: the
   sentence keeps 40 characters a line beside the icon, the name and the link, its criterion in
   `src/tailwind.css`); narrower, the name, the sentence and the link stand one under the other
   beside the icon, the link at the distance of an action from its text. Then the line of what

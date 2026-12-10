@@ -522,12 +522,14 @@ test('the parts of the theme in order, each with what it is and the link that op
     link: [textOf(one.querySelector('mds-button')), one.querySelector('mds-button')?.getAttribute('href')],
   })
   expect(rows.map(row)).toEqual([
-    { caption: 'Part 1', name: 'Colors', link: ['Open Colors', '#/colours'] },
-    { caption: 'Part 2', name: 'Weights', link: ['Open Weights', '#/weights'] },
-    { caption: 'Part 3', name: 'Themes', link: ['Open Themes', '#/themes'] },
-    { caption: 'Part 4', name: 'Exceptions', link: ['Open Exceptions', '#/exceptions'] },
-    { caption: 'The whole theme', name: 'Full review', link: ['Open Full review', '#/full-review'] },
+    { caption: 'Part 1', name: 'Colors', link: ['Shape the colours', '#/colours'] },
+    { caption: 'Part 2', name: 'Weights', link: ['Balance the weights', '#/weights'] },
+    { caption: 'Part 3', name: 'Themes', link: ['Edit the themes', '#/themes'] },
+    { caption: 'Part 4', name: 'Exceptions', link: ['Decide the exceptions', '#/exceptions'] },
+    { caption: 'The whole theme', name: 'Full review', link: ['Check the whole theme', '#/full-review'] },
   ])
+  // each link named by the work it opens on its part, not by the view (vittorio, 2026-12-10)
+  expect(rows.some((one) => textOf(one.querySelector('mds-button'))?.startsWith('Open'))).toBe(false)
   expect(work.querySelector('header mds-text[tag="p"]')?.textContent).toBe(
     'The theme your product takes from Magma is made of parts, each built on the one before. Open the one you need: if your colours already suit you, work on the weights alone, or go straight to the exceptions.',
   )
@@ -606,7 +608,7 @@ test('the introduction speaks Italian from its own catalogue, the names of the s
   const work = within(root).getByRole('region', { name: 'Le parti del tema' })
   const names = within(work).getAllByRole('listitem').map((one) => textOf(one.querySelector('mds-button')))
   expect(names).toEqual([
-    'Apri Colori', 'Apri Pesi', 'Apri Temi', 'Apri Eccezioni', 'Apri Giro completo',
+    'Regola i colori', 'Bilancia i pesi', 'Modifica i temi', 'Decidi le eccezioni', 'Verifica il tema intero',
   ])
   expect(work.querySelector(':scope > mds-text[typography="detail"]')?.textContent).toBe(
     'Nella barra anche: Gruppi, con le impostazioni del preset e dei suoi gruppi; la sezione Tema, dove giudichi il tema su una pagina di prodotto; le regole di Magma, in sola lettura.',

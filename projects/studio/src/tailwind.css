@@ -65,15 +65,15 @@
      409px; two of them and their gap (--magma-rhythm-between-containers, 16px), 834px, rounded
      up to 52.25rem so the measured widths keep their fractions. Narrower, one under the other */
   --container-two-cards: 52.25rem;
-  /* a stage of the introduction in one row (#1649): its icon (the 48px of mds-avatar), its
-     caption and name and its link at their widest (Dopo i passi / Giro completo, 101px where the
-     type is largest, 96px on a desktop, the same in both languages; Apri Giro completo, 165px,
-     the longer language; measured on 2026-12-10), the three gaps between them
-     (--magma-rhythm-between-containers, 16px each), and the sentence at least 40 characters a
-     line, the lower bound of a column of text (Bringhurst, The Elements of Typographic Style,
-     2.1.2: 40 to 50 characters for multiple columns), counted in ch as Magma counts its widths of
-     text (--magma-width-reading, 56ch): 362px and 40ch. The sentence and the section share their
-     font, so the ch of the query is the ch of the sentence. Narrower, the name, the sentence and
-     the link stand one under the other beside the icon */
-  --container-stage-row: calc(40ch + 362px);
+  /* a part of the theme in one row on the introduction (#1649): its icon (the 48px of
+     mds-avatar), its caption and name and its link at their widest, in the longer language, where
+     the type is largest (The whole theme / Full review, 108px, Il tema intero / Giro completo
+     96px; Check the whole theme, 195px, Verifica il tema intero 182px; measured on 2026-12-10),
+     the three gaps between them (--magma-rhythm-between-containers, 16px each), and the sentence
+     at least 40 characters a line, the lower bound of a column of text (Bringhurst, The Elements
+     of Typographic Style, 2.1.2: 40 to 50 characters for multiple columns), counted in ch as
+     Magma counts its widths of text (--magma-width-reading, 56ch): 399px and 40ch. The sentence
+     and the section share their font, so the ch of the query is the ch of the sentence.
+     Narrower, the name, the sentence and the link stand one under the other beside the icon */
+  --container-stage-row: calc(40ch + 399px);
 }

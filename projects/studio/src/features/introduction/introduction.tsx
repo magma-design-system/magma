@@ -372,6 +372,22 @@ const DOES: Record<ViewId, string> = {
   'full-review': msg('Judge every theme in every mode, then save or download the preset.'),
 };
 
+/**
+ * The link of each part, named by the work it opens on that part, not by the view it opens
+ * (vittorio, 2026-12-10, on the render of piece 3: "non tanto apri, ma l'azione correlata con
+ * quello che potresti fare rispetto a quella parte del tema"). Each verb is the aim of the view in
+ * the object model (section 5): Colori "regolare un colore", Pesi "bilanciare", Temi "tinta,
+ * accenti e modalita'" of a theme, Eccezioni "scegliere come la funzione dipinge", Giro completo
+ * "giudicare ogni tema in ogni modalita'".
+ */
+const ACTS: Record<ViewId, string> = {
+  colours: msg('Shape the colours'),
+  weights: msg('Balance the weights'),
+  themes: msg('Edit the themes'),
+  exceptions: msg('Decide the exceptions'),
+  'full-review': msg('Check the whole theme'),
+};
+
 /** A view of the flow as the list shows it. */
 export interface FlowView {
   id: ViewId;
@@ -468,7 +484,7 @@ function Stages() {
                 size="sm"
                 icon="mi/baseline/arrow-forward"
                 icon-position="right"
-                label={t('Open {view}', { view: t(view.label) })}
+                label={t(ACTS[view.id])}
                 class="@min-stage-row/stages:self-center"
               ></mds-button>
             </div>
