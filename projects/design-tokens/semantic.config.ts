@@ -76,6 +76,20 @@ export type ContrastPromotion = {
   surface?: Record<string, 'seed'>;
 };
 
+/** The levels of the contrast preference the inset edge has an alpha for: none, then `more`. */
+export type EdgeLevel = 'base' | ContrastLevel;
+
+/**
+ * The colour of the inset edge (#1627), `--shadow-inset-edge` of the cosmetic tokens: the role
+ * its line is drawn with, and its alpha in percent, per contrast level and per mode.
+ */
+export interface ShadowEdge {
+  /** The role the line takes, without `magma-`: published as `--magma-shadow-edge-ink`. */
+  ink: string;
+  /** Percent, by contrast level (`base` with no preference) and by mode. */
+  alpha: Record<EdgeLevel, Record<ColorMode, number>>;
+}
+
 export interface SemanticConfig {
   /**
    * Tint family of the base `:root`; surfaces/borders/text resolve from it (spec 8). It is the
@@ -130,18 +144,18 @@ export interface SemanticConfig {
   scaleSteps: number;
   /**
    * Ramp steps of a colored family for the quintet roles that are still ramp steps (spec 6.5):
-   * the `fg` and the `border` of an accent and of a hue with no generated roles. Its washes and
-   * its solid fill are generated (`--wash-*`, `--emphasis-*`, src/lib/state-color.mts, #1427).
+   * the `fg` and the `border` of a hue with no generated roles, and the `border` of an accent.
+   * Its washes and its solid fill are generated (`--wash-*`, `--emphasis-*`,
+   * src/lib/state-color.mts, #1427), and so is the `fg` of an accent, a step per mode
+   * (`--fg-<family>-default`, `ACCENT_FG_STEPS` of src/lib/emphasis.ts, #1496).
    */
   hueSteps: { fg: string; border: string };
   /**
-   * Quintet steps where an ACCENT departs from `hueSteps` (spec 6.3). The accent
-   * ink: `fg` is what icons and text in the accent colour use on a neutral surface,
-   * and step 05 measured 53-66 Lc there (below the 60 floor in light, 53 on an
-   * overlay field in dark), so the components kept reaching for step 03 by hand.
-   * Step 03 gives 71-84 Lc in both modes. Optional: an omitted step follows `hueSteps`.
+   * Quintet steps where an ACCENT departs from `hueSteps` (spec 6.3). Optional: an omitted step
+   * follows `hueSteps`. The ink of an accent is no longer a step named here: it is generated
+   * per mode (`ACCENT_FG_STEPS`, #1496), since one step cannot carry it in both.
    */
-  accentSteps?: Partial<{ fg: string; border: string }>;
+  accentSteps?: Partial<{ border: string }>;
   /**
    * WASH LEVELS of a colored hue: how marked the colored background is, NOT how
    * high it sits. Emitted as `--magma-<hue>-wash-<level>`, each level naming the generated
@@ -196,6 +210,22 @@ export interface SemanticConfig {
    * this role without inverting the layering.
    */
   shadowStep: string;
+  /**
+   * The colour of the inset edge (spec 6.1c, #1627): `--shadow-inset-edge`, one layer down in
+   * tokens/cosmetic/box-shadow.json, is a 1px line drawn INSIDE content that carries its own
+   * colour (a swatch, an avatar, a thumbnail), so the content stays visible on any surface
+   * whatever its colour. The token composes its colour from two declarations of this layer,
+   * `rgb(var(--magma-shadow-edge-ink) / var(--magma-shadow-edge-alpha))`, and a product writes
+   * the token, never the colour (the maintainer, 2026-12-01: "solo ombra"):
+   *  - the ink is a TEXT role, not the shadow ink: a line marks an element against the page, so
+   *    it flips with the mode, dark on a light page and light on a dark one (6.1c), where a
+   *    projected shadow stays dark. Not bridged to Tailwind, so no utility paints it bare;
+   *  - the alpha points at the level of the contrast preference in play
+   *    (`--magma-shadow-edge-alpha-base`, `-more`), and the dark block flips the values of the
+   *    levels. The dark block and the contrast block set different properties, so neither
+   *    overrides the other whichever of their selectors is stronger.
+   */
+  shadowEdge: ShadowEdge;
   /**
    * Which published role each legacy quintet alias is a SHORTCUT for (spec 6.5).
    * `--magma-<hue>-surface`, `-fg` and `-border` are kept so existing consumers
@@ -304,7 +334,6 @@ export const semantic: SemanticConfig = {
   },
   scaleSteps: 10,
   hueSteps: { fg: '05', border: '06' },
-  accentSteps: { fg: '03' },
   // The three wash levels the component sheets actually use as a background (#624: 144
   // declarations that named a raw step because no role could hold their value), and the two
   // selected levels of #1427. NOTE: the accents express the same levels with state-derived
@@ -316,6 +345,15 @@ export const semantic: SemanticConfig = {
   // The ink extreme. 51 component declarations were naming it for a drop shadow
   // (dropdown 20, tooltip 18, tab 7, filter 4), 38 of them on step 01 itself.
   shadowStep: '01',
+  // Decided by the maintainer on a render of 2026-11-30 (#1627): near 20% of the ink in light and
+  // 28% in dark a black swatch stayed visible on a dark surface where 12% / 18% let it vanish.
+  // Under pref-contrast-more the edge laid over the paper of the mode, the content farthest from
+  // its ink, reaches 3:1 on every surface it lies on: the contrast gate measures both levels
+  // (category `edge`) and holds `more` at 3:1.
+  shadowEdge: {
+    ink: 'text-default',
+    alpha: { base: { light: 20, dark: 28 }, more: { light: 50, dark: 55 } },
+  },
   hueRoles: { surface: 'base', text: 'default', border: 'default' },
   // emphasisMuted: 13 component declarations were already painting step 03 as the
   // weak dark fill (badge, banner/toast weak, the input-tip bubble) - #731.
@@ -414,8 +452,13 @@ export const scaleFamily = (surface: string, scale?: string): string => scale ??
 export interface SemanticDecl {
   /** The custom property it declares, e.g. `magma-surface-default`. */
   name: string;
-  /** The custom property it resolves to, e.g. `magma-tint-default` or `tone-neutral-08`. */
-  ref: string;
+  /**
+   * The custom property it resolves to, e.g. `magma-tint-default` or `tone-neutral-08`; a
+   * declaration has this or `value`.
+   */
+  ref?: string;
+  /** A value of its own instead of `var(--<ref>)`: the alpha of a level of the edge (`20%`). */
+  value?: string;
   /** The Tailwind colour name the bridge publishes it as. Set on public roles only. */
   tw?: string;
   /** A comment the stylesheet prints on its own line before the declaration. */
@@ -434,7 +477,11 @@ export interface SemanticDecl {
   role it cannot describe, so a new role cannot ship bare.
 */
 
-/** The neutral roles, the inverse pair and the shadow ink, by name without `magma-`. */
+/**
+ * The neutral roles, the inverse pair, the shadow ink and the colour of the inset edge, by name
+ * without `magma-`. The edge is described here though it is not bridged to Tailwind: the model
+ * reads its lines for the DTCG export and the editor sheet.
+ */
 export const roleDescriptions: Record<string, string> = {
   'surface-sunken': 'Below the page: wells, insets, code blocks, tracks.',
   'surface-muted':
@@ -450,6 +497,12 @@ export const roleDescriptions: Record<string, string> = {
   'wash-soft-selected':
     'The area of the neutral control of the view you are in that has no area at rest, lighter than its hover (wash-soft).',
   'shadow-ink': 'The colour of a projected shadow, to compose with your own geometry and alpha.',
+  'shadow-edge-ink':
+    'The ink of the line of shadow-inset-edge, which composes it with its alpha: write the shadow, never this colour.',
+  'shadow-edge-alpha':
+    'How much ink the line of shadow-inset-edge takes, at the contrast preference in play.',
+  'shadow-edge-alpha-base': 'The alpha of the inset edge with no contrast preference, per mode.',
+  'shadow-edge-alpha-more': 'The alpha of the inset edge under pref-contrast-more, per mode.',
   'text-default': 'Body text, titles and primary data.',
   'text-muted': 'Secondary text that is still essential, such as an address or a phone number.',
   'text-subtle': 'Non-essential text only: captions, units, hints.',
@@ -534,7 +587,7 @@ export const accentNames: Record<string, string> = {
 export const semanticGroupDescriptions: Record<string, string> = {
   surface: 'The backgrounds of the page by elevation, and the inverse chip.',
   wash: 'Neutral pills and chips, by how marked they are.',
-  shadow: 'The colour of projected shadows.',
+  shadow: 'The colour of projected shadows, and the ink and alpha of the inset edge.',
   text: 'Text and icons, by prominence.',
   border: 'Borders, by prominence, and the focus ring.',
   neutral: 'Neutral ink and borders on coloured contexts.',
@@ -580,8 +633,24 @@ export const roleDescription = (
   return undefined;
 };
 
+/** The value a declaration prints: its own, or `var()` of the custom property it points at. */
+export const declValue = ({ name, ref, value }: SemanticDecl): string => {
+  if (value !== undefined) return value;
+  if (ref === undefined) throw new Error(`semantic: --${name} has neither a ref nor a value`);
+  return `var(--${ref})`;
+};
+
 /** A declaration the way every generated stylesheet prints it. */
-export const cssDecl = ({ name, ref }: SemanticDecl): string => `  --${name}: var(--${ref});`;
+export const cssDecl = (decl: SemanticDecl): string => `  --${decl.name}: ${declValue(decl)};`;
+
+/** The ink of the inset edge (#1627), what `--shadow-inset-edge` draws its line with. */
+export const EDGE_INK = 'magma-shadow-edge-ink';
+
+/** The alpha `--shadow-inset-edge` reads: a pointer at the level of contrast in play. */
+export const EDGE_ALPHA = 'magma-shadow-edge-alpha';
+
+/** The alpha of one contrast level of the edge, e.g. `magma-shadow-edge-alpha-more`. */
+export const edgeAlphaLevel = (level: EdgeLevel): string => `${EDGE_ALPHA}-${level}`;
 
 /** The `--magma-tint-scale-*` pointers that aim the ramp at one family. */
 export const scaleTintDecls = (family: string): SemanticDecl[] =>
@@ -613,9 +682,10 @@ export const statePrimitive = (groupLevel: string, family: string): string => {
 };
 
 /**
- * The `--magma-tint-accent-*` pointers of `accentTintOverride`, as data: `fg` and `border` name
- * ramp steps of the family (`variant-primary`), the rest the primitives generated for it
- * (`--wash-primary-*`, `--emphasis-primary-*`, `--text-primary-*`, #1427).
+ * The `--magma-tint-accent-*` pointers of `accentTintOverride`, as data: `border` names a ramp
+ * step of the family (`variant-primary`), the rest the primitives generated for it
+ * (`--fg-primary-default`, #1496; `--wash-primary-*`, `--emphasis-primary-*`, `--text-primary-*`,
+ * #1427).
  */
 export const accentTintDecls = (role: string, family: string): SemanticDecl[] => {
   const steps = { ...semantic.hueSteps, ...semantic.accentSteps };
@@ -626,7 +696,7 @@ export const accentTintDecls = (role: string, family: string): SemanticDecl[] =>
     ref,
   });
   return [
-    pointer('fg', `${family}-${steps.fg}`),
+    pointer('fg', `fg-${generated}-default`),
     pointer('border', `${family}-${steps.border}`),
     ...Object.entries(emphasisRoles()).map(([key, state]) =>
       pointer(key, `emphasis-${generated}-${state}`),
@@ -644,7 +714,7 @@ export const accentTintDecls = (role: string, family: string): SemanticDecl[] =>
  * `ai` = `ai-`). `on-emphasis` is family-independent (the seed) so it is not
  * repointed. SHARED so the styles generator (`scripts/semantic.ts`, both the base
  * layer and each named-theme override) and the theme export of the studio
- * (`projects/studio/src/themes.tsx`) emit byte-identical CSS - a theme repoints an
+ * (`projects/studio/src/engine/themes.ts`) emit byte-identical CSS - a theme repoints an
  * accent exactly the way the base layer declares it.
  */
 export const accentTintOverride = (role: string, family: string): string[] =>

@@ -83,7 +83,7 @@ yarn add @maggioli-design-system/design-tokens
 | :--- | :--- |
 | `magma.resolver.json` | Which sets to merge, and in which order, for one mode and one theme ([resolver module](https://www.designtokens.org/TR/2025.10/resolver/)) |
 | `base.tokens.json` | Every token, in light mode and in the default theme |
-| `mode-dark.tokens.json` | What dark mode changes: the palette, the ring shadows, the ink on solid fills |
+| `mode-dark.tokens.json` | What dark mode changes: the palette, the ring shadows and the inset edge, the ink on solid fills |
 | `contrast-more.tokens.json` | The `pref-contrast-more` promotions of the default theme |
 | `theme-<name>.tokens.json` | What a named theme (`data-theme-name`) repoints |
 | `theme-<name>-contrast-more.tokens.json` | The contrast promotions of that theme, in its own family |
@@ -102,7 +102,7 @@ The theme and the contrast preference are one modifier because they are not inde
 | Path | Custom property | Content |
 | :--- | :--- | :--- |
 | `palette.<group>.<family>.<step>` | `--tone-neutral-08` | The color primitives. The family's own color is `$root` (`--status-info`), the paper of the mode is `seed`. Aliased families (`variant`) are aliases of the family they name. |
-| `magma.<group>.<key>` | `--magma-surface-default` | The semantic roles, as aliases of the primitive they point at. `magma.tint` holds the internal `--magma-tint-*` pointers that themes and contrast repoint; an accent with an infix is a group of its own (`magma.accent-ai`). |
+| `magma.<group>.<key>` | `--magma-surface-default` | The semantic roles, as aliases of the primitive they point at. `magma.tint` holds the internal `--magma-tint-*` pointers that themes and contrast repoint; an accent with an infix is a group of its own (`magma.accent-ai`). The alphas of the inset edge (`magma.shadow.edge-alpha`, `-base`, `-more`) are `number` tokens. |
 | `magma.rhythm.<id>`, `magma.width.<id>` | `--magma-rhythm-between-fields` | The roles of the design language (#1189): the space of each relation of the rhythm, an alias of its size step, and the widths. |
 | `font.<family>` | `--font-title` | Font families. |
 | `text-size.<family>.<style>` | `--text-size-title-h1` | The size of a style (`$root`) and its `font-weight`, `letter-spacing`, `line-height`. |
@@ -125,6 +125,8 @@ Where the JSON and the CSS write a value differently:
 - **Line height** of a `typography` token: a multiplier of the font size, as DTCG defines it. The `line-height` token of the style keeps the length.
 - **Aspect ratios**: a `number` (`5/3` becomes `1.6666666666666667`); `cssValue` keeps the ratio.
 - **Ring shadows** (`--shadow-ring*`): the CSS draws them with `--tone-neutral-01`; the JSON resolves that color, so `mode-dark` restates them.
+- **Inset edge** (`--shadow-inset-edge`, #1627): the CSS draws it with `--magma-shadow-edge-ink` at `--magma-shadow-edge-alpha` of the semantic layer, each with its light default as fallback, kept in `cssValue`; the JSON resolves both in each mode at the base contrast level, so `mode-dark` restates it. Its alpha under `pref-contrast-more` is `magma.shadow.edge-alpha-more`.
+- **Alphas** (`--magma-shadow-edge-alpha-*`): the CSS writes a percentage, kept in `cssValue`; the JSON gives the `number` from 0 to 1.
 - **No DTCG type**: the text measures `--spacing-phrase`, `-prose`, `-title` (in `ch`) and `-text` (`var()` of the reading measure), the widths `--magma-width-reading` (in `ch`), `-form` and `-dialog` (written from other roles), and the `--transition-property-*` lists are listed in the `cssOnly` extension of their group, each `{ css, value }`, with its `description` where it has one.
 - **Titles by role**: the CSS points at the custom property of the level (`--text-size-title-page: var(--text-size-title-h3)`), kept in `cssValue`; the JSON is an alias of the level.
 
@@ -309,7 +311,10 @@ distance from the page of the family (`WASH_LEVELS` in `src/lib/wash.ts`), below
 above it in dark, with the chroma of the key colour bounded by the paler end;
 `--emphasis-<name>-{default,hover,active,selected}`, the solid fill and its states (ramp steps,
 `selected` at the OKLCH midpoint of rest and hover; `{ "dark": "lightness" }` places the dark
-band by lightness); and, for a tint, `--inverse-<name>-selected`. The text roles of these
+band by lightness); for an accent (a solid fill with no surfaces of its own),
+`--fg-<name>-default`, its ink on a neutral surface, a step of its ramp per mode
+(`ACCENT_FG_STEPS` in `src/lib/emphasis.ts`, #1496: no single step carries the hue in both);
+and, for a tint, `--inverse-<name>-selected`. The text roles of these
 families are solved on their washes too, so a label holds the floor of the contrast gate on the
 wash it sits on.
 

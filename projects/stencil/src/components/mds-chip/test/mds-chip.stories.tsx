@@ -11,7 +11,8 @@ export default {
   argTypes: {
     clickable: {
       type: { name: 'boolean' },
-      description: 'Adds ARIA support to the element if has interaction',
+      description:
+        'Opens the content that revolves around what the chip names (an office, a person); not for an action, that is an mds-button',
     },
     deletable: {
       type: { name: 'boolean' },
@@ -112,7 +113,7 @@ export const Icon = {
   },
 };
 
-/** Colours of the product, not roles: a swatch as light and as dark as the chip keeps its ring. */
+/** Colours of the product, not roles: a swatch as light and as dark as the chip keeps its edge. */
 const families = [
   { label: 'porcelain', swatch: '#f4f1ec', selected: true },
   { label: 'kaolin', swatch: '#9aa3ad' },

@@ -32,7 +32,10 @@ export class MdsChip {
   });
 
   /**
-   * Adds ARIA support to the element if has interaction
+   * Opens the content that revolves around what the chip names, such as the office or the person a
+   * record refers to: the label becomes a focusable button that the pointer, Enter and Space
+   * activate, and it emits `mdsChipClickLabel`. Not for an action of the application or of an
+   * agent (send, ask, a suggestion): that is an `mds-button`.
    */
   @Prop({ reflect: true, mutable: true }) clickable?: boolean;
 
@@ -71,9 +74,10 @@ export class MdsChip {
    * A colour drawn as a round swatch where the icon goes, in place of `icon`: any CSS colour
    * (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`). It is a value of the product, the
    * colour the label names (a family of colours, a category, a calendar), not a role of Magma:
-   * the chip draws it as it is given in every mode and theme, inside a ring that keeps it visible
-   * on the chip, at rest and selected. Decorative: hidden from assistive technologies, since the
-   * label names it. A value that is not a colour draws the empty ring.
+   * the chip draws it with `mds-swatch`, as it is given in every mode and theme, inside the inset
+   * edge that keeps it visible on the chip, at rest and selected. Decorative: hidden from
+   * assistive technologies, since the label names it. A value that is not a colour draws the
+   * edge alone.
    * @example '#2f6fd0'
    */
   @Prop() readonly swatch?: string;
@@ -180,11 +184,11 @@ export class MdsChip {
         pref-mode={preferenceStore.state.mode}
         pref-theme-scheme={preferenceStore.state['theme-scheme']}
       >
-        {/* The swatch takes the place of the icon: one leading mark, never two. Its colour goes
-         * through background-color, which takes a colour and nothing else (no url(), no
-         * gradient), and a value the browser cannot read as one leaves the ring empty. */}
+        {/* The swatch takes the place of the icon: one leading mark, never two. mds-swatch draws
+         * the colour and its edge (#1628), and a value it cannot read as a colour leaves the edge
+         * alone. Hidden from assistive technologies: the label names the colour. */}
         {swatch ? (
-          <div aria-hidden="true" class="swatch" style={{ backgroundColor: swatch }} />
+          <mds-swatch aria-hidden="true" class="swatch" color={swatch}></mds-swatch>
         ) : (
           this.icon && (
             <div aria-hidden="true" class="icon-area">

@@ -23,9 +23,20 @@ the file.
 In Claude Code, the Magma plugin starts the server for you and adds the skills that run a
 whole job: `/magma:setup`, `/magma:review`, `/magma:migrate`, `/magma:pattern-layer` (the
 layer of a pattern for the product, [`patterns.md`](patterns.md)), and `ui`, which Claude loads
-by itself for UI work. Register it for the whole team in the project's committed
-`.claude/settings.json`; Claude Code loads it once the folder is trusted, in the terminal and
-in the desktop app, which reads the same settings:
+by itself for UI work. Install it from the project's root at a scope: `project` for the team,
+`user` for you in every project (where Magma is not installed, its server starts with no tools),
+`local` for you in this project only:
+
+```bash
+claude plugin marketplace add magma-design-system/magma --scope project
+claude plugin install magma@magma --scope project
+```
+
+`/plugin` does the same from a session in the terminal. The scope writes these keys into its
+settings file: the committed `.claude/settings.json` (`project`), `~/.claude/settings.json`
+(`user`), `.claude/settings.local.json`, which git does not track (`local`). Without the
+`claude` command, MERGE them into that file; for `project` also `enabledPlugins` into
+`.claude/settings.local.json`:
 
 ```json
 {
@@ -36,8 +47,12 @@ in the desktop app, which reads the same settings:
 }
 ```
 
-On one machine only, in a Claude Code session in the terminal:
-`/plugin marketplace add magma-design-system/magma`, then `/plugin install magma@magma`.
+The committed file turns the plugin on for the colleagues but does not download it: Claude Code
+downloads a plugin only when the user's settings or an untracked `.claude/settings.local.json`
+enable it, so each colleague installs it once per clone
+(`claude plugin install magma@magma --scope project`). A plugin installed during a session loads
+with `/reload-plugins`, or in the next session. The terminal, the desktop app and the IDE
+extensions of one computer read the same settings files.
 
 With the plugin, do not also add the `.mcp.json` entry below: the server would run twice.
 
@@ -108,15 +123,15 @@ an answer names (a preview, the layer of a pattern) is absolute.
 
 | Tool | Ask it | Instead of |
 | --- | --- | --- |
-| `find_component` | which component fits a need ("a date range picker") | reading the catalogue |
-| `get_component` | the API of one component: props with their values and default, events, methods, slots, parts, public CSS custom properties; and in `rules` the rules of the design language that govern it (the inset `mds-banner` draws, from the rhythm) | reading its `AGENTS.md` |
+| `find_component` | which component fits a need ("a date range picker"); in `layouts` the layout of a whole view the need or the components found belong to, to ask `get_pattern` for first | reading the catalogue |
+| `get_component` | the API of one component: props with their values and default, events, methods, slots, parts, public CSS custom properties; and in `rules` the rules of the design language that govern it (the inset `mds-banner` draws, from the rhythm); in `layouts` the layouts and regions it fills | reading its `AGENTS.md` |
 | `get_usage` | how HTML, React or Angular writes it: import, props, events (`onMdsInputChange`, `(mdsInputChange)`) | guessing the names |
 | `list_tokens` | the role for a need ("secondary text"), with its value and class | reading [`color.md`](color.md) |
 | `suggest_role` | the role for a colour, a raw class or a palette step, as a class of the same utility (`shadow-*/80` stays a shadow class) | picking a role by eye |
 | `explain_class` | what a class does with the Magma theme | the trap of the scale: `p-4` is 0.01rem, `p-400` is 1rem |
 | `find_icon` | a slug that exists, by meaning, or whether a slug exists | an `icon="..."` that renders nothing |
 | `get_guide` | one section of a guide, or of a domain of the design language, the rules of composition (`rhythm`, `density`, `actions`, `titles`, `surfaces`, `widths`) | reading the whole file |
-| `get_pattern` | how a task across components is solved in every product (where a message goes, confirming an action, an empty, a loading or a failed part): the list, the patterns for a need, or, with the values of the variables of a pattern, the one case to follow, with its parts (`use`: each with its role and the component to write, in the order of its preview, a value in angle brackets the text of your application) and its preview (the stage, live, its context marked `data-stage`, what to try in it and in `images` the paths of its light and dark images, to show where the stage cannot run) when Magma has one and in `rules` the rules of the domains it relies on; the layer of the project (`magma/patterns/<id>.md`) applied, and in `layerFile` the file to write it in; the domains of the design language first in the list, then the building blocks (`kind: block`, the page header), which answer with the regions to lay out, in order | inventing the flow, or reading [`patterns.md`](patterns.md) and each pattern by hand |
+| `get_pattern` | how a task across components is solved in every product (where a message goes, confirming an action, an empty, a loading or a failed part): the list, the patterns for a need, or, with the values of the variables of a pattern, the one case to follow, with its parts (`use`: each with its role and the component to write, in the order of its preview, a value in angle brackets the text of your application) and its preview (the stage, live, its context marked `data-stage`, what to try in it and in `images` the paths of its light and dark images, to show where the stage cannot run) when Magma has one and in `rules` the rules of the domains it relies on; the layer of the project (`magma/patterns/<id>.md`) applied, and in `layerFile` the file to write it in; the domains of the design language first in the list, then the building blocks (`kind: block`, the page header), which answer with the regions to lay out, in order, then the layouts (`kind: layout`, the arrangement of a whole view), which answer with the regions of the view in the form of the window | inventing the flow, or reading [`patterns.md`](patterns.md) and each pattern by hand |
 | `check_markup` | whether a snippet passes the lint, before it is written | a lint run after the fact |
 | `check_setup` | what the Magma integration of the project misses, and which folder it read as the project | checking the install steps by hand |
 | `render_preview` | an image of markup with Magma components, or of the preview Magma ships for a case of a pattern (`pattern` and `case`), at the widths (pixels or Magma breakpoints), the mode and the theme you give, with a report of what in it is not representative, and in `prototypes` the markup that stands in for a component you propose to Magma (`data-prototype`) | describing an interface in words, or a wireframe of your own |
@@ -133,13 +148,19 @@ the lint ([`lint.md`](lint.md)). The same definitions, for a tool that documents
   compose the case from its parts, then add what your situation needs.
 - Before the head of a page (its title, the way back, its actions): the building block
   `page-header`, `get_pattern` with its id and the values of its variables.
+- Before a whole view (a tool beside its result, a list beside the item it opens): its layout
+  (`kind: layout`, such as `workspace` and `list-and-detail`), `get_pattern` with its id and the
+  values of its variables, `room: narrow` for what each region becomes on a narrow window, which
+  every view must work on (320 CSS px).
 - Before laying out a page, a form, a dialog or a card: the domains of the design language, which
   `get_pattern` lists first (`kind: design-language`), each read with `get_guide` by its id
   (`rhythm`, `actions`, `titles`, `surfaces`, `widths`, `density`); follow the `rules` that `get_pattern` gives with a case and `get_component`
   with a component.
 - Before an icon: `find_icon`.
 - After writing: `check_markup`, then the project's lint ([`lint.md`](lint.md)).
-- After the bootstrap, or when something does not render: `check_setup`.
+- After the bootstrap, or when something does not render: `check_setup`. Once per session,
+  before the first change to the interface, too: when it reports the Magma block missing
+  (`agent-context`), propose to write it.
 - Before asking the person to decide on an interface: `render_preview`, one render per
   option ([Show the person what you mean](#show-the-person-what-you-mean)).
 - When no tool gives you what the task needs, or an answer carries `gap`: tell the user,

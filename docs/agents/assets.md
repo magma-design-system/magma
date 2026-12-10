@@ -100,8 +100,10 @@ the `text-title-*` / `text-info-*` / `text-read-*` / `text-code-*` utilities,
 
 Spacing and sizes:
 
-- write spacing with the numeric steps, the step times `--spacing` (0.0025rem):
-  `p-600` is 1.5rem, `gap-400` 1rem;
+- space two elements, or a container and its content, with the relation of the rhythm
+  (`gap-inline`, `gap-between-fields`, `p-inset`, [`patterns/rhythm.md`](patterns/rhythm.md)),
+  which `magma/rhythm-relations` holds; the other lengths take the numeric steps, the step
+  times `--spacing` (0.0025rem): `h-600` is 1.5rem, `w-400` 1rem;
 - a t-shirt name on `w-*`, `min-w-*`, `max-w-*` and `basis-*` is a container size:
   `max-w-2xl` is 640px, `w-xs` 320px, `basis-md` 448px, and `max-w-none` sets no limit;
 - the logical `inline-*`, `min-inline-*` and `max-inline-*` still read the spacing step of
@@ -338,15 +340,22 @@ npm i @maggioli-design-system/identity
 
 Assets live under `@maggioli-design-system/identity/dist/`:
 
-- `dist/brand/` - logos per brand (gruppo-maggioli, maggioli-editore, rnd, ...)
-- `dist/avatar/` - avatar illustrations (svg / webp / png / pdf)
-- `dist/illustrations/`, `dist/products/` - additional brand imagery
+- `dist/brand/` - the logos of the Group's brands (gruppo-maggioli, maggioli-editore, maggioli-academy)
+- `dist/products/` - product logos (ilibro)
+- `dist/avatar/` - square images for profiles (svg / webp / png / pdf)
+- `dist/illustrations/` - illustrations (contenuti-aggiuntivi)
+- `dist/internal/` - the marks of Magma and of the R&D department
 
 These are static read-only files - serve them like any other asset, do not modify
 them in the consumer project. `dist/identity.json` describes them: one entry per family of
-artworks, with its name as the artwork writes it, its owner and kind, and every variant with
-its path, form, colour, the background it is drawn for and its size. Read names and alt texts
-from it instead of from the file names, which lose accents and punctuation.
+artworks, with its name as the artwork writes it, its owner and kind, its rights, and every
+variant with its path, form, colour, the background it is drawn for and its size. Read names
+and alt texts from it instead of from the file names, which lose accents and punctuation.
+
+Not every file is open source: `rights` is `trademark` for a mark of Maggioli S.p.A. (the file
+is MIT, the mark is not) and `proprietary` for an artwork that is Maggioli's, all rights
+reserved. Use those only in a product of the Maggioli Group, or made for it; outside one, ask
+the user before using them. The package LICENSE is the text that applies.
 
 ## 5. Editor autocomplete
 
@@ -356,7 +365,7 @@ custom property completion at the same `tokens.editor.css` and leave the rest to
 | Completes | Extension | Fed by |
 | --------- | --------- | ------ |
 | Magma tokens inside `var(--...)`, in scale order, with a swatch on colors | CSS Var Complete (`phoenisx.cssvar`) | `@maggioli-design-system/styles/dist/css/tokens.editor.css`, every public token once |
-| Tailwind classes (`bg-surface-default`, `p-600`), with their value | Tailwind CSS IntelliSense (`bradlc.vscode-tailwindcss`), only if the app uses Tailwind | the CSS entry that imports Tailwind and Magma's theme (section 1) |
+| Tailwind classes (`bg-surface-default`, `h-600`), with their value | Tailwind CSS IntelliSense (`bradlc.vscode-tailwindcss`), only if the app uses Tailwind | the CSS entry that imports Tailwind and Magma's theme (section 1) |
 
 MERGE these keys into `.vscode/settings.json` and `.vscode/extensions.json`: never overwrite
 a file that exists, the user's own settings stay.
@@ -400,7 +409,7 @@ names through functions (`clsx`, `cva`, `cn`), list the ones it uses in
 Verify, after reloading the window:
 
 - in a CSS file, `var(--magma-surface-` lists the surface roles, in order, with swatches;
-- with Tailwind, in markup: hovering `p-600` shows `1.5rem = 24px`, and `bg-surface-default`
+- with Tailwind, in markup: hovering `h-600` shows `1.5rem = 24px`, and `bg-surface-default`
   shows a swatch in the completion list. No swatch on the semantic classes means an older
   `@maggioli-design-system/styles`: update it.
 
@@ -409,8 +418,9 @@ Known limits, nothing to configure:
 - Tailwind IntelliSense lists the utilities alphabetically, whatever the order of the
   theme: `bg-surface-bisque-*` comes before `bg-surface-default`. Type the role name.
 - The class list offers Tailwind's stock spacing steps (`p-1` ... `p-96`), not Magma's:
-  with Magma's theme `p-1` is 0.04px. Write the Magma steps in full (`p-600`, `gap-400`):
-  they work and hover with their value, they are just not suggested.
+  with Magma's theme `p-1` is 0.04px. Space with the relations of the rhythm, which it does
+  list (`gap-inline`, `p-inset`), and write the other Magma steps in full (`h-600`,
+  `w-400`): they work and hover with their value, they are just not suggested.
 
 ## Checklist
 

@@ -27,6 +27,7 @@ graph TD
   ID --> SD
   MCP --> SD
   ST --> WC
+  ST --> SD
   SI --> WC
   SI --> IC
   ID --> WC
@@ -262,7 +263,7 @@ Global design decisions overridable via CSS custom properties on `:root`:
 
 ### 2.6 `stencil`
 
-The web component library. 118 components built with StencilJS, compiled to standard Custom Elements. Also outputs framework-specific wrappers:
+The web component library. 120 components built with StencilJS, compiled to standard Custom Elements. Also outputs framework-specific wrappers:
 
 - `@maggioli-design-system/magma` — vanilla JS / HTML
 - `@maggioli-design-system/magma-react` — React wrapper
@@ -274,7 +275,7 @@ The wrappers are separate npm workspaces, `projects/stencil-react` and `projects
 
 The consumer lint (`projects/lint`, #1102): the ESLint and Stylelint rules that hold a consumer's code to the installed version of Magma, the executable form of the prose rules of `docs/agents/` (conventions, color, theming). It is not a package of its own: the stencil build compiles it into `@maggioli-design-system/magma` (`dist/lint`, `scripts/build-lint.ts`), which exports `./eslint`, `./stylelint` (with `./stylelint/recommended` and `./stylelint/strict`) and `./lint` (the core). So the rules arrive with the components and always match their release; `stencil` lists `lint` as an implicit dependency, so its build follows a change of the rules.
 
-One core reads the data of the installed packages, never a list written by hand: the props and their values from the `documentation.json` beside it, the raw palette steps from the DTCG base set (`design-tokens`) and the colour utilities from `consumption.json` (`styles`), both resolved from where magma is installed. On top of it, the template rules (`valid-attribute-values`, `no-false-boolean`, `accessible-name`, `no-deprecated`, `no-raw-palette-classes`, `no-internal-tokens`) with one adapter per parser (HTML, JSX, Angular templates), which reads a class in every form the codemod migrates, the CSS rules (`no-raw-color`, `no-color-scheme-override`, the consumer side of the `magma/token-values` rule of the component sheets; `no-internal-tokens` and `no-raw-palette-classes` on declarations and the classes of `@apply`), and `recommended` / `strict` presets.
+One core reads the data of the installed packages, never a list written by hand: the props and their values from the `documentation.json` beside it, the raw palette steps and the relations of the rhythm from the DTCG base set (`design-tokens`), the colour utilities and the spacing multiplier and utilities from `consumption.json` (`styles`), both resolved from where magma is installed. On top of it, the template rules (`valid-attribute-values`, `no-false-boolean`, `accessible-name`, `no-deprecated`, `no-raw-palette-classes`, `rhythm-relations`, `no-internal-tokens`) with one adapter per parser (HTML, JSX, Angular templates), which reads a class in every form the codemod migrates, the CSS rules (`no-raw-color`, `no-color-scheme-override`, the consumer side of the `magma/token-values` rule of the component sheets; `no-internal-tokens`, `no-raw-palette-classes` and `rhythm-relations` on declarations and the classes of `@apply`), and `recommended` / `strict` presets.
 
 Its tests run on fixtures cut from the real data, in the `consumer-lint` job of the stencil
 workflow (on the `lint:build` of the same run). The consumer guide is [`docs/agents/lint.md`](agents/lint.md), shipped as `agents/lint.md`, which the packages' `AGENTS.md` sets up at bootstrap; the contributor notes are [`projects/lint/README.md`](../projects/lint/README.md). The MCP server reads the same data through this core, and runs these rules: section 2.8.
@@ -292,9 +293,11 @@ Its tests run on fixtures cut from the real data, the ones the lint reads too an
 
 ### 2.9 `claude-plugin`
 
-The Claude Code plugin of Magma (`projects/claude-plugin`, #1114): the skills that run a whole job (`/magma:setup`, `/magma:review`, `/magma:migrate`, `/magma:pattern-layer`, and `ui`, which Claude loads by itself for UI work) and the entry that starts the MCP server of section 2.8. It is not an npm package: `.claude-plugin/marketplace.json` at the repository root is the marketplace `magma`, whose plugin is this folder, so Claude Code reads it from `main`. A consumer project registers it for its team in its `.claude/settings.json`, which the bootstrap of the packages' `AGENTS.md` writes.
+The Claude Code plugin of Magma (`projects/claude-plugin`, #1114): the skills that run a whole job (`/magma:setup`, `/magma:review`, `/magma:migrate`, `/magma:pattern-layer`, and `ui`, which Claude loads by itself for UI work) and the entry that starts the MCP server of section 2.8, through a launcher that serves no tools where Magma is not installed (#1524). It is not an npm package: `.claude-plugin/marketplace.json` at the repository root is the marketplace `magma`, whose plugin is this folder, so Claude Code reads it from `main`. A person installs it for the team (declared in the project's committed `.claude/settings.json`, which downloads it for nobody: each colleague installs it once per clone), for themselves in every project, or in one project only; the bootstrap of the packages' `AGENTS.md` proposes it and asks the scope, and writes a Magma block into the project's root `AGENTS.md` so that a colleague's agent proposes it too (#1524).
 
 The skills are procedures that defer to the installed version (the MCP server, the shipped guides), so the plugin follows `main` with no version of its own. They are generated from `templates/` with what they list taken from the code and the guides (the packages per target, the tools of the server, the rules of the lint, the codemod), and the `claude-plugin-ci` workflow fails when one is out of date or breaks the Agent Skills format. How to change one: [`projects/claude-plugin/README.md`](../projects/claude-plugin/README.md).
+
+The skills that work on this repository are another plugin, `magma-dev` (`/magma-dev:<skill>`), kept in `.claude/skills/magma-dev/` and never shipped: Claude Code loads it for whoever works in the repository, with no install (#1546). How it loads and how to change a skill: [`.claude/skills/magma-dev/README.md`](../.claude/skills/magma-dev/README.md).
 
 ### 2.10 `codemod`
 
@@ -320,13 +323,24 @@ tests it when it or `design-tokens` changes.
 - **Magma as an external vendor** (section 1): the studio never bundles the Magma components nor
   their stylesheets. Its pages load them as a render of the MCP server does, with the code of the
   render (`stylesheetImports`, `loaderOf`, `fileOf` of `projects/mcp/src/render.ts`), from
-  the installed magma: in this repository the build of `stencil`, an implicit dependency.
-- **The shell** follows the app-shell block: three sections, Colors (the pages of the playground,
-  from a menu that opens with the verdict of the contrast gate), Theme (the theme full screen in an
-  iframe, its controls over it) and Behavior (design language, patterns, blocks, from a menu). A
-  section that opens its pages from a menu is a case the app-shell block does not have yet.
+  the installed magma: in this repository the build of `stencil`, an implicit dependency. Its
+  pages are written in the Tailwind layer of `styles` (#1401), the theme imported as `reference`:
+  the bundle declares no variable of the theme, and each utility reads the installed one.
+- **The shell** follows the app-shell block: the bar holds the changes, the exit and what stands
+  outside the stages (Groups, Theme, the theme full screen in an iframe, and Behavior, design
+  language, patterns, blocks, from a menu); under it the stages of the balancing in order (Colours,
+  Weights, Themes, Exceptions, the full review), a pattern of the studio's own layer
+  (`projects/studio/magma/patterns/stages-in-order.md`). A section that opens its pages from a menu
+  is a case the app-shell block does not have yet.
+- **Folders by layer** (#1397): `build/` for what runs in Node (the plugins of Vite, the static
+  site), `src/engine/` for what computes and paints with no Preact and no state, `src/state/` for
+  the work in Preact Signals, `src/shared/` for what several pages use (the table of the pages
+  among it), `src/features/` for a page each, `src/app/` for the shell and the router; imports go
+  one way (`engine` <- `state` <- `features` <- `app`, `shared` under the pages), held by ESLint.
 - **Two hosts, one app** (#695): the docs site mounts it with nothing to install, and a command of
-  the `magma` package serves it inside a project, on its `magma/` folder.
+  the `magma` package serves it inside a project, on its `magma/` folder. Every host calls the one
+  entry, `mount(element, options)` of `projects/studio/src/main.tsx` (#1404): the address in the
+  hash of the window or in memory, where the work is kept, whether a command stands beside.
 - **Published beside the Storybook**: the studio of `main` is on GitHub Pages at
   `magma-design-system.github.io/magma/studio/`, built by `deploy-site.yml` with the Storybook
   (section 6), and the docs site links to it (decided on #693, 2026-11-06; mounting it in a page

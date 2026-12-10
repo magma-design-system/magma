@@ -18,6 +18,7 @@ import {
   examplesOf,
   formatErrors,
   layerErrors,
+  layoutsOfComponent,
   linkErrors,
   lintErrors,
   listPatterns,
@@ -105,7 +106,7 @@ describe('the patterns Magma ships', () => {
   const files = readPatternDir(SOURCES);
   const patterns = files.map((one) => one.data);
 
-  test('the patterns of Data and of Messages and states are decided, their candidates cited', () => {
+  test('the decided patterns of Data, Input and Messages and states, their candidates cited', () => {
     expect(
       listPatterns(patterns)
         .filter((one) => one.kind === 'pattern' && one.status === 'decided')
@@ -113,11 +114,43 @@ describe('the patterns Magma ships', () => {
     ).toEqual([
       'list-with-filters',
       'record-detail',
+      'edit-with-preview',
       'confirm-action',
       'empty-state',
       'error-recovery',
       'loading',
       'message-placement',
+    ]);
+  });
+
+  test('the layouts come after the building blocks, before the patterns, each with its narrow form (#1624)', () => {
+    const listed = listPatterns(patterns);
+    expect(listed.filter((one) => one.kind === 'layout').map((one) => one.id)).toEqual([
+      'list-and-detail',
+      'workspace',
+    ]);
+    const kinds = listed.map((one) => one.kind);
+    expect(kinds.indexOf('layout')).toBeGreaterThan(kinds.lastIndexOf('block'));
+    expect(kinds.lastIndexOf('layout')).toBeLessThan(kinds.indexOf('pattern'));
+    const workspace = patterns.find((one) => one.id === 'workspace')!;
+    expect(
+      regionsFor(workspace, { list: 'beside', room: 'narrow' }).regions.map((one) => [
+        one.id,
+        one.becomes,
+      ]),
+    ).toEqual([
+      ['bar', 'menu'],
+      ['list', 'folded'],
+      ['controls', 'stacked'],
+      ['result', 'docked'],
+    ]);
+    const list = patterns.find((one) => one.id === 'list-and-detail')!;
+    expect(list['used-by']).toEqual(['workspace']);
+    expect(
+      regionsFor(list, { room: 'narrow' }).regions.map((one) => [one.id, one.becomes]),
+    ).toEqual([
+      ['list', 'folded'],
+      ['detail', 'stacked'],
     ]);
   });
 
@@ -343,7 +376,7 @@ describe('a domain of the design language', () => {
 
   test('its kind is design-language: foundation, its name in magma 2.11 and before, is not read (#1253)', () => {
     const errors = formatErrors(file(domain({ kind: 'foundation' as unknown as Pattern['kind'] })));
-    expect(errors).toContain('kind is one of pattern, block, design-language');
+    expect(errors).toContain('kind is one of pattern, block, layout, design-language');
     expect(errors).toContain('group is required, as text');
   });
 
@@ -748,8 +781,8 @@ describe('a building block', () => {
     expect(
       formatErrors(file(small({ regions: [{ id: 'a', what: 'w' }], 'used-by': ['x'] }))),
     ).toEqual([
-      'regions belongs to a building block (kind block)',
-      'used-by belongs to a building block (kind block)',
+      'regions belongs to a building block (kind block) or a layout (kind layout)',
+      'used-by belongs to a building block (kind block) or a layout (kind layout)',
     ]);
   });
 
@@ -1037,6 +1070,211 @@ describe('a building block', () => {
     ]);
     // a draft block may still change its situations: none listed
     expect(missingPreviews([block({ status: 'draft' })], [])).toEqual([]);
+  });
+});
+
+/** A decided layout small enough to read: a list beside or not, the room of the window, a pattern that uses it. */
+const layout = (over: Partial<Pattern> = {}): Pattern => ({
+  id: 'desk',
+  kind: 'layout',
+  title: 'Desk',
+  group: 'input',
+  layer: 'magma',
+  status: 'decided',
+  need: 'The person changes a thing and judges the result while changing it.',
+  principle: 'The result stays in view beside the controls.',
+  keywords: ['desk'],
+  'validated-on': [],
+  'used-by': ['small'],
+  fits: ['tool-over-time'],
+  variables: {
+    list: { values: ['beside', 'none'], means: 'is a list of items beside the controls' },
+    room: { values: ['wide', 'narrow'], means: 'is the window 1024 px wide at least' },
+  },
+  regions: [
+    {
+      id: 'list',
+      when: { list: 'beside' },
+      required: true,
+      what: 'the list at the start edge',
+      narrow: { becomes: 'folded', what: 'a button above the controls, named by the open item' },
+    },
+    {
+      id: 'controls',
+      required: true,
+      what: 'the controls in the column of a form',
+      narrow: { becomes: 'stacked', what: 'the controls take the window' },
+    },
+    {
+      id: 'result',
+      required: true,
+      what: 'the result, the widest region, in view',
+      narrow: { becomes: 'docked', what: 'the result small at the bottom, always in view' },
+    },
+  ],
+  'always-true': [{ id: 'in-view', rule: 'The result stays in view.', 'checked-by': 'review' }],
+  situations: [
+    { id: 'theme', situation: 'A theme', list: 'none', room: 'wide' } as Situation,
+    {
+      id: 'theme-narrow',
+      situation: 'A theme on a phone',
+      list: 'none',
+      room: 'narrow',
+    } as Situation,
+  ],
+  ...over,
+});
+
+describe('a layout', () => {
+  test('a complete layout has no error, and every combination shows a required region', () => {
+    expect(formatErrors(file(layout()))).toEqual([]);
+    expect(coverage(layout())).toEqual({ total: 4, none: [], conflicts: [], of: 'regions' });
+    expect([...linkErrors([layout(), small({ related: ['desk'] })])]).toEqual([]);
+  });
+
+  test('it has the room of the window, the kind of work it fits and a narrow form on every region', () => {
+    const errors = formatErrors(
+      file(
+        layout({
+          fits: ['dashboard'],
+          variables: { list: { values: ['beside', 'none'], means: 'a list' } },
+          regions: [
+            { id: 'list', when: { list: 'beside' }, required: true, what: 'the list' },
+            {
+              id: 'controls',
+              required: true,
+              what: 'the controls',
+              narrow: { becomes: 'hidden', what: '', size: 'sm' } as never,
+            },
+          ],
+          situations: [{ id: 'theme', situation: 'A theme', list: 'none' } as Situation],
+        }),
+      ),
+    );
+    expect(errors).toEqual([
+      'fits is one of tool-over-time, task-once, page-read-once, not dashboard',
+      'a layout has the variable room, values wide and narrow: its form on a wide and on a narrow window, the threshold in its means',
+      'region list: narrow is required: what the region becomes on a narrow window (stacked, folded, docked, menu, select, left-out)',
+      'region controls: narrow has an unknown field size',
+      'region controls: narrow becomes one of stacked, folded, docked, menu, select, left-out',
+      'region controls: narrow what is required: what the region is on a narrow window',
+      'a decided layout has a situation on a narrow window (room: narrow), whose preview shows its narrow form',
+    ]);
+    expect(formatErrors(file(layout({ fits: undefined })))).toEqual([
+      'fits is required, a list of the kinds of work the layout fits: tool-over-time, task-once, page-read-once',
+    ]);
+  });
+
+  test('a draft may lack the narrow forms; a region never shows on one window only', () => {
+    const draft = layout({
+      status: 'draft',
+      regions: [
+        { id: 'controls', required: true, what: 'the controls' },
+        {
+          id: 'fold',
+          when: { room: 'narrow' },
+          what: 'a button',
+          narrow: { becomes: 'folded', what: 'b' },
+        },
+      ],
+    });
+    expect(formatErrors(file(draft))).toEqual([
+      'region fold: when does not name room: a region of a layout holds on every window, and its narrow form says what it becomes there',
+    ]);
+  });
+
+  test('fits and narrow belong to a layout', () => {
+    expect(
+      formatErrors(
+        file(
+          block({
+            fits: ['tool-over-time'],
+            regions: [
+              { id: 'title', required: true, what: 'w', narrow: { becomes: 'stacked', what: 'w' } },
+            ],
+          }),
+        ),
+      ),
+    ).toEqual([
+      'fits belongs to a layout (kind layout)',
+      'region title: narrow belongs to a region of a layout (kind layout)',
+    ]);
+  });
+
+  test('the regions for a narrow window are their narrow form; the room unknown gives both', () => {
+    const narrow = regionsFor(layout(), { list: 'beside', room: 'narrow' }).regions;
+    expect(narrow.map((one) => [one.id, one.becomes, one.what])).toEqual([
+      ['list', 'folded', 'a button above the controls, named by the open item'],
+      ['controls', 'stacked', 'the controls take the window'],
+      ['result', 'docked', 'the result small at the bottom, always in view'],
+    ]);
+    const wide = regionsFor(layout(), { list: 'none', room: 'wide' }).regions;
+    expect(wide.map((one) => [one.id, one.what, one.narrow])).toEqual([
+      ['controls', 'the controls in the column of a form', undefined],
+      ['result', 'the result, the widest region, in view', undefined],
+    ]);
+    const open = regionsFor(layout(), { list: 'none' });
+    expect(open.missing).toEqual([]);
+    expect(open.regions.map((one) => one.narrow?.becomes)).toEqual(['stacked', 'docked']);
+  });
+
+  test('a layout is used by a pattern or a layout that names it, one at least', () => {
+    expect(formatErrors(file(layout({ 'used-by': [] })))).toEqual([
+      'used-by names the patterns or layouts that use the layout, 1 at least',
+    ]);
+    const inner = layout({ id: 'pane', 'used-by': ['desk'] });
+    expect(
+      linkErrors([inner, layout({ related: ['pane'] }), small({ related: ['desk'] })]).get('pane'),
+    ).toBeUndefined();
+    expect(linkErrors([layout({ 'used-by': ['head'] }), block()]).get('desk')).toEqual([
+      'used-by: head is not a pattern nor a layout (kind block)',
+    ]);
+  });
+
+  test('its body has Regions and Layout, may tell its behaviour over time, and the regions say their narrow form', () => {
+    const synced = syncBody(
+      layout(),
+      '# D\n\n## When to use it\n\nW.\n\n## What decides it\n\nW.\n\n## Layout\n\nL.\n\n## Behaviour over time\n\nB.\n\n## Decisions\n\nD.\n',
+    );
+    expect(bodyErrors(layout(), synced)).toEqual([]);
+    expect(synced).toContain(
+      'It fits a tool the person works in over time, going back and forth. Used by `small`.',
+    );
+    expect(synced).toContain('| Region | When | Required | What | Use | On a narrow window |');
+    expect(synced).toContain(
+      '| `result` | any | yes | the result, the widest region, in view |  | docked: the result small at the bottom, always in view |',
+    );
+    expect(bodyErrors(layout(), synced.replace('## Layout\n\nL.\n\n', ''))).toEqual([
+      'the body has no section Layout',
+    ]);
+  });
+
+  test('a component fills the regions of a layout that write it, on a wide or a narrow window', () => {
+    const desk = layout({
+      regions: [
+        {
+          id: 'list',
+          required: true,
+          what: 'the list',
+          use: ['mds-list marker=none'],
+          narrow: { becomes: 'folded', what: 'a button', use: ['mds-button variant=dark'] },
+        },
+        { id: 'result', required: true, what: 'the result', use: ['mds-preview'] },
+      ],
+    });
+    expect(layoutsOfComponent([desk, block(), small()], 'mds-button')).toEqual([
+      { id: 'desk', title: 'Desk', regions: ['list'] },
+    ]);
+    expect(layoutsOfComponent([desk], 'mds-preview')[0]!.regions).toEqual(['result']);
+    expect(layoutsOfComponent([desk], 'mds-book')).toEqual([]);
+  });
+
+  test('the list puts the layouts between the building blocks and the patterns', () => {
+    expect(listPatterns([small(), layout(), block()]).map((one) => one.kind)).toEqual([
+      'block',
+      'layout',
+      'pattern',
+    ]);
   });
 });
 
@@ -1387,6 +1625,15 @@ describe('the previews of the cases', () => {
     expect(stage(head, '<script type="module" src="./loader.js"></script>').errors).toEqual([
       'a script with src: the page around the stage loads Magma, a preview loads nothing',
     ]);
+    // a document of its own: an iframe filled from a template of the stage loads nothing (#1488)
+    expect(
+      stage(head, '<iframe title="A page"></iframe><template data-stage><p>A</p></template>')
+        .errors,
+    ).toEqual([]);
+    for (const iframe of ['<iframe src="scene.html"></iframe>', '<iframe srcdoc="A"></iframe>'])
+      expect(stage(head, iframe).errors).toEqual([
+        'an iframe with src or srcdoc: a preview loads nothing, the document of its iframe comes from a <template> of the stage',
+      ]);
     expect(
       stage(head, '<img src="https://example.com/a.png"><script>import("//cdn.x/y.js")</script>')
         .errors,

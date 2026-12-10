@@ -1,25 +1,21 @@
-// @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { h, render } from 'preact'
 import { act } from 'preact/test-utils'
 
 import initialConfig from '@maggioli-design-system/design-tokens/.magma-design-tokensrc.json'
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs'
-import { App } from '../src/app.js'
-import type { ConfigAction } from '../src/config-menu.js'
-import { Studio } from '../src/shell.js'
-import { ContrastCheck } from '../src/contrast.js'
-import { DRAFT_STORAGE_KEY, hashText, type StudioDraft } from '../src/draft.js'
-import { gateReport, type GateReport } from '../src/gate.js'
-import { NO_THEME_CHOICES, resetThemeChoices } from '../src/theme-choices.js'
-import { ThemesManager } from '../src/themes.js'
-import { textOf } from './text.mjs'
+import { Studio } from '../src/app/shell.js'
+import { DRAFT_STORAGE_KEY, hashText, type StudioDraft } from '../src/state/draft.js'
+import { gateReport } from '../src/engine/gate.js'
+import { updateConfig } from '../src/state/studio.js'
+import { startStudio } from './studio.mjs'
 
-// The contrast gate in the studio (#698): every pair it judges, per theme and per mode, on the
-// Contrast check page; its verdict beside the title of every page of Colors and on each card of
-// Themes, live while the configuration is edited; and an export that asks first while the gate
-// fails, never handing out a failing theme by default. jsdom does not upgrade the Magma
-// components: the test reads the markup the studio writes and dispatches the events they emit.
+// The contrast gate in the studio (#698): its verdict beside the title of every stage and per mode
+// on each theme of Themes, live while the configuration is edited; an export that asks first while
+// the gate fails, never handing out a failing theme by default; and a theme a change broke, said in
+// a toast (#1404). The full review, every pair per theme and mode, is tested beside it
+// (src/features/full-review). jsdom does not upgrade the Magma components: the test reads the
+// markup the studio writes and dispatches the events they emit.
 
 const root = document.createElement('div')
 document.body.append(root)
@@ -31,9 +27,9 @@ beforeEach(() => {
 })
 afterEach(() => {
   render(null, root)
-  resetThemeChoices()
   localStorage.clear()
   vi.unstubAllGlobals()
+  location.hash = ''
 })
 
 const config = () => JSON.parse(JSON.stringify(initialConfig)) as MagmaConfig
@@ -61,19 +57,17 @@ const storeDraft = (draft: MagmaConfig, view = 'colors') => {
   localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(stored))
 }
 
-/** The pages of Colors restored on a draft of a configuration. */
-// the actions of the Config menu of the bar, as the App hands them to it
-let actions: ConfigAction[] = []
-const runAction = (id: string) => act(() => actions.find((action) => action.id === id)!.run())
+/** An action of the menu of the exit of the bar, run as a click on its button. */
+const runAction = (id: string) =>
+  act(() => root.querySelector<HTMLElement>(`#studio-exit mds-button[data-action="${id}"]`)!.click())
 
-const openOn = async (draft: MagmaConfig, view = 'colors') => {
+/** The studio on a stage, restored on a draft of a configuration. */
+const openOn = async (draft: MagmaConfig, view = 'colours') => {
   storeDraft(draft, view)
-  actions = []
-  render(h(App, { onConfigActions: (handed: ConfigAction[]) => (actions = handed) }), root)
+  location.hash = `#/${view}`
+  render(h(Studio, null), root)
   await vi.waitFor(() => {
-    if (!root.querySelector('.studio-page-name')) throw new Error('no page yet')
-    // handed by an effect, after the paint
-    if (!actions.length) throw new Error('no actions yet')
+    if (!root.querySelector('mds-text[tag="h1"]')) throw new Error('no page yet')
   })
 }
 
@@ -81,120 +75,60 @@ const badgeOf = (scope: ParentNode | null | undefined) => {
   const badge = scope?.querySelector('mds-badge')
   return { variant: badge?.getAttribute('variant'), label: badge?.getAttribute('label') }
 }
-const row = (theme: string, pair: string) =>
-  root.querySelector(`.contrast-theme[data-theme="${theme}"] mds-table-row[data-pair="${pair}"]`)
-const cell = (theme: string, pair: string, mode: string) =>
-  badgeOf(row(theme, pair)?.querySelector(`mds-table-cell[data-mode="${mode}"]`))
-const show = (report: GateReport) => render(h(ContrastCheck, { report }), root)
+/** The themes the list of the full review names, by their headings. */
+const reviewThemes = () =>
+  [...root.querySelectorAll('#full-review-list mds-text[tag="h2"]')].map((one) => one.textContent)
+/** The verdict of a theme per mode in a part of the page: the group of badges named after it. */
+const themeVerdicts = (theme: string, scope = '') =>
+  [...root.querySelectorAll(`${scope} [role="group"][aria-label="The contrast gate on ${theme}"] mds-badge`)]
+/** The head of the page of Colors shown: the header that holds its title. */
+const pageHead = () => root.querySelector('mds-text[tag="h1"]')?.closest('header')
 // over the whole document: the dialog of the gate opens on document.body
 const magmaButton = (label: string) =>
   document.querySelector<HTMLElement>(`mds-button[label="${label}"]`)
 
-test('the Contrast check page shows every pair of every theme, its two modes side by side', () => {
-  const report = gateReport(config())
-  show(report)
-  const cards = [...root.querySelectorAll('.contrast-theme')]
-  expect(cards.map((card) => card.getAttribute('data-theme'))).toEqual(['business', 'porcelain', 'editorial'])
-  // a table per category of the gate, a row per pair, in the order the gate measures them
-  const business = cards[0]
-  expect([...business.querySelectorAll('.contrast-category h3, .contrast-category [tag="h3"]')].map(
-    (title) => title.textContent,
-  )).toEqual([
-    'Text on the surfaces',
-    'Text on the solid fills',
-    'Text of a hue on its washes',
-    'Text on the neutral washes',
-    'Coloured text on the surfaces',
-    'Borders on the surfaces',
-  ])
-  expect(business.querySelectorAll('mds-table-row').length).toBe(report.themes[0].pairs.length)
-  // the measure and the verdict of a pair in each mode, the target it is held to
-  expect(cell('business', 'text-muted|surface-raised', 'light')).toEqual({ variant: 'success', label: 'OK' })
-  expect(cell('business', 'text-muted|surface-raised', 'dark')).toEqual({ variant: 'success', label: 'OK' })
-  const muted = row('business', 'text-muted|surface-raised')!
-  expect(muted.textContent).toContain('Lc 75, enforced')
-  expect(row('business', 'accent-on-emphasis|accent-emphasis')!.textContent).toContain(
-    'Lc 75 light, 70 dark, enforced',
-  )
-  expect(row('business', 'border-muted|surface-default')!.textContent).toContain('no floor')
-  expect(root.querySelector('[role="status"]')?.textContent).toMatch(/^Every enforced pair meets its target/)
-})
+// Six studios in a row, each running the gate on the whole preset: 1 s here, 4.4 s on the runner of
+// #1598 and 5.6 s on the one of #1599, over the 5 s of Vitest, so the test gets the 30 s the slow
+// tests of the studio have (weights.test.mts, introduction.test.mts).
+test('the title of every stage carries the verdict of the gate on the configuration edited', async () => {
+  for (const view of ['weights', 'themes', 'full-review']) {
+    await openOn(config(), view)
+    expect(badgeOf(pageHead()), view).toEqual({ variant: 'success', label: 'All contrasts are OK' })
+    render(null, root)
 
-test('a pair under its target says so in the mode it fails, and the switch keeps only those', async () => {
-  const report = gateReport(failing())
-  show(report)
-  expect(root.querySelector('[role="status"]')?.textContent).toMatch(
-    /pairs below target: the build of Magma would refuse this configuration/,
-  )
-  expect(cell('business', 'text-muted|surface-raised', 'light')).toEqual({
-    variant: 'error',
-    label: 'under Lc 75',
-  })
-  // each card says how many pairs fail, per mode
-  const verdicts = [...root.querySelectorAll('.contrast-theme[data-theme="business"] [aria-label^="The contrast gate"] mds-badge')]
-  expect(verdicts.map((badge) => badge.getAttribute('label'))).toEqual([
-    `light: ${report.themes[0].failing.light} below target`,
-    `dark: ${report.themes[0].failing.dark} below target`,
-  ])
-
-  const all = root.querySelectorAll('mds-table-row').length
-  await act(() => {
-    root.querySelector('mds-input-switch')!.dispatchEvent(
-      new CustomEvent('mdsInputSwitchChange', { detail: { checked: true }, bubbles: true }),
-    )
-  })
-  const kept = [...root.querySelectorAll('mds-table-row')]
-  expect(kept.length).toBeGreaterThan(0)
-  expect(kept.length).toBeLessThan(all)
-  for (const one of kept) {
-    const variants = [...one.querySelectorAll('mds-badge')].map((badge) => badge.getAttribute('variant'))
-    expect(variants.some((variant) => ['error', 'warning', 'info'].includes(variant!))).toBe(true)
+    await openOn(failing(), view)
+    const { variant, label } = badgeOf(pageHead())
+    expect(variant, view).toBe('error')
+    expect(label, view).toMatch(/^\d+ contrasts below target$/)
+    render(null, root)
   }
-})
+}, 30_000)
 
-test('a mode a theme is not offered in is measured, not judged', () => {
-  show(gateReport(failing(), { ...NO_THEME_CHOICES, modes: { neutral: ['light'] } }))
-  expect(cell('business', 'text-muted|surface-raised', 'light').variant).toBe('error')
-  expect(cell('business', 'text-muted|surface-raised', 'dark')).toEqual({ variant: 'dark', label: 'not offered' })
-  const verdicts = [...root.querySelectorAll('.contrast-theme[data-theme="business"] [aria-label^="The contrast gate"] mds-badge')]
-  expect(verdicts.at(-1)?.getAttribute('label')).toBe('dark: not offered')
-})
-
-test('the title of every page of Colors carries the verdict of the gate on the configuration edited', async () => {
-  await openOn(config(), 'surface')
-  expect(badgeOf(root.querySelector('.studio-page-name'))).toEqual({ variant: 'success', label: 'All contrasts are OK' })
-  render(null, root)
-
-  await openOn(failing(), 'surface')
-  const { variant, label } = badgeOf(root.querySelector('.studio-page-name'))
-  expect(variant).toBe('error')
-  expect(label).toMatch(/^\d+ contrasts below target$/)
-})
-
-test('the Colors section counts the pairs that fail, in the bar, in view wherever the work is', async () => {
+// #1402: the menu of Colors and its count of the pairs went with the stages; the verdict stays
+// beside the title of every stage, and the exit of the bar asks while the gate fails
+test('while the gate fails, the exit of the bar asks first, from any page', async () => {
   storeDraft(failing())
   location.hash = '#/theme'
   try {
-    render(h(Studio, {}), root)
-    const verdict = gateReport(failing()).verdict
-    const notification = await vi.waitFor(() => {
-      const found = root.querySelector('#studio-colors mds-notification[slot="notification"]')
-      if (!found) throw new Error('no count yet')
+    render(h(Studio, null), root)
+    const exit = await vi.waitFor(() => {
+      const found = root.querySelector<HTMLElement>('#studio-exit')
+      if (!found) throw new Error('no exit yet')
       return found
     })
-    expect(verdict.state === 'fail' && String(verdict.violations)).toBe(notification.getAttribute('value'))
-    expect(notification.getAttribute('max')).toBe('99')
-    // the name of the section stays its own: the count is read with it, not in place of it
-    expect(textOf(root.querySelector('#studio-colors'))).toBe('Colors')
-
-    // a configuration that passes shows no count
-    render(null, root)
-    localStorage.clear()
-    render(h(Studio, {}), root)
-    await vi.waitFor(() => {
-      if (!root.querySelector('.studio-dropdown-head mds-badge')) throw new Error('no verdict yet')
+    expect(root.querySelector('#studio-colors')).toBeNull()
+    expect(exit.getAttribute('label') ?? (exit as { label?: string }).label).toBe('Download the preset')
+    await act(() => {
+      exit.dispatchEvent(new CustomEvent('mdsButtonDropdownClick'))
     })
-    expect(root.querySelector('#studio-colors mds-notification')).toBeNull()
+    const dialog = await vi.waitFor(() => {
+      const found = document.querySelector('mds-modal')
+      if (!found) throw new Error('no dialog yet')
+      return found
+    })
+    expect(dialog.textContent).toContain('Download the preset hands out')
+    await act(() => magmaButton('Cancel')!.click())
+    expect(document.querySelector('mds-modal')).toBeNull()
   } finally {
     location.hash = ''
   }
@@ -220,7 +154,7 @@ test('while the gate fails, an export asks first: Cancel never exports, the verb
     expect(dialog.getAttribute('aria-label')).toMatch(/^Export with \d+ contrasts below target\?$/)
     expect(dialog.textContent).toContain('Download all tokens hands out a configuration that fails')
     // the first pairs, named by their theme, mode and measure
-    expect(dialog.querySelector('.contrast-failures mds-list-item')?.textContent).toMatch(
+    expect(dialog.querySelector('mds-list mds-list-item')?.textContent).toMatch(
       /^business, light: text-\w+ on surface-\w+, Lc [\d.]+ under \d+$/,
     )
     expect(files).toEqual([])
@@ -234,10 +168,12 @@ test('while the gate fails, an export asks first: Cancel never exports, the verb
     expect(document.querySelector('mds-modal')).toBeNull()
     expect(files).toEqual(['magma-design-tokens.zip'])
 
-    // every way out asks: a download of the menu, the copy of the configuration
+    // every way out asks: the exit of the bar, a download of its menu, the copy of the preset
     files.length = 0
-    await runAction('config')
-    expect(document.querySelector('mds-modal')?.textContent).toContain('Download config hands out')
+    await act(() => {
+      root.querySelector('#studio-exit')!.dispatchEvent(new CustomEvent('mdsButtonDropdownClick'))
+    })
+    expect(document.querySelector('mds-modal')?.textContent).toContain('Download the preset hands out')
     expect(files).toEqual([])
     await act(() => magmaButton('Cancel')!.click())
     await runAction('copy')
@@ -248,31 +184,92 @@ test('while the gate fails, an export asks first: Cancel never exports, the verb
   }
 })
 
-test('the dialog leads to every pair, on the Contrast check page', async () => {
+test('the dialog leads to every pair, on the full review', async () => {
   await openOn(failing())
   await runAction('zip')
   await act(() => magmaButton('See every pair')!.click())
   expect(document.querySelector('mds-modal')).toBeNull()
-  expect(root.querySelector('h1, [tag="h1"]')?.textContent).toBe('Contrast check')
-  expect(root.querySelectorAll('.contrast-theme').length).toBeGreaterThan(0)
+  await vi.waitFor(() => expect(root.querySelector('h1, [tag="h1"]')?.textContent).toBe('Full review'))
+  expect(reviewThemes()).toEqual(gateReport(failing()).themes.map(({ name }) => name))
 })
 
-test('the Themes page says the verdict of each theme per mode, and its export asks through the gate', async () => {
+test('Themes says the verdict of each theme per mode, and the CSS of the themes asks through the gate', async () => {
   const report = gateReport(failing())
-  const asked: Array<{ label: string; proceed: string }> = []
-  render(
-    h(ThemesManager, {
-      config: failing(),
-      report,
-      guard: ({ label, proceed }: { label: string; proceed: string }) => asked.push({ label, proceed }),
-    }),
-    root,
+  await openOn(failing(), 'themes')
+  const base = report.themes[0]
+  // in the list beside, and again under the name of the theme at the centre
+  for (const scope of ['#themes-list', 'main'])
+    expect(themeVerdicts(base.name, scope).map((badge) => badge.getAttribute('label')), scope).toEqual([
+      `light: ${base.failing.light} below target`,
+      `dark: ${base.failing.dark} below target`,
+    ])
+  // the CSS of the themes leaves from the menu of the exit (#1404), through the gate like the rest
+  await runAction('themes')
+  expect(document.querySelector('mds-modal')?.textContent).toContain(
+    'Download the CSS of the themes hands out',
   )
-  const card = root.querySelector('.themes-list > .themes-card')!
-  expect([...card.querySelectorAll('[aria-label^="The contrast gate"] mds-badge')].map((badge) => badge.getAttribute('label'))).toEqual([
-    `light: ${report.themes[0].failing.light} below target`,
-    `dark: ${report.themes[0].failing.dark} below target`,
-  ])
-  await act(() => magmaButton('Copy CSS')!.click())
-  expect(asked).toEqual([{ label: 'Copy CSS', proceed: 'Copy anyway' }])
+  expect(magmaButton('Download anyway')).not.toBeNull()
+  await act(() => magmaButton('Cancel')!.click())
+})
+
+// #1404: the other themes say nothing until a change breaks one (studio.object-model.md, section 4,
+// Tema); then a toast that stays names it and its mode, with the way to its item of the full review
+// (message-placement, action-failed-elsewhere). A theme that failed already at the last exit is not
+// broken by a change; the full review, which shows them all, has none.
+test('a change that breaks a theme says so in a toast that stays, with the way to its item of the review', async () => {
+  const studio = startStudio()
+  location.hash = '#/weights'
+  render(h(Studio, { state: studio }), root)
+  await vi.waitFor(() => expect(root.querySelector('mds-text[tag="h1"]')).not.toBeNull())
+  const toasts = () => [...document.querySelectorAll('mds-toast[data-broken]')]
+  expect(toasts()).toEqual([])
+
+  await act(() =>
+    updateConfig(studio, (draft) => {
+      draft.theme!.text = failing().theme!.text
+    }),
+  )
+  const report = gateReport(failing())
+  await vi.waitFor(() => expect(toasts().length).toBe(report.themes.length * 2))
+  const editorial = toasts().find((one) => one.getAttribute('data-broken') === 'bisque|dark')!
+  expect(editorial.getAttribute('variant')).toBe('error')
+  expect(editorial.getAttribute('duration')).toBe('0')
+  expect(editorial.hasAttribute('dismissible')).toBe(true)
+  expect(editorial.textContent).toMatch(
+    /^The theme editorial no longer passes the contrast check in dark: \d+ pairs under their floor\./,
+  )
+  expect(editorial.querySelector('mds-button[slot="action"]')?.getAttribute('href')).toBe(
+    '#/full-review/editorial/dark',
+  )
+
+  // closed, it stays closed while the theme stays broken
+  await act(() => {
+    editorial.dispatchEvent(new CustomEvent('mdsToastClose'))
+  })
+  expect(toasts().some((one) => one.getAttribute('data-broken') === 'bisque|dark')).toBe(false)
+
+  // the full review shows them all: no toast there
+  location.hash = '#/full-review'
+  await vi.waitFor(() => expect(toasts()).toEqual([]))
+
+  // mended, nothing to say
+  location.hash = '#/weights'
+  await act(() =>
+    updateConfig(studio, (draft) => {
+      draft.theme!.text = config().theme!.text
+    }),
+  )
+  await vi.waitFor(() => expect(toasts()).toEqual([]))
+})
+
+test('a theme that already failed at the last exit is broken by no change: no toast', async () => {
+  storeDraft(failing())
+  const studio = startStudio()
+  // the preset opened is the one that fails: the changes, and the broken themes, count from it
+  studio.baseline.value = JSON.stringify({ config: failing(), choices: studio.themeChoices.peek() })
+  location.hash = '#/weights'
+  render(h(Studio, { state: studio }), root)
+  await vi.waitFor(() => expect(root.querySelector('mds-text[tag="h1"]')).not.toBeNull())
+  expect(studio.verdict.value.state).toBe('fail')
+  expect(document.querySelectorAll('mds-toast[data-broken]')).toHaveLength(0)
 })

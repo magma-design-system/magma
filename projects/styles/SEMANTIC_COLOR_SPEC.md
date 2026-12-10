@@ -292,7 +292,32 @@ the base tint), never `--magma-shadow-ink`.
 **It is a colour, `--shadow-*` are shadows.** The composite tokens (`--shadow-lg`,
 `--shadow-ring-2`, ...) live one layer down, in `design-tokens/tokens/cosmetic/box-shadow.json`,
 and cannot reference the semantic layer without inverting the layering: the projected ones write
-`rgb(0 0 0 / a)`, the rings name the primitive `--tone-neutral-01`.
+`rgb(0 0 0 / a)`, the rings name the primitive `--tone-neutral-01`. One composite reads the
+layer on purpose, the inset edge (below).
+
+**The inset edge (#1627).** `--shadow-inset-edge` is
+`inset 0 0 0 1px rgb(var(--magma-shadow-edge-ink, 5 5 5) / var(--magma-shadow-edge-alpha, 20%))`:
+a 1px line drawn INSIDE content that carries its own colour (a swatch, an avatar, a thumbnail),
+so the content stays visible on any surface whatever its colour. A product writes the shadow,
+never its colour (the maintainer, 2026-12-01). It is a line around content, so its ink flips by
+the rule above: `--magma-shadow-edge-ink` is an alias of `--magma-text-default`, not the shadow
+ink. It reads the semantic layer, unlike the other composites, because the line follows the
+theme and gains contrast under `pref-contrast-more`, which no primitive does; the token keeps
+literal fallbacks, the light default (a test holds them to the layer), so a page without
+`semantic.css` still draws the light line. No Tailwind colour publishes the ink: no utility
+paints it without its alpha.
+
+| Level | light | dark | The ink over the paper of the mode, against each surface (WCAG 2, measured 2026-12-01; the gate prints today's) |
+|---|---|---|---|
+| base | 20% | 28% | 1.3 - 2.0:1, reported: a visible line, chosen on a render of 2026-11-30, where 12% / 18% lost a black swatch on the dark overlay (1.0:1) |
+| `more` | 50% | 55% | 3.2 - 5.9:1, enforced at 3:1 by the contrast gate (category `edge`), every theme |
+
+The paper (white in light, black in dark) is the content farthest from the ink, where the line
+lands closest to the surface: every other content gives it more contrast. The alpha is a
+pointer, `--magma-shadow-edge-alpha: var(--magma-shadow-edge-alpha-base)`: the dark block flips
+the values of the two levels, the contrast block repoints the pointer at `-more`. They set
+different properties on purpose: the dark selectors outweigh `:root.pref-contrast-more`, so one
+property set by both would lose the promotion in dark.
 
 **The ring family.** `--shadow-ring`, `-ring-2`, `-ring-weak`, `-ring-weak-2`, `-ring-strong-2`,
 `-ring-strong-4`: a border drawn with `box-shadow` (`0 0 0 Npx`), where the suffix is the width
@@ -479,9 +504,10 @@ Which text roles a wash level may carry is bounded in section 9.1, not by taste.
 | `surface-inverse` / `-muted` | steps `02 / 03` of the ACTIVE TINT ramp (`--magma-tint-scale-*`), so they retint with a named theme (see 6.1d); `-selected` the generated `--inverse-<tint>-selected`; `on-inverse` = the fill ink (below) |
 | `accent-*-text-*` | `--text-<family>-*` of the accent family, solved on its surfaces and washes (6.4) |
 | `<hue>-fg / -border / -surface` | shortcuts onto the roles above at their default prominence |
-| `accent-<role>-fg` | step `03` of the accent family (`accentSteps`), not the hue `05`: the accent has no generated text scale, and `05` measured 53-66 Lc on the neutral surfaces (under the 60 floor in light); `03` gives 71-84 in both modes. Same step as `-emphasis-hover`, different role: ink on a surface vs a fill state |
+| `accent-<role>-fg` | `--fg-<family>-default`, a step of the accent family per mode (`ACCENT_FG_STEPS` of `src/lib/emphasis.ts`, #1496): `03` in light, where `05` measured 54 Lc on the lightest page (under the 60 floor) and `03` gives 72; `05` in dark, the step with the most hue that keeps 60 on every dark surface of every accent and theme (61.4-61.7, chroma 0.087-0.110), where `03` kept Lc 79 with a blue too light to hold any (chroma 0.042: the accent read as body text). One step cannot carry both modes, so the ink is generated, as the band is, and a named theme that repoints the accent carries it. In light the same step as `-emphasis-hover`, different role: ink on a surface vs a fill state |
 | `*-on-emphasis` | the fill ink `--magma-tint-text-on-emphasis`: `--tone-*-seed` in light, `--magma-tint-default` (the canvas) in dark; verified on the fill |
 | `shadow-ink` | step `01` of the ACTIVE TINT ramp in light, `--tone-neutral-seed` (pure black) in dark: a projected shadow stays dark in both modes (6.1c, #790) |
+| `shadow-edge-ink` | an alias of `text-default`: the line of the inset edge flips with the mode (6.1c, #1627); its alpha is a value per mode and contrast level, `shadow-edge-alpha-{base,more}` |
 
 **The fill ink (#739).** Every ink on a solid fill - `text-on-emphasis`, `<hue>-on-emphasis`,
 `accent-*-on-emphasis`, `on-inverse` - resolves through ONE pointer,
@@ -802,6 +828,10 @@ and applied by repointing the `--magma-tint-*` indirection (section 8), never th
 `--magma-<role>` tokens themselves. Because every surface-borne role resolves THROUGH
 those pointers, the whole scaffolding gains contrast upstream and no component sheet is
 involved.
+
+The inset edge has no stronger step to borrow: its stronger alpha is a level of its own
+(`shadowEdge.alpha.more` of the config), and the contrast block repoints
+`--magma-shadow-edge-alpha` at it (6.1c, #1627).
 
 The colored HUES gain contrast from the same table, but stated on their own roles
 (`--magma-<hue>-text-muted` -> `--text-<family>-default`) rather than through a pointer:
