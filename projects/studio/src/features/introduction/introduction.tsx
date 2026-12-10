@@ -2,9 +2,15 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import './introduction.css';
 import { applyFrame } from '../../shared/frames/frame.js';
 import { DEMO_STEPS, demoStep, type DemoReading, type DemoStep } from './demo.js';
-import { msg, useT } from '../../shared/i18n/i18n.js';
+import { msg, rich, useT } from '../../shared/i18n/i18n.js';
 import { verdictLabel } from '../../shared/ui/verdict.js';
-import { hrefOf, STAGES, type Route, type StageId } from '../../shared/routes/routes.js';
+import {
+  BEHAVIOR_PAGES,
+  hrefOf,
+  STAGES,
+  type Route,
+  type StageId,
+} from '../../shared/routes/routes.js';
 import { HeroAction, Starts, STARTS_ID } from './starts.js';
 import { startMagma, type Magma } from './magma.js';
 import { IT_INTRODUCTION } from './i18n-it.js';
@@ -380,11 +386,26 @@ export const FLOW: FlowView[] = STAGES.map((stage, index) => ({
  * The stages in order, one row each: its icon, its caption and name, what it does, and the link
  * that opens it, in the primary weak tone so it reads as an action without competing with Get
  * started (vittorio, 2026-11-27). Written in the classes of Magma.
+ *
+ * The icon of a stage is an mds-avatar of the primary weak tone, as the kind of a start: a colour
+ * and a ground of its own; a bare mds-icon came out black, since it paints with `fill` and the
+ * class of a text colour never reached it (vittorio, 2026-12-10, on the starts).
+ *
+ * The four columns of a row stand side by side from `--container-stage-row` of the section (its
+ * criterion in tailwind.css): the inner wrappers are `contents` there, so the name, the sentence
+ * and the link are cells of the columns of the list. Narrower, the icon stands at the left and the
+ * name, the sentence and the link one under the other beside it, the link at the distance of an
+ * action from its text (content-actions, vittorio, 2026-12-10 on the hero): at 320px the link of
+ * the last stage overflowed the page by 27px. In one row the link centres itself, since mds-button
+ * sets its own `align-self` on its host.
  */
 function Stages() {
   const t = useIntroT();
   return (
-    <section class="intro-frame grid gap-between-containers" aria-labelledby="intro-stages">
+    <section
+      class="intro-frame @container/stages grid gap-between-containers"
+      aria-labelledby="intro-stages"
+    >
       <header class="grid gap-title-content">
         <mds-text typography="section" tag="h2" id="intro-stages">
           {t('How the work goes')}
@@ -398,38 +419,62 @@ function Stages() {
       {/* an li, not an mds-list-item: a list item of Magma holds text only, a row holds a title,
           a sentence and a link */}
       <ol
-        class="m-0 grid list-none grid-cols-[auto_auto_minmax(0,1fr)_auto] gap-x-between-containers gap-y-inline p-0"
+        class="m-0 grid list-none gap-y-inline p-0 @min-stage-row/stages:grid-cols-[auto_auto_minmax(0,1fr)_auto] @min-stage-row/stages:gap-x-between-containers"
         role="list"
       >
         {FLOW.map((view) => (
-          <li class="col-span-full grid grid-cols-subgrid items-baseline border-t border-border-muted pt-inline">
-            <mds-icon name={view.icon} class="text-fg-muted" aria-hidden="true"></mds-icon>
-            <div class="grid">
-              <mds-text typography="caption" tag="p" class="text-fg-muted">
-                {t(view.caption.text, view.caption.vars)}
-              </mds-text>
-              <mds-text typography="part" tag="h3">
-                {t(view.label)}
-              </mds-text>
-            </div>
-            <mds-text typography="detail" tag="p" class="max-w-text">
-              {t(DOES[view.id])}
-            </mds-text>
-            <mds-button
-              href={hrefOf(view.route)}
+          <li class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-between-containers border-t border-border-muted pt-inline @min-stage-row/stages:col-span-full @min-stage-row/stages:grid-cols-subgrid @min-stage-row/stages:items-center">
+            <mds-avatar
+              icon={view.icon}
               variant="primary"
               tone="weak"
-              size="sm"
-              icon="mi/baseline/arrow-forward"
-              icon-position="right"
-              label={t('Open {view}', { view: t(view.label) })}
-            ></mds-button>
+              aria-hidden="true"
+            ></mds-avatar>
+            <div class="grid justify-items-start gap-content-actions @min-stage-row/stages:contents">
+              <div class="grid gap-title-content @min-stage-row/stages:contents">
+                <div class="grid">
+                  <mds-text typography="caption" tag="p" class="text-fg-muted">
+                    {t(view.caption.text, view.caption.vars)}
+                  </mds-text>
+                  <mds-text typography="part" tag="h3">
+                    {t(view.label)}
+                  </mds-text>
+                </div>
+                <mds-text typography="detail" tag="p" class="max-w-text">
+                  {t(DOES[view.id])}
+                </mds-text>
+              </div>
+              <mds-button
+                href={hrefOf(view.route)}
+                variant="primary"
+                tone="weak"
+                size="sm"
+                icon="mi/baseline/arrow-forward"
+                icon-position="right"
+                label={t('Open {view}', { view: t(view.label) })}
+                class="@min-stage-row/stages:self-center"
+              ></mds-button>
+            </div>
           </li>
         ))}
       </ol>
+      {/* what stands outside the stages, as the bar holds it (Groups, the Theme section, the rules,
+          shell.tsx): each a link, since on a narrow screen the bar folds them into its menu */}
       <mds-text typography="detail" tag="p" class="max-w-text text-fg-muted">
-        {t(
-          'Outside the stages, from the bar: the Theme section, where you judge the theme on a page of a product, and the rules of Magma, read only.',
+        {rich(
+          t,
+          'Outside the stages, in the bar: {groups}, with the settings of the preset and of its groups; {theme}, where you judge the theme on a page of a product; the {rules} of Magma, read only.',
+          {
+            groups: <mds-link href={hrefOf({ section: 'groups' })}>{t('Groups')}</mds-link>,
+            theme: (
+              <mds-link href={hrefOf({ section: 'theme' })}>{t('the Theme section')}</mds-link>
+            ),
+            rules: (
+              <mds-link href={hrefOf({ section: 'behavior', page: BEHAVIOR_PAGES[0].id })}>
+                {t('rules')}
+              </mds-link>
+            ),
+          },
         )}
       </mds-text>
     </section>

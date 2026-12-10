@@ -529,12 +529,58 @@ test('the stages in order, each with what it does and the link that opens it', (
   ])
   // the stages are those of the table of the pages, in its order
   expect(FLOW.map(({ route }) => hrefOf(route))).toEqual(STAGES.map(({ route }) => hrefOf(route)))
-  // each says what it does; its link an action, in the primary weak tone
-  for (const one of rows) {
+  // each says what it does; its link an action, in the primary weak tone; its icon in an
+  // mds-avatar of the primary weak tone, a colour and a ground of its own (a bare mds-icon came
+  // out black, vittorio, 2026-12-10)
+  for (const [index, one] of rows.entries()) {
     expect(one.querySelector('mds-text[typography="detail"]')?.textContent).toBeTruthy()
     const link = one.querySelector('mds-button')!
     expect([link.getAttribute('variant'), link.getAttribute('tone')]).toEqual(['primary', 'weak'])
+    const icon = one.querySelector('mds-avatar')!
+    expect([icon.getAttribute('icon'), icon.getAttribute('variant'), icon.getAttribute('tone')]).toEqual([
+      FLOW[index].icon, 'primary', 'weak',
+    ])
   }
+  expect(work.querySelector('li mds-icon')).toBeNull()
+})
+
+// a stage in one row from --container-stage-row of the section (its criterion in tailwind.css);
+// narrower, the name, the sentence and the link one under the other beside the icon, the link at
+// the distance of an action from its text: at 320px the link of the last stage overflowed by 27px
+test('a stage stands in one row only where the section holds it, else beside its icon, one under the other', () => {
+  intro()
+  const work = within(root).getByRole('region', { name: 'How the work goes' })
+  expect(work.classList).toContain('@container/stages')
+  const list = work.querySelector('ol')!
+  expect(list.classList).toContain('@min-stage-row/stages:grid-cols-[auto_auto_minmax(0,1fr)_auto]')
+  expect(list.classList).not.toContain('grid-cols-[auto_auto_minmax(0,1fr)_auto]')
+  const row = list.querySelector('li')!
+  expect(row.classList).toContain('grid-cols-[auto_minmax(0,1fr)]')
+  expect(row.classList).toContain('@min-stage-row/stages:grid-cols-subgrid')
+  // beside the icon, the text and the link at content-actions, the name and the sentence at
+  // title-content; in one row, the wrappers give their cells to the columns of the list
+  const beside = row.querySelector('mds-avatar')!.nextElementSibling!
+  expect([...beside.classList]).toEqual(expect.arrayContaining(['gap-content-actions', '@min-stage-row/stages:contents']))
+  expect([...beside.firstElementChild!.classList]).toEqual(
+    expect.arrayContaining(['gap-title-content', '@min-stage-row/stages:contents']),
+  )
+  expect(beside.lastElementChild!.tagName).toBe('MDS-BUTTON')
+})
+
+// what stands outside the stages, as the bar holds it: Groups, the Theme section, the rules; each a
+// link, since on a narrow screen the bar folds them into its menu (#1649)
+test('the line outside the stages names what the bar holds, each a link to its page', () => {
+  intro()
+  const work = within(root).getByRole('region', { name: 'How the work goes' })
+  const line = work.querySelector(':scope > mds-text[typography="detail"]')!
+  expect(line.textContent).toBe(
+    'Outside the stages, in the bar: Groups, with the settings of the preset and of its groups; the Theme section, where you judge the theme on a page of a product; the rules of Magma, read only.',
+  )
+  expect([...line.querySelectorAll('mds-link')].map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+    ['Groups', '#/groups'],
+    ['the Theme section', '#/theme'],
+    ['rules', '#/behavior/design-language'],
+  ])
 })
 
 test('the introduction speaks Italian from its own catalogue, the names of the stages from the studio', () => {
@@ -555,4 +601,7 @@ test('the introduction speaks Italian from its own catalogue, the names of the s
   expect(names).toEqual([
     'Apri Colori', 'Apri Pesi', 'Apri Temi', 'Apri Eccezioni', 'Apri Giro completo',
   ])
+  expect(work.querySelector(':scope > mds-text[typography="detail"]')?.textContent).toBe(
+    'Fuori dai passi, nella barra: Gruppi, con le impostazioni del preset e dei suoi gruppi; la sezione Tema, dove giudichi il tema su una pagina di prodotto; le regole di Magma, in sola lettura.',
+  )
 })

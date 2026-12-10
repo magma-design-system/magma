@@ -78,6 +78,9 @@ export const IT_INTRODUCTION: Record<string, string> = {
     'Decidi come dipinge una funzione condivisa da più componenti, in ogni stato e su ogni fondo.',
   'Judge every theme in every mode, then save or download the preset.':
     'Giudica ogni tema in ogni modalità, poi salva o scarica il preset.',
-  'Outside the stages, from the bar: the Theme section, where you judge the theme on a page of a product, and the rules of Magma, read only.':
-    'Fuori dai passi, dalla barra: la sezione Tema, dove giudichi il tema su una pagina di prodotto, e le Regole di Magma, in sola lettura.',
+  // the line of what stands outside the stages, its places links (#1649)
+  'Outside the stages, in the bar: {groups}, with the settings of the preset and of its groups; {theme}, where you judge the theme on a page of a product; the {rules} of Magma, read only.':
+    'Fuori dai passi, nella barra: {groups}, con le impostazioni del preset e dei suoi gruppi; {theme}, dove giudichi il tema su una pagina di prodotto; le {rules} di Magma, in sola lettura.',
+  'the Theme section': 'la sezione Tema',
+  rules: 'regole',
 };

@@ -74,6 +74,13 @@ starts here), in three parts (2026-11-27, on their renders; the starts since #16
   line under the title says. The draft is never a card: the hero resumes it;
 - **how the work goes**: the stages in order, from Colours to the full review (`FLOW`), a row
   each with its icon, its place, what it does and the link that opens it, in the primary weak
-  tone, so it reads as an action without competing with the main action; then the line of what is
-  outside the stages, the Theme section and the rules. The list is written in the classes of
-  Magma; the sheet keeps the frame of the page and the hero.
+  tone, so it reads as an action without competing with the main action. The icon is an
+  `mds-avatar` of the primary weak tone, as the kind of a start (a bare `mds-icon` paints with
+  `fill`, so the class of a text colour left it black; vittorio, 2026-12-10). A row stands in one
+  line from `--container-stage-row` of the section (`calc(40ch + 362px)`: the sentence keeps 40
+  characters a line beside the icon, the name and the link, its criterion in `src/tailwind.css`);
+  narrower, the name, the sentence and the link stand one under the other beside the icon, the
+  link at the distance of an action from its text. Then the line of what is outside the stages,
+  as the bar holds it (object model, section 5): Groups, the Theme section and the rules, each a
+  link to its page, since on a narrow screen the bar folds them into its menu. The list is written
+  in the classes of Magma; the sheet keeps the frame of the page and the hero.
