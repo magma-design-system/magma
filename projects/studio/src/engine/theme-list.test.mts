@@ -11,6 +11,7 @@ import {
   apcaLc,
   kindOfTheme,
   themeRows,
+  themeColours,
   themeSetsOf,
   themesCssOf,
   tintChoices,
@@ -170,4 +171,18 @@ test('an accent the base repoints is a change of :root; the name a person gives 
   const named = themesCssOf(config(), { ...NO_THEME_CHOICES, names: { porcelain: 'cold-desk' } })
   expect(blockOf(named, 'cold-desk')).toContain('--magma-tint-scale-')
   expect(blockOf(named, 'porcelain')).toBe('')
+})
+
+// the colours of a theme by role (2026-11-30): the cards of the ready themes in the starts
+test('the colours of a theme by role: its grounds and texts, the fill and wash of its accents', () => {
+  const { sets } = themeSetsOf(config())
+  const accents = { accent: 'variant-secondary', ai: 'variant-ai' }
+  const colours = themeColours(sets!, 'bisque', accents)
+  expect(colours.grounds.map(({ role }) => role)).toEqual([
+    'surface-overlay', 'surface-default', 'surface-sunken', 'text-muted', 'text-default',
+  ])
+  expect(colours.accents.map(({ role }) => role)).toEqual(['accent-emphasis', 'accent-surface', 'ai-emphasis', 'ai-surface'])
+  expect(colours.grounds[1].hex).toBe(sets!.surfaces.bisque.light.default.value)
+  // in dark, the surfaces of dark
+  expect(themeColours(sets!, 'bisque', accents, 'dark').grounds[1].hex).toBe(sets!.surfaces.bisque.dark.default.value)
 })

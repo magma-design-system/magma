@@ -543,10 +543,12 @@ test('a frame follows the theme, the mode and the contrast it is given, not thos
 
 // The opening (#1402): its page at its address; a preset opened over work with changes says so in a
 // toast with Undo, which brings the work back as it stood (confirm-action, act-then-undo)
-test('the opening opens a preset and leads to Colours; over work with changes a toast offers Undo', async () => {
+// the address of the opening opens the starts of the introduction, which took its place (#1649)
+test('a start opens a preset and leads to Colours; over work with changes a toast offers Undo', async () => {
   const studio = createStudio({ api: false })
   await at('#/opening', studio)
-  expect(root.querySelector('mds-text[tag="h1"]')?.textContent).toBe('Opening')
+  await vi.waitFor(() => expect(location.hash).toBe('#/introduction/starts'))
+  expect(root.querySelector('#intro-starts mds-text[tag="h2"]')?.textContent).toBe('Where you start')
   studio.config.value = { ...studio.config.value, smooth: true } as typeof studio.config.value
   const start = await vi.waitFor(() => {
     const found = [...root.querySelectorAll<HTMLElement>('mds-button')].find((one) => textOf(one) === 'Start from editorial')

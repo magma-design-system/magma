@@ -5,7 +5,7 @@ import { DEMO_STEPS, demoStep, type DemoReading, type DemoStep } from './demo.js
 import { msg, useT } from '../../shared/i18n/i18n.js';
 import { verdictLabel } from '../../shared/ui/verdict.js';
 import { hrefOf, STAGES, type Route, type StageId } from '../../shared/routes/routes.js';
-import { HeroAction } from './starts.js';
+import { HeroAction, Starts, STARTS_ID } from './starts.js';
 import { startMagma, type Magma } from './magma.js';
 import { IT_INTRODUCTION } from './i18n-it.js';
 
@@ -13,9 +13,10 @@ import { IT_INTRODUCTION } from './i18n-it.js';
   The introduction (#693; the Start page until #1402, studio.object-model.md, section 5): no
   entity at its centre, it says what the studio is for, with no control of the stages (the rule
   read again on 2026-11-30: no control of the stages; the starts here). A hero shows it, its main
-  action resuming the draft, else opening Magma's preset (starts.tsx, #1649); then the stages in
-  order, from the opening to the full review, each with what it does and the link that opens it
-  (vittorio, 2026-11-27, on the renders: the list, an action on each row, primary weak).
+  action resuming the draft, else opening Magma's preset, and under it the starts of the work
+  (starts.tsx, #1649: the view Opening went, its starts came here); then the stages in order, from
+  Colours to the full review, each with what it does and the link that opens it (vittorio,
+  2026-11-27, on the renders: the list, an action on each row, primary weak).
 
   The hero says what the studio is and what it offers, beside a short play run by the engine of
   the studio (demo.ts) on a banner of a product, painted with the configuration of Magma
@@ -339,12 +340,11 @@ function Hero({ onOpen }: { onOpen: (route: Route) => void }) {
   );
 }
 
-/** The views of the flow the introduction lists: the opening, then the stages. */
-type ViewId = 'opening' | StageId;
+/** The views of the flow the introduction lists: the stages (the opening went in #1649). */
+type ViewId = StageId;
 
 /** What each view does, in a sentence: its aim in the object model (section 5). */
 const DOES: Record<ViewId, string> = {
-  opening: msg("Open the preset to work on: Magma's, a ready theme, a brand colour or your draft."),
   colours: msg('Shape a colour and see what it paints, with its scales and its groups.'),
   weights: msg('Balance surfaces, borders, text and transparent roles, one mode at a time.'),
   themes: msg('Choose the tint, the accents and the modes of each theme, judged on the scene.'),
@@ -365,25 +365,16 @@ export interface FlowView {
   route: Route;
 }
 
-/** The views of the flow, in order: the opening, then the stages of the table of the pages. */
-export const FLOW: FlowView[] = [
-  {
-    id: 'opening',
-    label: msg('Opening'),
-    icon: 'mi/baseline/login',
-    caption: { text: msg('Before the stages') },
-    route: { section: 'opening' },
-  },
-  ...STAGES.map((stage, index) => ({
-    id: stage.id,
-    label: stage.label,
-    icon: stage.icon,
-    caption: stage.numbered
-      ? { text: msg('Stage {number}'), vars: { number: index + 1 } }
-      : { text: msg('After the stages') },
-    route: stage.route,
-  })),
-];
+/** The views of the flow, in order: the stages of the table of the pages. */
+export const FLOW: FlowView[] = STAGES.map((stage, index) => ({
+  id: stage.id,
+  label: stage.label,
+  icon: stage.icon,
+  caption: stage.numbered
+    ? { text: msg('Stage {number}'), vars: { number: index + 1 } }
+    : { text: msg('After the stages') },
+  route: stage.route,
+}));
 
 /**
  * The stages in order, one row each: its icon, its caption and name, what it does, and the link
@@ -446,13 +437,45 @@ function Stages() {
 }
 
 /**
- * The introduction: the hero, then the stages in order. `onOpen` follows the address the work goes
- * on from the main action of the hero: Colours, or the stage of the draft.
+ * The introduction: the hero, the starts of the work, then the stages in order. `at` opens it at
+ * its starts, for `#/introduction/starts` and the address of the opening; `onOpen` follows the
+ * address the work goes on once a start opened it: Colours, or the page of the draft.
  */
-export function IntroductionPage({ onOpen }: { onOpen: (route: Route) => void }) {
+export function IntroductionPage({
+  at,
+  onOpen,
+}: {
+  at?: 'starts';
+  onOpen: (route: Route) => void;
+}) {
+  // opened at its starts: the section comes to the top of the page, which scrolls (jsdom has no
+  // scrollIntoView). The components of the page come up after the first paint and lay it out
+  // again, and before them the page may be too short to scroll: until the section stands at the
+  // top of its region, it is brought there again at the next frame, for a second at most. Once
+  // there, the scroll anchoring of the browser keeps it there while the hero above takes its height
+  useEffect(() => {
+    if (at !== 'starts') return;
+    let frames = 0;
+    let frame = 0;
+    const bring = () => {
+      const section = document.getElementById(STARTS_ID);
+      const region = section?.closest('main');
+      if (!section || !region) return;
+      section.scrollIntoView?.({ block: 'start' });
+      const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      const off = section.getBoundingClientRect().top - region.getBoundingClientRect().top - margin;
+      if (Math.abs(off) > 2 && frames++ < 60 && typeof requestAnimationFrame === 'function')
+        frame = requestAnimationFrame(bring);
+    };
+    bring();
+    return () => {
+      if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame);
+    };
+  }, [at]);
   return (
     <main class="studio-section relative grid min-h-0 flex-1 content-start gap-between-sections overflow-y-auto pb-between-sections">
       <Hero onOpen={onOpen} />
+      <Starts onOpen={onOpen} />
       <Stages />
     </main>
   );

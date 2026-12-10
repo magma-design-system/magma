@@ -1,14 +1,17 @@
 # The introduction
 
-The first page of the studio: what the studio is for and how the work goes, with no control of the
-work.
+The first page of the studio, its home: what the studio is for, where the work starts and how it
+goes, with no control of the stages.
 
-Addresses: `#/introduction`, which a start with no address opens; `#/start`, the address of the
-Start page it was, opens it too, the router writing `#/introduction` in its place.
+Addresses: `#/introduction`, which a start with no address opens; `#/introduction/starts` opens it
+at its starts. `#/start`, the address of the Start page it was, opens it too, and `#/opening`, the
+address of the view Opening it took the starts of (#1649), opens it at its starts: the router
+writes the address of the page in their place.
 
 The first page of the studio (`src/features/introduction/`, the Start page until #1402) is an
-introduction, not a tool: it says what the studio is for, with no control of the work, in two
-parts, chosen on their renders (2026-11-27):
+introduction, not a tool: it says what the studio is for and holds the starts of the work, with no
+control of the stages (the rule read again on 2026-11-30: never the controls of the stages; the
+starts here), in three parts (2026-11-27, on their renders; the starts since #1649):
 
 - **the hero**: what the studio is for and what it offers (`FEATURES`, each line with its source
   in the code, an `mds-list`), on a band of the accent, beside a short play. A banner of a product
@@ -46,14 +49,26 @@ parts, chosen on their renders (2026-11-27):
   main action is large (`lg`): of the default size, white among the white texts of the band, it
   got lost (vittorio, 2026-12-04). It stands apart from the title and its text as the row of
   actions that closes a container (rhythm `content-actions`, 600): at `title-content` it read as
-  one more line of the text (vittorio, 2026-12-10). Behind the band, the **magma** (`magma.ts`, chosen on its
-  render on 2026-12-06 over ropy lava lines): molten stone, a fragment shader on a canvas, the band
+  one more line of the text (vittorio, 2026-12-10). Behind the band, the **magma** (`magma.ts`,
+  chosen on its render on 2026-12-06 over ropy lava lines): molten stone, a fragment shader on a canvas, the band
   the molten rock and darker stone dissolving in it. It paints only the accent fill and the fills
   of its hover and active states, which keep the ink of the band, so the text never reads worse
   than on the plain fill; it stays quiet over the text, a region it reads from the page at every
   frame; it moves only while the play runs (under five seconds, WCAG 2.2.2) and never with less
   motion asked; with no WebGL the band keeps its fill;
-- **how the work goes**: the views in order, from the opening to the full review (`FLOW`), a row
+- **where you start** (`Starts` of `starts.tsx`, #1649; the view [Opening](opening.md) until
+  then), right under the hero, in the column of the page: Magma's preset with **Import a preset**
+  (and **Open Magma's preset** too when the hero resumes the draft), a brand colour with its field,
+  the ready themes Magma ships, each with its tint, its accent, its modes and its colours by role
+  in light (its grounds and texts, its accents: `readyThemeColours` of `src/engine/opening.ts`), as
+  `mds-swatch` squares at the distance of the markers, each named by its role and read from its
+  tooltip. Each start is an `mds-card` (its header the muted icon and the title, its footer its
+  action, in the primary weak tone; the import an outline), two a row from `--container-two-cards`
+  (52.25rem of the section: a card keeps the two actions of Magma's preset on one line) in rows as tall
+  as the tallest, so the footers line up; one under the other below it, each its own height. Every start opens a whole work and leads on
+  to Colours; over work with changes a toast brings it back (`src/state/opening.ts`), which the
+  line under the title says. The draft is never a card: the hero resumes it;
+- **how the work goes**: the stages in order, from Colours to the full review (`FLOW`), a row
   each with its icon, its place, what it does and the link that opens it, in the primary weak
   tone, so it reads as an action without competing with the main action; then the line of what is
   outside the stages, the Theme section and the rules. The list is written in the classes of

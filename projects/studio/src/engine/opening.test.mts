@@ -2,7 +2,8 @@ import { expect, test } from 'vitest'
 import bundledJson from '@maggioli-design-system/design-tokens/.magma-design-tokensrc.json'
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs'
 
-import { baseColourOf, familyByShortName, fromBrandColour, fromReadyTheme, READY_THEMES } from './opening.js'
+import { baseColourOf, familyByShortName, fromBrandColour, fromReadyTheme, READY_THEMES, readyThemeColours } from './opening.js'
+import { themeSetsOf } from './theme-list.js'
 import { configThemes } from './scene-css.js'
 import { createColorTokens } from '@maggioli-design-system/design-tokens/src/lib/color.mjs'
 import { gateReport } from './gate.js'
@@ -23,6 +24,25 @@ test('the ready themes are those Magma ships, with their tint, accents and modes
     { name: 'editorial', tint: 'bisque', accents: { accent: 'variant-secondary' }, modes: ['light', 'dark'] },
   ])
   for (const { tint } of READY_THEMES) expect(familyByShortName(preset(), tint)).toBeDefined()
+})
+
+test('a ready theme shows its colours by role: its grounds and texts, the fill and wash of its accents', () => {
+  const { sets } = themeSetsOf(preset())
+  const [business, editorial] = READY_THEMES.map((ready) => readyThemeColours(sets!, ready))
+  expect(business.grounds.map(({ role }) => role)).toEqual([
+    'surface-overlay', 'surface-default', 'surface-sunken', 'text-muted', 'text-default',
+  ])
+  expect(business.accents.map(({ role }) => role)).toEqual([
+    'accent-emphasis', 'accent-surface', 'ai-emphasis', 'ai-surface',
+  ])
+  // the colours the generator makes: the surfaces of the tint, the fill of the variant of each accent
+  expect(business.grounds[1].hex).toBe(sets!.surfaces.neutral.light.default.value)
+  expect(editorial.grounds[1].hex).toBe(sets!.surfaces.bisque.light.default.value)
+  expect(business.accents[0].hex).toBe((sets!.variants.primary.light as Record<string, { value: string }>).emphasis.value)
+  // editorial points its accent at secondary, its AI accent stays the base one
+  expect(editorial.accents[0].hex).toBe((sets!.variants.secondary.light as Record<string, { value: string }>).emphasis.value)
+  expect(editorial.accents[2].hex).toBe(business.accents[2].hex)
+  for (const swatch of [...business.grounds, ...business.accents]) expect(swatch.hex).toMatch(/^#[0-9a-f]{6}$/i)
 })
 
 test('a ready theme opens Magma\'s preset with a theme of the product, a copy of its tint', () => {

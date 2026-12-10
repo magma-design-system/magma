@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { h, render } from 'preact'
-import { isInaccessible, within } from '@testing-library/preact'
+import { act, isInaccessible, within } from '@testing-library/preact'
 import committedConfig from '@maggioli-design-system/design-tokens/.magma-design-tokensrc.json'
 import { DEFAULT_TARGETS } from '@maggioli-design-system/design-tokens/src/lib/contrast-gate.js'
 import { TEXT_ROLES } from '@maggioli-design-system/design-tokens/src/lib/text-role.mjs'
@@ -23,14 +23,16 @@ import {
 } from './demo.js'
 import { gateReport } from '../../engine/gate.js'
 import { FEATURES, FLOW, IntroductionPage, PLAY_MS } from './introduction.js'
+import { STARTS_ID } from './starts.js'
 import { textOf } from '../../../test/text.mjs'
 import { inStudio, startStudio } from '../../../test/studio.mjs'
 
 // The introduction (introduction.tsx; the Start page until #1402): a hero whose play, once, is the
 // engine of the studio on the configuration of Magma drawn pale, its text pinned to pale steps and
 // the ramp of its accent faded, then brought back, told by three trays around the banner it paints,
-// and its main action, the draft resumed or Magma's preset opened (starts.tsx); then the stages in
-// order, each with what it does and its link.
+// and its main action, the draft resumed or Magma's preset opened (starts.tsx); then the starts of
+// the work under it (starts.tsx, #1649: the view Opening until then); then the stages in order,
+// each with what it does and its link.
 // jsdom does not upgrade the Magma components: the tests read the markup the page writes, the
 // native elements by their role and name, the Magma ones by their tag and attributes.
 
@@ -58,9 +60,9 @@ afterEach(() => {
 })
 
 /** The introduction drawn in a studio, in a language, the addresses it leads to collected. */
-function intro (studio: StudioState = startStudio(), lang: 'en' | 'it' = 'en') {
+function intro (studio: StudioState = startStudio(), lang: 'en' | 'it' = 'en', at?: 'starts') {
   const opened: Route[] = []
-  render(h(LangProvider, { value: lang }, inStudio(studio, h(IntroductionPage, { onOpen: (route: Route) => void opened.push(route) }))), root)
+  render(h(LangProvider, { value: lang }, inStudio(studio, h(IntroductionPage, { at, onOpen: (route: Route) => void opened.push(route) }))), root)
   return opened
 }
 
@@ -335,8 +337,160 @@ test("a preset taken out by the exit is still the draft: no changes, and never M
   expect(studio.config.value.smooth).toBe(true)
 })
 
-// the stages in order, from the opening to the full review (studio.object-model.md, section 5),
-// each with what it does and the link that opens it, in the primary weak tone (vittorio, 2026-11-27)
+// the starts of the work, under the hero (starts.tsx, #1649; decided on 2026-11-30,
+// studio-home-layout.md, section 4): Magma's preset with Import a preset, a brand colour, the
+// ready themes with their colours by role, each an mds-card; every start opens a whole work and
+// leads on to Colours. The draft is never a card: the hero resumes it
+const starts = () => within(root).getByRole('region', { name: 'Where you start' })
+const cardTitles = (region: HTMLElement) =>
+  [...region.querySelectorAll('mds-card')].map((card) => card.querySelector('mds-card-header mds-text[tag="h3"]')?.textContent)
+const cardOf = (title: string) =>
+  [...starts().querySelectorAll('mds-card')].find((card) => card.querySelector('mds-card-header mds-text[tag="h3"]')?.textContent === title)!
+const button = (label: string) =>
+  [...root.querySelectorAll<HTMLElement>('mds-button')].find((one) => textOf(one) === label)!
+const labels = (card: Element) => [...card.querySelectorAll('mds-card-footer mds-button')].map(textOf)
+const colours: Route = { section: 'colours' }
+
+test("where you start: Magma's preset, a brand colour, the ready themes, as cards under the hero", () => {
+  motion(true)
+  intro()
+  const region = starts()
+  expect(region.id).toBe(STARTS_ID)
+  // right under the hero
+  expect(hero().nextElementSibling).toBe(region)
+  expect(cardTitles(region)).toEqual(["Magma's preset", 'A brand colour', 'business', 'editorial'])
+  // with no draft the hero opens Magma's preset: its card holds the import alone
+  expect(labels(cardOf("Magma's preset"))).toEqual(['Import a preset'])
+  expect(region.querySelector('header mds-text[tag="p"]')?.textContent).toBe(
+    'Open the preset to work on. Your changes stay in this browser as a draft until you save or download it.',
+  )
+  // each start an action of the primary weak tone; the import, a way in from a file, an outline
+  for (const label of ['Start from this colour', 'Start from business', 'Start from editorial'])
+    expect([button(label).getAttribute('variant'), button(label).getAttribute('tone')]).toEqual(['primary', 'weak'])
+  expect([button('Import a preset').getAttribute('variant'), button('Import a preset').getAttribute('tone')]).toEqual(['dark', 'outline'])
+  // two cards a row only where the section holds them, in rows as tall as the tallest; one under
+  // the other each card keeps its height
+  const grid = region.querySelector('mds-card')!.parentElement!.className.split(' ')
+  expect(grid).toContain('@min-two-cards/starts:grid-cols-2')
+  expect(grid).toContain('@min-two-cards/starts:auto-rows-fr')
+  expect(grid).not.toContain('auto-rows-fr')
+  // the draft is never a start: no card of its own, no action that resumes it
+  expect([...region.querySelectorAll('mds-button')].map(textOf)).not.toContain('Resume the draft')
+})
+
+test("with a draft, Magma's preset opens from its card, and the toast that follows brings the draft back", () => {
+  motion(true)
+  const studio = startStudio()
+  updateConfig(studio, (draft) => {
+    draft.smooth = true
+  })
+  const opened = intro(studio)
+  expect(starts().querySelector('header mds-text[tag="p"]')?.textContent).toBe(
+    'Open another work: the toast that follows brings your draft back.',
+  )
+  expect(labels(cardOf("Magma's preset"))).toEqual(["Open Magma's preset", 'Import a preset'])
+  const open = cardOf("Magma's preset").querySelector<HTMLElement>('mds-card-footer mds-button')!
+  expect([open.getAttribute('variant'), open.getAttribute('tone')]).toEqual(['primary', 'weak'])
+  open.click()
+  expect(studio.config.value).toEqual(bundled())
+  expect(studio.lastOpening.value).not.toBeNull()
+  expect(opened).toEqual([colours])
+})
+
+test('a ready theme shows its tint, accent and modes, its colours by role as swatches, and opens a theme of the product', () => {
+  motion(true)
+  const studio = startStudio()
+  const opened = intro(studio)
+  const editorial = cardOf('editorial')
+  expect(editorial.querySelector('mds-card-content > mds-text[typography="detail"]')?.textContent).toBe(
+    'bisque, accent secondary; light and dark',
+  )
+  // two rows of mds-swatch under their captions, each named by its role, its value the colour
+  const rows = [...editorial.querySelectorAll('mds-card-content > div')].map((row) => ({
+    caption: row.querySelector('mds-text[typography="label"]')?.textContent,
+    roles: [...row.querySelectorAll('mds-swatch')].map((one) => one.getAttribute('label')),
+  }))
+  expect(rows).toEqual([
+    { caption: 'Backgrounds and text', roles: ['surface-overlay', 'surface-default', 'surface-sunken', 'text-muted', 'text-default'] },
+    { caption: 'Accents', roles: ['accent-emphasis', 'accent-surface', 'ai-emphasis', 'ai-surface'] },
+  ])
+  for (const swatch of editorial.querySelectorAll('mds-swatch')) {
+    expect(swatch.getAttribute('color')).toMatch(/^#[0-9a-f]{6}$/i)
+    expect([swatch.getAttribute('shape'), swatch.getAttribute('size'), swatch.hasAttribute('tooltip')]).toEqual(['square', 'lg', true])
+    // a row of swatches, at the distance of the markers
+    expect(swatch.parentElement?.className).toContain('gap-between-markers')
+  }
+  button('Start from editorial').click()
+  expect(studio.selectedName.value).toBe('tone.myeditorial')
+  expect(studio.themeChoices.value.names).toEqual({ myeditorial: 'my-editorial' })
+  expect(opened).toEqual([colours])
+})
+
+test('a brand colour opens a theme of the product from the colour, on Colours', async () => {
+  motion(true)
+  const studio = startStudio()
+  const opened = intro(studio)
+  const field = cardOf('A brand colour').querySelector('mds-input[type="color"]')!
+  expect(field.closest('mds-input-field')?.getAttribute('label')).toBe('Brand colour')
+  field.dispatchEvent(new CustomEvent('mdsInputChange', { detail: { value: '#aa3311' } }))
+  await act(() => undefined)
+  button('Start from this colour').click()
+  const brand = studio.selectedName.value
+  expect(brand).toMatch(/^brand\./)
+  expect(studio.config.value.colors.find(({ name }) => name === brand)?.color).toBe('#aa3311')
+  expect(opened).toEqual([colours])
+})
+
+test('the preset of a project opens from its file; one the schema refuses stays, the section says why', async () => {
+  motion(true)
+  const studio = startStudio()
+  const opened = intro(studio)
+  const picker = starts().querySelector<HTMLInputElement>('input[type="file"]')!
+  const clicked = vi.spyOn(picker, 'click').mockImplementation(() => undefined)
+  button('Import a preset').click()
+  expect(clicked).toHaveBeenCalled()
+  const pick = async (text: string) => {
+    // a file as the state reads it: its name and its text (jsdom's File has no text())
+    Object.defineProperty(picker, 'files', {
+      configurable: true,
+      value: [{ name: 'product.json', text: async () => text }],
+    })
+    await act(async () => {
+      picker.dispatchEvent(new Event('change'))
+      await new Promise((done) => setTimeout(done, 0))
+    })
+  }
+  const product = { ...bundled(), smooth: true }
+  await pick(JSON.stringify(product))
+  await vi.waitFor(() => expect(opened).toEqual([colours]))
+  expect(studio.config.value).toEqual(product)
+  await pick('{ "colors": [] }')
+  await vi.waitFor(() =>
+    expect(starts().querySelector('mds-banner[variant="error"]')?.textContent).toMatch(/^Could not load product.json/),
+  )
+  expect(opened).toEqual([colours])
+})
+
+test('opened at its starts, the page brings the section to its top', async () => {
+  motion(true)
+  const brought: Element[] = []
+  const scroll = vi.fn(function (this: Element) {
+    brought.push(this)
+  })
+  Element.prototype.scrollIntoView = scroll
+  try {
+    intro(startStudio(), 'en', 'starts')
+    // the effect runs once the page painted
+    await vi.waitFor(() => expect(brought[0]?.id).toBe(STARTS_ID))
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' })
+  } finally {
+    delete (Element.prototype as Partial<Element>).scrollIntoView
+  }
+})
+
+// the stages in order, from Colours to the full review (studio.object-model.md, section 5; the
+// opening went in #1649, its starts are a section of the page), each with what it does and the link
+// that opens it, in the primary weak tone (vittorio, 2026-11-27)
 test('the stages in order, each with what it does and the link that opens it', () => {
   intro()
   const work = within(root).getByRole('region', { name: 'How the work goes' })
@@ -347,7 +501,6 @@ test('the stages in order, each with what it does and the link that opens it', (
     link: [textOf(one.querySelector('mds-button')), one.querySelector('mds-button')?.getAttribute('href')],
   })
   expect(rows.map(row)).toEqual([
-    { caption: 'Before the stages', name: 'Opening', link: ['Open Opening', '#/opening'] },
     { caption: 'Stage 1', name: 'Colors', link: ['Open Colors', '#/colours'] },
     { caption: 'Stage 2', name: 'Weights', link: ['Open Weights', '#/weights'] },
     { caption: 'Stage 3', name: 'Themes', link: ['Open Themes', '#/themes'] },
@@ -355,7 +508,7 @@ test('the stages in order, each with what it does and the link that opens it', (
     { caption: 'After the stages', name: 'Full review', link: ['Open Full review', '#/full-review'] },
   ])
   // the stages are those of the table of the pages, in its order
-  expect(FLOW.slice(1).map(({ route }) => hrefOf(route))).toEqual(STAGES.map(({ route }) => hrefOf(route)))
+  expect(FLOW.map(({ route }) => hrefOf(route))).toEqual(STAGES.map(({ route }) => hrefOf(route)))
   // each says what it does; its link an action, in the primary weak tone
   for (const one of rows) {
     expect(one.querySelector('mds-text[typography="detail"]')?.textContent).toBeTruthy()
@@ -369,9 +522,14 @@ test('the introduction speaks Italian from its own catalogue, the names of the s
   intro(startStudio(), 'it')
   const heroIt = within(root).getByRole('region', { name: 'Il tema del tuo prodotto, leggibile da tutti' })
   expect(textOf(heroIt.querySelector('mds-button'))).toBe('Apri il preset di Magma')
+  const startsIt = within(root).getByRole('region', { name: 'Da dove parti' })
+  expect(cardTitles(startsIt)).toEqual(['Il preset di Magma', 'Un colore di brand', 'business', 'editorial'])
+  expect(textOf(button('Parti da editorial'))).toBe('Parti da editorial')
+  expect(textOf(button('Importa un preset'))).toBe('Importa un preset')
+  expect(within(startsIt).getAllByText('Sfondi e testo')).toHaveLength(2)
   const work = within(root).getByRole('region', { name: 'Come si lavora' })
   const names = within(work).getAllByRole('listitem').map((one) => textOf(one.querySelector('mds-button')))
   expect(names).toEqual([
-    'Apri Partenza', 'Apri Colori', 'Apri Pesi', 'Apri Temi', 'Apri Eccezioni', 'Apri Giro completo',
+    'Apri Colori', 'Apri Pesi', 'Apri Temi', 'Apri Eccezioni', 'Apri Giro completo',
   ])
 })

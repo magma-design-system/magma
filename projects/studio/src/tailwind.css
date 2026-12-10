@@ -58,4 +58,11 @@
      two ends and its charts take two columns of its fields from two short fields and their gap,
      56ch (--magma-width-form, --magma-width-reading) and 24px (--magma-rhythm-between-fields) */
   --container-two-fields: calc(56ch + 24px);
+  /* two cards of a set side by side (the starts of the introduction, #1649): a card keeps its
+     widest row of actions on one line, the two of Magma's preset with a draft (Apri il preset di
+     Magma and Importa un preset, the longer language: 177px and 172px measured on 2026-12-10, and
+     --magma-rhythm-inline, 12px) inside its inset (--magma-rhythm-inset, 24px on each side):
+     409px; two of them and their gap (--magma-rhythm-between-containers, 16px), 834px, rounded
+     up to 52.25rem so the measured widths keep their fractions. Narrower, one under the other */
+  --container-two-cards: 52.25rem;
 }

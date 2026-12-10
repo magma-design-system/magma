@@ -64,7 +64,6 @@ export const IT_SHELL: Record<string, string> = {
   Weights: 'Pesi',
   Exceptions: 'Eccezioni',
   'Full review': 'Giro completo',
-  Opening: 'Partenza',
   // the toast that undoes an opening (app/shell.tsx, state/opening.ts)
   "You opened Magma's preset.": 'Hai aperto il preset di Magma.',
   'You opened a theme of yours from {theme}.': 'Hai aperto un tuo tema da {theme}.',
@@ -115,8 +114,6 @@ export const IT_SHELL: Record<string, string> = {
   Texts: 'Testi',
   'Save the preset': 'Salva il preset',
   'Download the preset': 'Scarica il preset',
-  // a start of the work, in the opening and in the hero of the introduction (starts.tsx)
-  "Open Magma's preset": 'Apri il preset di Magma',
   // the changes in the bar (app/changes.tsx), what changed (engine/changes.ts)
   Preset: 'Preset',
   'No changes': 'Nessuna modifica',

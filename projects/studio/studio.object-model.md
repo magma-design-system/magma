@@ -392,7 +392,7 @@ Altre relazioni:
 Si va da un passo all'altro **in ordine**, avanti e indietro. (persona)
 
 ```
-Introduzione -> Partenza -> 1. Colori (-> Scala) -> 2. Pesi -> 3. Temi -> 4. Eccezioni -> Giro completo -> uscita
+Introduzione (le partenze) -> 1. Colori (-> Scala) -> 2. Pesi -> 3. Temi -> 4. Eccezioni -> Giro completo -> uscita
 fuori dai passi: Gruppi, la sezione Tema, le Regole
 ```
 
@@ -428,29 +428,25 @@ menu sotto, perché la barra non va a capo da sola (#1650). L'uscita resta a un 
   Una bozza è il preset che lo studio tiene quando non è quello di Magma com'è, con modifiche o
   senza: un preset uscito resta il lavoro, e la home non ci apre sopra il preset di Magma
   (proposta, 2026-12-04, parte #1649).
-- **Intorno**: le viste in ordine, dalla Partenza al Giro completo, ognuna con quello che fa e un
-  link che la apre (persona, 2026-11-27); poi ciò che sta fuori dai passi, Gruppi compreso.
+- **Le partenze**, "Da dove parti", subito sotto la banda (persona, 2026-11-30, ricerca
+  `studio-home-layout.md`, sezione 4; la vista Partenza fino alla parte #1649), ognuna una card:
+  - il preset di Magma, con "Importa un preset" dal file di un progetto (e "Apri il preset di
+    Magma" quando la banda riprende la bozza);
+  - un colore di brand, con il suo campo; i candidati uno alla volta vengono dopo, con il lavoro
+    del motore che li genera e li misura;
+  - i temi pronti, ognuno con tinta, accento, modalità e i suoi colori per ruolo (persona,
+    2026-11-30, domanda 4).
+  La bozza non è una card: la riprende l'azione principale. Un tema pronto apre un tema del
+  prodotto, una copia della famiglia della sua tinta con i suoi accenti e le sue modalità
+  (`my-editorial`); un colore di brand apre un tema del prodotto con l'accento sul colore
+  (`my-brand`). Ogni partenza apre un lavoro intero; aprire sopra un lavoro con modifiche si
+  annulla da un toast, senza conferma. (persona, 2026-11-27)
+- **Intorno**: le viste in ordine, da Colori al Giro completo, ognuna con quello che fa e un link
+  che la apre (persona, 2026-11-27); poi ciò che sta fuori dai passi, Gruppi compreso.
   (proposta, 2026-11-27)
-- **Ingresso**: l'avvio, il nome dello studio nella barra. **Uscita**: Colori, o il passo della
-  bozza, dall'azione principale (2026-11-30); ogni vista, dall'elenco. (persona, 2026-11-27)
-
-### Partenza
-
-- **Entità al centro**: Preset. **Scopo**: aprire il preset su cui lavorare.
-  (persona)
-- **Intorno**, tutto in linea (persona):
-  - il preset di Magma;
-  - i temi pronti, con aspetto e modalità;
-  - un colore di brand, con i candidati uno alla volta;
-  - la bozza, da riprendere al passo dove era.
-- **Mai qui**: i controlli dei passi, la verifica.
-- **Come si apre** (persona, 2026-11-27): un tema pronto apre un tema del prodotto, una copia della
-  famiglia della sua tinta con i suoi accenti e le sue modalità (`my-editorial`); un colore di
-  brand apre un tema del prodotto con l'accento sul colore (`my-brand`). I candidati di un colore
-  di brand vengono dopo, con il lavoro del motore che li genera e li misura. Aprire sopra un lavoro
-  con modifiche si annulla da un toast, senza conferma.
-- **Ingresso**: Introduzione, o l'apertura senza una bozza. **Uscita**: Colori, o il passo della
-  bozza. (proposta)
+- **Ingresso**: l'avvio, il nome dello studio nella barra; `#/opening`, l'indirizzo della vista
+  Partenza, apre le partenze. **Uscita**: Colori, o il passo della bozza, dall'azione principale e
+  dalle partenze (2026-11-30); ogni vista, dall'elenco. (persona, 2026-11-27)
 
 ### 1. Colori
 
@@ -477,7 +473,8 @@ menu sotto, perché la barra non va a capo da sola (#1650). L'uscita resta a un 
   Scala; la scena accanto, come oggi.
 - **Mai qui**: pesi, temi, eccezioni; le impostazioni di un gruppo e quelle del preset, che stanno
   in Gruppi (domanda 13).
-- **Ingresso**: Partenza, un elemento toccato sulla scena, o una famiglia in Gruppi. **Uscita**:
+- **Ingresso**: le partenze dell'Introduzione, un elemento toccato sulla scena, o una famiglia in
+  Gruppi. **Uscita**:
   Scala; Gruppi; il passo dopo, Pesi.
 
 ### Scala
@@ -563,8 +560,9 @@ Fuori dai passi, come la sezione Tema e le Regole; è la pagina Groups di oggi, 
   - gli altri temi, con un avviso solo quando uno si rompe;
   - le famiglie, con un link a Colori. (persona)
 - **Come si vede** (persona, sui render, 2026-11-27): come Colori, l'elenco accanto, i temi pronti
-  e quelli del prodotto, ognuno con il verdetto per modalità, e "Nuovo tema" che porta alla
-  Partenza; al centro il tema, con una riga che dice cos'è, il verdetto e le sue coppie in un
+  e quelli del prodotto, ognuno con il verdetto per modalità, e "Nuovo tema" che porta alle
+  partenze dell'Introduzione (la Partenza fino a #1649; un dialogo di Temi, con la parte di Temi
+  di #1632, persona, 2026-11-30, domanda 2); al centro il tema, con una riga che dice cos'è, il verdetto e le sue coppie in un
   dettaglio chiuso; poi nome, tinta, accenti con il loro campione in chiaro e in scuro, modalità.
   La tinta di un tema del prodotto si sceglie tra le famiglie, in ordine cromatico, e sceglierla
   sposta il tema sulla famiglia, con annulla; quella del tema di base e dei temi pronti resta, e
@@ -575,7 +573,7 @@ Fuori dai passi, come la sezione Tema e le Regole; è la pagina Groups di oggi, 
   rompe lo dice un toast che resta, con il link alla sua voce del Giro completo (`message-placement`,
   caso `action-failed-elsewhere`); nessun toast per il tema al centro di Temi né nel Giro completo.
 - **Mai qui**: pesi, palette.
-- **Ingresso**: Pesi; un tema nuovo nasce nella Partenza. **Uscita**: Eccezioni.
+- **Ingresso**: Pesi; un tema nuovo nasce nelle partenze dell'Introduzione. **Uscita**: Eccezioni.
 
 ### 4. Eccezioni
 
@@ -640,8 +638,7 @@ principio.
 | Vista | Pattern e blocchi | Linguaggio di design |
 | --- | --- | --- |
 | barra e pagine | `app-shell`, `page-header` | `actions`, `titles`, `widths` |
-| Introduzione | `app-shell` | `surfaces` (la banda che introduce) |
-| Partenza | `page-header` | `surfaces` (un elemento di un insieme), `actions` |
+| Introduzione | `app-shell` | `surfaces` (la banda che introduce; le partenze, un elemento di un insieme), `actions` |
 | Colori, Temi | `record-detail` con l'elenco accanto; lacuna: lista e dettaglio (#1262) | `surfaces`, `rhythm` |
 | Scala | `record-detail`; lo stato "compatibile con Magma" come `mds-badge` con la sua etichetta (`record-detail`, `labels-and-values`) | `rhythm` |
 | Gruppi | `list-with-filters`, caso `act-on-many` (una casella per famiglia, le azioni sulle spuntate con quante sono), `page-header`; la scala con il suo `mds-badge` (`labels-and-values`) (proposta, 2026-11-27, da `get_pattern`) | `rhythm` |
@@ -783,7 +780,7 @@ Finché un conflitto non è risolto, si costruisce come dice il design system.
    docs.
 6. **Pesi ed eccezioni**: è corretta la lettura che vuole il ruolo e il suo peso nei Pesi, e
    l'eccezione come la decisione su quali componenti lo adottano e come dipinge? (proposta)
-7. **Dalla Partenza con un colore di brand**, dopo il candidato scelto si va a Colori e poi in
+7. **Dalle partenze con un colore di brand**, dopo il candidato scelto si va a Colori e poi in
    ordine? (proposta)
 8. **Intensità relativa limitata dalla verifica** (idea di #1474): lo slider si ferma dove la
    verifica fallirebbe? (dalla nota, non chiesta)

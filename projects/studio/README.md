@@ -31,8 +31,7 @@ would push the work down.
 | View | Address | What it is for | Page |
 | --- | --- | --- | --- |
 | The shell | every page | the bar, the stages in order, the changes, the exit, the toasts and the notices | [shell.md](docs/shell.md) |
-| Introduction | `#/introduction` (`#/start`) | what the studio is for and how the work goes | [introduction.md](docs/introduction.md) |
-| Opening | `#/opening` | the preset to work on, from four starts; where a new theme is born | [opening.md](docs/opening.md) |
+| Introduction | `#/introduction` (`#/start`), `#/introduction/starts` (`#/opening`) | what the studio is for, where the work starts and how it goes; where a new theme is born | [introduction.md](docs/introduction.md); the view Opening it took the starts of, [opening.md](docs/opening.md) |
 | 1. Colours | `#/colours` | a family at the centre, to adjust a colour and see what it paints | [colours.md](docs/colours.md) |
 | Scale | `#/colours/scale/<formula>/<name>` | a contrast scale at the centre, beside Colours | [scale.md](docs/scale.md) |
 | Groups | `#/groups` | what the families inherit, and the export groups; outside the stages | [groups.md](docs/groups.md) |
@@ -252,7 +251,7 @@ flowchart LR
   ID["identity<br/>logo-magma.svg, logo-magma-white.svg"]
   ST["styles<br/>dist/tailwind"]
   subgraph stu["studio<br/>an app, not on npm"]
-    SHELL["src/main.tsx, src/app/, src/theme-section.tsx, src/features/<br/>mount, the bar, the stages, the router, the toasts,<br/>the Theme section, the introduction, the opening, the exceptions, the rules"]
+    SHELL["src/main.tsx, src/app/, src/theme-section.tsx, src/features/<br/>mount, the bar, the stages, the router, the toasts,<br/>the Theme section, the introduction and its starts, the exceptions, the rules"]
     STATE["src/state/<br/>the work in signals, the draft, the actions, undo, the looks"]
     VIEWS["src/features/colours, scale, groups, weights, themes, full-review<br/>Colours, Scale, Groups, Weights, Themes, Full review"]
     UI["src/shared/ui/<br/>the scene of a theme, the pairs touched, the curves"]
@@ -318,7 +317,7 @@ The folders of the studio (#1397; #1399 moved the files into them, #1400 added `
   `favicons.ts`) and the commands (`site.ts`, `cover.ts`).
 - `src/engine/`: what computes and paints, with no Preact and no state: `generator`, `gate`,
   `paints`, `scene-css`, `formats`, `hue-ends`, `color-names`, the changes of the preset
-  (`changes`), what the opening opens (`opening`), the model of the themes
+  (`changes`), what the starts open (`opening`), the model of the themes
   (`themes.ts`), of the theme choices (`theme-choices.ts`), the groups kept for the status
   colours and those with no surfaces (`groups.ts`), and since #1403 a family as Colours and Groups
   read it (`families`), the chromatic order (`colour-order`), the pairs a change touches
@@ -361,7 +360,8 @@ The folders of the studio (#1397; #1399 moved the files into them, #1400 added `
   the pages the frames show (`@source`), which sit at the root of the studio and are written in
   its classes too.
 - `src/features/`: one folder per page: `rules`, the pages of Behavior
-  (#1401); `introduction`, `opening` and `exceptions` (#1402); `colours`, `scale`, `groups` and
+  (#1401); `introduction` and `exceptions` (#1402; `opening` until #1649, its starts in
+  `introduction`); `colours`, `scale`, `groups` and
   `weights` (#1403); `themes` and `full-review` (#1404; the Contrast check page of #1401 was
   `contrast-check`). A page is written in the classes of
   Magma; its short sheet keeps what classes do not write, the data its previews paint (the steps of

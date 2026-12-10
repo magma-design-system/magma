@@ -1,12 +1,14 @@
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs';
 import type { ColorMode } from '@maggioli-design-system/design-tokens/src/lib/theme-manifest.mjs';
+import { semantic } from '@maggioli-design-system/design-tokens/semantic.config';
 import { nearestColorName } from './color-names.js';
+import { themeColours, type RoleSwatch, type ThemeSets } from './theme-list.js';
 import type { ThemeChoices } from './theme-choices.js';
-import { SHIPPED_BY_FAMILY } from './themes.js';
+import { ACCENT_ROLES, SHIPPED_BY_FAMILY } from './themes.js';
 
 /*
-  What the opening opens (#1402, studio.object-model.md, section 5, Opening), pure: no Preact, no
-  state. The opening starts from Magma's preset, a preset of a project, a ready theme or a brand
+  What the starts open (#1402, studio.object-model.md, section 5; the view Opening until #1649,
+  the starts of the introduction since), pure: no Preact, no state. The work starts from Magma's preset, a preset of a project, a ready theme or a brand
   colour; the last two add a theme of the product to Magma's preset (vittorio, 2026-11-27, on the
   renders: "a theme of the product", "a theme from the colour"):
 
@@ -43,6 +45,24 @@ export const READY_THEMES: readonly ReadyTheme[] = [...SHIPPED_BY_FAMILY.entries
 );
 
 type Family = MagmaConfig['colors'][number];
+
+export type { RoleSwatch };
+
+/**
+ * The colours of a ready theme by role, in light, as the generator makes them on a preset
+ * (themeColours of theme-list.ts, its accents those it repoints over the ones of the base): the
+ * cards of the ready themes in the starts draw them (decided on 2026-11-30, "the ready themes as
+ * cards with their colours by role").
+ */
+export function readyThemeColours(
+  sets: ThemeSets,
+  ready: ReadyTheme,
+): { grounds: RoleSwatch[]; accents: RoleSwatch[] } {
+  const accents = Object.fromEntries(
+    ACCENT_ROLES.map((role) => [role, ready.accents[role] ?? semantic.accents[role]]),
+  );
+  return themeColours(sets, ready.tint, accents);
+}
 
 /** The family of a configuration by its short name (`bisque` -> `tone.bisque`), if it has one. */
 export const familyByShortName = (config: MagmaConfig, short: string): Family | undefined =>
