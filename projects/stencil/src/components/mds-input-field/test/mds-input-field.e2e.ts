@@ -200,6 +200,20 @@ describe('mds-input-field', () => {
       expect(date.shadowRoot!.activeElement).toBe(date.shadowRoot!.querySelector('input'));
     });
 
+    // a documented case of the field (its Examples, the list-with-filters and item-list
+    // previews): the select reaches its native control through setFocus()
+    it('focuses the slotted mds-input-select', async () => {
+      const { element, label } = await setup(
+        '<mds-input-field label="Stato"><mds-input-select><option value="a">Aperto</option></mds-input-select></mds-input-field>',
+      );
+      const select = element.querySelector('mds-input-select')!;
+
+      await userEvent.click(label);
+
+      expect(document.activeElement).toBe(select);
+      expect(select.shadowRoot!.activeElement).toBe(select.shadowRoot!.querySelector('select'));
+    });
+
     it('focuses a slotted control that has no setFocus()', async () => {
       const { element, label } = await setup(
         '<mds-input-field label="Nome"><input name="nome" /></mds-input-field>',

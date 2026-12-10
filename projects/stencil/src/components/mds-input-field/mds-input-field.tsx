@@ -63,8 +63,8 @@ export class MdsInputField {
   // the label is not a `<label for>` (see above), so the click a native label turns into the focus
   // of its control is written here: the first slotted control takes it, through the method that
   // reaches its native input when it has one (in its shadow root, out of reach of `focus()` on a
-  // host that does not delegate it: `setFocus()` of `mds-input`, `focusInput()` of
-  // `mds-input-date`), unless it is disabled, which a native label leaves alone as well. `:disabled`
+  // host that does not delegate it: `setFocus()` of `mds-input` and `mds-input-select`,
+  // `focusInput()` of `mds-input-date`), unless it is disabled, which a native label leaves alone as well. `:disabled`
   // matches the `disabled` of a native control and of a form-associated one (both reflect it), and
   // the `<fieldset disabled>` around either. The label holds only text: no interactive element of
   // its own to leave the click to
