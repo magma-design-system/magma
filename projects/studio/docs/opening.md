@@ -9,7 +9,8 @@ the router writing it in place), so no link written before breaks.
 On 2026-11-30 the maintainer decided that the starts belong in the home, a centred page for this
 kind of content (`.claude/research/studio-home-layout.md` of the repository), and #1649 built it
 region by region: the view **Opening** (`src/features/opening/`) went, its starts became the
-section **Where you start** of the introduction, under the hero (`src/features/introduction/starts.tsx`),
+section **Choose where to start** of the introduction, under the hero
+(`src/features/introduction/starts.tsx`),
 and the main action of the hero resumes the draft, or opens Magma's preset when the studio holds
 none. **New theme** in [Themes](themes.md) leads to those starts until the part of Themes of
 #1632 makes it a dialog of its own.

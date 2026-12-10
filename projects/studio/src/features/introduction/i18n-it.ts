@@ -37,29 +37,32 @@ export const IT_INTRODUCTION: Record<string, string> = {
   'No changes since the last exit, you were on {place}':
     "Nessuna modifica dall'ultima uscita, eri su {place}",
   // the section of the starts under the hero (starts.tsx, #1649; the view Opening until then)
-  'Where you start': 'Da dove parti',
-  'Open another work: the toast that follows brings your draft back.':
-    'Apri un altro lavoro: il toast che segue ti riporta la bozza.',
-  'Open the preset to work on. Your changes stay in this browser as a draft until you save or download it.':
-    'Apri il preset su cui lavorare. Le modifiche restano in questo browser come bozza, finché non lo salvi o lo scarichi.',
-  "Magma's preset": 'Il preset di Magma',
-  'The one Magma builds with: its families, its weights and its themes.':
-    'Quello con cui si compila Magma: le sue famiglie, i suoi pesi e i suoi temi.',
-  'Or the preset of a project of yours, from its JSON file.':
-    'Oppure il preset di un tuo progetto, dal suo file JSON.',
-  'Import a preset': 'Importa un preset',
+  'Choose where to start': 'Scegli da dove partire',
+  'Each start begins another work: the toast that follows brings your draft back.':
+    'Ogni partenza comincia un altro lavoro: il toast che segue ti riporta la bozza.',
+  'Each start begins the theme of your product, which you then build stage by stage. Your changes stay in this browser as a draft until you save or download it.':
+    'Ogni partenza comincia il tema del tuo prodotto, che poi costruisci passo per passo. Le modifiche restano in questo browser come bozza, finché non lo salvi o lo scarichi.',
   'A brand colour': 'Un colore di brand',
-  'The colour of your brand becomes the accent of a theme of yours.':
-    "Il colore del tuo brand diventa l'accento di un tuo tema.",
+  'Start your theme from the colour of your brand: it becomes its accent, on the grounds of {theme}.':
+    'Comincia il tuo tema dal colore del tuo brand: diventa il suo accento, sugli sfondi di {theme}.',
   'Brand colour': 'Colore di brand',
   'Start from this colour': 'Parti da questo colore',
-  '{tint}, accent {accent}; {modes}': '{tint}, accento {accent}; {modes}',
-  'light and dark': 'chiaro e scuro',
-  'light only': 'solo chiaro',
-  'dark only': 'solo scuro',
+  'Start your theme from a ready theme with warmer grounds, {modes}: you work on a copy of it.':
+    'Comincia il tuo tema da un tema pronto dagli sfondi più caldi, {modes}: lavori su una sua copia.',
+  'Start your theme from a ready theme with cooler grounds, {modes}: you work on a copy of it.':
+    'Comincia il tuo tema da un tema pronto dagli sfondi più freddi, {modes}: lavori su una sua copia.',
+  'Start your theme from a ready theme of Magma, {modes}: you work on a copy of it.':
+    'Comincia il tuo tema da un tema pronto di Magma, {modes}: lavori su una sua copia.',
+  'in light and dark': 'in chiaro e scuro',
+  'in light only': 'solo in chiaro',
+  'in dark only': 'solo in scuro',
   'Backgrounds and text': 'Sfondi e testo',
   Accents: 'Accenti',
   'Start from {theme}': 'Parti da {theme}',
+  "Magma's preset": 'Il preset di Magma',
+  'Start from the preset Magma builds with: its families, its weights and its themes. Or import the preset of a project of yours, from its JSON file.':
+    'Comincia dal preset con cui si compila Magma: le sue famiglie, i suoi pesi e i suoi temi. Oppure importa il preset di un tuo progetto, dal suo file JSON.',
+  'Import a preset': 'Importa un preset',
   'One stage at a time, in order: each stage works on the one before, and the bar of the stages says where you are.':
     'Un passo alla volta, in ordine: ogni passo lavora su quello prima, e la barra dei passi ti dice dove sei.',
   'Stage {number}': 'Passo {number}',

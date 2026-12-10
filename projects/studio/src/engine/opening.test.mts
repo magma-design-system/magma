@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import bundledJson from '@maggioli-design-system/design-tokens/.magma-design-tokensrc.json'
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs'
 
-import { baseColourOf, familyByShortName, fromBrandColour, fromReadyTheme, READY_THEMES, readyThemeColours } from './opening.js'
+import { baseColourOf, BRAND_BASE, familyByShortName, fromBrandColour, fromReadyTheme, groundsWarmth, READY_THEMES, readyThemeColours } from './opening.js'
 import { themeSetsOf } from './theme-list.js'
 import { configThemes } from './scene-css.js'
 import { createColorTokens } from '@maggioli-design-system/design-tokens/src/lib/color.mjs'
@@ -43,6 +43,23 @@ test('a ready theme shows its colours by role: its grounds and texts, the fill a
   expect(editorial.accents[0].hex).toBe((sets!.variants.secondary.light as Record<string, { value: string }>).emphasis.value)
   expect(editorial.accents[2].hex).toBe(business.accents[2].hex)
   for (const swatch of [...business.grounds, ...business.accents]) expect(swatch.hex).toMatch(/^#[0-9a-f]{6}$/i)
+})
+
+// the starts tell a warmer ready theme from a cooler one by their grounds (vittorio, 2026-12-10)
+test('the grounds of the ready themes: editorial the warmer, business the cooler, by the b* of their surfaces', () => {
+  const { sets } = themeSetsOf(preset())
+  expect(Object.fromEntries(groundsWarmth(sets!))).toEqual({ business: 'cooler', editorial: 'warmer' })
+  // a single theme, or grounds the eye cannot tell apart, are neither
+  expect(groundsWarmth(sets!, READY_THEMES.slice(0, 1)).size).toBe(0)
+  const twin = { ...READY_THEMES[1], name: 'twin' }
+  expect(groundsWarmth(sets!, [READY_THEMES[1], twin]).size).toBe(0)
+  // a theme with the grounds of an end takes its word
+  const cool = { ...READY_THEMES[0], name: 'cool' }
+  expect(Object.fromEntries(groundsWarmth(sets!, [...READY_THEMES, cool]))).toEqual({
+    business: 'cooler', cool: 'cooler', editorial: 'warmer',
+  })
+  // a brand colour starts from the grounds of the first ready theme
+  expect(BRAND_BASE.name).toBe('business')
 })
 
 test('a ready theme opens Magma\'s preset with a theme of the product, a copy of its tint', () => {

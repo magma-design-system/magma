@@ -3,14 +3,17 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 import { COLOR_MODES } from '@maggioli-design-system/design-tokens/src/lib/theme-manifest.mjs';
 import { changesOf } from '../../engine/changes.js';
 import {
+  BRAND_BASE,
+  groundsWarmth,
   READY_THEMES,
   readyThemeColours,
+  type GroundsWarmth,
   type ReadyTheme,
   type RoleSwatch,
 } from '../../engine/opening.js';
 import { NO_THEME_CHOICES } from '../../engine/theme-choices.js';
 import { themeSetsOf, type ThemeSets } from '../../engine/theme-list.js';
-import { plural, useT, type T } from '../../shared/i18n/i18n.js';
+import { msg, plural, useT, type T } from '../../shared/i18n/i18n.js';
 import { ColorInput, Field } from '../../shared/magma/magma.js';
 import { placeOf, routeOf, STAGES, type Route } from '../../shared/routes/routes.js';
 import { openBrandColour, openImported, openMagma, openReadyTheme } from '../../state/opening.js';
@@ -24,9 +27,13 @@ import { IT_INTRODUCTION } from './i18n-it.js';
   the stage it was on, with a line that says how many changes and where; else Open Magma's preset,
   on Colours. The draft shows in the hero alone, never as a start.
 
-  Right under the hero, the section Where you start (`Starts`, in the column of the page): Magma's
-  preset with Import a preset (and Open it too, when the hero resumes the draft), a brand colour,
-  the ready themes with their colours by role. Each start is an mds-card, its header the muted
+  Right under the hero, the section Choose where to start (`Starts`, in the column of the page), in
+  the order of the work of a product: a brand colour, the ready themes, a warmer and a cooler one
+  by their grounds, with their colours by role, and last Magma's preset with Import a preset (and
+  Open it too, when the hero resumes the draft). Each card says how it starts the theme of the
+  product (vittorio, 2026-12-10, on the render of piece 2: "scegli da dove partire, ogni card
+  dovrebbe spiegare di iniziare a costruire il tema"; the preset of Magma last; business and
+  editorial told apart by their grounds). Each start is an mds-card, its header the muted
   icon and the title, its content what it holds, its footer its action. Two a row where the
   section holds them (`--container-two-cards`), in rows as tall as the tallest (`auto-rows-fr`),
   each card the height of its row, so the footers line up (the maintainer, 2026-11-30, on the
@@ -131,11 +138,22 @@ const START_ICONS = {
   theme: 'mi/baseline/theater-comedy',
 } as const;
 
-/** The modes of a theme, in words. */
+/** The modes of a theme, in words that follow a noun: `in light and dark`. */
 function modesWords(t: T, modes: readonly string[]): string {
-  if (modes.length === COLOR_MODES.length) return t('light and dark');
-  return t(modes[0] === 'light' ? 'light only' : 'dark only');
+  if (modes.length === COLOR_MODES.length) return t('in light and dark');
+  return t(modes[0] === 'light' ? 'in light only' : 'in dark only');
 }
+
+/** How a ready theme starts the theme of the product, by how its grounds read beside the others. */
+const READY_SAYS: Record<GroundsWarmth | 'none', string> = {
+  warmer: msg(
+    'Start your theme from a ready theme with warmer grounds, {modes}: you work on a copy of it.',
+  ),
+  cooler: msg(
+    'Start your theme from a ready theme with cooler grounds, {modes}: you work on a copy of it.',
+  ),
+  none: msg('Start your theme from a ready theme of Magma, {modes}: you work on a copy of it.'),
+};
 
 /** A start as a card: its icon and title, what it holds, its actions at its foot. */
 function StartCard({
@@ -189,21 +207,24 @@ function Swatches({ caption, swatches }: { caption: string; swatches: RoleSwatch
 }
 
 /**
- * A ready theme Magma ships: its tint, its accent and its modes, its colours by role in light (its
- * grounds and texts, its accents), and its start.
+ * A ready theme Magma ships: how it starts the theme of the product, its grounds warmer or cooler
+ * than the other's, in its modes; its colours by role in light (its grounds and texts, its
+ * accents); its start.
  */
 function ReadyThemeCard({
   theme,
   sets,
+  warmth,
   onStart,
 }: {
   theme: ReadyTheme;
   /** The role sets of Magma's preset, which the ready themes come with: their colours. */
   sets: ThemeSets | null;
+  /** How its grounds read beside those of the other ready themes, if they tell apart. */
+  warmth: GroundsWarmth | undefined;
   onStart: () => void;
 }) {
   const t = useT(IT_INTRODUCTION);
-  const accent = (theme.accents.accent ?? 'variant-primary').replace('variant-', '');
   const colours = sets && readyThemeColours(sets, theme);
   return (
     <StartCard
@@ -219,11 +240,7 @@ function ReadyThemeCard({
       }
     >
       <mds-text typography="detail" tag="p">
-        {t('{tint}, accent {accent}; {modes}', {
-          tint: theme.tint,
-          accent,
-          modes: modesWords(t, theme.modes),
-        })}
+        {t(READY_SAYS[warmth ?? 'none'], { modes: modesWords(t, theme.modes) })}
       </mds-text>
       {colours && (
         <>
@@ -235,7 +252,7 @@ function ReadyThemeCard({
   );
 }
 
-/** Where you start: the starts of the work, as cards, under the hero. */
+/** Choose where to start: the starts of the work, as cards, under the hero. */
 export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
   const t = useT(IT_INTRODUCTION);
   const studio = useStudio();
@@ -247,8 +264,10 @@ export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
   const draft = hasDraft(studio);
   const changes = studio.changes.value.length > 0;
   const notice = studio.notice.value;
-  // the colours of the ready themes, as the preset Magma ships makes them
+  // the colours of the ready themes, as the preset Magma ships makes them, and which has the warmer
+  // grounds
   const sets = useMemo(() => themeSetsOf(bundled()).sets, []);
+  const warmth = useMemo(() => (sets ? groundsWarmth(sets) : new Map()), [sets]);
   const toColours = () => onOpen(STAGES[0].route);
   return (
     <section
@@ -258,13 +277,13 @@ export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
     >
       <header class="grid gap-title-content">
         <mds-text typography="section" tag="h2" id="intro-starts-title">
-          {t('Where you start')}
+          {t('Choose where to start')}
         </mds-text>
         <mds-text typography="detail" tag="p" class="max-w-text text-fg-muted">
           {changes
-            ? t('Open another work: the toast that follows brings your draft back.')
+            ? t('Each start begins another work: the toast that follows brings your draft back.')
             : t(
-                'Open the preset to work on. Your changes stay in this browser as a draft until you save or download it.',
+                'Each start begins the theme of your product, which you then build stage by stage. Your changes stay in this browser as a draft until you save or download it.',
               )}
         </mds-text>
       </header>
@@ -277,6 +296,43 @@ export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
       {/* rows as tall as the tallest only side by side, where the footers line up; one under the
           other each card keeps its own height */}
       <div class="grid items-stretch gap-between-containers @min-two-cards/starts:auto-rows-fr @min-two-cards/starts:grid-cols-2">
+        <StartCard
+          icon={START_ICONS.colour}
+          title={t('A brand colour')}
+          actions={
+            <mds-button
+              variant="primary"
+              tone="weak"
+              label={t('Start from this colour')}
+              onClick={() => {
+                openBrandColour(studio, brand);
+                toColours();
+              }}
+            ></mds-button>
+          }
+        >
+          <mds-text typography="detail" tag="p">
+            {t(
+              'Start your theme from the colour of your brand: it becomes its accent, on the grounds of {theme}.',
+              { theme: BRAND_BASE.name },
+            )}
+          </mds-text>
+          <Field label={t('Brand colour')}>
+            <ColorInput value={brand} onValue={setBrand} />
+          </Field>
+        </StartCard>
+        {READY_THEMES.map((theme) => (
+          <ReadyThemeCard
+            theme={theme}
+            sets={sets}
+            warmth={warmth.get(theme.name)}
+            onStart={() => {
+              openReadyTheme(studio, theme);
+              toColours();
+            }}
+          />
+        ))}
+        {/* last: the preset Magma builds with, or one of a project from its file */}
         <StartCard
           icon={START_ICONS.preset}
           title={t("Magma's preset")}
@@ -305,8 +361,9 @@ export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
           }
         >
           <mds-text typography="detail" tag="p">
-            {t('The one Magma builds with: its families, its weights and its themes.')}{' '}
-            {t('Or the preset of a project of yours, from its JSON file.')}
+            {t(
+              'Start from the preset Magma builds with: its families, its weights and its themes. Or import the preset of a project of yours, from its JSON file.',
+            )}
           </mds-text>
           <input
             ref={picker}
@@ -321,38 +378,6 @@ export function Starts({ onOpen }: { onOpen: (route: Route) => void }) {
             }}
           />
         </StartCard>
-        <StartCard
-          icon={START_ICONS.colour}
-          title={t('A brand colour')}
-          actions={
-            <mds-button
-              variant="primary"
-              tone="weak"
-              label={t('Start from this colour')}
-              onClick={() => {
-                openBrandColour(studio, brand);
-                toColours();
-              }}
-            ></mds-button>
-          }
-        >
-          <mds-text typography="detail" tag="p">
-            {t('The colour of your brand becomes the accent of a theme of yours.')}
-          </mds-text>
-          <Field label={t('Brand colour')}>
-            <ColorInput value={brand} onValue={setBrand} />
-          </Field>
-        </StartCard>
-        {READY_THEMES.map((theme) => (
-          <ReadyThemeCard
-            theme={theme}
-            sets={sets}
-            onStart={() => {
-              openReadyTheme(studio, theme);
-              toColours();
-            }}
-          />
-        ))}
       </div>
     </section>
   );

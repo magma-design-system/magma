@@ -428,14 +428,16 @@ menu sotto, perché la barra non va a capo da sola (#1650). L'uscita resta a un 
   Una bozza è il preset che lo studio tiene quando non è quello di Magma com'è, con modifiche o
   senza: un preset uscito resta il lavoro, e la home non ci apre sopra il preset di Magma
   (proposta, 2026-12-04, parte #1649).
-- **Le partenze**, "Da dove parti", subito sotto la banda (persona, 2026-11-30, ricerca
-  `studio-home-layout.md`, sezione 4; la vista Partenza fino alla parte #1649), ognuna una card:
-  - il preset di Magma, con "Importa un preset" dal file di un progetto (e "Apri il preset di
-    Magma" quando la banda riprende la bozza);
-  - un colore di brand, con il suo campo; i candidati uno alla volta vengono dopo, con il lavoro
-    del motore che li genera e li misura;
-  - i temi pronti, ognuno con tinta, accento, modalità e i suoi colori per ruolo (persona,
-    2026-11-30, domanda 4).
+- **Le partenze**, "Scegli da dove partire", subito sotto la banda (persona, 2026-11-30, ricerca
+  `studio-home-layout.md`, sezione 4; la vista Partenza fino alla parte #1649), ognuna una card che
+  dice come comincia il tema del prodotto, in quest'ordine (persona, 2026-12-10, sul render):
+  - un colore di brand, con il suo campo: diventa l'accento, sugli sfondi di business; i candidati
+    uno alla volta vengono dopo, con il lavoro del motore che li genera e li misura;
+  - i temi pronti, con i loro colori per ruolo (persona, 2026-11-30, domanda 4), detti per i loro
+    sfondi: uno più caldo, editorial, uno più freddo, business (persona, 2026-12-10: si
+    distinguono soprattutto per le superfici);
+  - per ultimo il preset di Magma, con "Importa un preset" dal file di un progetto (e "Apri il
+    preset di Magma" quando la banda riprende la bozza).
   La bozza non è una card: la riprende l'azione principale. Un tema pronto apre un tema del
   prodotto, una copia della famiglia della sua tinta con i suoi accenti e le sue modalità
   (`my-editorial`); un colore di brand apre un tema del prodotto con l'accento sul colore

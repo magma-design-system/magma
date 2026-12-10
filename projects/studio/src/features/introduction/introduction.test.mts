@@ -338,10 +338,11 @@ test("a preset taken out by the exit is still the draft: no changes, and never M
 })
 
 // the starts of the work, under the hero (starts.tsx, #1649; decided on 2026-11-30,
-// studio-home-layout.md, section 4): Magma's preset with Import a preset, a brand colour, the
-// ready themes with their colours by role, each an mds-card; every start opens a whole work and
-// leads on to Colours. The draft is never a card: the hero resumes it
-const starts = () => within(root).getByRole('region', { name: 'Where you start' })
+// studio-home-layout.md, section 4): a brand colour, the ready themes, the warmer and the cooler,
+// with their colours by role, and last Magma's preset with Import a preset, each an mds-card that
+// says how it starts the theme of the product (vittorio, 2026-12-10); every start opens a whole
+// work and leads on to Colours. The draft is never a card: the hero resumes it
+const starts = () => within(root).getByRole('region', { name: 'Choose where to start' })
 const cardTitles = (region: HTMLElement) =>
   [...region.querySelectorAll('mds-card')].map((card) => card.querySelector('mds-card-header mds-text[tag="h3"]')?.textContent)
 const cardOf = (title: string) =>
@@ -351,18 +352,32 @@ const button = (label: string) =>
 const labels = (card: Element) => [...card.querySelectorAll('mds-card-footer mds-button')].map(textOf)
 const colours: Route = { section: 'colours' }
 
-test("where you start: Magma's preset, a brand colour, the ready themes, as cards under the hero", () => {
+test("choose where to start: a brand colour, the ready themes, Magma's preset last, as cards under the hero", () => {
   motion(true)
   intro()
   const region = starts()
   expect(region.id).toBe(STARTS_ID)
   // right under the hero
   expect(hero().nextElementSibling).toBe(region)
-  expect(cardTitles(region)).toEqual(["Magma's preset", 'A brand colour', 'business', 'editorial'])
+  expect(cardTitles(region)).toEqual(['A brand colour', 'business', 'editorial', "Magma's preset"])
+  // each says how it starts the theme of the product
+  const says = (title: string) => cardOf(title).querySelector('mds-card-content > mds-text[typography="detail"]')?.textContent
+  expect(says('A brand colour')).toBe(
+    'Start your theme from the colour of your brand: it becomes its accent, on the grounds of business.',
+  )
+  expect(says('business')).toBe(
+    'Start your theme from a ready theme with cooler grounds, in light and dark: you work on a copy of it.',
+  )
+  expect(says('editorial')).toBe(
+    'Start your theme from a ready theme with warmer grounds, in light and dark: you work on a copy of it.',
+  )
+  expect(says("Magma's preset")).toBe(
+    'Start from the preset Magma builds with: its families, its weights and its themes. Or import the preset of a project of yours, from its JSON file.',
+  )
   // with no draft the hero opens Magma's preset: its card holds the import alone
   expect(labels(cardOf("Magma's preset"))).toEqual(['Import a preset'])
   expect(region.querySelector('header mds-text[tag="p"]')?.textContent).toBe(
-    'Open the preset to work on. Your changes stay in this browser as a draft until you save or download it.',
+    'Each start begins the theme of your product, which you then build stage by stage. Your changes stay in this browser as a draft until you save or download it.',
   )
   // each start an action of the primary weak tone; the import, a way in from a file, an outline
   for (const label of ['Start from this colour', 'Start from business', 'Start from editorial'])
@@ -386,7 +401,7 @@ test("with a draft, Magma's preset opens from its card, and the toast that follo
   })
   const opened = intro(studio)
   expect(starts().querySelector('header mds-text[tag="p"]')?.textContent).toBe(
-    'Open another work: the toast that follows brings your draft back.',
+    'Each start begins another work: the toast that follows brings your draft back.',
   )
   expect(labels(cardOf("Magma's preset"))).toEqual(["Open Magma's preset", 'Import a preset'])
   const open = cardOf("Magma's preset").querySelector<HTMLElement>('mds-card-footer mds-button')!
@@ -397,14 +412,11 @@ test("with a draft, Magma's preset opens from its card, and the toast that follo
   expect(opened).toEqual([colours])
 })
 
-test('a ready theme shows its tint, accent and modes, its colours by role as swatches, and opens a theme of the product', () => {
+test('a ready theme shows its colours by role as swatches, and opens a theme of the product', () => {
   motion(true)
   const studio = startStudio()
   const opened = intro(studio)
   const editorial = cardOf('editorial')
-  expect(editorial.querySelector('mds-card-content > mds-text[typography="detail"]')?.textContent).toBe(
-    'bisque, accent secondary; light and dark',
-  )
   // two rows of mds-swatch under their captions, each named by its role, its value the colour
   const rows = [...editorial.querySelectorAll('mds-card-content > div')].map((row) => ({
     caption: row.querySelector('mds-text[typography="label"]')?.textContent,
@@ -522,8 +534,11 @@ test('the introduction speaks Italian from its own catalogue, the names of the s
   intro(startStudio(), 'it')
   const heroIt = within(root).getByRole('region', { name: 'Il tema del tuo prodotto, leggibile da tutti' })
   expect(textOf(heroIt.querySelector('mds-button'))).toBe('Apri il preset di Magma')
-  const startsIt = within(root).getByRole('region', { name: 'Da dove parti' })
-  expect(cardTitles(startsIt)).toEqual(['Il preset di Magma', 'Un colore di brand', 'business', 'editorial'])
+  const startsIt = within(root).getByRole('region', { name: 'Scegli da dove partire' })
+  expect(cardTitles(startsIt)).toEqual(['Un colore di brand', 'business', 'editorial', 'Il preset di Magma'])
+  expect(startsIt.querySelectorAll('mds-card-content > mds-text[typography="detail"]')[2]?.textContent).toBe(
+    'Comincia il tuo tema da un tema pronto dagli sfondi più caldi, in chiaro e scuro: lavori su una sua copia.',
+  )
   expect(textOf(button('Parti da editorial'))).toBe('Parti da editorial')
   expect(textOf(button('Importa un preset'))).toBe('Importa un preset')
   expect(within(startsIt).getAllByText('Sfondi e testo')).toHaveLength(2)

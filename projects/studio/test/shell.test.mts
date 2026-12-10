@@ -548,7 +548,7 @@ test('a start opens a preset and leads to Colours; over work with changes a toas
   const studio = createStudio({ api: false })
   await at('#/opening', studio)
   await vi.waitFor(() => expect(location.hash).toBe('#/introduction/starts'))
-  expect(root.querySelector('#intro-starts mds-text[tag="h2"]')?.textContent).toBe('Where you start')
+  expect(root.querySelector('#intro-starts mds-text[tag="h2"]')?.textContent).toBe('Choose where to start')
   studio.config.value = { ...studio.config.value, smooth: true } as typeof studio.config.value
   const start = await vi.waitFor(() => {
     const found = [...root.querySelectorAll<HTMLElement>('mds-button')].find((one) => textOf(one) === 'Start from editorial')

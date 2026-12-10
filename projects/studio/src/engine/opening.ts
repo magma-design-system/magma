@@ -1,8 +1,9 @@
+import chroma from 'chroma-js';
 import type { MagmaConfig } from '@maggioli-design-system/design-tokens/src/lib/color.mjs';
 import type { ColorMode } from '@maggioli-design-system/design-tokens/src/lib/theme-manifest.mjs';
 import { semantic } from '@maggioli-design-system/design-tokens/semantic.config';
 import { nearestColorName } from './color-names.js';
-import { themeColours, type RoleSwatch, type ThemeSets } from './theme-list.js';
+import { hexOf, themeColours, type RoleSwatch, type ThemeSets } from './theme-list.js';
 import type { ThemeChoices } from './theme-choices.js';
 import { ACCENT_ROLES, SHIPPED_BY_FAMILY } from './themes.js';
 
@@ -62,6 +63,43 @@ export function readyThemeColours(
     ACCENT_ROLES.map((role) => [role, ready.accents[role] ?? semantic.accents[role]]),
   );
   return themeColours(sets, ready.tint, accents);
+}
+
+/** How the grounds of a ready theme read beside those of the others: warmer, or cooler. */
+export type GroundsWarmth = 'warmer' | 'cooler';
+
+/** The ready theme a brand colour starts from: its grounds, with the colour as its accent. */
+export const BRAND_BASE: ReadyTheme = READY_THEMES[0];
+
+/**
+ * Which ready theme has the warmer grounds and which the cooler (vittorio, 2026-12-10, on the
+ * render of the starts: "si parte con un tema predefinito piu' caldo o uno piu' freddo"; business
+ * and editorial differ above all in their surfaces). The criterion: the b* of Lab, the axis from
+ * blue to yellow, of the grounds of a theme in light (overlay, default and sunken, averaged), as
+ * the generator makes them; the theme whose grounds lean furthest to yellow is the warmer, the one
+ * that leans least the cooler, the others neither. Measured on Magma's preset: neutral 0, bisque
+ * about +0.9, so business is the cooler and editorial the warmer. The b* is rounded to a tenth, so
+ * grounds the eye cannot tell apart are not called one warmer than the other; with all of them
+ * equal, none is either.
+ */
+export function groundsWarmth(
+  sets: ThemeSets,
+  themes: readonly ReadyTheme[] = READY_THEMES,
+): Map<string, GroundsWarmth> {
+  const lean = themes.map(({ name, tint }) => {
+    const grounds = sets.surfaces[tint]?.light;
+    const b = ['overlay', 'default', 'sunken'].map((role) => chroma(hexOf(grounds, role)).lab()[2]);
+    return { name, b: Math.round((b.reduce((sum, one) => sum + one, 0) / b.length) * 10) / 10 };
+  });
+  const most = Math.max(...lean.map(({ b }) => b));
+  const least = Math.min(...lean.map(({ b }) => b));
+  const warmth = new Map<string, GroundsWarmth>();
+  if (most === least) return warmth;
+  for (const { name, b } of lean) {
+    if (b === most) warmth.set(name, 'warmer');
+    else if (b === least) warmth.set(name, 'cooler');
+  }
+  return warmth;
 }
 
 /** The family of a configuration by its short name (`bisque` -> `tone.bisque`), if it has one. */
@@ -169,7 +207,7 @@ export function fromBrandColour(
   const brand = `brand.${short}`;
   config.colors.push({ name: brand, color: hex } as Family);
   config.colors.push({ name: `variant.${short}`, alias: brand } as Family);
-  const base = READY_THEMES[0];
+  const base = BRAND_BASE;
   const themed = addProductTheme(config, next, {
     ...base,
     name: 'my-brand',
