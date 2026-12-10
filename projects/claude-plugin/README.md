@@ -106,6 +106,11 @@ enable it, so each colleague installs it once per clone
 settings but not installed"). A plugin installed in a session loads with `/reload-plugins` or in
 the next session.
 
+A person who designs the views of a product with the skills, from the screens it has today,
+starts from "Design a view: start here" in [`agents/mcp.md`](../../docs/agents/mcp.md): what
+to install beside the plugin, the order of the loop, where each correction goes and what
+Magma gets back.
+
 The bootstrap of the packages' `AGENTS.md` proposes it (#1524): Claude Code, installing Magma
 without the `magma:*` skills, says what the plugin gives, asks the scope and installs it, and
 asks before writing the `.mcp.json` entry on a no. It also writes a Magma block into the
