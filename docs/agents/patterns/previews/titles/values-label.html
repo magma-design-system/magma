@@ -1,0 +1,24 @@
+<!--
+try: La card delle coppie di un colore: il suo titolo e' una parte; Fondo e testo e Accenti, i nomi dei due gruppi di valori, sono etichette, non titoli, e ogni gruppo prende il nome dalla sua. Con un lettore di schermo i titoli della pagina sono solo quello della card.
+-->
+<mds-card class="max-w-form">
+  <mds-card-header><mds-text typography="part" tag="h3">Coppie di primary</mds-text></mds-card-header>
+  <mds-card-content>
+    <div class="grid gap-between-groups">
+      <div class="grid gap-label-control" role="group" aria-labelledby="pairs-text">
+        <mds-text id="pairs-text" typography="label" tag="p">Fondo e testo</mds-text>
+        <dl class="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-inline gap-y-between-markers" data-stage>
+          <dt><mds-text typography="detail">Testo su fondo</mds-text></dt><dd><mds-text typography="detail">Lc 78</mds-text></dd>
+          <dt><mds-text typography="detail">Testo tenue su fondo</mds-text></dt><dd><mds-text typography="detail">Lc 62</mds-text></dd>
+        </dl>
+      </div>
+      <div class="grid gap-label-control" role="group" aria-labelledby="pairs-accents">
+        <mds-text id="pairs-accents" typography="label" tag="p">Accenti</mds-text>
+        <dl class="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-inline gap-y-between-markers" data-stage>
+          <dt><mds-text typography="detail">Pieno con il suo inchiostro</mds-text></dt><dd><mds-text typography="detail">Lc 64</mds-text></dd>
+          <dt><mds-text typography="detail">Tinta su superficie</mds-text></dt><dd><mds-text typography="detail">Lc 31</mds-text></dd>
+        </dl>
+      </div>
+    </div>
+  </mds-card-content>
+</mds-card>

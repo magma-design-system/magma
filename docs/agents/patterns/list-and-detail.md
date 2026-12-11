@@ -30,7 +30,7 @@ assumptions:
   - "A change applies as it is made, to the item or to a draft of the whole set saved elsewhere (the bar of an editor); an item saved with a button of its own opens as a page: record-detail."
 high-stakes: false
 fits: [tool-over-time]
-components: [mds-button, mds-list, mds-list-item, mds-text, mds-details, mds-input-field, mds-input-select, mds-input]
+components: [mds-button, mds-list, mds-list-item, mds-text, mds-details, mds-input-field, mds-input-select, mds-input, mds-card, mds-card-header, mds-card-content, mds-card-footer]
 used-by: [workspace]
 related: [workspace, record-detail, list-with-filters, edit-with-preview, empty-state, confirm-action, app-shell, page-header, item-list]
 validated-on: [studio]
@@ -43,7 +43,7 @@ variables:
 regions:
   - id: list
     required: true
-    what: "the list in a column of `6000` (15rem) at the start edge of the window under the bar, an aside named by what it lists, with a border at its end and its own scroll; at its head the action that adds an item; then each group, its heading and the link to its page elsewhere when it has one, then its items, each a link to its address, the one on screen current; choosing an item opens it beside, the list staying as it was"
+    what: "the list in a column of `6000` (15rem) at the start edge of the window under the bar, an aside named by what it lists, with a border at its end and its own scroll; at its head the action that adds an item; then, when the items have an overview (all of them at once), its link, the first entry of the list; then each group, its heading and the link to its page elsewhere when it has one, then its items, each a link to its address, the one on screen current; choosing an item opens it beside, the list staying as it was"
     use:
       - "mds-button type=button variant=primary tone=outline"
       - "mds-text typography=part tag=h2"
@@ -52,6 +52,7 @@ regions:
       - mds-list-item
       - "mds-button href=<the address of the item> variant=dark tone=text"
       - "mds-button href=<the address of the item> variant=dark tone=text current"
+      - "mds-button href=<the address of the overview> variant=dark tone=text"
     narrow:
       becomes: folded
       what: "one button above the page, across its column, named by the item on screen with an arrow at its end that says whether the list is open; pressed, the list takes the place of the page, as wide as the page, Add at its head; choosing an item closes it and moves the focus to the heading of the detail"
@@ -65,7 +66,7 @@ regions:
         - "mds-button href=<the address of the item> variant=dark tone=text current"
   - id: detail
     required: true
-    what: "the detail beside the list, in the rest of the window with the gutters of the page: the head of the page, then the item, its name, the heading of the detail, with its menu, under it what it does and, closed, what it reaches, then every field in line in the column of a form"
+    what: "the detail beside the list, in the rest of the window with the gutters of the page: the head of the page, then the item, its name, the heading of the detail, with its menu, under it what it does and, closed, what it reaches, then every field in line in the column of a form; when the overview is current, all the items at once, each a card that opens it"
     use:
       - "mds-text typography=section tag=h2"
       - "mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>"
@@ -76,6 +77,12 @@ regions:
       - mds-input-select
       - mds-input
       - "mds-input type=textarea"
+      - mds-card
+      - mds-card-header
+      - "mds-text typography=part tag=h3"
+      - mds-card-content
+      - mds-card-footer
+      - "mds-button href=<the address of the item> variant=primary tone=outline"
     narrow:
       becomes: stacked
       what: "the page under the fold: the detail of the wide form in one column, its heading where the focus lands when the list closes"
@@ -92,7 +99,7 @@ always-true:
     rule: "The item on screen is marked in the list by current on its mds-button, one item at a time, the same in the list and in the button that folds it: never by a tone, a class or an aria-current written by hand, never by disabled."
     checked-by: review
   - id: address-holds-item
-    rule: "The address holds the item on screen: each item of the list is a link to it, so a reload, Back and a shared link open the same item; an address that names no item opens the first item of the list."
+    rule: "The address holds the item on screen: each item of the list is a link to it, so a reload, Back and a shared link open the same item; an address that names no item opens the first entry of the list: the overview when the items have one, else the first item."
     checked-by: review
   - id: change-holds
     rule: "A change in the detail applies as it is made and is still there when the person comes back to the item: opening another item never asks to save, and never loses what was written."
@@ -120,12 +127,13 @@ always-true:
 
 open-choices:
   - id: opens-first
-    default: "the first item of the list, when the address names none"
+    default: "the first entry of the list, when the address names none: the overview when the items have one, else the first item"
     may: "open the item the person had open last, kept by the application, when the address names none"
 
 situations:
   - { id: beside, situation: "The templates of the notices of an office, in groups by service, each changed beside the list", room: wide }
   - { id: folded, situation: "The same templates on a phone", room: narrow }
+  - { id: overview, situation: "The same templates, all of them first: Tutti i modelli, the first entry of the list, open on arrival", room: wide }
   - { situation: "No item yet in the list", use: empty-state }
   - { situation: "An address that names an item deleted meanwhile", use: empty-state }
 ---
@@ -177,8 +185,8 @@ A region shows where its When holds, in this order: a required one always, the o
 
 | Region | When | Required | What | Use | On a narrow window |
 | --- | --- | --- | --- | --- | --- |
-| `list` | any | yes | the list in a column of `6000` (15rem) at the start edge of the window under the bar, an aside named by what it lists, with a border at its end and its own scroll; at its head the action that adds an item; then each group, its heading and the link to its page elsewhere when it has one, then its items, each a link to its address, the one on screen current; choosing an item opens it beside, the list staying as it was | `mds-button type=button variant=primary tone=outline`, `mds-text typography=part tag=h2`, `mds-button href=<the page of the group> variant=dark tone=text size=sm aria-label=<the group, and where it opens>`, `mds-list marker=none`, `mds-list-item`, `mds-button href=<the address of the item> variant=dark tone=text`, `mds-button href=<the address of the item> variant=dark tone=text current` | folded: one button above the page, across its column, named by the item on screen with an arrow at its end that says whether the list is open; pressed, the list takes the place of the page, as wide as the page, Add at its head; choosing an item closes it and moves the focus to the heading of the detail; `mds-button type=button variant=dark tone=weak icon-position=right label=<the name of the item on screen>`, `mds-button type=button variant=primary tone=outline`, `mds-text typography=part tag=h2`, `mds-list marker=none`, `mds-list-item`, `mds-button href=<the address of the item> variant=dark tone=text`, `mds-button href=<the address of the item> variant=dark tone=text current` |
-| `detail` | any | yes | the detail beside the list, in the rest of the window with the gutters of the page: the head of the page, then the item, its name, the heading of the detail, with its menu, under it what it does and, closed, what it reaches, then every field in line in the column of a form | `mds-text typography=section tag=h2`, `mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>`, `mds-text typography=detail tag=p`, `mds-details`, `mds-text slot=title typography=detail tag=span`, `mds-input-field`, `mds-input-select`, `mds-input`, `mds-input type=textarea` | stacked: the page under the fold: the detail of the wide form in one column, its heading where the focus lands when the list closes; `mds-text typography=section tag=h2 tabindex=-1`, `mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>`, `mds-text typography=detail tag=p`, `mds-input-field`, `mds-input`, `mds-input type=textarea` |
+| `list` | any | yes | the list in a column of `6000` (15rem) at the start edge of the window under the bar, an aside named by what it lists, with a border at its end and its own scroll; at its head the action that adds an item; then, when the items have an overview (all of them at once), its link, the first entry of the list; then each group, its heading and the link to its page elsewhere when it has one, then its items, each a link to its address, the one on screen current; choosing an item opens it beside, the list staying as it was | `mds-button type=button variant=primary tone=outline`, `mds-text typography=part tag=h2`, `mds-button href=<the page of the group> variant=dark tone=text size=sm aria-label=<the group, and where it opens>`, `mds-list marker=none`, `mds-list-item`, `mds-button href=<the address of the item> variant=dark tone=text`, `mds-button href=<the address of the item> variant=dark tone=text current`, `mds-button href=<the address of the overview> variant=dark tone=text` | folded: one button above the page, across its column, named by the item on screen with an arrow at its end that says whether the list is open; pressed, the list takes the place of the page, as wide as the page, Add at its head; choosing an item closes it and moves the focus to the heading of the detail; `mds-button type=button variant=dark tone=weak icon-position=right label=<the name of the item on screen>`, `mds-button type=button variant=primary tone=outline`, `mds-text typography=part tag=h2`, `mds-list marker=none`, `mds-list-item`, `mds-button href=<the address of the item> variant=dark tone=text`, `mds-button href=<the address of the item> variant=dark tone=text current` |
+| `detail` | any | yes | the detail beside the list, in the rest of the window with the gutters of the page: the head of the page, then the item, its name, the heading of the detail, with its menu, under it what it does and, closed, what it reaches, then every field in line in the column of a form; when the overview is current, all the items at once, each a card that opens it | `mds-text typography=section tag=h2`, `mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>`, `mds-text typography=detail tag=p`, `mds-details`, `mds-text slot=title typography=detail tag=span`, `mds-input-field`, `mds-input-select`, `mds-input`, `mds-input type=textarea`, `mds-card`, `mds-card-header`, `mds-text typography=part tag=h3`, `mds-card-content`, `mds-card-footer`, `mds-button href=<the address of the item> variant=primary tone=outline` | stacked: the page under the fold: the detail of the wide form in one column, its heading where the focus lands when the list closes; `mds-text typography=section tag=h2 tabindex=-1`, `mds-button type=button variant=dark tone=text aria-label=<the actions, naming the item>`, `mds-text typography=detail tag=p`, `mds-input-field`, `mds-input`, `mds-input type=textarea` |
 
 ## Layout
 
@@ -188,6 +196,12 @@ A region shows where its When holds, in this order: a required one always, the o
   (`actions`, `part-primary`). Then each group: its heading (`titles`, `part`) and, when the
   group has a page of its own (its settings), an icon button beside it named by the group and
   where it opens; then its items, in an `mds-list marker="none"`, one `mds-list-item` each.
+- **The overview**: when the items are worth seeing all at once (the whole palette, all the
+  themes), the list opens with the link to that view, under Add and above the groups, outside
+  them: an `mds-button href` like an item, its mark an icon of the whole
+  (`mi/baseline/view-module`), named after the set ("Tutti i temi"). Current, the detail shows
+  every item at once, a card each (`surfaces`, `card`) whose link opens it beside the list. A
+  list whose items are not worth seeing together has no overview, and opens on its first item.
 - **An item**: an `mds-button href variant="dark" tone="text"` across the column, its name after
   its mark (an icon for the kind of item: the channel, the type), the one on screen `current`.
   The items keep the order of their domain (chromatic in the studio), the same at every visit.
@@ -211,7 +225,8 @@ A region shows where its When holds, in this order: a required one always, the o
 ## Behaviour over time
 
 - **Arriving**: the address names the item to open; an address that names none opens the first
-  item of the list (a product may open the last one the person had open: `opens-first`).
+  entry of the list, the overview when the items have one, else the first item (a product may
+  open the last one the person had open: `opens-first`).
 - **Choosing an item**: its link changes the address and the detail beside shows it; the list
   keeps its scroll and its order, and only the mark of the current item moves. The current item
   does nothing when pressed again (`current`). Where the list is beside, the focus stays on the
@@ -239,7 +254,7 @@ These hold in every product: a product layer cannot change them.
 | Id | Rule | Checked by |
 | --- | --- | --- |
 | `current-marked` | The item on screen is marked in the list by current on its mds-button, one item at a time, the same in the list and in the button that folds it: never by a tone, a class or an aria-current written by hand, never by disabled. | review |
-| `address-holds-item` | The address holds the item on screen: each item of the list is a link to it, so a reload, Back and a shared link open the same item; an address that names no item opens the first item of the list. | review |
+| `address-holds-item` | The address holds the item on screen: each item of the list is a link to it, so a reload, Back and a shared link open the same item; an address that names no item opens the first entry of the list: the overview when the items have one, else the first item. | review |
 | `change-holds` | A change in the detail applies as it is made and is still there when the person comes back to the item: opening another item never asks to save, and never loses what was written. | review |
 | `list-stays` | The list stays as it was while another item opens: its scroll, its groups and its order; only the mark of the current item moves. | review |
 | `add-at-head` | The action that adds an item stands at the head of the list, the primary action of that part; the item added opens at once as the current one, its first field ready to fill. | review |
@@ -264,7 +279,7 @@ The default decides these; a product layer may narrow them.
 
 | Id | Default | A product may |
 | --- | --- | --- |
-| `opens-first` | the first item of the list, when the address names none | open the item the person had open last, kept by the application, when the address names none |
+| `opens-first` | the first entry of the list, when the address names none: the overview when the items have one, else the first item | open the item the person had open last, kept by the application, when the address names none |
 
 ## Situations
 
@@ -276,6 +291,7 @@ Situations every application has, each with the regions it shows: they give the 
 | --- | --- | --- |
 | `beside` | The templates of the notices of an office, in groups by service, each changed beside the list | `list`, `detail` |
 | `folded` | The same templates on a phone | `list`, `detail` |
+| `overview` | The same templates, all of them first: Tutti i modelli, the first entry of the list, open on arrival | `list`, `detail` |
 |  | No item yet in the list | not here: `empty-state` |
 |  | An address that names an item deleted meanwhile | not here: `empty-state` |
 
@@ -308,7 +324,9 @@ Situations every application has, each with the regions it shows: they give the 
 - `mds-button` takes only an icon before its label, and nothing after it: an item with an avatar,
   an image or a swatch (the recent conversations of #1518, the colours of the studio) and an item
   with a state or a count at its end (the badges of the studio) are drawn by hand. #1518 asks for
-  the slot at the start; it is widened to a slot at the end. Until then an item shows an icon or
+  the item of the list itself (`href`, `current` on the whole row, a mark at its start), widened
+  to a row under the name with a preview of what counts (the colours of a theme) and a place at
+  its end for a warning, only when the item has a problem. Until then an item shows an icon or
   nothing, and its state stays in its detail.
 - `widths` has no box for the list beside a detail, nor a threshold named after it: the list is
   `6000` and the threshold the container `3xl`, values written here with their reason until
@@ -330,3 +348,5 @@ Situations every application has, each with the regions it shows: they give the 
 | 2026-11-27 | An empty list is the empty state of a first use in the place of the list and the detail | `empty-state`, `add-the-first`: one action that adds; a list with nothing in it has nothing to show beside. |
 | 2026-12-02 | A layout, `kind: layout`, no more a pattern: the list, the detail and the form of each on a narrow window are regions | The epic #1487 (part 4, "list and detail, as a layout") and #1624: the arrangement of a whole view is a level of its own. The cases `beside` and `folded` become the situations of the same ids, with their previews; their parts become the regions `list` and `detail`, each with its narrow form; the rules of the domains the cases cited are cited by the layout. The other situations of the pattern (the roles, the recent conversations) stay among the examples of When to use it, the format giving a situation of a decided layout its own preview. |
 | 2026-12-02 | Used by the layout `workspace`, whose list region it is | The narrow workspace the maintainer chose on 2026-12-02 ("B, scena agganciata"): the list of a workspace folds as this layout folds (`.claude/research/design-decisions-register.md`, line 20, in the main checkout). |
+| 2026-12-11 | When the items have an overview, all of them at once, its link is the first entry of the list, and an address that names no item opens it (`address-holds-item`, `opens-first`) | Magma Studio, the views rebuilt by hand (vittorio, 2026-11-30): Colours opens on the whole palette, Themes on all the themes, then an item. Rendered beside the first item opened on arrival and chosen (vittorio, 2026-12-11). The overview stays an entry of the list, a link with its address and `current`, so the rule that an address naming no item opens the first entry holds as it was; a list whose items are not worth seeing together keeps its first item. Line 6 of the register of #1625. https://github.com/magma-design-system/magma/issues/1625 |
+| 2026-12-11 | The item stays `mds-button href current`; a preview of what counts under its name and a warning at its end wait on the item of #1518 | The studio asked for the items of a list beside what is edited as `mds-entity`, the name, a preview of the colours and a warning (vittorio, 2026-11-30). Rendered beside the link: in `mds-entity` the current mark sits only on the small link at its end, not on the row, and only that link opens the item, against `current-marked` and `address-holds-item`. Kept the link, the two needs added to #1518, whose item takes `href` and `current` on the whole row (vittorio, 2026-12-11). Line 4 of the register of #1625. https://github.com/magma-design-system/magma/issues/1518#issuecomment-7615191683 |

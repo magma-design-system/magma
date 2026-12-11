@@ -33,6 +33,7 @@ Two cases where the copy you see is not the one you edit:
 | `paradigm-check` | Judge the issues and pull requests of contributors, and reply; launched by a maintainer only |
 | `design` | Design a view, a flow or a rule from the maintainer's words: each statement by level, checked against what is decided, recorded in the register of choices, a view built piece by piece |
 | `design-language`, `design-layout`, `design-block`, `design-pattern` | The children of `design`: new, change, preview and list of the files of their level; launched by name, or read by `design` |
+| `when-and-where` | Write the need and the place of a family of components, the files 4 and 5 of epic #1579, from where it stands |
 
 The skills of this plugin are for the design system itself. The state of the work, its preview
 and the merges a person approves are not among them: until the team picks the skills for the

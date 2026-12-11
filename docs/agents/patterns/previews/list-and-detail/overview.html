@@ -1,0 +1,98 @@
+<!--
+try: Si arriva su Avvisi da un indirizzo che non nomina un modello: la corrente e' la prima voce dell'elenco, Tutti i modelli, sopra i gruppi; accanto ci sono tutti i modelli, una card ciascuno, con il link Apri al suo modello.
+height: 640
+whole-page: true
+-->
+<div class="grid h-dvh grid-rows-[auto_minmax(0,1fr)] overflow-hidden" style="--magma-width-page: none">
+  <mds-header data-stage>
+    <mds-header-bar>
+      <mds-text typography="h6" tag="p">Sportello del cittadino</mds-text>
+      <mds-button slot="nav" href="#" variant="dark" tone="text">Richieste</mds-button>
+      <mds-button slot="nav" href="#" variant="dark" tone="text" current>Avvisi</mds-button>
+    </mds-header-bar>
+  </mds-header>
+  <div class="min-h-0">
+    <div class="grid h-full grid-cols-[calc(var(--spacing)*6000)_minmax(0,1fr)]">
+      <aside id="items" class="grid min-h-0 content-start gap-between-fields overflow-y-auto border-e border-border-muted px-inline py-inset" aria-label="I modelli degli avvisi">
+        <mds-button type="button" icon="mi/baseline/add" variant="primary" tone="outline" class="w-full">Aggiungi modello</mds-button>
+        <mds-list marker="none" class="grid">
+          <mds-list-item><mds-button href="#tutti" variant="dark" tone="text" icon="mi/baseline/view-module" class="w-full justify-start" current>Tutti i modelli</mds-button></mds-list-item>
+        </mds-list>
+        <div class="grid gap-inline">
+          <div class="flex items-center justify-between gap-inline">
+            <mds-text typography="part" tag="h2">Richieste</mds-text>
+            <mds-button href="#" icon="mi/outline/tune" variant="dark" tone="text" size="sm" aria-label="Il servizio Richieste, nelle impostazioni"></mds-button>
+          </div>
+          <mds-list marker="none" class="grid">
+            <mds-list-item><mds-button href="#ricevuta" variant="dark" tone="text" icon="mi/baseline/mail" class="w-full justify-start">Ricevuta</mds-button></mds-list-item>
+            <mds-list-item><mds-button href="#approvata" variant="dark" tone="text" icon="mi/baseline/mail" class="w-full justify-start">Approvata</mds-button></mds-list-item>
+            <mds-list-item><mds-button href="#respinta" variant="dark" tone="text" icon="mi/baseline/mail" class="w-full justify-start">Respinta</mds-button></mds-list-item>
+            <mds-list-item><mds-button href="#da-integrare" variant="dark" tone="text" icon="mi/baseline/mail" class="w-full justify-start">Da integrare</mds-button></mds-list-item>
+          </mds-list>
+        </div>
+        <div class="grid gap-inline">
+          <div class="flex items-center justify-between gap-inline">
+            <mds-text typography="part" tag="h2">Pagamenti</mds-text>
+            <mds-button href="#" icon="mi/outline/tune" variant="dark" tone="text" size="sm" aria-label="Il servizio Pagamenti, nelle impostazioni"></mds-button>
+          </div>
+          <mds-list marker="none" class="grid">
+            <mds-list-item><mds-button href="#avviso" variant="dark" tone="text" icon="mi/baseline/mail" class="w-full justify-start">Avviso di pagamento</mds-button></mds-list-item>
+            <mds-list-item><mds-button href="#ricevuto" variant="dark" tone="text" icon="mi/baseline/mail" class="w-full justify-start">Pagamento ricevuto</mds-button></mds-list-item>
+            <mds-list-item><mds-button href="#scadenza" variant="dark" tone="text" icon="mi/baseline/sms" class="w-full justify-start">Scadenza vicina</mds-button></mds-list-item>
+          </mds-list>
+        </div>
+        <div class="grid gap-inline">
+          <div class="flex items-center justify-between gap-inline">
+            <mds-text typography="part" tag="h2">Appuntamenti</mds-text>
+            <mds-button href="#" icon="mi/outline/tune" variant="dark" tone="text" size="sm" aria-label="Il servizio Appuntamenti, nelle impostazioni"></mds-button>
+          </div>
+          <mds-list marker="none" class="grid">
+            <mds-list-item><mds-button href="#conferma" variant="dark" tone="text" icon="mi/baseline/mail" class="w-full justify-start">Conferma</mds-button></mds-list-item>
+            <mds-list-item><mds-button href="#promemoria" variant="dark" tone="text" icon="mi/baseline/sms" class="w-full justify-start">Promemoria</mds-button></mds-list-item>
+          </mds-list>
+        </div>
+      </aside>
+      <main id="detail" class="min-h-0 overflow-y-auto px-(--magma-width-page-gutter) pt-inset pb-between-sections">
+        <header class="mb-between-sections grid gap-title-content" data-stage>
+          <mds-text typography="page" tag="h1">Modelli degli avvisi</mds-text>
+          <mds-text typography="detail" tag="p" class="text-fg-muted">Le email e gli SMS che lo sportello manda a chi ha una richiesta, un pagamento o un appuntamento.</mds-text>
+        </header>
+        <section class="grid gap-title-content" aria-labelledby="overview-title">
+          <mds-text id="overview-title" typography="section" tag="h2">Tutti i modelli</mds-text>
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-between-containers">
+            <mds-card>
+              <mds-card-header><mds-text typography="part" tag="h3">Ricevuta</mds-text></mds-card-header>
+              <mds-card-content><mds-text typography="detail" tag="p">Richieste. Email, appena lo sportello riceve la richiesta.</mds-text></mds-card-content>
+              <mds-card-footer><mds-button href="#ricevuta" variant="primary" tone="outline" aria-label="Apri Ricevuta">Apri</mds-button></mds-card-footer>
+            </mds-card>
+            <mds-card>
+              <mds-card-header><mds-text typography="part" tag="h3">Approvata</mds-text></mds-card-header>
+              <mds-card-content><mds-text typography="detail" tag="p">Richieste. Email, quando l'ufficio approva la richiesta.</mds-text></mds-card-content>
+              <mds-card-footer><mds-button href="#approvata" variant="primary" tone="outline" aria-label="Apri Approvata">Apri</mds-button></mds-card-footer>
+            </mds-card>
+            <mds-card>
+              <mds-card-header><mds-text typography="part" tag="h3">Respinta</mds-text></mds-card-header>
+              <mds-card-content><mds-text typography="detail" tag="p">Richieste. Email, quando l'ufficio respinge la richiesta.</mds-text></mds-card-content>
+              <mds-card-footer><mds-button href="#respinta" variant="primary" tone="outline" aria-label="Apri Respinta">Apri</mds-button></mds-card-footer>
+            </mds-card>
+            <mds-card>
+              <mds-card-header><mds-text typography="part" tag="h3">Avviso di pagamento</mds-text></mds-card-header>
+              <mds-card-content><mds-text typography="detail" tag="p">Pagamenti. Email, con l'importo e la scadenza.</mds-text></mds-card-content>
+              <mds-card-footer><mds-button href="#avviso" variant="primary" tone="outline" aria-label="Apri Avviso di pagamento">Apri</mds-button></mds-card-footer>
+            </mds-card>
+            <mds-card>
+              <mds-card-header><mds-text typography="part" tag="h3">Scadenza vicina</mds-text></mds-card-header>
+              <mds-card-content><mds-text typography="detail" tag="p">Pagamenti. SMS, tre giorni prima della scadenza.</mds-text></mds-card-content>
+              <mds-card-footer><mds-button href="#scadenza" variant="primary" tone="outline" aria-label="Apri Scadenza vicina">Apri</mds-button></mds-card-footer>
+            </mds-card>
+            <mds-card>
+              <mds-card-header><mds-text typography="part" tag="h3">Promemoria</mds-text></mds-card-header>
+              <mds-card-content><mds-text typography="detail" tag="p">Appuntamenti. SMS, il giorno prima dell'appuntamento.</mds-text></mds-card-content>
+              <mds-card-footer><mds-button href="#promemoria" variant="primary" tone="outline" aria-label="Apri Promemoria">Apri</mds-button></mds-card-footer>
+            </mds-card>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>

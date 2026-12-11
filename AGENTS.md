@@ -82,7 +82,7 @@ nx run stencil:check.types                           # after a build: tsc on the
 nx run stencil:check.public-types                    # after a build: fail if a published .d.ts names a module a consumer cannot type: a tsconfig path alias, a package it does not install or that has no types (CI types job)
 nx run stencil:check.pr-risk                         # the review level of your branch and its semver check against main (what the pr-risk workflow posts)
 nx run stencil:check.patterns                        # after a build: the patterns of docs/agents/patterns, their cases, components, lint rules and links (docs/PATTERNS.md)
-nx run stencil:check.states-stories                  # fail on a component added without its States story (every state on screen, SPEC.md Tests rule 5)
+nx run stencil:check.states-stories                  # fail on a component without its States story (every state on screen, SPEC.md Tests rule 5)
 nx run stencil:generate.pattern <id> --group <g>     # a new pattern from the template; with -- --sync, the sections written from the frontmatter
 nx run stencil:list.patterns                         # the patterns by group, with their status
 nx run stencil:list.host-knobs                       # what magma/host-knobs lets through its baseline (-- <tag>; -- --lower lowers the counts)
@@ -146,7 +146,7 @@ What one project produces and another reads (`documentation.json`, the token dat
 | Commit message convention: allowed types, scopes, special rules                        | `docs/COMMITS.md`                                |
 | Contribution workflow and git governance: branching, merge queue, releases, tests, issue labels, closing a unit of work | `docs/WORKFLOW.md`                      |
 | Writing and running tests: Vitest spec, e2e, storybook (play + a11y) and wrapper tests | `projects/stencil/HOWTO.md`                      |
-| Navigable catalogue of all 120 components, which per-component file to read, authoring usage docs | `docs/COMPONENTS.md`                  |
+| Navigable catalogue of all 120 components, which per-component file to read, authoring usage docs; the need and the place of a family (epic #1579): `/magma-dev:when-and-where` | `docs/COMPONENTS.md` |
 | Writing or changing a pattern, a block, a layout or a domain of the design language (shipped as `agents/patterns/<id>.md`): the method, the format, the preview of each case, the check, product layers; the skill `/magma-dev:design` (the maintainer's words sorted by level, the register of choices, a view built piece by piece) and its children `/magma-dev:design-language`, `/magma-dev:design-layout`, `/magma-dev:design-block`, `/magma-dev:design-pattern` | `docs/PATTERNS.md` |
 | Adding, realigning or checking a component in the Figma library (Magma Design System 2) against the code: props, tokens, the QA page; the skill `/magma-dev:magma-figma-component` | `.claude/skills/magma-dev/skills/magma-figma-component/README.md` |
 | Token families: which ones UI code paints with, how to consume them                    | `docs/TOKENS.md`                                 |

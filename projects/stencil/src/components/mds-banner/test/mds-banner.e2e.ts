@@ -75,6 +75,33 @@ describe('mds-banner', () => {
     });
   });
 
+  // the rows of the banner: with actions, the body takes the height beyond the content and the
+  // actions stay at the foot of a banner taller than its content; with none, the default rows
+  describe('the rows of the banner', () => {
+    it('lays the body and the actions in two rows, the actions at the foot of a taller banner', async () => {
+      const { root } = await render(
+        '<mds-banner headline="Bozza" style="box-sizing: border-box; height: 30rem">Text<mds-button slot="action">Action</mds-button></mds-banner>',
+      );
+
+      expect(root).toHaveAttribute('has-actions');
+      const rows = getComputedStyle(root).gridTemplateRows.split(' ');
+      expect(rows).toHaveLength(2);
+      const banner = root.getBoundingClientRect();
+      const actions = queryActions(root).getBoundingClientRect();
+      // the inset of 600 under the row of the actions
+      expect(banner.bottom - actions.bottom).toBeCloseTo(24, 0);
+    });
+
+    it('keeps one row with no actions', async () => {
+      const { root } = await render(
+        '<mds-banner headline="Bozza" style="height: 30rem">Text</mds-banner>',
+      );
+
+      expect(root).not.toHaveAttribute('has-actions');
+      expect(getComputedStyle(root).gridTemplateRows.split(' ')).toHaveLength(1);
+    });
+  });
+
   // actions/stacked (#1189): under 380px of its content the row of actions stacks, every action
   // at the full width in the order of the row; above it the row stays on one line
   describe('the row of actions', () => {
