@@ -1,9 +1,19 @@
 import { h } from '@stencil/core';
 import { StateCell, StatesGrid } from '@fixture/states';
+import { ToneMinimalVariantType, toneMinimalVariantDictionary } from '@type/tone';
 
 export default {
   title: 'UI / Structure / Separator',
   id: 'ui-separator',
+  argTypes: {
+    tone: {
+      type: { name: 'string' },
+      options: toneMinimalVariantDictionary,
+      control: { type: 'select' },
+      description:
+        'Sets the intensity of the rule: `strong` the role of functional outlines, `weak` the role of decorative dividers',
+    },
+  },
 };
 
 const Template = (args) => (
@@ -52,15 +62,25 @@ export const Default = {
   render: Template,
 };
 
+// #1554: the rows of a list inside a card, whose own outline is already `border-default`
+export const Weak = {
+  render: Template,
+  args: {
+    tone: 'weak',
+  },
+};
+
 /**
- * Every state of the separator once the story has opened (#1440, @fixture/states). It has no
- * prop, no slot and no orientation, a horizontal line only: between the rows of a list at rest,
- * in a colour of a product (`--mds-separator-background`, a semantic role), and between the rows
- * of a card region, at its width. The modes (dark, more contrast, where its role turns stronger)
- * open by the link of the story. The separator takes no interaction: no state needs a play.
+ * Every state of the separator once the story has opened (#1440, @fixture/states). It has one
+ * prop, `tone`, no slot and no orientation, a horizontal line only: between the rows of a list at
+ * rest (`strong`), in a colour of a product (`--mds-separator-background`, a semantic role), and
+ * between the rows of a card region at its width, `strong` and `weak` (#1554, the card already has
+ * an outline of its own). The modes (dark, more contrast, where its role turns stronger) open by
+ * the link of the story. The separator takes no interaction: no state needs a play.
  */
 interface SeparatorState {
   state: string;
+  tone?: ToneMinimalVariantType;
   style?: Record<string, string>;
   /** in a card, between its rows */
   card?: boolean;
@@ -73,28 +93,29 @@ const separatorStates: SeparatorState[] = [
     style: { '--mds-separator-background': 'rgb(var(--magma-accent-border))' },
   },
   { state: 'in a card, between its rows', card: true },
+  { state: 'tone weak, in a card, between its rows', tone: 'weak', card: true },
 ];
 
-const rows = (style?: Record<string, string>) => [
+const rows = (tone?: ToneMinimalVariantType, style?: Record<string, string>) => [
   <mds-text key="subtotale">Subtotale: 104,92 EUR</mds-text>,
-  <mds-separator key="1" style={style}></mds-separator>,
+  <mds-separator key="1" tone={tone} style={style}></mds-separator>,
   <mds-text key="iva">IVA: 23,08 EUR</mds-text>,
-  <mds-separator key="2" style={style}></mds-separator>,
+  <mds-separator key="2" tone={tone} style={style}></mds-separator>,
   <mds-text key="totale">Totale: 128,00 EUR</mds-text>,
 ];
 
 const TemplateStates = () => (
   <StatesGrid>
-    {separatorStates.map(({ state, style, card }) => (
+    {separatorStates.map(({ state, tone, style, card }) => (
       <StateCell key={state} state={state}>
         {card ? (
           <mds-card>
             <mds-card-content>
-              <div class="grid gap-300">{rows(style)}</div>
+              <div class="grid gap-300">{rows(tone, style)}</div>
             </mds-card-content>
           </mds-card>
         ) : (
-          <div class="grid gap-300">{rows(style)}</div>
+          <div class="grid gap-300">{rows(tone, style)}</div>
         )}
       </StateCell>
     ))}

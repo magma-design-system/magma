@@ -12,7 +12,7 @@ is the marketplace `magma`, whose plugin `magma` is this folder.
 | `/magma:review` | the person, or Claude after UI work | checks the changed files: the lint, `check_markup`, the rules of the guides |
 | `/magma:migrate` | the person | Magma 1 to 2 with the codemod: dry run, report, write, lint |
 | `/magma:pattern-layer` | the person, or Claude when a product wants a pattern narrowed | writes the layer of a Magma pattern for the product (`magma/patterns/<id>.md`: its open choices, its situations) and checks it with `get_pattern` until it is applied |
-| `/magma:ui` | Claude, on UI work in a Magma project | writes UI with the tools of the server: a path for each job (build with what Magma has, report what it lacks, let the person decide), the rules every path follows, the checks and the report at the end |
+| `/magma:ui` | Claude, on UI work in a Magma project | writes UI with the tools of the server: a path for each job (build with what Magma has, report what it lacks, let the person decide), a view built one piece at a time with an ok on each (in one block only when what it uses is proven), the rules every path follows, the checks and the report at the end |
 
 The skills are procedures, not data: the API, the tokens and the rules come from the MCP
 server and the guides of the version installed in the project. So the plugin carries no
@@ -105,6 +105,11 @@ enable it, so each colleague installs it once per clone
 ([plugins/loading](https://code.claude.com/docs/en/plugins/loading.md), "Enabled in project
 settings but not installed"). A plugin installed in a session loads with `/reload-plugins` or in
 the next session.
+
+A person who designs the views of a product with the skills, from the screens it has today,
+starts from "Design a view: start here" in [`agents/mcp.md`](../../docs/agents/mcp.md): what
+to install beside the plugin, the order of the loop, where each correction goes and what
+Magma gets back.
 
 The bootstrap of the packages' `AGENTS.md` proposes it (#1524): Claude Code, installing Magma
 without the `magma:*` skills, says what the plugin gives, asks the scope and installs it, and

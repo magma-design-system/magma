@@ -12,7 +12,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { chromium, type Browser } from 'playwright-core';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 import { parsePreview } from '@maggioli-design-system/magma/lint';
@@ -34,7 +33,7 @@ import {
   servePreviews,
   type PreviewServer,
 } from '../scripts/serve-previews.js';
-import { context, fixtures } from './mcp-context.js';
+import { context, fixtures, launch } from './mcp-context.js';
 
 /** The two folders of stages, of their own so that a test may write in them: the previews of the fixtures and a draft. */
 const stagesOf = () => {
@@ -309,17 +308,6 @@ describe('serve.previews', () => {
     }
   });
 });
-
-/** A browser of the machine, in the order render_preview tries them. */
-const launch = async (): Promise<Browser> => {
-  for (const channel of ['chrome', 'msedge', undefined])
-    try {
-      return await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
-    } catch {
-      // the next one
-    }
-  throw new Error('No browser: install Google Chrome, or npx playwright install chromium.');
-};
 
 // the components of the build of this repository: the real hydration, the real styles
 const BUILT = path.join(

@@ -1,6 +1,6 @@
 ---
 name: pattern-preview
-description: Make the previews a Magma pattern of this repository lacks - two options per case rendered with the real components, the chosen one saved - or edit one live. Use when asked for previews, when check.patterns lists cases without one, and at the end of pattern-new and pattern-change.
+description: Make the previews a Magma pattern of this repository lacks - two options per case rendered with the real components, the chosen one saved - or edit one live. Use when asked for previews, when check.patterns lists cases without one, and while pattern-new and pattern-change write a proposal.
 argument-hint: <id> [case]
 ---
 
@@ -12,7 +12,10 @@ The pattern, and the case if one is named: $ARGUMENTS. The format of a preview i
 A building block (`kind: block`) has situations where a pattern has cases: each situation has
 an `id` and its preview is `previews/<block>/<situation-id>.html` (the round of the building
 blocks, 2026-11-03). Everywhere below, read "case" as "situation" for a block: its values give
-the regions that show, and the stage lays them out as the Layout of the block says.
+the regions that show, and the stage lays them out as the Layout of the block says. A layout
+(`kind: layout`, #1624) is read the same way, and its situations with `room: narrow` show the
+narrow form: the stage holds both forms in one markup where the threshold is a query of the
+window, and is rendered at a narrow width (`render_preview` with `width`) to be judged.
 `render_preview` takes the id of the situation as its `case`.
 
 ## 1. What is missing
@@ -31,7 +34,10 @@ Read the case in `docs/agents/patterns/<id>.md`: its values, `where`, `use` and 
 rules of "Always true" it must not break. Read the usage files of the components it names
 (`projects/stencil/src/components/<tag>/usage/`). Then write two stages, each a preview in the
 format, as drafts in `.claude/previews/<id>/<case>-1.html` and `<case>-2.html` (untracked,
-where `mcp:serve.previews` shows them; never in `docs/` before the choice):
+where `mcp:serve.previews` shows them; never in `docs/` before the choice). Called from
+`/pattern-new` or `/pattern-change`, start from the drafts the maintainer has already seen and
+corrected. A component the pattern proposes and Magma lacks is stood in for by markup in the
+draft, its prototype, named in the try line, and the case waits on its issue (`magma-gap`):
 
 - both do what the case says, with the parts of its `use` (`{ role, use }`), their components
   and attributes; mark the context it needs to be shown (the list, the form, the page around

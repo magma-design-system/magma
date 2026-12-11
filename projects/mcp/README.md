@@ -205,6 +205,16 @@ answer comes from".
   map, so a new root fails a test instead of reading as a background. A role is matched in
   its family, `--magma-shadow-ink` for a shadow (or a fill, for a glow), and the class keeps
   the utility and the opacity of the class given.
+- **The layouts named by the component tools** (#1624): `get_component` names the layouts
+  whose regions write the component, on a wide or a narrow window (`layoutsOfComponent` of the
+  core), and `find_component` the layouts whose keywords (3) or title (2) hold a word of the
+  need, two at most, then those the first three components found fill a region of; both with
+  `layoutNote`, that a whole view starts from its layout and its narrow form is asked with `room:
+  narrow`. Why there and not only in `get_pattern`: on the view cases of the evals (#1617,
+  2026-12-02) Haiku loaded the skill `ui` in no run and asked `get_pattern` in 2 of 25, while it
+  asks `find_component` and `get_component` in every run; with the layout named there, and in
+  the instructions of the server, it asked the layout in 23 of 25 (the measure of the two arms
+  of #1624, in its pull request).
 - **The answers of `get_pattern`** (`src/patterns.ts`, on the patterns core of the lint, whose
   choices are in [`projects/lint/README.md`](../lint/README.md): the format, when a case holds,
   the layers, the files of the previews): a search by need scores the words of the need
@@ -229,7 +239,11 @@ answer comes from".
   preview. The preview of a rule of a domain of the design language: `get_pattern` names its path on the
   rule and on the rules of an answer, `get_guide` lists the previews of a domain with the kind
   of each, case or rule, and `render_preview` takes `rule`, telling a rule asked as a case
-  apart.
+  apart. A layout (`kind: layout`, #1624) answers as a block, its regions in the order of the
+  view (`regionsFor` of the core), each in the form of the window: with `room: narrow` the
+  narrow form takes the place of `what` and `use` and says what it `becomes`, since that is the
+  view the agent builds there; with the room unknown each region carries both, the narrow form
+  in `narrow`, so the agent that asked once still learns that the view has a narrow form.
 - **The rules of the design language in the answers** (`get_guide`, `get_pattern`,
   `get_component`, #1198): found where the agent already looks (#1189, "The context for the
   agents", point 2). `get_guide` serves each domain of `agents/patterns/` as a guide, named by
@@ -271,13 +285,23 @@ answer comes from".
   `data-magma-pref` and `pref-mode-<mode>` on `<html>` (`projects/styles/SPEC.md`), since a
   browser gives a frame the `prefers-color-scheme` of the system whatever the `color-scheme`
   of the frame (Chrome 154), and a test proves the image is the one of the emulated mode, pixel
-  by pixel, both ways. The page is ready when Stencil has emitted
+  by pixel, both ways. The part of the render that runs in the page (`inPage` of
+  `render-page.ts`) is sent as text, each step one expression (`stepOf`) that declares `__name`
+  around it: tsx, which runs the build of the images, wraps each named function in a call of that
+  helper and declares it outside the function, and a global of the page could be missing when the
+  call runs (4 builds of 6 failed so on a busy machine, 2026-12-02). The page is ready when it has
+  loaded (`load`: the scripts of its head ran, its stylesheets and images arrived) and then its
+  network is quiet (`networkidle`, which alone says nothing of the document: the driver fires it
+  500 ms after the last request it saw, before the load on a busy machine), Stencil has emitted
   `appload` on window, every component defined carries the flag `styles/dist/css/hydrated.css`
   hides it by (`[hydrated]` or `.hydrated`), `document.fonts` is ready and every animation is
   finished (an infinite one paused). The page has 15 s to load and settle, and no call of the
   render waits on it longer: a page whose script never yields answers no call of the driver and
   gives no image (Chrome draws it no frame), so the render ends with an error that says the page
-  stopped answering (#1271). An image is not representative when the page reports a
+  stopped answering (#1271). A page of the images of the build (`renderPreviewImages`) has 60 s
+  (`PREVIEW_IMAGE_TIMEOUT`): no one waits for them, and a busy machine slows a page far past
+  15 s (a build beside another one, #1641; 58 s for the slowest render on a busy runner, #1241).
+  An image is not representative when the page reports a
   problem: a tag the loader did not define, a component without the flag, a component or an
   image displayed with no width or height (`display: none` is a choice, not a failure, and so is
   the empty box of an element whose content stands out of it by design: fixed on the viewport,

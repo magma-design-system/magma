@@ -138,6 +138,41 @@
     }
   }
 
+  /* The room of mds-preview docked (#1491, edit-with-preview/docked-small): under the desktop
+   * breakpoint the result docks small over the bottom of the window, unless dock="none", and the
+   * page ends that far above it, as at the bar of mds-status-bar and for the same reasons: a
+   * field reached with Tab stops above it (WCAG 2.4.11), no script measures it, a box after the
+   * body and not a padding of html. The page writes no padding of its own for it (#1203 rejected
+   * a class the page writes: a page forgets it). A page that scrolls in a box of its own puts
+   * var(--magma-preview-room, 0px) at the end of that box; a product that widens the docked
+   * result with --mds-preview-docked-width sets --magma-preview-room to match.
+   *
+   * The small card, from the sheet of mds-preview: the tray around it (200 above, 600 under),
+   * the padding of the card (--mds-preview-docked-padding, 400 twice), the head as tall as the
+   * lens (1200), rhythm/title-content to the frame, and the frame at the docked width
+   * (--container-2xs) in the ratio of a screen (--aspect-video); then rhythm/between-fields.
+   * Zoomed it is taller, but the focus on a control of the page shrinks it back. The bar of
+   * mds-status-bar rests on the same bottom edge: with both on the page the taller room holds.
+   * 1024px is the desktop breakpoint (--breakpoint-desktop): a media query reads no var(). */
+
+  @media (width < 1024px) {
+    html:has(mds-preview:not([dock='none'])) {
+      --magma-preview-room: calc(
+        --spacing(200) + --spacing(600) + 2 * --spacing(400) + --spacing(1200) +
+          var(--magma-rhythm-title-content) + --theme(--container-2xs) / (--theme(--aspect-video)) +
+          var(--magma-rhythm-between-fields)
+      );
+
+      scroll-padding-bottom: max(var(--magma-preview-room), var(--magma-status-bar-room, 0px));
+    }
+
+    html:has(mds-preview:not([dock='none']))::after {
+      content: '';
+      display: block;
+      height: max(var(--magma-preview-room), var(--magma-status-bar-room, 0px));
+    }
+  }
+
   /* The bar of mds-header (#1189, surfaces/band): the header stands in the flow, sticky, so the
    * page starts under it by itself; while it stays put it covers the top of the window, and a
    * field reached with Shift+Tab stops under it (WCAG 2.4.11), rhythm/between-fields lower, as at

@@ -196,6 +196,12 @@ const TemplateStates = () => (
   component, not of the story.
 - **In every mode**: the same story opens dark, with more contrast or with reduced motion by a
   link (`globals=mode:dark`, see above), so the states are checked in each.
+- **A state of the window** (a box fixed to the window under a breakpoint, as the docked
+  `mds-preview`): the story opens at that width with its `globals` (`viewport: { value: 'tablet' }`,
+  which the Vitest run applies too), and each cell holds a box with `contain: layout`, the
+  containing block of a fixed box, so every state sits in the corner of its cell instead of the
+  window. Give each such state a story of its own as well, the component alone in the window of the
+  story, to try it without the cells (`mds-preview.stories.tsx`).
 - **The check**: `nx run stencil:check.states-stories` fails on a component with a stories file
   of its own and no States story, so a new component lands with its own.
 

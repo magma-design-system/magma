@@ -34,10 +34,15 @@
       content="Magma Studio, the Palette: the ramps of the primary colour of Magma in light and dark mode, all contrasts OK"
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/tailwind.css" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <!-- the page is a host of the studio like the others: it mounts it (src/main.tsx, #1404) -->
+    <script type="module">
+      import { mount } from '/src/main.tsx';
+      mount(document.getElementById('app'));
+    </script>
   </body>
 </html>

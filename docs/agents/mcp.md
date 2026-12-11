@@ -119,19 +119,57 @@ of `command`). `check_setup` names the folder it read as the project and how the
 it (`root`, `rootFrom`); when the project is not the folder the server started in, every path
 an answer names (a preview, the layer of a pattern) is absolute.
 
+## Design a view: start here
+
+For a person who builds a product with Magma and designs its views with Claude Code, starting
+from the screens the product has today. It needs the Magma plugin (above), `playwright-core`
+for `render_preview`, and, for the object model and the checks of the design principles, the
+plugin v2 of Vittorio Vittori (public: in Claude Code, `/plugin marketplace add vitto/v2`, then
+`/plugin install v2@v2`), with `/v2:design-interview`, `design-build`, which loads by itself on
+UI work, and `/v2:design-audit`. Magma says how a view is built, v2 what must hold for the
+people who use it; where they disagree, the agent follows Magma and says so.
+
+1. **The context and the screens.** The screenshots of the views as they are, each with what
+   it is for and who uses it. For each one, ask the agent to name the view and its regions,
+   the Magma layout, block and pattern it matches (`get_pattern` with the need of the view,
+   `find_component` for a region), where it departs from them and what Magma has no answer
+   for. No skill does this step yet: ask for it in words.
+2. **The object model**, before a view is built or rebuilt: `/v2:design-interview`, from what
+   step 1 found: the entities of the product, its views, the entity each view is about.
+3. **The patterns and the product's layer.** A choice the product makes on a Magma pattern (an
+   open choice, its own situations mapped to the cases): `/magma:pattern-layer`, which writes
+   `magma/patterns/<id>.md` in the project. A need no pattern covers: an issue on Magma, and
+   meanwhile a pattern of the product in the same folder.
+4. **The view, one piece at a time**, with the skill `ui`: a piece is one region of the view,
+   shown at 320 CSS px and at its widest; the person answers ok, or with a correction, before
+   the next piece. A correction is shown again at the one width it concerns; the renders at
+   every width, in light and dark and in the product's theme, run once, after the ok and
+   before the next piece. One block, reviewed at the end, only for what Magma has decided and
+   validated on a product.
+5. **The review**: `/magma:review` on the changed files (the lint, `check_markup`, the rules of
+   the guides), and `/v2:design-audit` on the view, against its object model.
+
+Each correction goes where it belongs: the code, when it is of that piece only; the product's
+layer, when it is a choice of the product on a Magma pattern; an issue on Magma, when Magma
+answered wrong or has no answer ([`reporting.md`](reporting.md), sections 7 to 9, with the
+origin label of the product). Magma gets back those issues and, shared with its maintainers,
+the report `ui` ends each view with: the patterns, blocks and layouts it used and the
+corrections each received, so a pattern that held with none can name the product as one it
+was validated on.
+
 ## The tools
 
 | Tool | Ask it | Instead of |
 | --- | --- | --- |
-| `find_component` | which component fits a need ("a date range picker") | reading the catalogue |
-| `get_component` | the API of one component: props with their values and default, events, methods, slots, parts, public CSS custom properties; and in `rules` the rules of the design language that govern it (the inset `mds-banner` draws, from the rhythm) | reading its `AGENTS.md` |
+| `find_component` | which component fits a need ("a date range picker"); in `layouts` the layout of a whole view the need or the components found belong to, to ask `get_pattern` for first | reading the catalogue |
+| `get_component` | the API of one component: props with their values and default, events, methods, slots, parts, public CSS custom properties; and in `rules` the rules of the design language that govern it (the inset `mds-banner` draws, from the rhythm); in `layouts` the layouts and regions it fills | reading its `AGENTS.md` |
 | `get_usage` | how HTML, React or Angular writes it: import, props, events (`onMdsInputChange`, `(mdsInputChange)`) | guessing the names |
 | `list_tokens` | the role for a need ("secondary text"), with its value and class | reading [`color.md`](color.md) |
 | `suggest_role` | the role for a colour, a raw class or a palette step, as a class of the same utility (`shadow-*/80` stays a shadow class) | picking a role by eye |
 | `explain_class` | what a class does with the Magma theme | the trap of the scale: `p-4` is 0.01rem, `p-400` is 1rem |
 | `find_icon` | a slug that exists, by meaning, or whether a slug exists | an `icon="..."` that renders nothing |
 | `get_guide` | one section of a guide, or of a domain of the design language, the rules of composition (`rhythm`, `density`, `actions`, `titles`, `surfaces`, `widths`) | reading the whole file |
-| `get_pattern` | how a task across components is solved in every product (where a message goes, confirming an action, an empty, a loading or a failed part): the list, the patterns for a need, or, with the values of the variables of a pattern, the one case to follow, with its parts (`use`: each with its role and the component to write, in the order of its preview, a value in angle brackets the text of your application) and its preview (the stage, live, its context marked `data-stage`, what to try in it and in `images` the paths of its light and dark images, to show where the stage cannot run) when Magma has one and in `rules` the rules of the domains it relies on; the layer of the project (`magma/patterns/<id>.md`) applied, and in `layerFile` the file to write it in; the domains of the design language first in the list, then the building blocks (`kind: block`, the page header), which answer with the regions to lay out, in order | inventing the flow, or reading [`patterns.md`](patterns.md) and each pattern by hand |
+| `get_pattern` | how a task across components is solved in every product (where a message goes, confirming an action, an empty, a loading or a failed part): the list, the patterns for a need, or, with the values of the variables of a pattern, the one case to follow, with its parts (`use`: each with its role and the component to write, in the order of its preview, a value in angle brackets the text of your application) and its preview (the stage, live, its context marked `data-stage`, what to try in it and in `images` the paths of its light and dark images, to show where the stage cannot run) when Magma has one and in `rules` the rules of the domains it relies on; the layer of the project (`magma/patterns/<id>.md`) applied, and in `layerFile` the file to write it in; the domains of the design language first in the list, then the building blocks (`kind: block`, the page header), which answer with the regions to lay out, in order, then the layouts (`kind: layout`, the arrangement of a whole view), which answer with the regions of the view in the form of the window | inventing the flow, or reading [`patterns.md`](patterns.md) and each pattern by hand |
 | `check_markup` | whether a snippet passes the lint, before it is written | a lint run after the fact |
 | `check_setup` | what the Magma integration of the project misses, and which folder it read as the project | checking the install steps by hand |
 | `render_preview` | an image of markup with Magma components, or of the preview Magma ships for a case of a pattern (`pattern` and `case`), at the widths (pixels or Magma breakpoints), the mode and the theme you give, with a report of what in it is not representative, and in `prototypes` the markup that stands in for a component you propose to Magma (`data-prototype`) | describing an interface in words, or a wireframe of your own |
@@ -148,6 +186,10 @@ the lint ([`lint.md`](lint.md)). The same definitions, for a tool that documents
   compose the case from its parts, then add what your situation needs.
 - Before the head of a page (its title, the way back, its actions): the building block
   `page-header`, `get_pattern` with its id and the values of its variables.
+- Before a whole view (a tool beside its result, a list beside the item it opens): its layout
+  (`kind: layout`, such as `workspace` and `list-and-detail`), `get_pattern` with its id and the
+  values of its variables, `room: narrow` for what each region becomes on a narrow window, which
+  every view must work on (320 CSS px).
 - Before laying out a page, a form, a dialog or a card: the domains of the design language, which
   `get_pattern` lists first (`kind: design-language`), each read with `get_guide` by its id
   (`rhythm`, `actions`, `titles`, `surfaces`, `widths`, `density`); follow the `rules` that `get_pattern` gives with a case and `get_component`
