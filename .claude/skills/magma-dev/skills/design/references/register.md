@@ -92,9 +92,11 @@ Magma:
 
 What does not take a pull request now:
 
-- **files 4 and 5 of a family not written yet**: the line goes to the dossier of its family
-  (`.claude/research/<family>.md`, a section "From the register"), and its pull request into
-  epic #1579 writes it; the state says `dossier <family>`;
+- **files 4 and 5 of a family not written yet**: when the family has its dossier
+  (`.claude/research/<family>.md`), the line goes to a section of it, "From the register", and
+  its pull request into epic #1579 writes it: the state says `dossier <family>`; a family not
+  started keeps the line here, the state `famiglia <family> (#1579)`, and its research starts
+  from it;
 - **a change of a component's code**: an issue on `main`, opened only on the maintainer's yes;
 - **a level with `?`**: it waits for his word;
 - **the product's lines**: they stay in its layer, its model and its docs.
