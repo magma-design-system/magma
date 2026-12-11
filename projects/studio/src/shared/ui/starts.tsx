@@ -82,16 +82,18 @@ export function Swatches({ caption, swatches }: { caption: string; swatches: Rol
       <mds-text typography="label" tag="p">
         {caption}
       </mds-text>
-      <span class="flex flex-wrap gap-inline" role="list">
+      <span class="flex flex-wrap gap-100" role="list">
         {swatches.map(({ role, hex }) => (
           <span
             role="listitem"
-            class="inline-block size-800 rounded-md border border-border-muted"
+            class="inline-block size-800 rounded-sm relative"
             style={{ background: hex }}
             title={`${role} ${hex}`}
             aria-label={`${role} ${hex}`}
             data-role={role}
-          ></span>
+          >
+            <span class="absolute inset-0 flex items-center justify-center rounded-sm shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)]"></span>
+          </span>
         ))}
       </span>
     </div>
