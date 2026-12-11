@@ -14,7 +14,7 @@ principle: >-
   The weight of an action says its role: one primary action per view in the accent, the others
   outlined, a destructive one away from the row of an edit; the main action of a row is always
   the last.
-keywords: [action, button, primary action, secondary action, cancel, delete, destructive, danger zone, dismiss, close, order of buttons, button row, toast action, banner action]
+keywords: [action, button, primary action, secondary action, cancel, delete, destructive, danger zone, dismiss, close, order of buttons, button row, toast action, banner action, label of an action, column of actions]
 assumptions:
   - "The actions are mds-button; a link that only navigates is a link."
   - "A view is the page, or a dialog while it is open."
@@ -150,6 +150,10 @@ always-true:
   - id: failed
     rule: "When the action of a dialog fails, its error stands right above the row of actions, an mds-banner variant=\"error\" tone=\"strong\" that is not dismissible; what was written stays, and the focus stays on the action, which is the retry: no Riprova button."
     serves: [enabling, inclusive]
+    checked-by: review
+  - id: twin-column
+    rule: "Actions of one kind repeated down a list of rows, one on each row (the link that opens each part where it is worked on), stand in one column shared by the rows and take one width, the widest: the list is a grid whose last column is auto, each row a subgrid of it, each action at the full width of the column, its label at the start and its icon at the end; never a staircase of widths down the rows."
+    serves: intuitive
     checked-by: review
   - id: deadline-close
     rule: "The deadline dialog opens with the focus on Resta collegato (`autofocus`), the simple action that extends the session, and closing it, with its X, Esc or the backdrop, means Resta collegato: mds-modal keeps the default interaction, relaxed, the window keeps its X, and the application extends the session on mdsModalClose; only Esci ends it."
@@ -287,6 +291,7 @@ These hold in every product: a product layer cannot change them.
 | `destructive` | A destructive action never stands in the row of the actions of an edit in progress: it has two places, the contextual menu of its entity and the danger zone of its page, and its distance from the other actions grows with the severity of its consequences. | enabling | the guide | review |
 | `severity` | The level of a destructive action comes from the model, with two questions: can it be put back (remove)? does it take other things with it, linked records or the data of other people (delete-with-consequences, otherwise delete)? Place, confirmation and words grow with the level. | enabling | the guide | review |
 | `failed` | When the action of a dialog fails, its error stands right above the row of actions, an mds-banner variant="error" tone="strong" that is not dismissible; what was written stays, and the focus stays on the action, which is the retry: no Riprova button. | enabling, inclusive | the guide | review |
+| `twin-column` | Actions of one kind repeated down a list of rows, one on each row (the link that opens each part where it is worked on), stand in one column shared by the rows and take one width, the widest: the list is a grid whose last column is auto, each row a subgrid of it, each action at the full width of the column, its label at the start and its icon at the end; never a staircase of widths down the rows. | intuitive | the guide | review |
 | `deadline-close` | The deadline dialog opens with the focus on Resta collegato (`autofocus`), the simple action that extends the session, and closing it, with its X, Esc or the backdrop, means Resta collegato: mds-modal keeps the default interaction, relaxed, the window keeps its X, and the application extends the session on mdsModalClose; only Esci ends it. | inclusive, enabling | the guide | review |
 
 ## Situations
@@ -332,6 +337,8 @@ Situations every application has, each with its case: they give the examples, th
 ## Content
 
 - Actions are verbs on what they act on: "Salva", "Invia pratica", "Elimina nota".
+- An action that opens the place where a part is worked on names the work done there, not the
+  place: "Regola i colori", "Bilancia i pesi", never "Apri Pesi".
 - The confirmation of a deletion names the entity and says it cannot be recovered; at
   `delete-with-consequences` it lists what goes with it.
 - The way out of a dialog is "Annulla" in the row; the X closes and is named "Chiudi".
@@ -393,3 +400,5 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-11-03 | A request or a practice with its attachments, contacts and protocol is deleted from the danger zone of its page, never from a menu; a menu holds Elimina only for an item deleted without consequences (a contact, a note). The previews of `more-in-menu` and of `message-placement/decision` show a contact and a note | `severity` decides it, and the situation of this domain already sent such a request to the danger zone; two previews put Elimina richiesta in a menu. The maintainer's choice A in the review of round 3. |
 | 2026-11-05 | The kind of the domain is `design-language`, no longer `foundation`. | Named after what the file is, a domain of the design language, not after the item of the docs site that holds it: Foundation there is the umbrella of the decisions Magma stands on (principles, accessibility, color, typography, illustration, content), and the design language is one group of it. The design language, the building blocks and the patterns together are Behavior, as the header of the studio names them (#1253). |
 | 2026-11-10 | Under the threshold of `stacked`, a part keeps a lone action at its own width at the end; a banner, a dialog and the status bar still stretch it (`stacked`). | Found by the docs site (magma-design-system/docs#101): in a grid of cards on a wide screen the footer of a card stood under 380 px and stretched a lone Leggi across it. One action has no order to keep, so the stack changed only its width. The banner (under 300 px) and the status bar (on a phone) stretched a lone action before 2.10 too, and on a phone an action across the screen is the habit. Rejected: a lone action at its own width in every row, which changes what products show on a phone. Chosen live on a phone-width preview of Magma 2.12.0. https://github.com/magma-design-system/magma/issues/1250 |
+| 2026-12-11 | An action that opens the place where a part is worked on names the work done there, not the place (Content). | Magma Studio, the parts of the theme on its home (vittorio, 2026-12-10): "Apri Pesi" says where the link goes, "Bilancia i pesi" what the person does there, the verb on what it acts on that the first bullet of Content asks. Line 33 of the register of #1625. https://github.com/magma-design-system/magma/issues/1625 |
+| 2026-12-11 | Actions of one kind repeated down a list of rows stand in one column and take the width of the widest (`twin-column`). | Magma Studio, the parts of the theme on its home (vittorio, 2026-12-10): each link at the width of its label made a staircase from the shortest to the longest. Shown on the render beside the widths of today, the one column chosen (vittorio, 2026-12-11). A subgrid, CSS only: the column takes the widest with no number to keep in step with the labels. Line 34 of the register of #1625. https://github.com/magma-design-system/magma/issues/1625 |
