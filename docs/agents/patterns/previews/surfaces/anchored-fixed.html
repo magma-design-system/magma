@@ -1,0 +1,24 @@
+<!--
+try: Il pannello di Coppie di 500 e' aperto, nella colonna che scorre: esce dalla colonna e si legge intero, anche se la colonna e' posizionata. Scorri la colonna: il pannello segue il bottone.
+height: 420
+-->
+<section class="grid max-w-form content-start gap-title-content" data-stage>
+  <mds-text typography="section" tag="h2">La rampa di primary</mds-text>
+  <div class="clip-room relative overflow-y-auto border-y border-border-muted" style="height: 14rem">
+    <div class="grid justify-items-start gap-between-fields">
+      <mds-text typography="detail" tag="p">Il gradino 500 e le coppie che forma.</mds-text>
+      <mds-button id="pairs" type="button" variant="dark" tone="outline" label="Coppie di 500"></mds-button>
+      <mds-dropdown target="#pairs" role="group" placement="bottom" strategy="fixed" visible>
+        <div class="grid gap-between-fields">
+          <mds-text typography="part" tag="h3">Le coppie del gradino 500</mds-text>
+          <mds-text typography="detail" tag="p">Testo su fondo: Lc 78, sopra la soglia.</mds-text>
+          <mds-text typography="detail" tag="p">Pieno con il suo inchiostro: Lc 64, sopra la soglia.</mds-text>
+          <mds-text typography="detail" tag="p">Tinta su superficie: Lc 31, sotto la soglia per un testo.</mds-text>
+        </div>
+      </mds-dropdown>
+      <mds-text typography="detail" tag="p">Il gradino 600 e le coppie che forma.</mds-text>
+      <mds-text typography="detail" tag="p">Il gradino 700 e le coppie che forma.</mds-text>
+      <mds-text typography="detail" tag="p">Il gradino 800 e le coppie che forma.</mds-text>
+    </div>
+  </div>
+</section>
