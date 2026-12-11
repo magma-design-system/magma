@@ -17,6 +17,9 @@
  *  - REPORT-ONLY (`warn`/`info`, never fails): hue-fg (no numeric target in the
  *    spec) and borders (the spec de-emphasizes border contrast; decorative
  *    borders have no 3:1 floor). Surfaced so they can be tuned, not gated.
+ *  - the inset edge (#1627, `evaluateEdge`, in `gatePairs` with `edges`): reported
+ *    with no preference, enforced at 3:1 under pref-contrast-more, whose alpha is
+ *    raised for that.
  *
  * Contrast bounds live in `contrast-range.ts` (A5, issue #578); the enforced
  * floors here are the per-role targets from section 9.1.
@@ -35,7 +38,7 @@ export type Mode = 'light' | 'dark';
 export type Severity = 'error' | 'warn' | 'info';
 export type Metric = 'apca' | 'wcag2';
 export type Category =
-  'text-on-surface' | 'text-on-wash' | 'text-on-hue' | 'on-emphasis' | 'hue-fg' | 'border';
+  'text-on-surface' | 'text-on-wash' | 'text-on-hue' | 'on-emphasis' | 'hue-fg' | 'border' | 'edge';
 
 /**
  * What a `--magma-*` role resolves to: one primitive in both modes, or one per
@@ -163,6 +166,12 @@ export interface SemanticMapping {
   hueRoles?: { surface: string; text: string; border: string };
   /** Ramp step the shadow ink names in light; in dark it is the seed (spec 6.1c); optional. */
   shadowStep?: string;
+  /**
+   * The colour of the inset edge (#1627): the role its ink aliases, without `magma-`, and its
+   * alpha in percent by contrast level (`base`, `more`) and mode; optional. Mirrors `shadowEdge`
+   * in semantic.config.
+   */
+  shadowEdge?: { ink: string; alpha: Partial<Record<'base' | 'more', Record<Mode, number>>> };
   /**
    * Ramp family behind `--magma-tint-scale-*`, when it is not the tint's own tone
    * scale. Mirrors `scaleFamily()` in semantic.config, which the gate cannot
@@ -590,6 +599,89 @@ export function evaluatePairs(
   return out;
 }
 
+/**
+ * A colour at an alpha laid over another, as the browser composites the line of the inset edge
+ * (#1627): channel by channel, in gamma-encoded sRGB.
+ */
+export const over = (inkHex: string, alpha: number, underHex: string): string =>
+  chroma.mix(underHex, inkHex, alpha, 'rgb').hex();
+
+/** The contrast levels the inset edge has an alpha for, and how the gate treats each. */
+const EDGE_LEVELS = { base: 'info', more: 'error' } as const satisfies Record<string, Severity>;
+
+/**
+ * The inset edge (#1627, spec 6.1c) on every surface, in both modes, at each contrast level: its
+ * ink at the alpha of the level laid over the paper of the mode (the seed: white in light, black
+ * in dark), against the surface around the content. The paper is the content farthest from the
+ * ink, where the line lands closest to the surface (a black swatch on a dark page, a white one
+ * on a light page), so every other content gives the line more contrast. A boundary, measured
+ * as WCAG 2 against the 3:1 of 1.4.11: `base` is reported (the edge decided on 2026-11-30 is a
+ * light line, not a 3:1 boundary), `more` is enforced, since pref-contrast-more raises the alpha
+ * for exactly that. Under `more` the surfaces are the promoted ones: pass the aliases of
+ * `contrastAliasesFromConfig`. A mapping with no `shadowEdge` has no pair.
+ */
+export function evaluateEdge(
+  tree: ColorTree,
+  aliases: AliasMap,
+  m: SemanticMapping,
+  level: keyof typeof EDGE_LEVELS,
+  targets: GateTargets = DEFAULT_TARGETS,
+): PairResult[] {
+  const alpha = m.shadowEdge?.alpha[level];
+  if (!m.shadowEdge || !alpha) return [];
+  const fgToken = level === 'base' ? 'shadow-edge' : `shadow-edge-${level}`;
+  return MODES.flatMap((mode) => {
+    const role = (token: string): string => {
+      const alias = aliases[token];
+      if (!alias) throw new Error(`contrast-gate: ${token} is not in the semantic config`);
+      return resolvePrimitive(tree, typeof alias === 'string' ? alias : alias[mode], mode);
+    };
+    const ink = role(`--magma-${m.shadowEdge!.ink}`);
+    const paper = resolvePrimitive(tree, `--${m.seed}`, mode);
+    const fgHex = over(ink, alpha[mode] / 100, paper);
+    return SURFACES.map((surf): PairResult => {
+      const bgHex = role(`--magma-surface-${surf}`);
+      const achieved = round1(wcag2Ratio(fgHex, bgHex));
+      return {
+        category: 'edge',
+        key: `${fgToken}|surface-${surf}|${mode}`,
+        fgToken,
+        bgToken: `surface-${surf}`,
+        fgHex,
+        bgHex,
+        mode,
+        metric: 'wcag2',
+        achieved,
+        target: targets.borderState,
+        pass: achieved >= targets.borderState,
+        severity: EDGE_LEVELS[level],
+      };
+    });
+  });
+}
+
+/**
+ * The inset edge of one mapping at every contrast level (#1627): base, then the promoted one. A
+ * theme whose ramp comes from another group than `tone` (a studio theme on `label-blue`) has no
+ * seed of its own, so the page the promotion gives it names nothing: its edge is measured at the
+ * base level only, as the field frame skips the same promotion (#1466).
+ */
+export function evaluateEdges(
+  tree: ColorTree,
+  m: SemanticMapping & { contrast?: ContrastPromotions },
+  targets: GateTargets = DEFAULT_TARGETS,
+): PairResult[] {
+  const seeded = !m.scale || m.scale.startsWith('tone-');
+  return [
+    ...evaluateEdge(tree, aliasesFromConfig(m), m, 'base', targets),
+    ...(seeded ? evaluateEdge(tree, contrastAliasesFromConfig(m), m, 'more', targets) : []),
+  ];
+}
+
+/** Results in the order the gate measures them: every pair in light, then every pair in dark. */
+const byMode = (results: PairResult[]): PairResult[] =>
+  MODES.flatMap((mode) => results.filter((r) => r.mode === mode));
+
 /** A named theme as the config writes it: a surface family, or the object form. */
 export type ThemeDefLike =
   string | { surface?: string; accents?: Record<string, string>; scale?: string };
@@ -644,22 +736,45 @@ export function evaluateTheme(
   }));
 }
 
+/** What `gatePairs` measures beside the semantic pairs. */
+export interface GateOptions {
+  /**
+   * The inset edge at every contrast level (#1627). The CLI and the tests of this package
+   * measure it; it is off by default until the studio shows its category (epic #1632): the
+   * Contrast check page of the studio lists the categories it knows, and a pair it does not
+   * show would count without being seen.
+   */
+  edges?: boolean;
+}
+
 /**
  * Every pair the gate measures on a token tree: the base layer, then each named theme that
- * repoints something, in its own family and accents (#692). The CLI (scripts/check-contrast.ts)
- * prints them and the studio (projects/studio) sums them up, so both judge the same pairs.
+ * repoints something, in its own family and accents (#692), each in light then in dark; with
+ * `edges`, the inset edge too (#1627). The CLI (scripts/check-contrast.ts) prints them and the
+ * studio (projects/studio) sums them up, so both judge the same pairs.
  */
 export function gatePairs(
   tree: ColorTree,
-  m: SemanticMapping,
+  m: SemanticMapping & { contrast?: ContrastPromotions },
   themes: Record<string, ThemeDefLike>,
   targets: GateTargets = DEFAULT_TARGETS,
+  { edges = false }: GateOptions = {},
 ): { base: PairResult[]; themes: Array<{ name: string; results: PairResult[] }> } {
   return {
-    base: evaluatePairs(tree, aliasesFromConfig(m), targets),
+    base: byMode([
+      ...evaluatePairs(tree, aliasesFromConfig(m), targets),
+      ...(edges ? evaluateEdges(tree, m, targets) : []),
+    ]),
     themes: themeMappingsFromConfig(m, themes).map((theme) => ({
       name: theme.name,
-      results: evaluateTheme(tree, theme, targets),
+      results: byMode([
+        ...evaluateTheme(tree, theme, targets),
+        // the mapping of a theme spreads the base one, its contrast promotions included
+        ...(edges ? evaluateEdges(tree, theme.mapping, targets) : []).map((r) => ({
+          ...r,
+          key: `${theme.name}:${r.key}`,
+        })),
+      ]),
     })),
   };
 }
@@ -743,7 +858,7 @@ export function formatRow(r: PairResult, baselinedKeys: Set<string> = new Set())
 /** The full report table, grouped with failures first within each category. */
 export function formatTable(results: PairResult[], outcome?: GateOutcome): string {
   const baselinedKeys = new Set((outcome?.baselinedFailures ?? []).map((r) => r.key));
-  const order: Category[] = ['text-on-surface', 'on-emphasis', 'hue-fg', 'border'];
+  const order: Category[] = ['text-on-surface', 'on-emphasis', 'hue-fg', 'border', 'edge'];
   const lines: string[] = [];
   for (const cat of order) {
     const rows = results

@@ -13,6 +13,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { tsImport } from 'tsx/esm/api';
 import { describe, expect, test } from 'vitest';
 
 import {
@@ -36,14 +37,17 @@ import {
   renderPreview,
   renderPreviewImages,
   pageOf,
+  stepOf,
   STYLESHEETS,
   TAILWIND,
   tailwindOf,
   themesOf,
+  TIMEOUT,
 } from '../src/render.js';
+import type { Step } from '../src/render-page.js';
 import { createServer, INSTRUCTIONS, toolsList, toolsOf } from '../src/server.js';
 import { tokensOf, USE_OF_UTILITY } from '../src/tokens.js';
-import { context, data, fixtures, magma as fakeMagma } from './mcp-context.js';
+import { context, data, fixtures, launch, magma as fakeMagma } from './mcp-context.js';
 
 /** Every slug the iconsauce plugins serve, dumped by the stencil build (projects/stencil/SPEC.md, Icons). */
 const ICONS_DICTIONARY = path.join(
@@ -1040,6 +1044,88 @@ describe('the pattern tool', () => {
     );
   });
 
+  test('a layout answers each region in the form of the window, and the component tools name it (#1624)', async () => {
+    // a magma that ships a layout beside its patterns, used by one of them
+    const magma = mkdtempSync(path.join(tmpdir(), 'magma-layout-'));
+    cpSync(fakeMagma, magma, { recursive: true });
+    writeFileSync(
+      path.join(magma, 'agents/patterns/desk.md'),
+      [
+        '---',
+        'id: desk',
+        'kind: layout',
+        'title: Desk',
+        'group: input',
+        'layer: magma',
+        'status: decided',
+        'need: The person changes a thing while its result stays in view.',
+        'principle: The result stays in view.',
+        'keywords: [workspace, editor, live preview]',
+        'fits: [tool-over-time]',
+        'used-by: [confirm-action]',
+        'validated-on: []',
+        'variables:',
+        '  room: { values: [wide, narrow], means: "from 1024 px" }',
+        'regions:',
+        '  - id: controls',
+        '    required: true',
+        '    what: "the controls in the column of a form"',
+        '    use: ["mds-button variant=primary"]',
+        '    narrow: { becomes: stacked, what: "the controls take the window" }',
+        '  - id: result',
+        '    required: true',
+        '    what: "the result, the widest"',
+        '    use: ["mds-text tag=h2"]',
+        '    narrow: { becomes: docked, what: "the result small at the bottom, in view" }',
+        'always-true:',
+        '  - { id: inline, from: rhythm }',
+        'situations:',
+        '  - { id: wide, situation: A theme, room: wide }',
+        '  - { id: narrow, situation: A theme on a phone, room: narrow }',
+        '---',
+        '',
+        '# Desk',
+        '',
+      ].join('\n'),
+    );
+    const settings = {
+      ...context.settings,
+      documentation: path.join(magma, 'data/documentation.json'),
+    };
+    const tools = Object.fromEntries(
+      toolsOf({ ...context, settings }).map((tool) => [tool.name, tool]),
+    );
+    const list = (await tools.get_pattern!.run({})) as Result;
+    expect(list.patterns.find((one: { id: string }) => one.id === 'desk').kind).toBe('layout');
+    const narrow = (await tools.get_pattern!.run({
+      id: 'desk',
+      situation: { room: 'narrow' },
+    })) as Result;
+    expect(narrow.answer.kind).toBe('regions');
+    expect(
+      narrow.answer.regions.map((one: { id: string; becomes: string }) => [one.id, one.becomes]),
+    ).toEqual([
+      ['controls', 'stacked'],
+      ['result', 'docked'],
+    ]);
+    // the room unknown: each region with both forms
+    const open = (await tools.get_pattern!.run({ id: 'desk', situation: {} })) as Result;
+    expect(open.answer.regions[1].narrow).toMatchObject({ becomes: 'docked' });
+    // find_component: the layout the need names, and the one a component found fills
+    const found = (await tools.find_component!.run({ query: 'a live preview editor' })) as Result;
+    expect(found.layouts).toContainEqual(expect.objectContaining({ id: 'desk' }));
+    expect(found.layoutNote).toMatch(/get_pattern/);
+    // get_component: the layouts and regions the component fills; none for one no layout writes
+    const text = (await tools.get_component!.run({ tag: 'mds-text' })) as Result;
+    expect(text.layouts).toEqual([{ id: 'desk', title: 'Desk', regions: ['result'] }]);
+    const book = (await tools.get_component!.run({ tag: 'mds-book' })) as Result;
+    expect(book).not.toHaveProperty('layouts');
+  });
+
+  test('the instructions of the server send a whole view to its layout first (#1624)', () => {
+    expect(INSTRUCTIONS).toMatch(/whole view.*get_pattern for its layout first/);
+  });
+
   test('a building block gives the preview of the situation the values match exactly', async () => {
     const magma = mkdtempSync(path.join(tmpdir(), 'magma-block-'));
     cpSync(fakeMagma, magma, { recursive: true });
@@ -1167,7 +1253,7 @@ describe('the check tools', () => {
     ]);
     // the palette rule reads the tokens and the consumption map of the context
     const apply = await run('check_markup', {
-      code: '.a { @apply p-400 bg-tone-neutral-03; }',
+      code: '.a { @apply p-inset bg-tone-neutral-03; }',
       language: 'css',
       preset: 'recommended',
     });
@@ -1176,6 +1262,30 @@ describe('the check tools', () => {
         rule: 'magma/no-raw-palette-classes',
         severity: 'warning',
         message: expect.stringMatching(/^bg-tone-neutral-03 paints with a raw Magma step/),
+      }),
+    ]);
+    // so does the rhythm rule, in the templates and in @apply
+    const rhythm = await run('check_markup', {
+      code: '<div class="flex gap-300"><mds-button label="Go"></mds-button></div>',
+      language: 'html',
+    });
+    expect(rhythm.findings).toEqual([
+      expect.objectContaining({
+        rule: 'magma/rhythm-relations',
+        severity: 'error',
+        message: expect.stringMatching(/^gap-300 is a numeric step: .*: gap-inline, between/),
+      }),
+    ]);
+    const rhythmApply = await run('check_markup', {
+      code: '.a { @apply gap-200; }',
+      language: 'css',
+      preset: 'recommended',
+    });
+    expect(rhythmApply.findings).toEqual([
+      expect.objectContaining({
+        rule: 'magma/rhythm-relations',
+        severity: 'warning',
+        message: expect.stringMatching(/^gap-200 is no step of the rhythm/),
       }),
     ]);
     expect(
@@ -1733,6 +1843,38 @@ describe('render_preview', () => {
     expect(Date.now() - started).toBeLessThan(15_000);
   }, 30_000);
 
+  test('a step runs in a document none of whose scripts has run, on the source tsx sends', async () => {
+    // the source the build of the images sends, as tsx gives it: esbuild keeps the names of its
+    // functions with calls of __name, a helper it declares once per module, outside the function
+    const { inPage: compiled } = (await tsImport(
+      '../src/render-page.ts',
+      import.meta.url,
+    )) as typeof import('../src/render-page.js');
+    const source = String(compiled);
+    expect(source).toContain('__name(');
+    const browser = await launch();
+    try {
+      // a document that has run no script: no global of its own, no __name
+      const page = await browser.newPage();
+      expect(await page.evaluate('typeof __name')).toBe('undefined');
+      const png = (await page.screenshot({ type: 'png' })).toString('base64');
+      const args: Step = { step: 'pixels', png, scale: 1, regions: [] };
+      // the source alone fails there, as the build did on a busy machine (2026-12-02); the step
+      // declares the helper and runs to its answer: the blank page is one flat colour
+      await expect(page.evaluate(`(${source})(${JSON.stringify(args)})`)).rejects.toThrow(
+        '__name is not defined',
+      );
+      expect(await page.evaluate(stepOf(args, source))).toEqual([
+        expect.objectContaining({
+          kind: 'flat',
+          detail: expect.stringContaining('The whole image is one flat colour'),
+        }),
+      ]);
+    } finally {
+      await browser.close();
+    }
+  }, 30_000);
+
   test('a markup that renders well is representative: the image, its file and no problem', async () => {
     const result = await preview.run({ markup: '<mds-fixture>Salva</mds-fixture>', widths: [480] });
     expect(result).toMatchObject({ magma: '2.5.1', mode: 'light', representative: true });
@@ -2189,4 +2331,22 @@ describe.skipIf(!existsSync(BUILT) && !process.env.CI)('render_preview on the bu
     );
     expect(images[0]!.webp.equals(images[1]!.webp)).toBe(false);
   }, 60_000);
+
+  test('an image of the build waits for a page past the time render_preview gives it', async () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'magma-render-slow-'));
+    const built = { root, settings: { root } };
+    const [primary] = readPreviews(
+      path.join(import.meta.dirname, '../../../docs/agents/patterns'),
+    ).filter((one) => one.pattern === 'actions' && one.id === 'primary');
+    // a busy machine in one page: its script holds the parser past TIMEOUT, so the page loads
+    // later than render_preview waits for (#1641); in light only, the dark image as usual
+    const hold = `<script>if (!matchMedia('(prefers-color-scheme: dark)').matches) { const end = Date.now() + ${TIMEOUT + 1000}; while (Date.now() < end); }</script>`;
+    const images = await renderPreviewImages(built, [
+      { ...primary!, markup: hold + primary!.markup },
+    ]);
+    expect(images.map((one) => ({ mode: one.mode, problems: one.problems }))).toEqual([
+      { mode: 'light', problems: [] },
+      { mode: 'dark', problems: [] },
+    ]);
+  }, 120_000);
 });

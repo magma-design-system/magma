@@ -24,13 +24,14 @@ flowchart LR
   DT --> GENS
   DT --> DATA
   TW -->|"@reference"| WC["stencil<br/>component sheets"]
+  TW -->|"theme.css, typography.css as reference, utilities.css"| SD["studio<br/>src/tailwind.css"]
   GENS -->|"generate.semantic"| CM["codemod<br/>semantic table"]
   SHEETS & GENS & TW -.->|"dist/css, dist/tailwind"| APP(["consumer app"])
   DATA -.->|"consumption.json, dist/dtcg"| LINT["lint<br/>core: the rules, the MCP server"]
   DATA -.->|"consumption.json, dist/dtcg"| DOCS(["docs site"])
   DATA -.->|"tokens.editor.css"| EDITOR(["editor autocomplete"])
   class LINT tooling
-  class DT,GENS,SHEETS,TW,DATA visual
+  class DT,GENS,SHEETS,TW,DATA,SD visual
   class WC components
   class CM,EDITOR tooling
   class APP,DOCS outside
@@ -334,7 +335,7 @@ that file on its own, split imports included; only if hovering a class shows not
 built through functions (`clsx`, `cva`, `cn`) complete once those functions are listed in
 `"tailwindCSS.classFunctions"`.
 
-To check it works: hovering `p-600` shows `1.5rem = 24px`, and `bg-surface-default` gets a
+To check it works: hovering `h-600` shows `1.5rem = 24px`, and `bg-surface-default` gets a
 swatch in the completion list (the semantic utilities carry their light default as a
 fallback for that; see Semantic colors).
 
@@ -343,8 +344,9 @@ Two limits, with nothing to configure:
 - the utilities are listed alphabetically, whatever the order of the theme:
   `bg-surface-bisque-*` comes before `bg-surface-default`;
 - the class list offers Tailwind's stock spacing steps (`p-1` ... `p-96`), not Magma's,
-  and with Magma's theme `p-1` is 0.04px. Write the Magma steps in full (`p-600`,
-  `gap-400`): they work and hover with their value, they are just not suggested.
+  and with Magma's theme `p-1` is 0.04px. Space with the relations of the rhythm, which it
+  does list (`gap-inline`, `p-inset`), and write the other Magma steps in full (`h-600`,
+  `w-400`): they work and hover with their value, they are just not suggested.
 
 ---
 
@@ -405,8 +407,10 @@ token of `tokens.editor.css`. Every group and token of `globals.tokens.json` has
   `--<variable>--<property>` (`--text-size-title-h1--line-height`).
 - **`spacing`**: `--spacing: 0.0025rem` multiplies every numeric step, so `gap-400` is
   `400 x 0.0025rem = 1rem`. `utilities` lists the roots that take a step, `keys` the named
-  ones (`xs` ... `4xl`, `phrase`, `prose`, ...), `steps` the numeric keys the theme
-  publishes explicitly.
+  ones (`xs` ... `4xl`, `phrase`, `prose`, ..., and the relations of the rhythm, `inline`,
+  `between-fields`, ...), `steps` the numeric keys the theme publishes explicitly. The
+  multiplier, the gap and padding roots and the keys of the relations are what the lint
+  rule `rhythm-relations` reads (`docs/CONTRACTS.md`).
 - **`utilities`**: every `@utility` of `dist/tailwind/*.css` and of the design-tokens
   sheets they import, with where it is defined, what it `@apply`s, the tokens and the
   Tailwind theme variables it reads (`text-title-h1` reads Tailwind's `--font-weight-black`)

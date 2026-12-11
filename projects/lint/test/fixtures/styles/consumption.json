@@ -1375,7 +1375,16 @@
    "phrase",
    "prose",
    "text",
-   "title"
+   "title",
+   "inline",
+   "title-content",
+   "label-control",
+   "between-containers",
+   "between-fields",
+   "content-actions",
+   "inset",
+   "between-groups",
+   "between-sections"
   ],
   "steps": []
  },

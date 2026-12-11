@@ -72,6 +72,9 @@ Keep in mind that:
 - the tests of a file share one browser page: reset the global state they touch in `beforeEach`
   (`src/test/setup.browser.ts` already clears `<html lang>`, the `pref-*` classes and the
   storages);
+- a `render` takes out of the page what the previous one put there: read the computed style or
+  the box of an element before the next `render`, since an element out of the page has none
+  (`getComputedStyle` gives empty strings, #1628), or render both in one markup;
 - an element handed to `userEvent` becomes a locator that Vitest writes in the page, with its
   copy of the Playwright selector engine (`ivya`), and that Playwright resolves. Since Playwright
   1.65 the two disagree on names holding text not assigned to a slot, which Playwright and Chrome
@@ -195,6 +198,12 @@ const TemplateStates = () => (
   link (`globals=mode:dark`, see above), so the states are checked in each.
 - **When the story lands**, the component leaves `scripts/states-stories-pending.json`:
   `nx run stencil:check.states-stories` fails while it is still listed.
+- **A state of the window** (a box fixed to the window under a breakpoint, as the docked
+  `mds-preview`): the story opens at that width with its `globals` (`viewport: { value: 'tablet' }`,
+  which the Vitest run applies too), and each cell holds a box with `contain: layout`, the
+  containing block of a fixed box, so every state sits in the corner of its cell instead of the
+  window. Give each such state a story of its own as well, the component alone in the window of the
+  story, to try it without the cells (`mds-preview.stories.tsx`).
 
 ### Type check
 

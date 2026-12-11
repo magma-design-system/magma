@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Magma is the Maggioli Group Design System: a library of 118 web components (StencilJS), design tokens, SVG icons, brand assets and CSS/Tailwind 4 styles, each published as a separate npm package.
+Magma is the Maggioli Group Design System: a library of 120 web components (StencilJS), design tokens, SVG icons, brand assets and CSS/Tailwind 4 styles, each published as a separate npm package.
 
 ## Stack
 
@@ -71,7 +71,8 @@ nx run icons:add.icons --auto                        # map new SVG sources into 
 nx run stencil:build                                 # build web components
 nx run stencil:storybook.start                       # start Storybook
 nx run studio:serve                                  # start the studio, the tokens playground (port 5177)
-nx run studio:test                                   # the studio's tests (Vitest, jsdom)
+nx run studio:test                                   # the studio's tests (Vitest)
+nx run studio:check.types                            # after a build: tsc on the studio (CI types job)
 
 nx run stencil:generate mds-name --category <id>     # scaffold a new component, no prompt (--parent <tag> for a part)
 nx run stencil:test                                  # run the unit and browser tests (Vitest)
@@ -145,7 +146,7 @@ What one project produces and another reads (`documentation.json`, the token dat
 | Commit message convention: allowed types, scopes, special rules                        | `docs/COMMITS.md`                                |
 | Contribution workflow and git governance: branching, merge queue, releases, tests, issue labels, closing a unit of work | `docs/WORKFLOW.md`                      |
 | Writing and running tests: Vitest spec, e2e, storybook (play + a11y) and wrapper tests | `projects/stencil/HOWTO.md`                      |
-| Navigable catalogue of all 118 components, which per-component file to read, authoring usage docs; the need and the place of a family (epic #1579): `/magma-dev:when-and-where` | `docs/COMPONENTS.md` |
+| Navigable catalogue of all 120 components, which per-component file to read, authoring usage docs; the need and the place of a family (epic #1579): `/magma-dev:when-and-where` | `docs/COMPONENTS.md` |
 | Writing or changing a pattern (a task across components, shipped as `agents/patterns/<id>.md`): the method, the format, the preview of each case, the check, product layers; the skills `/magma-dev:pattern-new`, `/magma-dev:pattern-change`, `/magma-dev:pattern-preview`, `/magma-dev:pattern-list` | `docs/PATTERNS.md` |
 | Adding, realigning or checking a component in the Figma library (Magma Design System 2) against the code: props, tokens, the QA page; the skill `/magma-dev:magma-figma-component` | `.claude/skills/magma-dev/skills/magma-figma-component/README.md` |
 | Token families: which ones UI code paints with, how to consume them                    | `docs/TOKENS.md`                                 |

@@ -29,9 +29,11 @@
   - pull requests closed without a merge are left out: they landed nowhere;
   - the order: what landed, by the time it landed; then the open pull requests, a part after the
     open parts it is blocked by (the native issue dependencies, "blocked by"), otherwise in the
-    order they were opened, as a merge queue takes them; then the parts with no pull request;
-    the epic last. With no dependency declared there is no order beyond that: the script never
-    guesses one from the content;
+    order they were opened, as a merge queue takes them; then the parts with no pull request, in
+    the order of the sub-issues as a person arranges them on GitHub (the body of an epic lists
+    its parts "in the order they land", and the sub-issues follow it), the closed ones last; the
+    epic last. Beyond the dependencies and the order of the sub-issues the script never guesses
+    an order from the content;
   - the checks: the rollup of the last commit of the pull request (none reported is not green);
     the conflicts: `mergeable`, which GitHub computes lazily (UNKNOWN until it has); the shared
     files: the files each open pull request changes (its first 100), a warning that the one
@@ -230,10 +232,11 @@ export const rowsOf = (epic: Epic): Row[] => {
       );
   }
 
+  // Parts with no pull request: in the order of the sub-issues (the sort is stable), closed last.
   const covered = new Set([...partsOf.values()].flat().map((part) => part.number));
   const waiting: Row[] = epic.parts
     .filter((part) => !covered.has(part.number))
-    .sort((a, b) => (a.state === b.state ? a.number - b.number : a.state === 'OPEN' ? -1 : 1))
+    .sort((a, b) => (a.state === b.state ? 0 : a.state === 'OPEN' ? -1 : 1))
     .map((part) => ({
       kind: 'waiting',
       parts: [part],

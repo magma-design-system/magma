@@ -35,6 +35,7 @@ import {
 import {
   BLOCK,
   DESIGN_LANGUAGE,
+  LAYOUT,
   PATTERN_GROUPS,
   PREVIEWS_DIR,
   listPatterns,
@@ -335,10 +336,11 @@ function buildPatternsMd(): string {
   const entries = listPatterns(readPatternDir(PATTERNS_DIR).map((one) => one.data));
   const domains = entries.filter((one) => one.kind === DESIGN_LANGUAGE).length;
   const blocks = entries.filter((one) => one.kind === BLOCK).length;
+  const layouts = entries.filter((one) => one.kind === LAYOUT).length;
   const defined = entries.filter(
     (one) => one.kind === 'pattern' && one.status !== 'candidate',
   ).length;
-  return `${BANNER}# Magma patterns catalogue (${defined} patterns, ${entries.length - domains - blocks - defined} candidates, ${blocks} building ${blocks === 1 ? 'block' : 'blocks'}, ${domains} ${domains === 1 ? 'domain' : 'domains'} of the design language)
+  return `${BANNER}# Magma patterns catalogue (${defined} patterns, ${entries.length - domains - blocks - layouts - defined} candidates, ${blocks} building ${blocks === 1 ? 'block' : 'blocks'}, ${layouts} ${layouts === 1 ? 'layout' : 'layouts'}, ${domains} ${domains === 1 ? 'domain' : 'domains'} of the design language)
 
 > Generated from the patterns of the magma monorepo. A pattern is the solution to a task that
 > spans components (where a message goes, when to ask before acting), the same in every
@@ -358,6 +360,12 @@ function buildPatternsMd(): string {
 > patterns (the head of a page): space, not time. A block has regions in the order of the page
 > instead of cases, each saying when it shows; \`get_pattern\` with the values of its variables
 > gives the regions to lay out, and its Layout section says how they stand.
+> The layouts (\`kind: layout\`) are the arrangement of a whole view for a kind of work (a tool
+> beside its live result, a list beside the item it opens): the regions of the view, in order,
+> and what each becomes on a narrow window, which every view must work on (320 CSS px, WCAG 2.2,
+> 1.4.10). Before building a whole view, ask \`get_pattern\` for its layout with the values of its
+> variables (\`room: narrow\` gives the narrow form), lay out its regions, then fill each with
+> the patterns and components it names.
 > A product may keep a layer in its own repository, \`magma/patterns/<id>.md\`, that narrows the
 > open choices and adds situations (A product's layer, below); \`get_pattern\` applies it. A candidate is a need Magma knows
 > and has not defined yet: no default covers it, so say which choice you made and why.

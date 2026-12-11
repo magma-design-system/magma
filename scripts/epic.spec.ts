@@ -198,6 +198,16 @@ describe('rowsOf', () => {
       ['branch `20-a`, no pull request yet', 'closed without a pull request'],
     );
   });
+
+  it('keeps the parts with no pull request in the order of the sub-issues, not by number', () => {
+    const rows = rowsOf(
+      epic({ parts: [part(30), part(22, { state: 'CLOSED' }), part(25), part(21)] }),
+    );
+    assert.deepEqual(
+      rows.filter((row) => row.kind === 'waiting').map((row) => row.parts[0].number),
+      [30, 25, 21, 22],
+    );
+  });
 });
 
 describe('holds', () => {

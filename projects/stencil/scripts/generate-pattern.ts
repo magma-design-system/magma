@@ -5,9 +5,9 @@
  *   questions that define one; a candidate of the same id becomes the draft, with its title,
  *   group and need; with --kind design-language, a domain of the design language from
  *   template/design-language.md (#1196), which has no group; with --kind block, a building block
- *   from template/block.md (#1210);
+ *   from template/block.md (#1210); with --kind layout, a layout from template/layout.md (#1624);
  * - with --sync, the parts of every pattern written from its frontmatter: the title and the
- *   principle at the top, the sections Cases (Regions for a block), Always true, Open choices
+ *   principle at the top, the sections Cases (Regions for a block and a layout), Always true, Open choices
  *   and Situations.
  *
  * Then nx run stencil:check.patterns says what is still missing. The format: docs/PATTERNS.md.
@@ -15,6 +15,7 @@
  * Run from the stencil package dir:
  *   npm run generate.pattern -- <id> --group <group> [--title "..."] [--need "..."]
  *   npm run generate.pattern -- <id> --kind block --group <group> [--title "..."] [--need "..."]
+ *   npm run generate.pattern -- <id> --kind layout --group <group> [--title "..."] [--need "..."]
  *   npm run generate.pattern -- <id> --kind design-language [--title "..."] [--need "..."]
  *   npm run generate.pattern -- --sync
  */
@@ -23,6 +24,7 @@ import { join, relative } from 'node:path';
 import {
   BLOCK,
   DESIGN_LANGUAGE,
+  LAYOUT,
   PATTERN_GROUPS,
   parsePatternFile,
   syncBody,
@@ -30,6 +32,7 @@ import {
 import {
   BLOCK_TEMPLATE,
   DESIGN_LANGUAGE_TEMPLATE,
+  LAYOUT_TEMPLATE,
   PATTERNS_DIR,
   REPO,
   TEMPLATE,
@@ -79,13 +82,19 @@ if (existing && existing.status !== 'candidate')
     `${relative(REPO, file)} exists, ${existing.status}: change it instead (/magma-dev:pattern-change ${id}).`,
   );
 const kind = option('kind') ?? existing?.kind ?? 'pattern';
-if (kind !== 'pattern' && kind !== BLOCK && kind !== DESIGN_LANGUAGE)
-  fail(`--kind is pattern, ${BLOCK} or ${DESIGN_LANGUAGE}`);
+if (kind !== 'pattern' && kind !== BLOCK && kind !== LAYOUT && kind !== DESIGN_LANGUAGE)
+  fail(`--kind is pattern, ${BLOCK}, ${LAYOUT} or ${DESIGN_LANGUAGE}`);
 const isDomain = kind === DESIGN_LANGUAGE;
 const group = isDomain ? '' : (option('group') ?? existing?.group);
 if (!isDomain && (!group || !(group in PATTERN_GROUPS)))
   fail(`Give its group, one of ${Object.keys(PATTERN_GROUPS).join(', ')}: --group <group>`);
-const template = isDomain ? DESIGN_LANGUAGE_TEMPLATE : kind === BLOCK ? BLOCK_TEMPLATE : TEMPLATE;
+const template = isDomain
+  ? DESIGN_LANGUAGE_TEMPLATE
+  : kind === BLOCK
+    ? BLOCK_TEMPLATE
+    : kind === LAYOUT
+      ? LAYOUT_TEMPLATE
+      : TEMPLATE;
 
 const text = fromTemplate(readFileSync(template, 'utf8'), {
   id: id!,

@@ -1,5 +1,6 @@
 import { render } from '@stencil/vitest';
 import { mockIconFetch } from '@test/fetch';
+import { settledStyle } from '@test/fouc';
 import { themeLabelVariantDictionary } from '@type/variant';
 import { userEvent } from 'vitest/browser';
 
@@ -192,21 +193,19 @@ describe('mds-chip', () => {
     expect(getLabel(root)).not.toHaveAttribute('role');
     expect(getLabel(root)).not.toHaveAttribute('aria-pressed');
   });
-  // the colour of a family, a category, a calendar where the icon goes (#1263)
+  // the colour of a family, a category, a calendar where the icon goes (#1263), drawn by
+  // mds-swatch (#1628)
   describe('swatch', () => {
     beforeEach(() => mockIconFetch());
 
-    const swatchOf = (host: HTMLElement): HTMLElement | null =>
-      host.shadowRoot!.querySelector<HTMLElement>('.swatch');
+    const swatchOf = (host: HTMLElement): HTMLMdsSwatchElement | null =>
+      host.shadowRoot!.querySelector<HTMLMdsSwatchElement>('mds-swatch.swatch');
 
-    /** What makes the ring visible: its width, its style and its colour. */
-    const ringOf = (swatch: HTMLElement) => {
-      const style = getComputedStyle(swatch);
-      return {
-        color: style.borderTopColor,
-        style: style.borderTopStyle,
-        width: style.borderTopWidth,
-      };
+    /** The swatch of the chip once it has hydrated, with the style its sheet gives it. */
+    const drawn = async (host: HTMLElement) => {
+      const swatch = swatchOf(host)!;
+      await vi.waitFor(() => expect(swatch).toHaveAttribute('hydrated'));
+      return settledStyle(swatch);
     };
 
     it('draws the colour it is given, round, in the place of the icon', async () => {
@@ -214,8 +213,12 @@ describe('mds-chip', () => {
 
       const swatch = swatchOf(root)!;
       expect(swatch).not.toBeNull();
-      expect(getComputedStyle(swatch).backgroundColor).toBe('rgb(47, 111, 208)');
-      expect(getComputedStyle(swatch).borderRadius).not.toBe('0px');
+      expect(swatch.color).toBe('#2f6fd0');
+      const style = await drawn(root);
+      expect(style.backgroundColor).toBe('rgb(47, 111, 208)');
+      expect(style.borderRadius).not.toBe('0px');
+      // the size of the glyph of the icon
+      expect(swatch.getBoundingClientRect().width).toBe(16);
       // before the label, as the icon is
       expect(swatch.nextElementSibling).toHaveClass('label-wrapper');
     });
@@ -230,22 +233,21 @@ describe('mds-chip', () => {
       expect(getLabel(root).textContent?.trim()).toBe('kaolin');
     });
 
-    it('keeps its colour and its ring when the chip is selected', async () => {
+    it('keeps its colour and its edge when the chip is selected', async () => {
       const { root, waitForChanges } = await render(
         '<mds-chip label="kaolin" swatch="#2f6fd0" selectable></mds-chip>',
       );
-      const resting = ringOf(swatchOf(root)!);
-      expect(resting.style).toBe('solid');
-      expect(resting.width).not.toBe('0px');
-      expect(resting.color).not.toBe('rgba(0, 0, 0, 0)');
+      const resting = (await drawn(root)).boxShadow;
+      expect(resting).toContain('inset');
 
       getLabel(root).click();
       await waitForChanges();
 
       expect(root).toHaveAttribute('selected');
       expect(getLabel(root)).toHaveAttribute('aria-pressed', 'true');
-      expect(getComputedStyle(swatchOf(root)!).backgroundColor).toBe('rgb(47, 111, 208)');
-      expect(ringOf(swatchOf(root)!)).toEqual(resting);
+      const selected = await drawn(root);
+      expect(selected.backgroundColor).toBe('rgb(47, 111, 208)');
+      expect(selected.boxShadow).toBe(resting);
     });
 
     it('takes the place of the icon when both are set', async () => {
@@ -258,11 +260,12 @@ describe('mds-chip', () => {
       expect(root.shadowRoot!.querySelector('mds-icon')).toBeNull();
     });
 
-    it('draws the empty ring for a value that is not a colour', async () => {
+    it('draws the edge alone for a value that is not a colour', async () => {
       const { root } = await render('<mds-chip label="kaolin" swatch="not-a-colour"></mds-chip>');
 
-      expect(getComputedStyle(swatchOf(root)!).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-      expect(ringOf(swatchOf(root)!).width).not.toBe('0px');
+      const style = await drawn(root);
+      expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      expect(style.boxShadow).toContain('inset');
     });
 
     it('follows the prop set by code, and gives the icon back once removed', async () => {
@@ -272,7 +275,8 @@ describe('mds-chip', () => {
 
       root.swatch = 'rgb(200 40 40)';
       await waitForChanges();
-      expect(getComputedStyle(swatchOf(root)!).backgroundColor).toBe('rgb(200, 40, 40)');
+      expect(swatchOf(root)!.color).toBe('rgb(200 40 40)');
+      expect((await drawn(root)).backgroundColor).toBe('rgb(200, 40, 40)');
       expect(root.shadowRoot!.querySelector('.icon-area')).toBeNull();
 
       root.swatch = undefined;

@@ -1,6 +1,6 @@
 /*
-  The frame of the studio: the shell (src/shell.tsx), the Theme section and the frame of the pages
-  of Colors (src/app.tsx). The document itself, its font and its colours, is the one of Magma
+  The frame of the studio: the shell (src/app/shell.tsx) and the Theme section; the views are written
+  in classes (src/features/). The document itself, its font and its colours, is the one of Magma
   (styles/base.css); each page keeps its rules in the sheet beside its module, all from the tokens
   (src/magma.css). A length the rhythm has no relation for is a step of the spacing scale of Magma,
   calc(var(--spacing) * N), as the components write --spacing(N).
@@ -8,7 +8,7 @@
 
 /*
   The shell: the bar, then the section, the whole height of the window. The document never
-  scrolls: the regions of a page do (.content, .studio-page, the list of the Palette), each the
+  scrolls: the regions of a page do (the <main> of a view, the list beside it), each the
   containing block of what it positions, so nothing inside them (the hidden name of a slider,
   magma.css) reaches past the window and makes the window scroll too.
 */
@@ -17,6 +17,20 @@
   flex-direction: column;
   height: 100dvh;
   overflow: clip;
+}
+
+/*
+  How wide the bar and the page are (docs/agents/patterns/widths.md, decided on #1488). The studio
+  is the editor of the theme of an application, its controls beside a page of it: the case
+  `workspace`, the whole window under the bar with the gutter at its sides, so the content of
+  mds-header-bar follows the window as the pages do and both start on one edge (vittorio,
+  2026-11-27). The introduction is a page read once, the case `page`: its column keeps
+  --magma-width-page (introduction.css), and so does the bar above it, still on the edge of the
+  column (vittorio, 2026-11-27). Set on the element that holds the bar and the page, never on
+  :root; `data-box` is the variable `box` of the pattern.
+*/
+.studio[data-box='workspace'] {
+  --magma-width-page: none;
 }
 
 .studio-header {
@@ -62,7 +76,7 @@
 }
 
 /* a panel of controls in a dropdown of the bar of the Theme section, the preferences of the scene
-   (scene-prefs.tsx) or the preview (shell.tsx): each choice its label over its control, as
+   (scene-prefs.tsx) or the preview (theme-section.tsx): each choice its label over its control, as
    mds-pref draws them; the inset is the one of mds-dropdown */
 .studio-panel {
   display: grid;
@@ -75,7 +89,7 @@
   gap: var(--magma-rhythm-label-control);
 }
 
-/* the menu of the bar (shell.tsx): the sections where the bar hides them, then the preferences of
+/* the menu of the bar (app/shell.tsx): the sections where the bar hides them, then the preferences of
    the person */
 .studio-menu {
   display: grid;
@@ -134,76 +148,6 @@
 
 .studio-muted {
   color: rgb(var(--magma-text-muted));
-}
-
-/* the head of a page: the page-header block, the title and its line, then the actions */
-.studio-page-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--magma-rhythm-inline);
-  align-items: start;
-  justify-content: space-between;
-  padding: var(--magma-rhythm-inset) var(--magma-width-page-gutter);
-}
-
-.studio-page-title {
-  display: grid;
-  flex: 1 1 calc(var(--spacing) * 9000);
-  gap: var(--magma-rhythm-title-content);
-  min-width: 0;
-}
-
-/* the title and the status of what is edited beside it, which wraps under it with no room
-   (page-header, `status`); side by side in one row (rhythm/inline) */
-.studio-page-name {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--magma-rhythm-inline);
-  align-items: center;
-}
-
-.studio-page-actions {
-  display: flex;
-  gap: var(--magma-rhythm-inline);
-  align-items: center;
-}
-
-/*
-  Under 380 px of the head (--magma-container-actions, 23.75rem) the actions stack at the full
-  width, in the order of the row, the main one at the bottom (page-header, Layout;
-  actions/stacked); above it the row stays on one line. The layout is the container, not the
-  head, which would be the containing block of anything fixed its actions open (position: fixed
-  under layout containment) inside the region that scrolls: the head is as wide as it,
-  less the gutters of the page (--magma-width-page-gutter, 1.5rem on each side), wherever the list
-  of the families stands (beside the page only from 41.75rem, palette.css), so 23.75rem of head
-  is 26.75rem of layout. Literals, since a container query reads no var().
-*/
-
-@container colors-layout (width < 26.75rem) {
-  .studio-page-actions {
-    flex-basis: 100%;
-    flex-direction: column;
-  }
-
-  /* the host of mds-button sets align-self: flex-start, which beats align-items */
-
-  .studio-page-actions > * {
-    align-self: stretch;
-  }
-}
-
-.studio-page {
-  position: relative;
-  display: grid;
-  gap: var(--magma-rhythm-between-sections);
-  align-content: start;
-  padding-block-end: var(--magma-rhythm-between-sections);
-  overflow-y: auto;
-}
-
-.studio-page > mds-banner {
-  max-width: var(--magma-width-reading);
-  margin-inline: var(--magma-width-page-gutter);
 }
 
 /* the Theme section: the frames, the whole section, the bar of the theme floating over them */
@@ -283,40 +227,3 @@
   align-self: center;
 }
 
-/* the pages of Colors: the list of the Palette beside the region that scrolls, or that region
-   alone; the head of the page and the notices are the first things of the region, so they
-   scroll with the page and head the larger column (vittorio, 2026-11-05) */
-.layout {
-  container: colors-layout / inline-size;
-  display: grid;
-
-  /* a row for the list above the page, empty while the list stands beside it (the rule of the
-     list in palette.css): each child takes its lines, since a container cannot query itself */
-  grid-template: auto minmax(0, 1fr) / calc(var(--spacing) * 6000) 1fr;
-  height: 100%;
-}
-
-.layout.no-sidebar {
-  grid-template-columns: 1fr;
-}
-
-.content {
-  position: relative;
-  grid-column: -2 / -1;
-  grid-row: 1 / -1;
-  padding: var(--magma-rhythm-inset) var(--magma-width-page-gutter)
-    var(--magma-rhythm-between-sections);
-  overflow-y: auto;
-}
-
-/* inside the region the head takes its spaces from it: none of its own around it, the space of a
-   section below it */
-.content > .studio-page-head {
-  padding: 0;
-  margin-block-end: var(--magma-rhythm-between-sections);
-}
-
-.studio-notice {
-  max-width: var(--magma-width-reading);
-  margin-block-end: var(--magma-rhythm-between-sections);
-}

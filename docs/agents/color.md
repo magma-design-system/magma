@@ -25,7 +25,7 @@ with Tailwind's own palette:
 
 A role resolves per mode (light / dark), per named theme (`data-theme-name` retints the
 neutral scaffolding and the accent) and per contrast preference (`pref-contrast-more`
-promotes text and borders, and the page). A raw step (`tone-neutral-03`,
+promotes text and borders, the page, and the inset edge). A raw step (`tone-neutral-03`,
 `status-error-05`, `variant-primary-04`) only flips with the mode: it stays grey under a
 tinted theme and gains no contrast when the user asks for more.
 
@@ -86,8 +86,32 @@ named theme retints all of it at once.
 | `border-focus` | `border-border-focus` | focus indication; follows the accent |
 | `neutral-fg` / `neutral-border` | `text-neutral-fg` / `border-neutral-border` | neutral ink and border on a colored context |
 | `shadow-ink` | `shadow-shadow-ink` | the colour of a projected shadow; compose it with your own geometry and alpha |
+| `shadow-edge-ink`, `shadow-edge-alpha` | none: write `shadow-inset-edge` | the colour of the inset edge (below); never paint it yourself |
 
 `--magma-on-backdrop` (in `globals.css`) is the ink on the modal scrim, fixed in both modes.
+
+### The edge of content with its own colour
+
+Content that carries its own colour (a colour swatch, an avatar, a thumbnail) takes the inset
+edge, `shadow-inset-edge` in Tailwind and `var(--shadow-inset-edge)` in plain CSS: a 1px line
+drawn inside the box, in the ink of the mode (dark on a light page, light on a dark one) at a
+translucent alpha that `pref-contrast-more` raises, so the content stays visible on any surface
+whatever its colour. Write the shadow, never its colour, and never an opaque grey ring beside
+the colour: the ink and the alpha are tuned once for every product.
+
+A colour swatch is `mds-swatch`: it draws the colour, the edge and the name of the colour for
+assistive technologies (`<mds-swatch color="#c0392b" label="mattone"></mds-swatch>`). For any
+other content, an inset shadow is painted over the background of its element and under what the
+element holds. One element is enough when the colour is its own `background`; over an image, or
+over a child that fills the box, put the edge on a layer above it:
+
+```html
+<span class="block size-10 rounded-md shadow-inset-edge" style="background: url(texture.png)"></span>
+
+<span class="relative block size-10 rounded-full after:absolute after:inset-0 after:rounded-[inherit] after:pointer-events-none after:shadow-inset-edge">
+  <img class="size-full rounded-[inherit] object-cover" src="avatar.jpg" alt="Anna Rossi">
+</span>
+```
 
 How the five surfaces stack, their values in light and dark, why a raised element needs a
 shadow in light, and how themes and high contrast move them: [`theming.md`](theming.md#surfaces-and-elevation).
