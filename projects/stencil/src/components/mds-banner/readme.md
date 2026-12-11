@@ -21,6 +21,7 @@ The `<mds-banner>` web component is the Magma Design System surface for contextu
 - **Dismissal**: When `dismissible` is true a close button is rendered; activating it emits `mdsBannerClose` and, if the banner sits inside an `mds-modal`, closes that modal.
 - **Localized close button**: The close button title is localized (el/en/es/it) from the host language.
 - **Action slot**: The `action` region is rendered only when a direct `[slot="action"]` child is present, so banners without actions produce no empty container.
+- **Actions at the foot**: with actions, the banner lays out its body and its row of actions as two rows, `minmax(0, 1fr) auto`: when the banner is taller than its content (stretched in a grid, given a height) the body takes the extra height and the actions stay at its foot, so banners of one height line their actions up. Without actions the rows are the default ones, with no empty row and no extra gap.
 
 - **The row of actions stacks when the banner is narrow**: under `--magma-container-actions` of its content (380px) every action of the `action` slot takes the full width, in the order of the row, the main action at the bottom (`actions/stacked`).
 - **Fields take the step below**: a neutral banner paints `surface-overlay`, so a field inside it paints `surface-default` (`--magma-field-fill`); a banner of a status with `tone="strong"` paints a tint, and its fields keep `overlay`.
@@ -135,6 +136,23 @@ Slot `<mds-button>` elements with `slot="action"` to add inline controls. The ac
   <mds-button slot="action" variant="warning" tone="outline">Annulla</mds-button>
   <mds-button slot="action" variant="warning" tone="strong">Rinnova abbonamento</mds-button>
 </mds-banner>
+```
+
+#### Banners of One Height
+
+When banners stand side by side in a grid, the messages of an overview, give the rows the height of the tallest (`auto-rows-fr`) and each banner the full height of its row (`h-full`): the body of a banner takes the extra height and its actions stay at its foot, lined up across the row. A set of choices that stay put, as the starts of a tool, is a set of cards (`mds-card`), not of banners: a banner is a message, and announces itself.
+
+```html
+<div class="grid auto-rows-fr grid-cols-2 gap-between-containers">
+  <mds-banner class="h-full" variant="info" headline="Aggiornamento disponibile">
+    <mds-text typography="detail">La versione 4.2 porta il nuovo registro delle pratiche.</mds-text>
+    <mds-button slot="action" variant="info" tone="strong" label="Leggi cosa cambia"></mds-button>
+  </mds-banner>
+  <mds-banner class="h-full" variant="success" headline="Backup completato">
+    <mds-text typography="detail">L'archivio di ieri si trova nel registro. Il prossimo backup parte alle 2:00 e dura circa venti minuti.</mds-text>
+    <mds-button slot="action" variant="success" tone="strong" label="Apri il registro"></mds-button>
+  </mds-banner>
+</div>
 ```
 
 #### Tone for Visual Emphasis
