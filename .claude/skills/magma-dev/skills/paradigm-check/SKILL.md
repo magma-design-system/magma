@@ -159,7 +159,7 @@ request whose earlier objection was never answered (#1483).
   lettered: the item and the request, what the answer assumes, what the code says, the question.
   An answer the maintainer gives in chat is final for that request.
 - List the rules to write: each decision on a "Decidi tu" request, with where it belongs (the
-  component's `usage/1. Description.md`, a pattern through `/magma-dev:pattern-change`, a document of
+  component's `usage/1. Description.md`, a pattern through `/magma-dev:design-pattern change`, a document of
   `docs/`). Each becomes a separate action of step 5, never folded into a reply.
 
 ## 5. Drafts

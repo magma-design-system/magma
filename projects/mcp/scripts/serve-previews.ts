@@ -18,8 +18,8 @@
   the system. A watch on the folders sends each change to the page through server-sent
   events, and the page loads the stage again: no extension of the editor.
 
-  A drafts folder holds the options of a decision before the choice (the pattern-preview
-  skill): <folder>/<name>.html, in the format of a preview, checked only as a file, since it
+  A drafts folder holds the options of a decision before the choice (the design
+  skills): <folder>/<name>.html, in the format of a preview, checked only as a file, since it
   is the stage of no case yet.
 */
 import {
