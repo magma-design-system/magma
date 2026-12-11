@@ -62,7 +62,7 @@ the other, and says in `after` what changes with the other answer.
    `docs/agents/reporting.md`, step 1.
 2. **Is there already a way?** A documented prop, slot, part, public custom property, pattern or
    block that meets the need. Two ways to do one thing are a defect, not a choice to offer.
-   Source: `.claude/skills/magma-dev/skills/pattern-new/SKILL.md`, step 2, point 3 ("one way only");
+   Source: `.claude/skills/magma-dev/skills/design/references/new.md`, step 2, point 3 ("one way only");
    `docs/PATTERNS.md`, "The method".
    Some pairs are deliberate and are no second way:
    - the `label` prop and the default slot of a component, "a convenience"
@@ -82,7 +82,7 @@ the other, and says in `after` what changes with the other answer.
      a value; shows who or what something is).
    - Does the feature serve the component's purpose? Yes: go on with the form. No: name the
      component whose stated purpose it is, or say that none has it (a new component).
-   - The signals that a request would bend a component out of its shape (`pattern-new` step 2,
+   - The signals that a request would bend a component out of its shape (`design/references/new.md` step 2,
      point 3, "holding it would bend the one that exists"):
      a. free content where the component has a typed API (a slot for any markup beside a prop
         with values);
@@ -141,7 +141,7 @@ the other, and says in `after` what changes with the other answer.
    the change of the default as the other option, naming what it would change, silently, in every
    product.
 10. **Today's standards**: the design language (`docs/agents/patterns/`), the colour roles,
-    accessibility. Source: `pattern-new`, step 2, point 2.
+    accessibility. Source: `design/references/new.md`, step 2, point 2.
 11. **Not a component.** For docs, packaging or planning items, points 3 and 4 do not apply:
     check instead whether the proposed text, export or plan is right against the code. On
     2026-11-25 the proposals' own errors were found there: an example that registered no
