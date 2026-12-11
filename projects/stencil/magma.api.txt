@@ -856,6 +856,7 @@ mds-input-select prop size (attr size) [reflect]: "lg" | "md" | "sm" | number | 
 mds-input-select prop value (attr value) [reflect]: null | number | string | undefined = ''
 mds-input-select prop variant (attr variant) [reflect]: "error" | "info" | "success" | "warning" | undefined
 mds-input-select event mdsInputSelectChange: MdsInputSelectEventDetail [bubbles, cancelable, composed]
+mds-input-select method setFocus() => Promise<void>
 mds-input-select method setValue(value: string | number | null) => Promise<void>
 mds-input-select slot (default)
 mds-input-select part select
@@ -1395,6 +1396,7 @@ mds-radial-progress css --mds-radial-progress-text-background INTERNAL
 mds-radial-progress css --mds-radial-progress-text-background-shadow INTERNAL
 mds-radial-progress css --mds-radial-progress-text-suffix
 mds-separator encapsulation shadow
+mds-separator prop tone (attr tone) [reflect]: "strong" | "weak" | undefined = 'strong'
 mds-separator css --mds-separator-background
 mds-spinner encapsulation shadow
 mds-spinner prop running (attr running) [reflect, mutable]: boolean | undefined = false

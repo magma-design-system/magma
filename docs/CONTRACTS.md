@@ -27,8 +27,9 @@ keep in step.
   Storybook: `storybook` at the top is its address, `storybook` on a component the id of its
   docs page, which opens at `<storybook>?path=/docs/<id>` (#1148). Beside it, `studio` is the
   address of the published studio, whose pages open at `<studio>#/<page>` (`#/theme`,
-  `#/colors/palette`, #1294). Both are folders of the GitHub Pages site of the repository, where
-  `deploy-site.yml` publishes the site of `main`, and both stand at the top of the
+  `#/colours`, #1294; the addresses of the pages #1403 and #1404 replaced still open). Both are folders of
+  the GitHub Pages site of the repository, where `deploy-site.yml` publishes the site of `main`,
+  and both stand at the top of the
   `documentation.json` of each component too. And `usage` on each
   component: its hand-written files, keyed by the file name without `.md`, `1. Description`,
   `2. Examples` and `3. Mistakes` (the number only sets the order; `USAGE_FILES` in
@@ -49,7 +50,7 @@ keep in step.
 - **Read by**: the lint core (`projects/lint/src/core/data.ts`), the component tools of the MCP
   server, the per-component `AGENTS.md` (`component-docs.ts`), `check.usage-docs`, the codemod
   manifest ([`projects/codemod/README.md`](../projects/codemod/README.md), "Regenerating the
-  manifest from the docs"), the studio (`projects/studio/magma-api.ts`: the `variant` and the
+  manifest from the docs"), the studio (`projects/studio/build/magma-api.ts`: the `variant` and the
   `tone` of each component, for the previews of a colour), the docs site. The docs site reads
   `usage` in
   `src/loaders/components.ts` of `magma-design-system/docs`: the description is the overview of
@@ -168,8 +169,9 @@ keep in step.
 - **Held by**: `test/theme-manifest.test.mts` of design-tokens (the block of a single-mode
   theme, the shipped themes declare nothing); `src/common/test/preference-modes.spec.ts` of
   stencil (the name the producer exports, the values read); the `mds-pref-theme` e2e;
-  `test/themes.test.mts` of the studio (the export of a theme of one mode, the base one under its
-  name, each choice of the modes a value of `color.modes`).
+  `src/engine/theme-list.test.mts` of the studio (the CSS of the themes with a theme of one mode,
+  the base one under its name) and `src/features/themes/themes.test.mts` (each choice of the modes
+  a value of `color.modes`).
 
 ## The roles of the semantic model
 
@@ -251,13 +253,13 @@ keep in step.
   the rules of `docs/agents/lint.md`, and the rule in bold that opens each item of
   `docs/agents/mistakes.md`, with the rules of the lint the item names, #1581), the docs site;
   the studio reads the tables of the section Variants of `docs/agents/variants.md` and of its
-  section Tones, from the repository (`projects/studio/src/paints.ts`: the colour variants,
+  section Tones, from the repository (`projects/studio/src/engine/paints.ts`: the colour variants,
   their kinds, the order of the tones).
 - **Held by**: `check.usage-docs` (every symbol a guide names exists); `component-docs.ts` fails
   the build on a relative link of a shipped guide that does not resolve inside its package;
   `agent-docs-lib.spec.ts`; `nx run claude-plugin:check` (an item of `mistakes.md` without its
   rule in bold, or naming a rule the lint does not have, stops it); for the studio,
-  `projects/studio/test/paints.test.mts` (the kinds and the tones it reads).
+  `projects/studio/src/engine/paints.test.mts` (the kinds and the tones it reads).
 - **The Magma block** (#1524): what the install guide writes into a consumer's root agent file
   (step 3.8), between the markers of `projects/lint/src/core/agents.ts`; `magmaBlock` of
   `agent-docs-lib.ts` writes it, `check_setup` (`agent-context`, `projects/mcp/src/checks.ts`)
@@ -388,11 +390,13 @@ keep in step.
   a render loads, and when it is ready).
 - **Read by**: the MCP `render_preview` (`projects/mcp/src/render.ts`, `render-page.ts`);
   `mcp:serve.previews` (`projects/mcp/scripts/serve-previews.ts`), on the same page; the pages
-  of the studio (`projects/studio/vendor.ts`), through `stylesheetImports`, `loaderOf` and
+  of the studio (`projects/studio/build/vendor.ts`), through `stylesheetImports`, `loaderOf` and
   `fileOf` of the render, with paths relative to the page; the static site of the studio
-  (`projects/studio/site.ts`, on GitHub Pages), which writes as files what `fileOf` serves: the
-  stylesheets its pages import and what they load, the folder of the loader, and every icon slug
-  of the installed sets (`slugFiles` of `projects/mcp/src/icons.ts`).
+  (`projects/studio/build/site.ts`, on GitHub Pages), which writes as files what `fileOf` serves:
+  the stylesheets its pages import and what they load, the folder of the loader, and every icon slug
+  of the installed sets (`slugFiles` of `projects/mcp/src/icons.ts`); the Tailwind entry of the
+  studio (`projects/studio/src/tailwind.css`, #1401), the block of the guide with the theme of
+  Magma imported as `reference`, so its utilities read the variables of the installed sheets.
 - **Held by**: the `render_preview` tests: `STYLESHEETS` and `TAILWIND` equal the blocks of the
   guide, the Magma utilities compile on the classes of the markup, the widths
   and the themes come from the installed styles, and `mds-button` renders hydrated and
@@ -400,8 +404,11 @@ keep in step.
   artifact); `projects/studio/test/vendor.test.mts` (the imports of a page of the studio in the
   order and the layers of the list, the files served from the installed packages);
   `projects/studio/test/site.test.mts` (the static site, served by a server of files only,
-  opens each page with the icons and the fonts and nothing missing); the test of `slugFiles`
-  in `projects/mcp/test/mcp-tools.test.ts` (each slug is the file `fileOf` serves).
+  opens each page with the icons and the fonts and nothing missing);
+  `projects/studio/test/tailwind.test.mts` (each name of the theme the installed sheets do not
+  define falls back on one they define, the literals listed with their reason; the bundle declares
+  none, and every class a page writes reaches it); the test of `slugFiles` in
+  `projects/mcp/test/mcp-tools.test.ts` (each slug is the file `fileOf` serves).
 
 ## The sources of the wrappers
 

@@ -119,6 +119,44 @@ of `command`). `check_setup` names the folder it read as the project and how the
 it (`root`, `rootFrom`); when the project is not the folder the server started in, every path
 an answer names (a preview, the layer of a pattern) is absolute.
 
+## Design a view: start here
+
+For a person who builds a product with Magma and designs its views with Claude Code, starting
+from the screens the product has today. It needs the Magma plugin (above), `playwright-core`
+for `render_preview`, and, for the object model and the checks of the design principles, the
+plugin v2 of Vittorio Vittori (public: in Claude Code, `/plugin marketplace add vitto/v2`, then
+`/plugin install v2@v2`), with `/v2:design-interview`, `design-build`, which loads by itself on
+UI work, and `/v2:design-audit`. Magma says how a view is built, v2 what must hold for the
+people who use it; where they disagree, the agent follows Magma and says so.
+
+1. **The context and the screens.** The screenshots of the views as they are, each with what
+   it is for and who uses it. For each one, ask the agent to name the view and its regions,
+   the Magma layout, block and pattern it matches (`get_pattern` with the need of the view,
+   `find_component` for a region), where it departs from them and what Magma has no answer
+   for. No skill does this step yet: ask for it in words.
+2. **The object model**, before a view is built or rebuilt: `/v2:design-interview`, from what
+   step 1 found: the entities of the product, its views, the entity each view is about.
+3. **The patterns and the product's layer.** A choice the product makes on a Magma pattern (an
+   open choice, its own situations mapped to the cases): `/magma:pattern-layer`, which writes
+   `magma/patterns/<id>.md` in the project. A need no pattern covers: an issue on Magma, and
+   meanwhile a pattern of the product in the same folder.
+4. **The view, one piece at a time**, with the skill `ui`: a piece is one region of the view,
+   shown at 320 CSS px and at its widest; the person answers ok, or with a correction, before
+   the next piece. A correction is shown again at the one width it concerns; the renders at
+   every width, in light and dark and in the product's theme, run once, after the ok and
+   before the next piece. One block, reviewed at the end, only for what Magma has decided and
+   validated on a product.
+5. **The review**: `/magma:review` on the changed files (the lint, `check_markup`, the rules of
+   the guides), and `/v2:design-audit` on the view, against its object model.
+
+Each correction goes where it belongs: the code, when it is of that piece only; the product's
+layer, when it is a choice of the product on a Magma pattern; an issue on Magma, when Magma
+answered wrong or has no answer ([`reporting.md`](reporting.md), sections 7 to 9, with the
+origin label of the product). Magma gets back those issues and, shared with its maintainers,
+the report `ui` ends each view with: the patterns, blocks and layouts it used and the
+corrections each received, so a pattern that held with none can name the product as one it
+was validated on.
+
 ## The tools
 
 | Tool | Ask it | Instead of |
