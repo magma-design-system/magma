@@ -220,7 +220,7 @@ CSS and Tailwind 4 styles consumed by the web component library and consumer app
 | `dist/css/colors-rgb-*.css` | RGB color tokens (required for Tailwind and web components) |
 | `dist/css/hydrated.css` | FOUC prevention for StencilJS, the box of the hydrated components kept against page resets (Tailwind's preflight), and the box some components take before they hydrate (`mds-img`), collected from their `css/<tag>-pre-hydration.css` |
 | `dist/css/animations.css` | Shared animations |
-| `dist/tailwind/` | Tailwind 4 layers: base, typography, utilities (the titles by role and the composition utilities `page-frame` and `field-group` of #1189 included) |
+| `dist/tailwind/` | Tailwind 4 layers: base, typography, utilities (the titles by role, the composition utilities `page-frame` and `field-group` of #1189 and `clip-room` of #1625 included) |
 | `dist/tailwind/dark-mode.css` | The `dark:` variant on the Magma mode, imported by `dist/tailwind/theme.css`; generated from the selectors the palette turns dark on |
 | `dist/tailwind/consumption.json` | How each global token is consumed through Tailwind 4, keyed by its DTCG `css` name, with the token's DTCG `$description` when it has one; generated from Tailwind's design system |
 | `dist/dtcg/` | The styles globals as DTCG 2025.10 (corner and depth sets), with a resolver that adds them to the design-tokens sets |

@@ -86,6 +86,18 @@
   padding-inline: var(--magma-width-page-gutter, 24px);
 }
 
+/* The room a region that clips leaves the effects of what it holds (surfaces/clip-room, #1625):
+ * a column that scrolls, or any overflow other than visible, cuts the ring of the focus and the
+ * shadow of a card at its edge. The room is its padding; an equal negative margin on the inline
+ * axis keeps its content on the edges of the column it stands in, and on the block axis the
+ * padding is the room above the first item and under the last. --spacing(200), 8px, is the reach
+ * of the ring at the peak of its bounce (a 2px outline, 6px off: css/animations.css), wider than
+ * the shadow of a card at rest on its sides (shadow-md-sharp, 5px). */
+@utility clip-room {
+  margin-inline: calc(--spacing(200) * -1);
+  padding: --spacing(200);
+}
+
 /* A group of fields (widths/field and titles/group, #1189): the fieldset of a form, with no
  * border and no inset of its own, its legend in the style of a group title, the fields
  * --magma-rhythm-between-fields apart. From 28rem up it lays out two tracks: a short field
