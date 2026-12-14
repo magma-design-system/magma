@@ -344,6 +344,11 @@ They read the role tokens of design-tokens (`typography.css`), with their value 
 - **`page-frame`**: the frame of a page, one element. `box-sizing: content-box`, the content at
   most `--magma-width-page` (1280px) and the gutter `--magma-width-page-gutter` outside it,
   centred: the edge of the page is the edge of the content of `mds-header-bar`.
+- **`clip-room`**: the room a region that clips leaves the effects of what it holds
+  (`surfaces/clip-room`): its padding, `--spacing(200)` (8px) all round, and the same negative
+  margin on the inline axis, so its content stays on the edges of its column. 8px is the reach of
+  the ring of the focus at the peak of its bounce, wider than the shadow of a card at rest on its
+  sides. The browser test is `projects/stencil/src/test/design-language.e2e.ts`.
 - **`field-group`**: a group of fields, on the `fieldset` of `titles/group`. No border, no inset
   and no margin of its own; the `legend` in the style of `text-title-group`,
   `rhythm/title-content` above the first field; the fields `rhythm/between-fields` apart. From

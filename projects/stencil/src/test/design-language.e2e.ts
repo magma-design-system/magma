@@ -45,6 +45,8 @@ describe('the role utilities of the design language', () => {
     'max-w-form',
     'page-frame',
     'field-group',
+    'clip-room',
+    'overflow-hidden',
     '@container',
     '@max-actions:flex-col',
     ...TITLES.flatMap(([role, level]) => [`text-title-${role}`, `text-title-${level}`]),
@@ -113,6 +115,20 @@ describe('the role utilities of the design language', () => {
     const content = box(frame.firstElementChild!);
     expect(content.left - box(stage).left).toBe(24);
     expect(content.width).toBe(375 - 48);
+  });
+
+  it('clip-room leaves 8px around what it holds and keeps it on the edges of its column', () => {
+    const column = render(
+      '<div><div class="clip-room overflow-hidden" style="height: 100px"><p style="height: 200px"></p></div></div>',
+      400,
+    );
+    const region = column.firstElementChild as HTMLElement;
+    const content = box(region.firstElementChild!);
+    expect(getComputedStyle(region).paddingTop).toBe('8px');
+    expect(box(region).left - box(column).left).toBe(-8);
+    expect(box(region).width).toBe(416);
+    expect(content.left).toBe(box(column).left);
+    expect(content.width).toBe(400);
   });
 
   describe('field-group', () => {

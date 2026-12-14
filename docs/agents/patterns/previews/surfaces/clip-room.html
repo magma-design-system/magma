@@ -1,0 +1,28 @@
+<!--
+try: Premi Tab fino a primary, nella colonna che scorre: l'anello del focus si vede intero, come l'ombra delle card ai lati; le card e i link restano sui bordi della colonna, allineati al titolo sopra.
+height: 480
+-->
+<section class="grid max-w-form content-start gap-title-content" data-stage>
+  <mds-text typography="section" tag="h2">I temi</mds-text>
+  <div class="clip-room overflow-y-auto border-y border-border-muted" style="height: 22rem">
+    <div class="grid gap-between-fields">
+      <mds-card>
+        <mds-card-header><mds-text typography="part" tag="h3">business</mds-text></mds-card-header>
+        <mds-card-content><mds-text typography="detail" tag="p">Il tema delle applicazioni gestionali.</mds-text></mds-card-content>
+      </mds-card>
+      <mds-card>
+        <mds-card-header><mds-text typography="part" tag="h3">editorial</mds-text></mds-card-header>
+        <mds-card-content><mds-text typography="detail" tag="p">Il tema delle pagine da leggere.</mds-text></mds-card-content>
+      </mds-card>
+      <mds-list marker="none" class="grid">
+        <mds-list-item><mds-button href="#primary" variant="dark" tone="text" class="w-full justify-start">primary</mds-button></mds-list-item>
+        <mds-list-item><mds-button href="#accent" variant="dark" tone="text" class="w-full justify-start">accent</mds-button></mds-list-item>
+        <mds-list-item><mds-button href="#neutral" variant="dark" tone="text" class="w-full justify-start">neutral</mds-button></mds-list-item>
+      </mds-list>
+      <mds-card>
+        <mds-card-header><mds-text typography="part" tag="h3">Tema del prodotto</mds-text></mds-card-header>
+        <mds-card-content><mds-text typography="detail" tag="p">Il tema che il prodotto aggiunge.</mds-text></mds-card-content>
+      </mds-card>
+    </div>
+  </div>
+</section>
