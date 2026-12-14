@@ -27,6 +27,7 @@ graph TD
   ID --> SD
   MCP --> SD
   ST --> WC
+  ST --> SD
   SI --> WC
   SI --> IC
   ID --> WC
@@ -220,7 +221,7 @@ CSS and Tailwind 4 styles consumed by the web component library and consumer app
 | `dist/css/colors-rgb-*.css` | RGB color tokens (required for Tailwind and web components) |
 | `dist/css/hydrated.css` | FOUC prevention for StencilJS, the box of the hydrated components kept against page resets (Tailwind's preflight), and the box some components take before they hydrate (`mds-img`), collected from their `css/<tag>-pre-hydration.css` |
 | `dist/css/animations.css` | Shared animations |
-| `dist/tailwind/` | Tailwind 4 layers: base, typography, utilities (the titles by role and the composition utilities `page-frame` and `field-group` of #1189 included) |
+| `dist/tailwind/` | Tailwind 4 layers: base, typography, utilities (the titles by role, the composition utilities `page-frame` and `field-group` of #1189 and `clip-room` of #1625 included) |
 | `dist/tailwind/dark-mode.css` | The `dark:` variant on the Magma mode, imported by `dist/tailwind/theme.css`; generated from the selectors the palette turns dark on |
 | `dist/tailwind/consumption.json` | How each global token is consumed through Tailwind 4, keyed by its DTCG `css` name, with the token's DTCG `$description` when it has one; generated from Tailwind's design system |
 | `dist/dtcg/` | The styles globals as DTCG 2025.10 (corner and depth sets), with a resolver that adds them to the design-tokens sets |
@@ -263,7 +264,7 @@ Global design decisions overridable via CSS custom properties on `:root`:
 
 ### 2.6 `stencil`
 
-The web component library. 118 components built with StencilJS, compiled to standard Custom Elements. Also outputs framework-specific wrappers:
+The web component library. 120 components built with StencilJS, compiled to standard Custom Elements. Also outputs framework-specific wrappers:
 
 - `@maggioli-design-system/magma` — vanilla JS / HTML
 - `@maggioli-design-system/magma-react` — React wrapper
@@ -323,13 +324,24 @@ tests it when it or `design-tokens` changes.
 - **Magma as an external vendor** (section 1): the studio never bundles the Magma components nor
   their stylesheets. Its pages load them as a render of the MCP server does, with the code of the
   render (`stylesheetImports`, `loaderOf`, `fileOf` of `projects/mcp/src/render.ts`), from
-  the installed magma: in this repository the build of `stencil`, an implicit dependency.
-- **The shell** follows the app-shell block: three sections, Colors (the pages of the playground,
-  from a menu that opens with the verdict of the contrast gate), Theme (the theme full screen in an
-  iframe, its controls over it) and Behavior (design language, patterns, blocks, from a menu). A
-  section that opens its pages from a menu is a case the app-shell block does not have yet.
+  the installed magma: in this repository the build of `stencil`, an implicit dependency. Its
+  pages are written in the Tailwind layer of `styles` (#1401), the theme imported as `reference`:
+  the bundle declares no variable of the theme, and each utility reads the installed one.
+- **The shell** follows the app-shell block: the bar holds the changes, the exit and what stands
+  outside the stages (Groups, Theme, the theme full screen in an iframe, and Behavior, design
+  language, patterns, blocks, from a menu); under it the stages of the balancing in order (Colours,
+  Weights, Themes, Exceptions, the full review), a pattern of the studio's own layer
+  (`projects/studio/magma/patterns/stages-in-order.md`). A section that opens its pages from a menu
+  is a case the app-shell block does not have yet.
+- **Folders by layer** (#1397): `build/` for what runs in Node (the plugins of Vite, the static
+  site), `src/engine/` for what computes and paints with no Preact and no state, `src/state/` for
+  the work in Preact Signals, `src/shared/` for what several pages use (the table of the pages
+  among it), `src/features/` for a page each, `src/app/` for the shell and the router; imports go
+  one way (`engine` <- `state` <- `features` <- `app`, `shared` under the pages), held by ESLint.
 - **Two hosts, one app** (#695): the docs site mounts it with nothing to install, and a command of
-  the `magma` package serves it inside a project, on its `magma/` folder.
+  the `magma` package serves it inside a project, on its `magma/` folder. Every host calls the one
+  entry, `mount(element, options)` of `projects/studio/src/main.tsx` (#1404): the address in the
+  hash of the window or in memory, where the work is kept, whether a command stands beside.
 - **Published beside the Storybook**: the studio of `main` is on GitHub Pages at
   `magma-design-system.github.io/magma/studio/`, built by `deploy-site.yml` with the Storybook
   (section 6), and the docs site links to it (decided on #693, 2026-11-06; mounting it in a page

@@ -139,6 +139,17 @@ export class MdsInputSelect {
   }
 
   /**
+   * Moves the focus to the native `<select>` in the shadow root, as `setFocus()` of `mds-input`
+   * does: `focus()` on the host does nothing, since the host does not delegate it. An
+   * `mds-input-field` around the component calls it when its label is clicked.
+   */
+  @Method()
+  async setFocus(): Promise<void> {
+    this.selectEl?.focus();
+    return Promise.resolve();
+  }
+
+  /**
    * Emits the change event when the component value changes
    */
   @Watch('value')

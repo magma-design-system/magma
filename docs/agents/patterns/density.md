@@ -138,6 +138,7 @@ comparisons (the other two):
 | --- | --- | --- | --- |
 | Unit | 3px | 4px | 5px |
 | Factor | 3/4 | 1 | 5/4 |
+| `rhythm/between-markers` | 75 | 100 | 125 |
 | `rhythm/inline`, `title-content`, `label-control` | 225 | 300 | 375 |
 | `rhythm/between-containers` | 300 | 400 | 500 |
 | `rhythm/between-fields`, `rhythm/inset` | 450 | 600 | 750 |

@@ -4,7 +4,7 @@
  * from docs/agents/patterns/.
  *
  * Run from the stencil package dir:
- *   npm run list.patterns [-- --kind pattern|block|design-language] [--group <group>] [--status candidate|draft|decided] [--not-validated]
+ *   npm run list.patterns [-- --kind pattern|block|layout|design-language] [--group <group>] [--status candidate|draft|decided] [--not-validated]
  */
 import { listPatterns } from '../../lint/src/core/patterns';
 import { readPatterns, renderList } from './patterns-lib';

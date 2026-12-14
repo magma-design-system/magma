@@ -555,7 +555,8 @@ mds-tab::part(tabs) {
 
 #### Narrow screens
 
-- The strip keeps one row and scrolls, the selected tab in view; it never wraps to a second row (a select in a narrow container: #1593).
+- The strip keeps one row and scrolls, the selected tab in view; it never wraps to a second row.
+- A long strip, such as the sections of a settings page, sets `narrow="select"`: under 768px of its container it becomes a select of its tabs, named with `aria-label`, on a line of its own.
 
 
 

@@ -22,13 +22,26 @@ import {
   resolveCitation,
   tagOf,
   readPatternDir,
+  layoutsOfComponent,
   rulesOfComponent,
   type Pattern,
   type UsageLine,
 } from '@maggioli-design-system/magma/lint';
 import { ToolError, type Tool } from './protocol.js';
 import { firstSentence, GAP, GAP_SCHEMA, pascalOf, wordsOf, type ToolContext } from './context.js';
-import { patternsDir, RULE_SCHEMA } from './patterns.js';
+import { LAYOUT_NOTE, layoutsForNeed, patternsDir, RULE_SCHEMA } from './patterns.js';
+
+/** A layout named beside a component (#1624): its id, its title, the regions it fills. */
+const LAYOUT_SCHEMA = {
+  type: 'object',
+  properties: {
+    id: { type: 'string' },
+    title: { type: 'string' },
+    need: { type: 'string' },
+    regions: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['id', 'title'],
+};
 
 interface DocsComponent {
   tag: string;
@@ -192,7 +205,7 @@ export const findComponent = (context: ToolContext): Tool => ({
   name: 'find_component',
   title: 'Find a Magma component',
   description:
-    'Find the Magma components that fit a need, described in words ("a date range picker", "a dismissible notice"). Returns the tags with what each one is for; read the one you pick with get_component. A candidate with a When to use carries its notFor lines, the near needs it does not answer, each with the component, the pattern or the gap that answers it: read them before you pick. When your need is the Not for of a candidate, the component that line names comes up too, with the line in via.',
+    'Find the Magma components that fit a need, described in words ("a date range picker", "a dismissible notice"). Returns the tags with what each one is for; read the one you pick with get_component. A candidate with a When to use carries its notFor lines, the near needs it does not answer, each with the component, the pattern or the gap that answers it: read them before you pick. When your need is the Not for of a candidate, the component that line names comes up too, with the line in via. When the need or the components found belong to the arrangement of a whole view, layouts names the layout to ask get_pattern for first, with its regions and its form on a narrow window.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -242,6 +255,8 @@ export const findComponent = (context: ToolContext): Tool => ({
           required: ['tag', 'summary', 'score'],
         },
       },
+      layouts: { type: 'array', items: LAYOUT_SCHEMA },
+      layoutNote: { type: 'string' },
       gap: GAP_SCHEMA,
     },
     required: ['components'],
@@ -317,7 +332,27 @@ export const findComponent = (context: ToolContext): Tool => ({
       .sort((a, b) => b.score - a.score || a.tag.localeCompare(b.tag))
       .slice(0, typeof limit === 'number' && limit > 0 ? limit : 8)
       .map(({ via, ...one }) => (via.length ? { ...one, via } : one));
-    return { components, ...(components.length ? {} : { gap: GAP }) };
+    // the layouts the need names, then those the first components found fill a region of (#1624)
+    const patterns = patternsOf(context);
+    const layouts = new Map<
+      string,
+      { id: string; title: string; need?: string; regions?: string[] }
+    >();
+    for (const one of layoutsForNeed(patterns, words)) layouts.set(one.id, one);
+    for (const { tag } of components.slice(0, 3))
+      for (const one of layoutsOfComponent(patterns, tag)) {
+        const known = layouts.get(one.id);
+        layouts.set(one.id, {
+          ...one,
+          ...known,
+          regions: [...new Set([...(known?.regions ?? []), ...one.regions])],
+        });
+      }
+    return {
+      components,
+      ...(layouts.size ? { layouts: [...layouts.values()], layoutNote: LAYOUT_NOTE } : {}),
+      ...(components.length ? {} : { gap: GAP }),
+    };
   },
 });
 
@@ -499,6 +534,8 @@ export const getComponent = (context: ToolContext): Tool => ({
         },
       },
       rules: { type: 'array', items: RULE_SCHEMA },
+      layouts: { type: 'array', items: LAYOUT_SCHEMA },
+      layoutNote: string,
     },
     required: [
       'tag',
@@ -613,6 +650,10 @@ export const getComponent = (context: ToolContext): Tool => ({
         .length,
       files,
       rules: rulesOfComponent(patterns, component.tag),
+      // the layouts whose regions write it: a whole view starts from its layout (#1624)
+      ...((layouts) => (layouts.length ? { layouts, layoutNote: LAYOUT_NOTE } : {}))(
+        layoutsOfComponent(patterns, component.tag),
+      ),
     };
   },
 });

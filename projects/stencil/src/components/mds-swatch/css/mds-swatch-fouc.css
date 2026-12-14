@@ -1,0 +1,10 @@
+@import '../../../tailwind/fouc.css';
+
+/* the tooltip holds the name as text until it hydrates: hidden until then, or the text shows in
+   the box of the swatch */
+
+mds-tooltip {
+  &:not(:is([hydrated], .hydrated)) {
+    @apply not-hydrated;
+  }
+}

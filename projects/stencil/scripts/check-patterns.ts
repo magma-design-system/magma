@@ -9,6 +9,10 @@
  * - the regions of a building block (kind block, #1210): each `when` on the block's own
  *   variables, a required region in every combination, the patterns of `used-by` (two at least)
  *   naming the block among their related;
+ * - the layouts (kind layout, #1624): the regions of a whole view as a block has them, the
+ *   variable `room` (wide, narrow), the kind of work it fits, the patterns or layouts of
+ *   `used-by` (one at least) naming it back, and the narrow form, required: in a decided layout
+ *   every region says what it becomes on a narrow window and a situation shows it;
  * - the release: every component and attribute named exists in dist/documentation.json, with a
  *   value it takes;
  * - the parts of a case (#1396): in a pattern and a block of Magma, every entry of use with its
@@ -54,6 +58,7 @@ import {
 import {
   BLOCK,
   DESIGN_LANGUAGE,
+  LAYOUT,
   MAGMA_LAYER,
   bodyErrors,
   carrierErrors,
@@ -188,19 +193,20 @@ if (found.size) {
 }
 if (missing.length)
   console.warn(
-    `${missing.length} case(s) or situation(s) of a block with no preview yet (docs/PATTERNS.md, "The preview of a case"; /magma-dev:pattern-preview <id> makes them):\n${missing
+    `${missing.length} case(s) or situation(s) of a block or a layout with no preview yet (docs/PATTERNS.md, "The preview of a case"; /magma-dev:pattern-preview <id> makes them):\n${missing
       .map((one) => `  - ${one}`)
       .join('\n')}\n`,
   );
 const domains = patterns.filter((one) => one.kind === DESIGN_LANGUAGE).length;
 const blocks = patterns.filter((one) => one.kind === BLOCK).length;
+const layouts = patterns.filter((one) => one.kind === LAYOUT).length;
 const decided = patterns.filter(
   (one) => one.kind === 'pattern' && one.status !== 'candidate',
 ).length;
 console.log(
-  `OK - ${patterns.length - domains - blocks} patterns, ${blocks} building block(s) and ${domains} domain(s) of the design language in ${relative(REPO, PATTERNS_DIR)} (${decided} patterns defined, ${
-    patterns.length - domains - blocks - decided
-  } candidates): ${combinations} combinations each in one case, a gap or not applicable, or with a required region of a block; every component, attribute, carrier, lint rule and link exists; ${
+  `OK - ${patterns.length - domains - blocks - layouts} patterns, ${blocks} building block(s), ${layouts} layout(s) and ${domains} domain(s) of the design language in ${relative(REPO, PATTERNS_DIR)} (${decided} patterns defined, ${
+    patterns.length - domains - blocks - layouts - decided
+  } candidates): ${combinations} combinations each in one case, a gap or not applicable, or with a required region of a block or a layout; every component, attribute, carrier, lint rule and link exists; ${
     previews.length
-  } preview(s), each of a case, a rule of a domain or a situation of a block and clean, each with its light and dark image in the build`,
+  } preview(s), each of a case, a rule of a domain or a situation of a block or a layout and clean, each with its light and dark image in the build`,
 );

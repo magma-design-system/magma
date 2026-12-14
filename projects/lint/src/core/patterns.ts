@@ -19,9 +19,15 @@
   `used-by`, the patterns it comes back in; each of its situations has an id, the name of its
   preview (2026-11-03).
 
-  The three kinds together, the design language, the building blocks and the patterns, are
-  Behavior: how an interface is put together and behaves, next to how it looks (its colors and
-  its theme), as the header of the studio names them (#695, #1253).
+  A layout (`layout`, #1624) is the arrangement of a whole view for a kind of work (a tool
+  beside its live result, a list beside the item it opens): the regions of a block, for the
+  whole view, with the form each region takes on a narrow window, required (`narrow`), the
+  variable `room` that tells the two forms apart, the kind of work it fits (`fits`) and the
+  patterns or layouts that use it (`used-by`, one at least).
+
+  The kinds together, the design language, the building blocks, the layouts and the patterns,
+  are Behavior: how an interface is put together and behaves, next to how it looks (its colors
+  and its theme), as the header of the studio names them (#695, #1253).
 
   The format is written in docs/PATTERNS.md, "The format"; the decisions behind it are on
   #1174 and, for the domains, on #1189 and #1196. This module holds what every reader shares: parsing a file, the checks that need no
@@ -41,7 +47,7 @@ export const PATTERN_STATUSES = ['candidate', 'draft', 'decided'] as const;
  * comes back in two patterns or more (#1210); a domain of the design language, the rules of
  * composition both stand on (#1189).
  */
-export const PATTERN_KINDS = ['pattern', 'block', 'design-language'] as const;
+export const PATTERN_KINDS = ['pattern', 'block', 'layout', 'design-language'] as const;
 /**
  * The kind of a domain of the design language: it has no group, the design language is its
  * place. Named after what the files are, not after the item of the docs site that holds them
@@ -62,6 +68,51 @@ export const DESIGN_LANGUAGE = 'design-language';
 export const BLOCK = 'block';
 /** The least number of patterns a block comes back in: two, the threshold of the docs site. */
 export const BLOCK_USED_BY = 2;
+/**
+ * The kind of a layout (#1624): the arrangement of a whole view for a kind of work, its regions
+ * in the order of the view as a block has them, with the form each takes on a narrow window.
+ * A view is not a section that comes back: one pattern or layout that uses it is enough
+ * (LAYOUT_USED_BY), the issue's "one at least".
+ */
+export const LAYOUT = 'layout';
+export const LAYOUT_USED_BY = 1;
+/** The kinds whose parts are regions, each saying when it shows: a block and a layout. */
+export const hasRegions = (kind: unknown): boolean => kind === BLOCK || kind === LAYOUT;
+/**
+ * The variable every layout has, the room of the window: its two forms. A narrow window is a
+ * requirement of every product (the maintainer, 2026-11-30; `widths`, `reflow`, WCAG 2.2,
+ * 1.4.10, 320 CSS px), so a layout without its narrow form is not decided. The threshold is the
+ * layout's own, written in the `means` of the variable.
+ */
+export const ROOM = 'room';
+export const ROOM_VALUES = ['wide', 'narrow'] as const;
+/**
+ * What a region becomes on a narrow window (`narrow.becomes`): the forms #1624 lists (stacked,
+ * behind a menu, a select, left out with a message) and the two of the narrow workspace the
+ * maintainer chose on 2026-12-02 ("B, scena agganciata": the list folded into a button, the
+ * result docked small), which `list-and-detail` (case folded) and `edit-with-preview` (case
+ * docked-small) decided first.
+ */
+export const NARROW_FORMS: Record<string, string> = {
+  stacked: 'in the one column of the window, in reading order',
+  folded:
+    'folded into one button that names what is open; pressed, it takes the place of what follows it',
+  docked: 'small at an edge of the window, over the rest and always in view, zoomed on request',
+  menu: 'behind the menu of the bar',
+  select: 'a strip of choices becomes a select',
+  'left-out': 'left out, with a message that says where the person does it',
+};
+/**
+ * The kind of work a layout fits (`fits`), in the words the usage files of #1579 use for the
+ * same choice (the When to use of mds-tab and mds-stepper-bar: "a tool they work in over time,
+ * going back and forth", "a task they do once or rarely") and the third of #1624, a page read
+ * once.
+ */
+export const LAYOUT_FITS: Record<string, string> = {
+  'tool-over-time': 'a tool the person works in over time, going back and forth',
+  'task-once': 'a task the person does once or rarely, from start to end',
+  'page-read-once': 'a page the person reads or checks once',
+};
 /**
  * The principles a rule of a domain serves (`serves`): the four of Magma, as the docs site
  * writes them (src/content/docs/foundation/principles.md of magma-design-system/docs, the four
@@ -126,11 +177,13 @@ const PATTERN_KEYS = new Set([
   'situations',
   'regions',
   'used-by',
+  'fits',
 ]);
-/** The fields only a building block has, and the ones it has in their place. */
+/** The fields only a building block and a layout have, and the ones they have in their place. */
 const BLOCK_KEYS = ['regions', 'used-by'] as const;
 const NOT_IN_BLOCK = ['cases', 'gaps', 'not-applicable'] as const;
-const REGION_KEYS = new Set(['id', 'when', 'required', 'what', 'use']);
+const REGION_KEYS = new Set(['id', 'when', 'required', 'what', 'use', 'narrow']);
+const NARROW_KEYS = new Set(['becomes', 'what', 'use']);
 const LAYER_KEYS = new Set(['id', 'extends', 'layer', 'narrows', 'situations']);
 const RULE_KEYS = new Set([
   'id',
@@ -229,6 +282,20 @@ export interface Region {
   what: string;
   /** `tag attribute=value ...`, checked as the `use` of a case. */
   use?: string[];
+  /** In a layout: what the region becomes on a narrow window (required once decided). */
+  narrow?: NarrowForm;
+  /** In the answer for a narrow window: the form the region took, from `narrow.becomes`. */
+  becomes?: string;
+}
+
+/** The form of a region of a layout on a narrow window (#1624). */
+export interface NarrowForm {
+  /** One of NARROW_FORMS. */
+  becomes: string;
+  /** What the region is there, as `what` says it on a wide window. */
+  what: string;
+  /** Its components there; left out, the same as on a wide window. */
+  use?: string[];
 }
 
 export interface Pattern {
@@ -256,10 +323,12 @@ export interface Pattern {
   'always-true'?: Rule[];
   'open-choices'?: Choice[];
   situations?: Situation[];
-  /** In a building block, in place of the cases. */
+  /** In a building block and a layout, in place of the cases. */
   regions?: Region[];
-  /** In a building block: the patterns it comes back in. */
+  /** In a building block: the patterns it comes back in; in a layout, the patterns or layouts that use it. */
   'used-by'?: string[];
+  /** In a layout: the kinds of work it fits, keys of LAYOUT_FITS. */
+  fits?: string[];
 }
 
 /** A product layer of a Magma pattern: it narrows the open choices and adds its situations. */
@@ -369,7 +438,7 @@ export const regionShows = (region: Region, combo: Record<string, string>) =>
  * block is never left with nothing that makes it the block.
  */
 export const coverage = (pattern: Pattern): Coverage => {
-  if (pattern.kind === BLOCK) {
+  if (hasRegions(pattern.kind)) {
     const combos = variableNames(pattern).length ? combinations(pattern.variables!) : [];
     const required = (pattern.regions ?? []).filter((one) => one.required === true);
     return {
@@ -486,19 +555,33 @@ export interface RegionAnswer {
 }
 
 /**
+ * A region of a layout in the form of the window (#1624): on a narrow one, what it becomes
+ * there (its `what`, its `use` when it gives one, and `becomes`); on a wide one, as written;
+ * with the room unknown, both, the narrow form in `narrow`.
+ */
+export const regionInRoom = (region: Region, room: string | undefined): Region => {
+  if (room === undefined || !region.narrow) return region;
+  const { narrow, ...wide } = region;
+  if (room !== 'narrow') return wide;
+  return { ...wide, what: narrow.what, use: narrow.use ?? wide.use, becomes: narrow.becomes };
+};
+
+/**
  * The regions of a building block for a situation (#1210): the values the agent knows, the
  * others open. A region shows when its `when` holds; one that holds for some of the open values
- * only waits on them. Throws on a variable or a value the block does not have.
+ * only waits on them. In a layout (#1624), each region in the form the room asks. Throws on a
+ * variable or a value the block does not have.
  */
 export const regionsFor = (pattern: Pattern, known: Record<string, string>): RegionAnswer => {
   assertKnown(pattern, known);
   const combos = combinations(pattern.variables ?? {}, known);
   const regions: Region[] = [];
   const depends: Region[] = [];
+  const room = pattern.kind === LAYOUT ? known[ROOM] : undefined;
   for (const region of pattern.regions ?? []) {
     const shown = combos.filter((combo) => regionShows(region, combo)).length;
-    if (shown === combos.length) regions.push(region);
-    else if (shown) depends.push(region);
+    if (shown === combos.length) regions.push(regionInRoom(region, room));
+    else if (shown) depends.push(regionInRoom(region, room));
   }
   const missing = variableNames(pattern).filter(
     (name) => !(name in known) && depends.some((one) => name in (one.when ?? {})),
@@ -512,7 +595,7 @@ export const regionsFor = (pattern: Pattern, known: Record<string, string>): Reg
  * (`use`) has none (#1210, the maintainer's choice on 2026-11-03).
  */
 export const situationsWithId = (pattern: Pattern): (Situation & { id: string })[] =>
-  pattern.kind === BLOCK
+  hasRegions(pattern.kind)
     ? (pattern.situations ?? []).filter(
         (one): one is Situation & { id: string } => isString(one?.id) && one.use === undefined,
       )
@@ -656,15 +739,20 @@ export const formatErrors = ({ file, data }: PatternFile<Pattern>): string[] => 
   for (const [index, one] of (data['not-for'] ?? []).entries())
     if (!isString(one?.need) || !isString(one?.use))
       say(`not-for ${index + 1} has a need and the pattern to use`);
-  // a building block lays out regions where a pattern and a domain have cases (#1210)
-  const isBlock = data.kind === BLOCK;
+  // a building block and a layout lay out regions where a pattern and a domain have cases
+  // (#1210, #1624)
+  const isBlock = hasRegions(data.kind);
+  const isLayout = data.kind === LAYOUT;
+  const noun = isLayout ? 'a layout' : 'a building block';
   if (isBlock) {
     for (const key of NOT_IN_BLOCK)
       if (data[key] !== undefined)
-        say(`${key} belongs to a pattern: a building block has regions, each saying when it shows`);
+        say(`${key} belongs to a pattern: ${noun} has regions, each saying when it shows`);
   } else
     for (const key of BLOCK_KEYS)
-      if (data[key] !== undefined) say(`${key} belongs to a building block (kind ${BLOCK})`);
+      if (data[key] !== undefined)
+        say(`${key} belongs to a building block (kind ${BLOCK}) or a layout (kind ${LAYOUT})`);
+  if (!isLayout && data.fits !== undefined) say(`fits belongs to a layout (kind ${LAYOUT})`);
 
   if (data.status === 'candidate') return errors;
 
@@ -681,10 +769,27 @@ export const formatErrors = ({ file, data }: PatternFile<Pattern>): string[] => 
   for (const key of lists) if (!Array.isArray(data[key])) say(`${key} is required, as a list`);
   if (isBlock && Array.isArray(data['used-by'])) {
     if (!isStringList(data['used-by'])) say('used-by is a list of the ids of patterns');
-    else if (new Set(data['used-by']).size < BLOCK_USED_BY)
+    else if (isLayout) {
+      if (new Set(data['used-by']).size < LAYOUT_USED_BY)
+        say(
+          `used-by names the patterns or layouts that use the layout, ${LAYOUT_USED_BY} at least`,
+        );
+    } else if (new Set(data['used-by']).size < BLOCK_USED_BY)
       say(
         `used-by names the patterns the block comes back in, ${BLOCK_USED_BY} at least: a section becomes a block when it comes back`,
       );
+  }
+  // the kind of work a layout fits, in the words of the usage files of #1579
+  if (isLayout) {
+    const fits = data.fits;
+    if (!isStringList(fits) || !fits.length)
+      say(
+        `fits is required, a list of the kinds of work the layout fits: ${Object.keys(LAYOUT_FITS).join(', ')}`,
+      );
+    else
+      for (const one of fits)
+        if (!(one in LAYOUT_FITS))
+          say(`fits is one of ${Object.keys(LAYOUT_FITS).join(', ')}, not ${one}`);
   }
 
   const variables = data.variables;
@@ -707,6 +812,17 @@ export const formatErrors = ({ file, data }: PatternFile<Pattern>): string[] => 
   }
   if (NONE_WHEN_LEFT_OUT in variables && !variables[NONE_WHEN_LEFT_OUT]?.values?.includes('none'))
     say(`variable ${NONE_WHEN_LEFT_OUT} has the value none: a case that leaves it out means none`);
+  // a layout tells its two forms apart by the room of the window, a variable of its own (#1624)
+  const room = variables[ROOM]?.values;
+  if (
+    isLayout &&
+    (!isStringList(room) ||
+      room.length !== ROOM_VALUES.length ||
+      ROOM_VALUES.some((one) => !room.includes(one)))
+  )
+    say(
+      `a layout has the variable ${ROOM}, values ${ROOM_VALUES.join(' and ')}: its form on a wide and on a narrow window, the threshold in its means`,
+    );
 
   const entry = (kind: EntryKind, one: Entry, label: string) => {
     for (const [key, value] of Object.entries(one)) {
@@ -830,6 +946,36 @@ export const formatErrors = ({ file, data }: PatternFile<Pattern>): string[] => 
         for (const use of one.use)
           if (!parseUse(use)) say(`${label}: use "${use}" is not "mds-tag attribute=value ..."`);
     }
+    // the form of a region of a layout on a narrow window (#1624): required once decided
+    if (one?.narrow !== undefined && !isLayout)
+      say(`${label}: narrow belongs to a region of a layout (kind ${LAYOUT})`);
+    else if (isLayout && one?.narrow === undefined) {
+      if (data.status === 'decided')
+        say(
+          `${label}: narrow is required: what the region becomes on a narrow window (${Object.keys(NARROW_FORMS).join(', ')})`,
+        );
+    } else if (isLayout) {
+      const narrow = one!.narrow as unknown;
+      if (!narrow || typeof narrow !== 'object' || Array.isArray(narrow))
+        say(`${label}: narrow is { becomes, what, use }`);
+      else {
+        const form = narrow as Record<string, unknown>;
+        for (const key of Object.keys(form))
+          if (!NARROW_KEYS.has(key)) say(`${label}: narrow has an unknown field ${key}`);
+        if (!isString(form.becomes) || !(form.becomes in NARROW_FORMS))
+          say(`${label}: narrow becomes one of ${Object.keys(NARROW_FORMS).join(', ')}`);
+        if (!isString(form.what))
+          say(`${label}: narrow what is required: what the region is on a narrow window`);
+        if (form.use !== undefined) {
+          if (!isStringList(form.use))
+            say(`${label}: narrow use is a list of "tag attribute=value"`);
+          else
+            for (const use of form.use)
+              if (!parseUse(use))
+                say(`${label}: narrow use "${use}" is not "mds-tag attribute=value ..."`);
+        }
+      }
+    }
     if (one?.when === undefined) continue;
     if (!one.when || typeof one.when !== 'object' || Array.isArray(one.when)) {
       say(`${label}: when maps variables to the values it shows for`);
@@ -837,7 +983,11 @@ export const formatErrors = ({ file, data }: PatternFile<Pattern>): string[] => 
     }
     for (const [key, value] of Object.entries(one.when)) {
       const variable = variables[key];
-      if (!variable) say(`${label}: when names ${key}, which is not a variable`);
+      if (isLayout && key === ROOM)
+        say(
+          `${label}: when does not name ${ROOM}: a region of a layout holds on every window, and its narrow form says what it becomes there`,
+        );
+      else if (!variable) say(`${label}: when names ${key}, which is not a variable`);
       else
         for (const each of [value].flat())
           if (typeof each !== 'string' || !variable.values?.includes(each))
@@ -845,7 +995,20 @@ export const formatErrors = ({ file, data }: PatternFile<Pattern>): string[] => 
     }
   }
   if (isBlock && data.regions?.length && !data.regions.some((one) => one?.required === true))
-    say('a building block has a required region at least: what makes it the block');
+    say(
+      `${noun} has a required region at least: what makes it the ${isLayout ? 'layout' : 'block'}`,
+    );
+  // a decided layout shows its narrow form in a situation, the name of its preview (#1624)
+  if (
+    isLayout &&
+    data.status === 'decided' &&
+    !(data.situations ?? []).some(
+      (one) => (one as unknown as Entry)?.[ROOM] === 'narrow' && one?.use === undefined,
+    )
+  )
+    say(
+      `a decided layout has a situation on a narrow window (${ROOM}: narrow), whose preview shows its narrow form`,
+    );
 
   const ruleIds = new Set<string>();
   for (const [index, rule] of (data['always-true'] ?? []).entries()) {
@@ -1020,10 +1183,13 @@ export const componentErrors = (
   const listed = new Set(pattern.components ?? []);
   for (const tag of listed)
     if (!components.has(tag)) errors.push(`components: ${tag} is not a component of this release`);
-  // the cases of a pattern, the regions of a block
+  // the cases of a pattern, the regions of a block, and of a layout their narrow form
   const uses: [string, UseItem[] | undefined][] = [
     ...(pattern.cases ?? []).map((one) => [`case ${one.id}`, one.use] as [string, UseItem[]]),
     ...(pattern.regions ?? []).map((one) => [`region ${one.id}`, one.use] as [string, UseItem[]]),
+    ...(pattern.regions ?? []).map(
+      (one) => [`region ${one.id}, narrow`, one.narrow?.use] as [string, UseItem[]],
+    ),
   ];
   for (const [label, list] of uses)
     for (const item of list ?? []) {
@@ -1182,8 +1348,11 @@ export const magmaUseErrors = (
         );
       attributes(`case ${one.id}`, useOf(item));
     }
-  for (const one of pattern.regions ?? [])
+  for (const one of pattern.regions ?? []) {
     for (const text of one.use ?? []) attributes(`region ${one.id}`, text);
+    for (const text of isStringList(one.narrow?.use) ? one.narrow.use : [])
+      attributes(`region ${one.id}, narrow`, text);
+  }
   return errors;
 };
 
@@ -1380,7 +1549,7 @@ export const previewUseErrors = (
       const message = `${label}: ${previewName(preview)} shows ${signatureOf(part.tag, part.attributes, components)}, which no ${where} (or mark it ${STAGE_MARKER})`;
       if (!errors.includes(message)) errors.push(message);
     };
-    if (pattern.kind === BLOCK) {
+    if (hasRegions(pattern.kind)) {
       const situation = situationsWithId(pattern).find((one) => one.id === preview.id);
       if (!situation) continue;
       const label = `situation ${situation.id}`;
@@ -1619,6 +1788,33 @@ export const rulesOfCase = (
   return [...found.values()];
 };
 
+/** A layout a component fills a region of, as get_component and find_component name it (#1624). */
+export interface LayoutOfComponent {
+  id: string;
+  title: string;
+  /** The regions whose components, on a wide or a narrow window, write it. */
+  regions: string[];
+}
+
+/**
+ * The layouts whose regions write a component (#1624): the tag in the `use` of a region, on a
+ * wide or on a narrow window, the candidates aside. What get_component and find_component name,
+ * so an agent that reaches a component first learns that a whole view starts from its layout.
+ */
+export const layoutsOfComponent = (patterns: Pattern[], tag: string): LayoutOfComponent[] =>
+  patterns
+    .filter((one) => one.kind === LAYOUT && one.status !== 'candidate')
+    .flatMap((one) => {
+      const regions = (one.regions ?? [])
+        .filter((region) =>
+          [...(region.use ?? []), ...(region.narrow?.use ?? [])].some(
+            (text) => parseUse(text)?.tag === tag,
+          ),
+        )
+        .map((region) => region.id);
+      return regions.length ? [{ id: one.id, title: one.title, regions }] : [];
+    });
+
 /**
  * The rules of the domains that govern a component, as get_component names them (#1198): a
  * relation or a rule that the component carries, now or once built (`carried-by`,
@@ -1695,13 +1891,16 @@ export const linkErrors = (patterns: Pattern[]): Map<string, string[]> => {
         if (!caseIds.has(id)) say(`situation "${one.situation}": no case ${id}`);
       if (one.use) toPattern(`situation "${one.situation}"`, one.use);
     }
-    // a block comes back in patterns that name it among their related (#1210)
+    // a block comes back in patterns that name it among their related (#1210); a layout is used
+    // by patterns or by other layouts, which name it so (#1624)
+    const users = pattern.kind === LAYOUT ? ['pattern', LAYOUT] : ['pattern'];
     for (const id of pattern['used-by'] ?? []) {
       const user = byId.get(id);
       if (!user) toPattern('used-by', id);
-      else if (user.kind !== 'pattern') say(`used-by: ${id} is not a pattern (kind ${user.kind})`);
+      else if (!users.includes(user.kind))
+        say(`used-by: ${id} is not a ${users.join(' nor a ')} (kind ${user.kind})`);
       else if (user.status === 'candidate')
-        say(`used-by: ${id} is a candidate: it has no cases to use the block in`);
+        say(`used-by: ${id} is a candidate: it has no cases to use the ${pattern.kind} in`);
       else if (!(user.related ?? []).includes(pattern.id))
         say(`used-by: ${id} does not name ${pattern.id} among its related`);
     }
@@ -1761,7 +1960,7 @@ export const layerErrors = ({ data }: PatternFile<Layer>, patterns: Pattern[]): 
   const caseIds = new Set((base.cases ?? []).map((one) => one.id));
   // the situations of a layer of a block give the values of its variables, as the block's do;
   // their id is optional, and never one of the block's own, since the two lists are merged
-  const isBlock = base.kind === BLOCK;
+  const isBlock = hasRegions(base.kind);
   situationErrors(
     data.situations ?? [],
     'situation',
@@ -1901,9 +2100,10 @@ export interface ListEntry {
 
 /**
  * The kinds in the order of the rail of the docs site: the design language (a group of
- * Foundation), Building blocks, Patterns.
+ * Foundation), Building blocks, Patterns; the layouts (#1624), whole views made of blocks and
+ * holding patterns, between the blocks and the patterns.
  */
-const KIND_ORDER: readonly string[] = [DESIGN_LANGUAGE, BLOCK, 'pattern'];
+const KIND_ORDER: readonly string[] = [DESIGN_LANGUAGE, BLOCK, LAYOUT, 'pattern'];
 
 /**
  * One line per file: the domains of the design language first, then the building blocks, then
@@ -1967,14 +2167,19 @@ export const REQUIRED_SECTIONS = ['When to use it', 'What decides it', 'Decision
 
 const ONLY_BLOCK: readonly string[] = ['Regions', 'Layout'];
 const NOT_BLOCK: readonly string[] = ['Cases', 'Parts', 'Behaviour over time'];
+/** A layout keeps Behaviour over time: a whole view changes as the person works in it (#1624). */
+const NOT_LAYOUT: readonly string[] = ['Cases', 'Parts'];
 
-/** The sections of a kind, in order: a block lays out its regions, the others tell their cases. */
+/** The sections of a kind, in order: a block and a layout lay out their regions, the others tell their cases. */
 export const sectionsOf = (kind: string): string[] =>
-  SECTION_ORDER.filter((one) => !(kind === BLOCK ? NOT_BLOCK : ONLY_BLOCK).includes(one));
+  SECTION_ORDER.filter(
+    (one) =>
+      !(kind === LAYOUT ? NOT_LAYOUT : kind === BLOCK ? NOT_BLOCK : ONLY_BLOCK).includes(one),
+  );
 
-/** The sections a kind must have besides the generated ones: a block, its Layout too. */
+/** The sections a kind must have besides the generated ones: a block and a layout, their Layout too. */
 export const requiredSectionsOf = (kind: string): string[] =>
-  kind === BLOCK
+  hasRegions(kind)
     ? [...REQUIRED_SECTIONS.slice(0, 2), 'Layout', 'Decisions']
     : [...REQUIRED_SECTIONS];
 
@@ -2045,19 +2250,42 @@ export const renderSections = (
       cell(variable.means),
     ]),
   );
-  const isBlock = pattern.kind === BLOCK;
-  // a building block: its regions in the order of the page, each with when it shows (#1210)
+  const isBlock = hasRegions(pattern.kind);
+  const isLayout = pattern.kind === LAYOUT;
+  // a building block: its regions in the order of the page, each with when it shows (#1210); a
+  // layout, of the view, each with its form on a narrow window (#1624)
+  const narrowOf = (one: Region) =>
+    one.narrow
+      ? [
+          cell(
+            [
+              `${one.narrow.becomes}: ${one.narrow.what}`,
+              (one.narrow.use ?? []).map(code).join(', '),
+            ]
+              .filter(Boolean)
+              .join('; '),
+          ),
+        ]
+      : [''];
   const regions = [
     variablesTable,
-    'A region shows where its When holds, in this order: a required one always, the others when there is something to put in them.',
+    ...(isLayout && pattern.fits?.length
+      ? [
+          `It fits ${pattern.fits.map((one) => LAYOUT_FITS[one] ?? one).join('; ')}. Used by ${(pattern['used-by'] ?? []).map(code).join(', ') || 'none yet'}.`,
+        ]
+      : []),
+    isLayout
+      ? `A region shows where its When holds, in this order: a required one always, the others when there is something to put in them. On a narrow window (\`${ROOM}: narrow\`) each becomes what its last column says, its components the same when it names none.`
+      : 'A region shows where its When holds, in this order: a required one always, the others when there is something to put in them.',
     table(
-      ['Region', 'When', 'Required', 'What', 'Use'],
+      ['Region', 'When', 'Required', 'What', 'Use', ...(isLayout ? ['On a narrow window'] : [])],
       (pattern.regions ?? []).map((one) => [
         code(one.id),
         cell(whenOf(pattern, one.when ?? {})),
         one.required ? 'yes' : '',
         cell(one.what),
         (one.use ?? []).map(code).join(', '),
+        ...(isLayout ? narrowOf(one) : []),
       ]),
     ),
   ];
@@ -2292,7 +2520,12 @@ export const bodyErrors = (
   const { sections } = splitBody(body);
   const headings = sections.map((one) => one.heading);
   const order = sectionsOf(pattern.kind);
-  const of = pattern.kind === BLOCK ? 'a building block' : 'the template';
+  const of =
+    pattern.kind === BLOCK
+      ? 'a building block'
+      : pattern.kind === LAYOUT
+        ? 'a layout'
+        : 'the template';
   for (const heading of requiredSectionsOf(pattern.kind))
     if (!headings.includes(heading)) errors.push(`the body has no section ${heading}`);
   for (const heading of headings)
@@ -2364,7 +2597,14 @@ export interface Preview {
 
 const PREVIEW_HEAD = /^\s*<!--([\s\S]*?)-->[ \t]*\n?/;
 /** What makes a page, not a stage: the page around the preview has it once. */
-const PAGE_ELEMENT = /<(!doctype|html|head|body|meta|base|link|style|iframe)\b/gi;
+const PAGE_ELEMENT = /<(!doctype|html|head|body|meta|base|link|style)\b/gi;
+/**
+ * An iframe that loads a document. A stage may hold an iframe, the result of an editor in a
+ * document of its own (edit-with-preview, #1488, the maintainer's choice on 2026-11-23), but it
+ * loads nothing: its document is a <template> of the stage, which the script of the preview
+ * copies into it with the stylesheets of the page.
+ */
+const LOADING_IFRAME = /<iframe\b[^>]*\b(?:src|srcdoc)\s*=/i;
 /** An address outside the preview, in an attribute or a script: a stage loads nothing. */
 const OUTSIDE_URL =
   /(?:\b(?:src|href|srcset|action|poster)\s*=\s*["']?|\burl\(\s*["']?|\bimport\s*\(?\s*["'])((?:[a-z][a-z0-9+.-]*:)?\/\/[^\s"')]+)/gi;
@@ -2423,6 +2663,10 @@ export const parsePreview = (text: string, file: string): Preview => {
   if (/<script\b[^>]*\bsrc\s*=/i.test(markup))
     errors.push(
       'a script with src: the page around the stage loads Magma, a preview loads nothing',
+    );
+  if (LOADING_IFRAME.test(markup))
+    errors.push(
+      'an iframe with src or srcdoc: a preview loads nothing, the document of its iframe comes from a <template> of the stage',
     );
   for (const [, url] of markup.matchAll(OUTSIDE_URL))
     errors.push(`${url} is outside the preview: a stage loads nothing`);
@@ -2605,12 +2849,12 @@ export const previewLinkErrors = (
         ? `${one.pattern} is an old id of ${aliases.get(one.pattern)}: move the folder`
         : `there is no pattern ${one.pattern}`;
     else if (pattern.status === 'candidate')
-      error = `${one.pattern} is a candidate: it has no ${pattern.kind === BLOCK ? 'situations' : 'cases'} to show`;
+      error = `${one.pattern} is a candidate: it has no ${hasRegions(pattern.kind) ? 'situations' : 'cases'} to show`;
     else {
       const cases = (pattern.cases ?? []).map((entry) => entry.id);
       const rules = ownRules(pattern);
       const situations = situationIds(pattern);
-      if (pattern.kind === BLOCK) {
+      if (hasRegions(pattern.kind)) {
         if (!situations.includes(one.id))
           error = `${one.pattern} has no situation ${one.id}: its situations are ${situations.join(', ') || 'none with an id'}`;
       } else if (!cases.includes(one.id) && !rules.includes(one.id))
@@ -2640,7 +2884,7 @@ export const missingPreviews = (patterns: Pattern[], previews: Preview[]): strin
     const ids =
       one.kind === 'pattern' && one.status !== 'candidate'
         ? (one.cases ?? []).map((entry) => entry.id)
-        : one.kind === BLOCK && one.status === 'decided'
+        : hasRegions(one.kind) && one.status === 'decided'
           ? situationIds(one)
           : [];
     return ids.filter((id) => !previewOf(previews, one.id, id)).map((id) => `${one.id}/${id}`);

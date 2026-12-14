@@ -1,11 +1,13 @@
 // The context the MCP tests run in: an installed magma stood in by the fixtures, a fixture
 // project, the mgg icons of the fixtures and the mi and mdi sets installed in this repository.
 // The data the lint tests read too (documentation.json, the DTCG base set, the consumption map)
-// is read from the fixtures of projects/lint, never copied into the repository.
+// is read from the fixtures of projects/lint, never copied into the repository. The browser of
+// the tests that drive a page of their own is the one render_preview would find.
 import { cpSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium, type Browser } from 'playwright-core';
 import type { ToolContext } from '../src/context.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -37,4 +39,15 @@ export const context: ToolContext = {
   root: path.join(fixtures, 'project'),
   settings: { root: lintFixtures, ...data },
   icons: { mgg: path.join(fixtures, 'icons/mgg') },
+};
+
+/** A browser of the machine, in the order render_preview tries them. */
+export const launch = async (): Promise<Browser> => {
+  for (const channel of ['chrome', 'msedge', undefined])
+    try {
+      return await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+    } catch {
+      // the next one
+    }
+  throw new Error('No browser: install Google Chrome, or npx playwright install chromium.');
 };

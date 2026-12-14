@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import fs from 'node:fs';
-import path from 'node:path';
 import { checkStatesStories, hasStatesStory } from './states-stories-lib';
 
 describe('hasStatesStory', () => {
@@ -15,37 +13,22 @@ describe('hasStatesStory', () => {
 });
 
 describe('checkStatesStories', () => {
-  const stories = {
-    'mds-input': 'export const States = {};',
-    'mds-button': 'export const Default = {};',
-    'mds-chip': 'export const Default = {};',
-  };
-
-  it('passes when every component lacking the story is pending', () => {
-    expect(checkStatesStories(stories, ['mds-button', 'mds-chip'])).toEqual({
-      done: ['mds-input'],
-      missing: [],
-      stale: [],
-    });
-  });
-
-  it('names a component added without a States story', () => {
-    expect(checkStatesStories(stories, ['mds-button']).missing).toEqual(['mds-chip']);
-  });
-
-  it('names a pending component that has its story now, or no stories file of its own', () => {
+  it('passes when every component has its States story', () => {
     expect(
-      checkStatesStories(stories, ['mds-button', 'mds-chip', 'mds-input', 'mds-gone']).stale,
-    ).toEqual(['mds-gone', 'mds-input']);
+      checkStatesStories({
+        'mds-input': 'export const States = {};',
+        'mds-button': 'export const Default = {};\nexport const States = {};',
+      }),
+    ).toEqual({ done: ['mds-button', 'mds-input'], missing: [] });
   });
-});
 
-describe('states-stories-pending.json', () => {
-  it('is a sorted list of component tags, each once', () => {
-    const pending = JSON.parse(
-      fs.readFileSync(path.join(import.meta.dirname, 'states-stories-pending.json'), 'utf8'),
-    ) as string[];
-    expect(pending.every((tag) => /^mds-[a-z0-9-]+$/.test(tag))).toBe(true);
-    expect([...new Set(pending)].sort()).toEqual(pending);
+  it('names each component without a States story', () => {
+    expect(
+      checkStatesStories({
+        'mds-input': 'export const States = {};',
+        'mds-chip': 'export const Default = {};',
+        'mds-button': 'export const StatesDark = {};',
+      }).missing,
+    ).toEqual(['mds-button', 'mds-chip']);
   });
 });

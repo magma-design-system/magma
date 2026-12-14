@@ -3,8 +3,9 @@
 > Scope: you are working in a project that uses Magma and you hit a problem that is
 > Magma's, not the project's: a component that misbehaves, a guide that is wrong, a
 > missing token or utility, a packaging or install issue, something you needed that
-> the Magma MCP server does not answer (section 7), or a component Magma lacks, which
-> you propose with a prototype (section 8). This is how to report it to the
+> the Magma MCP server does not answer (section 7), a component Magma lacks, which
+> you propose with a prototype (section 8), or a correction the person made to what
+> Magma answered (section 9). This is how to report it to the
 > Magma repository, `magma-design-system/magma`, labelled with the project it comes
 > from, so the maintainers can tell which project reported what.
 
@@ -272,3 +273,55 @@ Found in <project> (<repository>).
 project's markup that stands in for it carries a comment that links the issue (step 6); once
 the installed Magma has the component, `render_preview` reports the prototype
 (`prototype-shipped`): write the component instead.
+
+## 9. A correction the person made to what Magma answered
+
+When a view is built one piece at a time (the skill `ui` of the Magma plugin), the person
+corrects what they see. Most corrections are the project's: the code of that piece, or a
+choice of the product on a Magma pattern, which goes into the product's layer of that pattern
+(`get_guide` patterns, section "A product's layer"; `/magma:pattern-layer`). A correction is
+Magma's when the piece followed what Magma answered and that answer is what the person
+corrected:
+
+- a component that looks or behaves wrong as Magma ships it (a badge that makes its button
+  grow): a bug, written as step 5 says;
+- the case of a pattern, the regions of a block or of a layout, or a rule of the design
+  language (`get_guide` with a domain, such as `rhythm` or `actions`), when the correction
+  would hold for every product: the main action of a coloured band, one size larger; sibling
+  actions down a list, one width;
+- a choice the product wants to make and the pattern leaves no room for: the issue asks for an
+  open choice, so the product can fix it in its layer.
+
+Whether a correction holds for every product is the person's call: ask it with the piece, the
+two answers side by side (this product's layer, or Magma's default). Apply the correction in
+the project meanwhile, keep the person's words and the date, and at the end of the view
+propose one issue per correction, as section 7 does for gaps. Follow steps 2, 3, 4 and 6, with
+`feature`, `prg-stencil` (the patterns and the design language ship inside `magma`) and the
+project's `prd-*` label. Title: `<pattern, block, layout or domain>: <the correction>`, e.g.
+`surfaces: the main action of a coloured band is one size larger`. Body:
+
+```markdown
+## What Magma answered
+
+The tool and its arguments (`get_pattern` with the id and the values of its variables,
+`get_guide` with the domain), the case, region or rule the piece followed, and its render.
+
+## The correction
+
+The person's words, quoted, with the date; what changed in the markup; the render after.
+
+## Why it is Magma's
+
+Why it would hold for every product, or the open choice the pattern lacks.
+
+## Versions
+
+- @maggioli-design-system/magma: <installed version>
+- Client: <e.g. Claude Code, VS Code, Cursor>
+
+Found in <project> (<repository>): <the view and the piece>.
+```
+
+Attach the two renders, before and after, once the issue is open, as section 8 says for the
+image of a prototype; the project's code that applies the correction carries a comment that
+links the issue (step 6).

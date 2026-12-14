@@ -70,6 +70,8 @@ import { ConsumptionModeType, PreferenceCornerShapeChoiceType, PreferenceModeTyp
 import { ContrastModeType } from "./components/mds-pref-contrast/meta/types";
 import { MdsPrefLanguageEventDetail } from "./event-detail/language";
 import { MdsPrefThemeEventDetail } from "./event-detail/theme";
+import { PreviewDockType } from "./components/mds-preview/meta/types";
+import { MdsPreviewZoomEventDetail } from "./components/mds-preview/meta/event-detail";
 import { PriceTableFeaturesCellType } from "./components/mds-price-table-features-cell/meta/types";
 import { DirectionType } from "./components/mds-progress/meta/types";
 import { MdsPushNotificationEventDetail } from "./components/mds-push-notification/meta/event-detail";
@@ -80,6 +82,7 @@ import { StatusBarPositionType } from "./components/mds-status-bar/meta/types";
 import { StepperBarNavigationType } from "./components/mds-stepper-bar/meta/meta";
 import { MdsStepperBarEventDetail } from "./components/mds-stepper-bar/meta/event-detail";
 import { MdsStepperBarItemEventDetail } from "./components/mds-stepper-bar-item/meta/event-detail";
+import { SwatchShapeType, SwatchSizeType } from "./components/mds-swatch/meta/types";
 import { DirectionType as DirectionType1, NarrowType } from "./components/mds-tab/meta/type";
 import { HorizontalActionsAnimationType } from "./type/animation";
 import { MdsTabEventDetail } from "./components/mds-tab/meta/event-detail";
@@ -163,6 +166,8 @@ export { ConsumptionModeType, PreferenceCornerShapeChoiceType, PreferenceModeTyp
 export { ContrastModeType } from "./components/mds-pref-contrast/meta/types";
 export { MdsPrefLanguageEventDetail } from "./event-detail/language";
 export { MdsPrefThemeEventDetail } from "./event-detail/theme";
+export { PreviewDockType } from "./components/mds-preview/meta/types";
+export { MdsPreviewZoomEventDetail } from "./components/mds-preview/meta/event-detail";
 export { PriceTableFeaturesCellType } from "./components/mds-price-table-features-cell/meta/types";
 export { DirectionType } from "./components/mds-progress/meta/types";
 export { MdsPushNotificationEventDetail } from "./components/mds-push-notification/meta/event-detail";
@@ -173,6 +178,7 @@ export { StatusBarPositionType } from "./components/mds-status-bar/meta/types";
 export { StepperBarNavigationType } from "./components/mds-stepper-bar/meta/meta";
 export { MdsStepperBarEventDetail } from "./components/mds-stepper-bar/meta/event-detail";
 export { MdsStepperBarItemEventDetail } from "./components/mds-stepper-bar-item/meta/event-detail";
+export { SwatchShapeType, SwatchSizeType } from "./components/mds-swatch/meta/types";
 export { DirectionType as DirectionType1, NarrowType } from "./components/mds-tab/meta/type";
 export { HorizontalActionsAnimationType } from "./type/animation";
 export { MdsTabEventDetail } from "./components/mds-tab/meta/event-detail";
@@ -971,7 +977,7 @@ export namespace Components {
          */
         "selected"?: boolean;
         /**
-          * A colour drawn as a round swatch where the icon goes, in place of `icon`: any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`). It is a value of the product, the colour the label names (a family of colours, a category, a calendar), not a role of Magma: the chip draws it as it is given in every mode and theme, inside a ring that keeps it visible on the chip, at rest and selected. Decorative: hidden from assistive technologies, since the label names it. A value that is not a colour draws the empty ring.
+          * A colour drawn as a round swatch where the icon goes, in place of `icon`: any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`). It is a value of the product, the colour the label names (a family of colours, a category, a calendar), not a role of Magma: the chip draws it with `mds-swatch`, as it is given in every mode and theme, inside the inset edge that keeps it visible on the chip, at rest and selected. Decorative: hidden from assistive technologies, since the label names it. A value that is not a colour draws the edge alone.
           * @example '#2f6fd0'
          */
         "swatch"?: string;
@@ -1954,6 +1960,10 @@ export namespace Components {
          */
         "rows"?: number;
         /**
+          * Moves the focus to the native `<select>` in the shadow root, as `setFocus()` of `mds-input` does: `focus()` on the host does nothing, since the host does not delegate it. An `mds-input-field` around the component calls it when its label is clicked.
+         */
+        "setFocus": () => Promise<void>;
+        /**
           * Sets the value of the component
          */
         "setValue": (value: string | number | null) => Promise<void>;
@@ -2619,6 +2629,43 @@ export namespace Components {
         "selected"?: boolean;
     }
     /**
+     * The result of an editor, drawn at a width of its own and fitted to its box, so the person
+     * judges it while changing the controls beside it. From the desktop breakpoint it sits in the
+     * flow of the page; under it, it docks small in a corner of the window, always in view, and its
+     * lens zooms it without leaving the controls.
+     * @category content
+     */
+    interface MdsPreview {
+        /**
+          * Where the result goes under the desktop breakpoint: docked small in a corner of the window, over the page (`bottom-right`, `bottom-left`, as the positions of `mds-modal`), or `none`, in the flow of the page at the width it is given
+          * @default 'bottom-right'
+         */
+        "dock"?: PreviewDockType;
+        /**
+          * The title of the result, shown in its head as a heading of the page ("Preview"). Docked small it stays at the start of the head, the lens at its end; without it the docked result has no head, and the lens sits on the image
+         */
+        "headline"?: string;
+        /**
+          * What the result shows and under which conditions ("The theme Warm on a page of a product, dark mode"): it names the region, and is the `title` of an `<iframe>` in the default slot, kept current as it changes
+         */
+        "label": string;
+        /**
+          * The level of the heading of `headline` in the outline of the page
+          * @default 'h2'
+         */
+        "tag"?: TypographyHeadingTagType;
+        /**
+          * The narrowest width in px the result is drawn at: it is drawn at the width of its box or at this one, whichever is wider, and scaled down to fit the box, never enlarged
+          * @default 1024
+         */
+        "width"?: number;
+        /**
+          * Whether the docked result is zoomed to the width of the window, with its title and its conditions; its lens flips it. It changes nothing from the desktop breakpoint up
+          * @default false
+         */
+        "zoomed"?: boolean;
+    }
+    /**
      * @category data
      */
     interface MdsPriceTable {
@@ -2925,6 +2972,11 @@ export namespace Components {
      * @category structure
      */
     interface MdsSeparator {
+        /**
+          * Sets the intensity of the rule: `strong` draws the role of functional outlines (`--magma-border-default`), `weak` the role of decorative dividers (`--magma-border-muted`), for the rows of a list inside a card or a panel that already has an outline of its own
+          * @default 'strong'
+         */
+        "tone"?: ToneMinimalVariantType;
     }
     /**
      * @category feedback
@@ -3026,6 +3078,39 @@ export namespace Components {
           * Specifies the value of the step: once the step is done, mds-stepper-bar adds it to the `value` of `mdsStepperBarChange`, which joins the values of the done steps with commas
          */
         "value"?: string;
+    }
+    /**
+     * A small marker of one colour, the colour of a value of the product (a family, a category, a
+     * step of a palette): named for assistive technology by its label and its value, with an inset
+     * edge that keeps it visible on any surface, whatever its colour.
+     * @category tags
+     */
+    interface MdsSwatch {
+        /**
+          * The colour the swatch draws, any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`): a value of the product, drawn as it is given in every mode and theme. It is the second half of the accessible name. Without one, or with a value that is not a colour, the swatch draws its edge alone and its name says it has no colour.
+          * @example '#2f6fd0'
+         */
+        "color"?: string;
+        /**
+          * The name of the colour (`fondo`, `kaolin`), the first half of the accessible name: the swatch is announced as an image named by the label and the value, `fondo #ffffff`. Without a label the value alone names it.
+          * @example 'fondo'
+         */
+        "label"?: string;
+        /**
+          * The shape of the swatch: `circle`, or `square`, the square with the rounded corners of the markers.
+          * @default 'circle'
+         */
+        "shape"?: SwatchShapeType;
+        /**
+          * The size of the swatch, from the markers: `sm`, `md` (the size of the glyph of an icon in running text), `lg`.
+          * @default 'md'
+         */
+        "size"?: SwatchSizeType;
+        /**
+          * Shows the accessible name in a tooltip while the pointer is over the swatch or the keyboard focuses it: the swatch enters the order of the keyboard, so the tooltip is reached by both, and its target grows to 24px around the drawing, with the room to keep it apart from the next.
+          * @default false
+         */
+        "tooltip"?: boolean;
     }
     /**
      * @category navigation
@@ -3781,6 +3866,10 @@ export interface MdsPrefThemeCustomEvent<T> extends CustomEvent<T> {
 export interface MdsPrefThemeItemCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLMdsPrefThemeItemElement;
+}
+export interface MdsPreviewCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLMdsPreviewElement;
 }
 export interface MdsPushNotificationCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5023,6 +5112,30 @@ declare global {
         prototype: HTMLMdsPrefThemeItemElement;
         new (): HTMLMdsPrefThemeItemElement;
     };
+    interface HTMLMdsPreviewElementEventMap {
+        "mdsPreviewZoom": MdsPreviewZoomEventDetail;
+    }
+    /**
+     * The result of an editor, drawn at a width of its own and fitted to its box, so the person
+     * judges it while changing the controls beside it. From the desktop breakpoint it sits in the
+     * flow of the page; under it, it docks small in a corner of the window, always in view, and its
+     * lens zooms it without leaving the controls.
+     * @category content
+     */
+    interface HTMLMdsPreviewElement extends Components.MdsPreview, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLMdsPreviewElementEventMap>(type: K, listener: (this: HTMLMdsPreviewElement, ev: MdsPreviewCustomEvent<HTMLMdsPreviewElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLMdsPreviewElementEventMap>(type: K, listener: (this: HTMLMdsPreviewElement, ev: MdsPreviewCustomEvent<HTMLMdsPreviewElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLMdsPreviewElement: {
+        prototype: HTMLMdsPreviewElement;
+        new (): HTMLMdsPreviewElement;
+    };
     /**
      * @category data
      */
@@ -5239,6 +5352,18 @@ declare global {
     var HTMLMdsStepperBarItemElement: {
         prototype: HTMLMdsStepperBarItemElement;
         new (): HTMLMdsStepperBarItemElement;
+    };
+    /**
+     * A small marker of one colour, the colour of a value of the product (a family, a category, a
+     * step of a palette): named for assistive technology by its label and its value, with an inset
+     * edge that keeps it visible on any surface, whatever its colour.
+     * @category tags
+     */
+    interface HTMLMdsSwatchElement extends Components.MdsSwatch, HTMLStencilElement {
+    }
+    var HTMLMdsSwatchElement: {
+        prototype: HTMLMdsSwatchElement;
+        new (): HTMLMdsSwatchElement;
     };
     interface HTMLMdsTabElementEventMap {
         "mdsTabChange": MdsTabEventDetail;
@@ -5609,6 +5734,7 @@ declare global {
         "mds-pref-mode": HTMLMdsPrefModeElement;
         "mds-pref-theme": HTMLMdsPrefThemeElement;
         "mds-pref-theme-item": HTMLMdsPrefThemeItemElement;
+        "mds-preview": HTMLMdsPreviewElement;
         "mds-price-table": HTMLMdsPriceTableElement;
         "mds-price-table-features": HTMLMdsPriceTableFeaturesElement;
         "mds-price-table-features-cell": HTMLMdsPriceTableFeaturesCellElement;
@@ -5628,6 +5754,7 @@ declare global {
         "mds-status-bar": HTMLMdsStatusBarElement;
         "mds-stepper-bar": HTMLMdsStepperBarElement;
         "mds-stepper-bar-item": HTMLMdsStepperBarItemElement;
+        "mds-swatch": HTMLMdsSwatchElement;
         "mds-tab": HTMLMdsTabElement;
         "mds-tab-bar": HTMLMdsTabBarElement;
         "mds-tab-bar-item": HTMLMdsTabBarItemElement;
@@ -6524,7 +6651,7 @@ declare namespace LocalJSX {
          */
         "selected"?: boolean;
         /**
-          * A colour drawn as a round swatch where the icon goes, in place of `icon`: any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`). It is a value of the product, the colour the label names (a family of colours, a category, a calendar), not a role of Magma: the chip draws it as it is given in every mode and theme, inside a ring that keeps it visible on the chip, at rest and selected. Decorative: hidden from assistive technologies, since the label names it. A value that is not a colour draws the empty ring.
+          * A colour drawn as a round swatch where the icon goes, in place of `icon`: any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`). It is a value of the product, the colour the label names (a family of colours, a category, a calendar), not a role of Magma: the chip draws it with `mds-swatch`, as it is given in every mode and theme, inside the inset edge that keeps it visible on the chip, at rest and selected. Decorative: hidden from assistive technologies, since the label names it. A value that is not a colour draws the edge alone.
           * @example '#2f6fd0'
          */
         "swatch"?: string;
@@ -8285,6 +8412,47 @@ declare namespace LocalJSX {
         "selected"?: boolean;
     }
     /**
+     * The result of an editor, drawn at a width of its own and fitted to its box, so the person
+     * judges it while changing the controls beside it. From the desktop breakpoint it sits in the
+     * flow of the page; under it, it docks small in a corner of the window, always in view, and its
+     * lens zooms it without leaving the controls.
+     * @category content
+     */
+    interface MdsPreview {
+        /**
+          * Where the result goes under the desktop breakpoint: docked small in a corner of the window, over the page (`bottom-right`, `bottom-left`, as the positions of `mds-modal`), or `none`, in the flow of the page at the width it is given
+          * @default 'bottom-right'
+         */
+        "dock"?: PreviewDockType;
+        /**
+          * The title of the result, shown in its head as a heading of the page ("Preview"). Docked small it stays at the start of the head, the lens at its end; without it the docked result has no head, and the lens sits on the image
+         */
+        "headline"?: string;
+        /**
+          * What the result shows and under which conditions ("The theme Warm on a page of a product, dark mode"): it names the region, and is the `title` of an `<iframe>` in the default slot, kept current as it changes
+         */
+        "label": string;
+        /**
+          * Emits when the person zooms the docked result or shrinks it back, with the lens or with Escape; not when `zoomed` is set by code
+         */
+        "onMdsPreviewZoom"?: (event: MdsPreviewCustomEvent<MdsPreviewZoomEventDetail>) => void;
+        /**
+          * The level of the heading of `headline` in the outline of the page
+          * @default 'h2'
+         */
+        "tag"?: TypographyHeadingTagType;
+        /**
+          * The narrowest width in px the result is drawn at: it is drawn at the width of its box or at this one, whichever is wider, and scaled down to fit the box, never enlarged
+          * @default 1024
+         */
+        "width"?: number;
+        /**
+          * Whether the docked result is zoomed to the width of the window, with its title and its conditions; its lens flips it. It changes nothing from the desktop breakpoint up
+          * @default false
+         */
+        "zoomed"?: boolean;
+    }
+    /**
      * @category data
      */
     interface MdsPriceTable {
@@ -8594,6 +8762,11 @@ declare namespace LocalJSX {
      * @category structure
      */
     interface MdsSeparator {
+        /**
+          * Sets the intensity of the rule: `strong` draws the role of functional outlines (`--magma-border-default`), `weak` the role of decorative dividers (`--magma-border-muted`), for the rows of a list inside a card or a panel that already has an outline of its own
+          * @default 'strong'
+         */
+        "tone"?: ToneMinimalVariantType;
     }
     /**
      * @category feedback
@@ -8699,6 +8872,39 @@ declare namespace LocalJSX {
           * Specifies the value of the step: once the step is done, mds-stepper-bar adds it to the `value` of `mdsStepperBarChange`, which joins the values of the done steps with commas
          */
         "value"?: string;
+    }
+    /**
+     * A small marker of one colour, the colour of a value of the product (a family, a category, a
+     * step of a palette): named for assistive technology by its label and its value, with an inset
+     * edge that keeps it visible on any surface, whatever its colour.
+     * @category tags
+     */
+    interface MdsSwatch {
+        /**
+          * The colour the swatch draws, any CSS colour (`#2f6fd0`, `rgb(47 111 208)`, `oklch(55% 0.2 260)`): a value of the product, drawn as it is given in every mode and theme. It is the second half of the accessible name. Without one, or with a value that is not a colour, the swatch draws its edge alone and its name says it has no colour.
+          * @example '#2f6fd0'
+         */
+        "color"?: string;
+        /**
+          * The name of the colour (`fondo`, `kaolin`), the first half of the accessible name: the swatch is announced as an image named by the label and the value, `fondo #ffffff`. Without a label the value alone names it.
+          * @example 'fondo'
+         */
+        "label"?: string;
+        /**
+          * The shape of the swatch: `circle`, or `square`, the square with the rounded corners of the markers.
+          * @default 'circle'
+         */
+        "shape"?: SwatchShapeType;
+        /**
+          * The size of the swatch, from the markers: `sm`, `md` (the size of the glyph of an icon in running text), `lg`.
+          * @default 'md'
+         */
+        "size"?: SwatchSizeType;
+        /**
+          * Shows the accessible name in a tooltip while the pointer is over the swatch or the keyboard focuses it: the swatch enters the order of the keyboard, so the tooltip is reached by both, and its target grows to 24px around the drawing, with the room to keep it apart from the next.
+          * @default false
+         */
+        "tooltip"?: boolean;
     }
     /**
      * @category navigation
@@ -9858,6 +10064,14 @@ declare namespace LocalJSX {
         "scheme": PreferenceThemeSchemeType;
         "selected": boolean;
     }
+    interface MdsPreviewAttributes {
+        "label": string;
+        "headline": string;
+        "tag": TypographyHeadingTagType;
+        "width": number;
+        "dock": PreviewDockType;
+        "zoomed": boolean;
+    }
     interface MdsPriceTableFeaturesAttributes {
         "label": string;
     }
@@ -9925,6 +10139,9 @@ declare namespace LocalJSX {
         "typography": TypographyTechnicalType;
         "variant": ThemeVariantType;
     }
+    interface MdsSeparatorAttributes {
+        "tone": ToneMinimalVariantType;
+    }
     interface MdsSpinnerAttributes {
         "running": boolean;
     }
@@ -9949,6 +10166,13 @@ declare namespace LocalJSX {
         "current": boolean;
         "value": string;
         "typography": TypographyType;
+    }
+    interface MdsSwatchAttributes {
+        "color": string;
+        "label": string;
+        "shape": SwatchShapeType;
+        "size": SwatchSizeType;
+        "tooltip": boolean;
     }
     interface MdsTabAttributes {
         "accessibleName": string;
@@ -10172,6 +10396,7 @@ declare namespace LocalJSX {
         "mds-pref-mode": Omit<MdsPrefMode, keyof MdsPrefModeAttributes> & { [K in keyof MdsPrefMode & keyof MdsPrefModeAttributes]?: MdsPrefMode[K] } & { [K in keyof MdsPrefMode & keyof MdsPrefModeAttributes as `attr:${K}`]?: MdsPrefModeAttributes[K] } & { [K in keyof MdsPrefMode & keyof MdsPrefModeAttributes as `prop:${K}`]?: MdsPrefMode[K] };
         "mds-pref-theme": Omit<MdsPrefTheme, keyof MdsPrefThemeAttributes> & { [K in keyof MdsPrefTheme & keyof MdsPrefThemeAttributes]?: MdsPrefTheme[K] } & { [K in keyof MdsPrefTheme & keyof MdsPrefThemeAttributes as `attr:${K}`]?: MdsPrefThemeAttributes[K] } & { [K in keyof MdsPrefTheme & keyof MdsPrefThemeAttributes as `prop:${K}`]?: MdsPrefTheme[K] };
         "mds-pref-theme-item": Omit<MdsPrefThemeItem, keyof MdsPrefThemeItemAttributes> & { [K in keyof MdsPrefThemeItem & keyof MdsPrefThemeItemAttributes]?: MdsPrefThemeItem[K] } & { [K in keyof MdsPrefThemeItem & keyof MdsPrefThemeItemAttributes as `attr:${K}`]?: MdsPrefThemeItemAttributes[K] } & { [K in keyof MdsPrefThemeItem & keyof MdsPrefThemeItemAttributes as `prop:${K}`]?: MdsPrefThemeItem[K] };
+        "mds-preview": Omit<MdsPreview, keyof MdsPreviewAttributes> & { [K in keyof MdsPreview & keyof MdsPreviewAttributes]?: MdsPreview[K] } & { [K in keyof MdsPreview & keyof MdsPreviewAttributes as `attr:${K}`]?: MdsPreviewAttributes[K] } & { [K in keyof MdsPreview & keyof MdsPreviewAttributes as `prop:${K}`]?: MdsPreview[K] } & OneOf<"label", MdsPreview["label"], MdsPreviewAttributes["label"]>;
         "mds-price-table": MdsPriceTable;
         "mds-price-table-features": Omit<MdsPriceTableFeatures, keyof MdsPriceTableFeaturesAttributes> & { [K in keyof MdsPriceTableFeatures & keyof MdsPriceTableFeaturesAttributes]?: MdsPriceTableFeatures[K] } & { [K in keyof MdsPriceTableFeatures & keyof MdsPriceTableFeaturesAttributes as `attr:${K}`]?: MdsPriceTableFeaturesAttributes[K] } & { [K in keyof MdsPriceTableFeatures & keyof MdsPriceTableFeaturesAttributes as `prop:${K}`]?: MdsPriceTableFeatures[K] };
         "mds-price-table-features-cell": Omit<MdsPriceTableFeaturesCell, keyof MdsPriceTableFeaturesCellAttributes> & { [K in keyof MdsPriceTableFeaturesCell & keyof MdsPriceTableFeaturesCellAttributes]?: MdsPriceTableFeaturesCell[K] } & { [K in keyof MdsPriceTableFeaturesCell & keyof MdsPriceTableFeaturesCellAttributes as `attr:${K}`]?: MdsPriceTableFeaturesCellAttributes[K] } & { [K in keyof MdsPriceTableFeaturesCell & keyof MdsPriceTableFeaturesCellAttributes as `prop:${K}`]?: MdsPriceTableFeaturesCell[K] };
@@ -10186,11 +10411,12 @@ declare namespace LocalJSX {
         "mds-radial-menu": Omit<MdsRadialMenu, keyof MdsRadialMenuAttributes> & { [K in keyof MdsRadialMenu & keyof MdsRadialMenuAttributes]?: MdsRadialMenu[K] } & { [K in keyof MdsRadialMenu & keyof MdsRadialMenuAttributes as `attr:${K}`]?: MdsRadialMenuAttributes[K] } & { [K in keyof MdsRadialMenu & keyof MdsRadialMenuAttributes as `prop:${K}`]?: MdsRadialMenu[K] };
         "mds-radial-menu-item": Omit<MdsRadialMenuItem, keyof MdsRadialMenuItemAttributes> & { [K in keyof MdsRadialMenuItem & keyof MdsRadialMenuItemAttributes]?: MdsRadialMenuItem[K] } & { [K in keyof MdsRadialMenuItem & keyof MdsRadialMenuItemAttributes as `attr:${K}`]?: MdsRadialMenuItemAttributes[K] } & { [K in keyof MdsRadialMenuItem & keyof MdsRadialMenuItemAttributes as `prop:${K}`]?: MdsRadialMenuItem[K] };
         "mds-radial-progress": Omit<MdsRadialProgress, keyof MdsRadialProgressAttributes> & { [K in keyof MdsRadialProgress & keyof MdsRadialProgressAttributes]?: MdsRadialProgress[K] } & { [K in keyof MdsRadialProgress & keyof MdsRadialProgressAttributes as `attr:${K}`]?: MdsRadialProgressAttributes[K] } & { [K in keyof MdsRadialProgress & keyof MdsRadialProgressAttributes as `prop:${K}`]?: MdsRadialProgress[K] };
-        "mds-separator": MdsSeparator;
+        "mds-separator": Omit<MdsSeparator, keyof MdsSeparatorAttributes> & { [K in keyof MdsSeparator & keyof MdsSeparatorAttributes]?: MdsSeparator[K] } & { [K in keyof MdsSeparator & keyof MdsSeparatorAttributes as `attr:${K}`]?: MdsSeparatorAttributes[K] } & { [K in keyof MdsSeparator & keyof MdsSeparatorAttributes as `prop:${K}`]?: MdsSeparator[K] };
         "mds-spinner": Omit<MdsSpinner, keyof MdsSpinnerAttributes> & { [K in keyof MdsSpinner & keyof MdsSpinnerAttributes]?: MdsSpinner[K] } & { [K in keyof MdsSpinner & keyof MdsSpinnerAttributes as `attr:${K}`]?: MdsSpinnerAttributes[K] } & { [K in keyof MdsSpinner & keyof MdsSpinnerAttributes as `prop:${K}`]?: MdsSpinner[K] };
         "mds-status-bar": Omit<MdsStatusBar, keyof MdsStatusBarAttributes> & { [K in keyof MdsStatusBar & keyof MdsStatusBarAttributes]?: MdsStatusBar[K] } & { [K in keyof MdsStatusBar & keyof MdsStatusBarAttributes as `attr:${K}`]?: MdsStatusBarAttributes[K] } & { [K in keyof MdsStatusBar & keyof MdsStatusBarAttributes as `prop:${K}`]?: MdsStatusBar[K] };
         "mds-stepper-bar": Omit<MdsStepperBar, keyof MdsStepperBarAttributes> & { [K in keyof MdsStepperBar & keyof MdsStepperBarAttributes]?: MdsStepperBar[K] } & { [K in keyof MdsStepperBar & keyof MdsStepperBarAttributes as `attr:${K}`]?: MdsStepperBarAttributes[K] } & { [K in keyof MdsStepperBar & keyof MdsStepperBarAttributes as `prop:${K}`]?: MdsStepperBar[K] };
         "mds-stepper-bar-item": Omit<MdsStepperBarItem, keyof MdsStepperBarItemAttributes> & { [K in keyof MdsStepperBarItem & keyof MdsStepperBarItemAttributes]?: MdsStepperBarItem[K] } & { [K in keyof MdsStepperBarItem & keyof MdsStepperBarItemAttributes as `attr:${K}`]?: MdsStepperBarItemAttributes[K] } & { [K in keyof MdsStepperBarItem & keyof MdsStepperBarItemAttributes as `prop:${K}`]?: MdsStepperBarItem[K] } & OneOf<"label", MdsStepperBarItem["label"], MdsStepperBarItemAttributes["label"]> & OneOf<"icon", MdsStepperBarItem["icon"], MdsStepperBarItemAttributes["icon"]>;
+        "mds-swatch": Omit<MdsSwatch, keyof MdsSwatchAttributes> & { [K in keyof MdsSwatch & keyof MdsSwatchAttributes]?: MdsSwatch[K] } & { [K in keyof MdsSwatch & keyof MdsSwatchAttributes as `attr:${K}`]?: MdsSwatchAttributes[K] } & { [K in keyof MdsSwatch & keyof MdsSwatchAttributes as `prop:${K}`]?: MdsSwatch[K] };
         "mds-tab": Omit<MdsTab, keyof MdsTabAttributes> & { [K in keyof MdsTab & keyof MdsTabAttributes]?: MdsTab[K] } & { [K in keyof MdsTab & keyof MdsTabAttributes as `attr:${K}`]?: MdsTabAttributes[K] } & { [K in keyof MdsTab & keyof MdsTabAttributes as `prop:${K}`]?: MdsTab[K] };
         "mds-tab-bar": MdsTabBar;
         "mds-tab-bar-item": Omit<MdsTabBarItem, keyof MdsTabBarItemAttributes> & { [K in keyof MdsTabBarItem & keyof MdsTabBarItemAttributes]?: MdsTabBarItem[K] } & { [K in keyof MdsTabBarItem & keyof MdsTabBarItemAttributes as `attr:${K}`]?: MdsTabBarItemAttributes[K] } & { [K in keyof MdsTabBarItem & keyof MdsTabBarItemAttributes as `prop:${K}`]?: MdsTabBarItem[K] };
@@ -10550,6 +10776,14 @@ declare module "@stencil/core" {
              */
             "mds-pref-theme-item": LocalJSX.IntrinsicElements["mds-pref-theme-item"] & JSXBase.HTMLAttributes<HTMLMdsPrefThemeItemElement>;
             /**
+             * The result of an editor, drawn at a width of its own and fitted to its box, so the person
+             * judges it while changing the controls beside it. From the desktop breakpoint it sits in the
+             * flow of the page; under it, it docks small in a corner of the window, always in view, and its
+             * lens zooms it without leaving the controls.
+             * @category content
+             */
+            "mds-preview": LocalJSX.IntrinsicElements["mds-preview"] & JSXBase.HTMLAttributes<HTMLMdsPreviewElement>;
+            /**
              * @category data
              */
             "mds-price-table": LocalJSX.IntrinsicElements["mds-price-table"] & JSXBase.HTMLAttributes<HTMLMdsPriceTableElement>;
@@ -10625,6 +10859,13 @@ declare module "@stencil/core" {
              * @parent mds-stepper-bar
              */
             "mds-stepper-bar-item": LocalJSX.IntrinsicElements["mds-stepper-bar-item"] & JSXBase.HTMLAttributes<HTMLMdsStepperBarItemElement>;
+            /**
+             * A small marker of one colour, the colour of a value of the product (a family, a category, a
+             * step of a palette): named for assistive technology by its label and its value, with an inset
+             * edge that keeps it visible on any surface, whatever its colour.
+             * @category tags
+             */
+            "mds-swatch": LocalJSX.IntrinsicElements["mds-swatch"] & JSXBase.HTMLAttributes<HTMLMdsSwatchElement>;
             /**
              * @category navigation
              */

@@ -9,6 +9,19 @@ import { labelFromName } from '@common/string';
 const THEME_NAME = /^[a-z]+(-[a-z]+)*$/;
 
 /**
+ * The colours of the preview, in their order, each the end of the name of the custom property
+ * that paints it (`--mds-pref-theme-item-color-<role>`): the wash and the accent of the theme the
+ * item names, then the status emphases of the page.
+ */
+const THEME_COLORS = [
+  'background',
+  'variant-primary',
+  'status-success',
+  'status-warning',
+  'status-error',
+] as const;
+
+/**
  * @parent mds-pref-theme
  */
 @Component({
@@ -80,12 +93,19 @@ export class MdsPrefThemeItem {
           label={this.label}
         ></mds-button>
         {/* next to the button, not in it: the default slot of mds-button takes text only, and
-            anything else put there disappears once the button has read its label from it */}
+            anything else put there disappears once the button has read its label from it. The
+            colours of the theme as a row of mds-swatch (#1628): the wash, the accent, then the
+            three status emphases, each read from the custom properties of the item. Hidden from
+            assistive technologies: the label of the button names the theme */}
         <span aria-hidden="true" class="theme-preview">
-          <span class="theme-color theme-color--variant-primary"></span>
-          <span class="theme-color theme-color--status-success"></span>
-          <span class="theme-color theme-color--status-warning"></span>
-          <span class="theme-color theme-color--status-error"></span>
+          {THEME_COLORS.map((role) => (
+            <mds-swatch
+              class={`theme-color theme-color--${role}`}
+              color={`var(--mds-pref-theme-item-color-${role})`}
+              key={role}
+              size="sm"
+            ></mds-swatch>
+          ))}
         </span>
       </Host>
     );

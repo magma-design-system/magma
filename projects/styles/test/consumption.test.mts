@@ -173,6 +173,16 @@ describe('what Tailwind compiles', () => {
     }
   })
 
+  // the inset edge (#1627): a line inside the box, in the ink and at the alpha of the layer, on
+  // the element or on a layer above a child that fills it
+  test('shadow-inset-edge draws a 1px line inside the box with the ink and the alpha of the layer', () => {
+    const line = 'inset 0 0 0 1px var(--tw-shadow-color, rgb(var(--magma-shadow-edge-ink, 5 5 5) / var(--magma-shadow-edge-alpha, 20%)))'
+    const [element, layer] = compile(['shadow-inset-edge', 'after:shadow-inset-edge'])
+    expect(element).toContain(`--tw-shadow: ${line};`)
+    expect(layer).toContain('::after')
+    expect(layer).toContain(`--tw-shadow: ${line};`)
+  })
+
   test('the variants of a namespace hold the value of the token', () => {
     for (const { theme, namespace, key, shadowed = {} } of keyed)
       for (const pattern of map.namespaces[namespace!].variants) {

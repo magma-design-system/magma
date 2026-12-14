@@ -10,7 +10,7 @@ need: >-
 principle: >-
   The space between two elements says how they relate: one step of a ladder for each relation,
   never a value of your own.
-keywords: [rhythm, spacing, space, gap, padding, margin, proximity, distance, inset, ladder]
+keywords: [rhythm, spacing, space, gap, padding, margin, proximity, distance, inset, ladder, marker, swatch]
 assumptions:
   - "The values are those of the standard density: a denser or a roomier screen scales every step by one factor (the domain density)."
   - "The space inside a control (the padding of a button, of an input) is the component's own, not a relation."
@@ -20,13 +20,18 @@ validated-on: []
 
 variables:
   relation:
-    values: [inline, title-content, label-control, between-fields, content-actions, between-groups, between-sections, inset, between-containers]
-    means: "How the two elements relate: side by side in one row, a title and what it names, a label and its control, two fields of a group, the content of a container and the row of actions that closes it, two groups of a section, two sections of the page, the content and the edge of its container, two containers with a boundary of their own."
+    values: [between-markers, inline, title-content, label-control, between-fields, content-actions, between-groups, between-sections, inset, between-containers]
+    means: "How the two elements relate: small marks side by side in one group, controls side by side in one row, a title and what it names, a label and its control, two fields of a group, the content of a container and the row of actions that closes it, two groups of a section, two sections of the page, the content and the edge of its container, two containers with a boundary of their own."
 
 cases:
+  - id: between-markers
+    relation: between-markers
+    where: "`gap-between-markers` (100) between small marks side by side in one group: the swatches of a theme, badges, avatars, the keys of a shortcut"
+    serves: intuitive
+    carried-by: [--magma-rhythm-between-markers, gap-between-markers]
   - id: inline
     relation: inline
-    where: "`gap-inline` (300) between elements side by side in one row: the actions of a row, a field and the button beside it"
+    where: "`gap-inline` (300) between controls side by side in one row: the actions of a row, a field and the button beside it"
     serves: intuitive
     carried-by: [--magma-rhythm-inline, gap-inline]
   - id: title-content
@@ -89,7 +94,7 @@ always-true:
     carried-by: [mds-card]
     checked-by: review
   - id: ladder-only
-    rule: "Every space between the elements of a composition is the step of its relation: 300, 400 between containers only, 600, 1000, 1600 at the standard density. No other value, no Tailwind t-shirt name (gap-lg)."
+    rule: "Every space between the elements of a composition is the step of its relation: 100 between markers, 300, 400 between containers only, 600, 1000, 1600 at the standard density. No other value, no Tailwind t-shirt name (gap-lg)."
     serves: [intuitive, flexible]
     checked-by: lint
     lint: magma/rhythm-relations
@@ -98,6 +103,7 @@ always-true:
 open-choices: []
 
 situations:
+  - { situation: "The swatches of a theme in a card", case: between-markers }
   - { situation: "Annulla and Salva side by side at the end of a form", case: inline }
   - { situation: "The title of a card and its text", case: title-content }
   - { situation: "The label of a field above its input", case: label-control }
@@ -125,12 +131,13 @@ domain of the widths.
 
 ## What decides it
 
-One question: how do the two elements relate? Side by side in one row; a title and the content
-it names; a label and its control; two fields of one group; the content of a container and the
-row of actions that closes it; two groups of one form; two sections of the page; the content and
-the edge of the container around it; two containers that have a boundary of their own (a border,
-a shadow, a surface). An image is not text: it reaches the edges of its container instead of
-keeping the inset from them (`media-bleed`).
+One question: how do the two elements relate? Small marks side by side in one group (the
+swatches of a theme, badges, avatars, the keys of a shortcut); controls side by side in one row;
+a title and the content it names; a label and its control; two fields of one group; the content
+of a container and the row of actions that closes it; two groups of one form; two sections of
+the page; the content and the edge of the container around it; two containers that have a
+boundary of their own (a border, a shadow, a surface). An image is not text: it reaches the
+edges of its container instead of keeping the inset from them (`media-bleed`).
 
 ## Cases
 
@@ -138,13 +145,14 @@ keeping the inset from them (`media-bleed`).
 
 | Variable | Values | Means |
 | --- | --- | --- |
-| `relation` | `inline`, `title-content`, `label-control`, `between-fields`, `content-actions`, `between-groups`, `between-sections`, `inset`, `between-containers` | How the two elements relate: side by side in one row, a title and what it names, a label and its control, two fields of a group, the content of a container and the row of actions that closes it, two groups of a section, two sections of the page, the content and the edge of its container, two containers with a boundary of their own. |
+| `relation` | `between-markers`, `inline`, `title-content`, `label-control`, `between-fields`, `content-actions`, `between-groups`, `between-sections`, `inset`, `between-containers` | How the two elements relate: small marks side by side in one group, controls side by side in one row, a title and what it names, a label and its control, two fields of a group, the content of a container and the row of actions that closes it, two groups of a section, two sections of the page, the content and the edge of its container, two containers with a boundary of their own. |
 
 A case that leaves a variable out holds for any of its values.
 
 | Case | When | Where | Use | Serves | Carried by |
 | --- | --- | --- | --- | --- | --- |
-| `inline` | relation: inline | `gap-inline` (300) between elements side by side in one row: the actions of a row, a field and the button beside it |  | intuitive | `--magma-rhythm-inline`, `gap-inline` |
+| `between-markers` | relation: between-markers | `gap-between-markers` (100) between small marks side by side in one group: the swatches of a theme, badges, avatars, the keys of a shortcut |  | intuitive | `--magma-rhythm-between-markers`, `gap-between-markers` |
+| `inline` | relation: inline | `gap-inline` (300) between controls side by side in one row: the actions of a row, a field and the button beside it |  | intuitive | `--magma-rhythm-inline`, `gap-inline` |
 | `title-content` | relation: title-content | `gap-title-content` (300) between a title and the content it names |  | intuitive | `--magma-rhythm-title-content`, `gap-title-content` |
 | `label-control` | relation: label-control | `gap-label-control` (300) between the label of a field, its control and its message |  | intuitive | `mds-input-field`, `--magma-rhythm-label-control`, `gap-label-control` |
 | `between-fields` | relation: between-fields | `gap-between-fields` (600) between two fields of a form, or two rows of data |  | intuitive | `--magma-rhythm-between-fields`, `gap-between-fields` |
@@ -167,7 +175,7 @@ These hold in every product: a product layer cannot change them.
 | `step-ratio` | Between relations with no boundary, each step is at least 1.5 times the step it contains: an element stands nearer to what it belongs to than to its neighbour. | intuitive | the guide | review |
 | `shared-inset` | The regions of a container share its inset: the title, the content and the actions of a card stand inside one p-600, their paddings never add up. | intuitive | `mds-card`, `mds-banner` | review |
 | `media-bleed` | The media of a container (the image of a card) reaches the edges of the container it touches and stands from the other regions as they stand from each other: the inset keeps text away from the edge, and an image has no text to keep away. | intuitive | `mds-card` | review |
-| `ladder-only` | Every space between the elements of a composition is the step of its relation: 300, 400 between containers only, 600, 1000, 1600 at the standard density. No other value, no Tailwind t-shirt name (gap-lg). | intuitive, flexible | the guide | lint `magma/rhythm-relations`; a numeric step of a gap or a padding, on the ladder or off it; check.patterns holds the previews to it |
+| `ladder-only` | Every space between the elements of a composition is the step of its relation: 100 between markers, 300, 400 between containers only, 600, 1000, 1600 at the standard density. No other value, no Tailwind t-shirt name (gap-lg). | intuitive, flexible | the guide | lint `magma/rhythm-relations`; a numeric step of a gap or a padding, on the ladder or off it; check.patterns holds the previews to it |
 
 ## Situations
 
@@ -177,6 +185,7 @@ Situations every application has, each with its case: they give the examples, th
 
 | Situation | Case |
 | --- | --- |
+| The swatches of a theme in a card | `between-markers` |
 | Annulla and Salva side by side at the end of a form | `inline` |
 | The title of a card and its text | `title-content` |
 | The label of a field above its input | `label-control` |
@@ -190,6 +199,8 @@ Situations every application has, each with its case: they give the examples, th
 
 ## Magma gaps
 
+- `mds-keyboard` puts the keys of a shortcut `--spacing(100)` apart, not with the role: a
+  density theme does not move it (`between-markers`).
 - `mds-banner` draws its 600 (the inset, the space between its body and its actions) with
   `--spacing(600)`, not with the roles: a density theme does not move it (`inset`,
   `content-actions`).
@@ -209,4 +220,5 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-11-02 | The media of a card reaches the edges of the card it touches and stands 300 from the other regions (`media-bleed`); the sides follow the layout the card picks with its container query, never a class or the order of the slots. | The inset keeps text away from the edge, and an image has no text to protect; the title stays 300 from what it names (`step-ratio`); the cards with an image of today stay edge to edge. Rejected: the media inside the inset with a radius of its own (48 px narrower, two nested radii); the media at the edges with the text 600 from it, as from an edge, which puts the title of a card 600 from the image it names. Chosen live on a set of cards at two widths (#1201). https://github.com/magma-design-system/magma/issues/1189#issuecomment-6571508146 |
 | 2026-11-02 | The row of actions that closes a container stands 600 from its content, a relation of its own (`content-actions`), as the row of a form and the actions of the window of a dialog. | The actions act on the whole container, not on its last line: at 300 the footer of a card stood nearer to the last row of data than the rows to each other (`step-ratio`). Rejected: one gap of 300 between every region of a card. Chosen live on cards with rows of data and with an image (#1201). https://github.com/magma-design-system/magma/issues/1189#issuecomment-6571508481 |
 | 2026-11-05 | The kind of the domain is `design-language`, no longer `foundation`. | Named after what the file is, a domain of the design language, not after the item of the docs site that holds it: Foundation there is the umbrella of the decisions Magma stands on (principles, accessibility, color, typography, illustration, content), and the design language is one group of it. The design language, the building blocks and the patterns together are Behavior, as the header of the studio names them (#1253). |
+| 2026-11-30 | Small marks side by side in one group stand 100 apart, a relation of its own (`between-markers`): the ladder of the relations with no boundary gets a step below `inline`, 100, 300, 600, 1000, 1600, and `step-ratio` holds (300 / 100 = 3); `inline` (300) stays for controls side by side (the actions of a row, a field and its button). | Reviewing the redesign of the studio, the maintainer replaced `gap-inline` with `gap-100` between the swatches of a theme on its home, and the rule "an agent writes the relation, never its step" (2026-10-30) asks for a name. The name is the maintainer's, like `between-fields`: a marker is the size group of the small elements in the dimension axis of the themes (#691). https://github.com/magma-design-system/magma/issues/1626 |
 | 2026-11-30 | `ladder-only` is held by the lint, `magma/rhythm-relations`: a numeric step of a gap, of the space between children or of a padding is reported, a step of a relation with each relation that takes it and what it is for, a step off the ladder with the ladder; a warning in `recommended`, an error in `strict`, which holds the previews through `check.patterns`. The margins are not read. | The rule of 2026-10-30, "an agent writes the relation, never its step", had nothing to catch a step: the maintainer wrote `gap-100` between the swatches of the studio (#1626). Chosen by the maintainer from four questions: the previews held, not exempt; the candidates with what each is for, not their names alone; the steps off the ladder too, as the rule says "No other value"; a warning for a product that already exists, as the palette. https://github.com/magma-design-system/magma/issues/1630 |

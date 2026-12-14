@@ -5,9 +5,9 @@
  * folder (the file that carries the component's Docs page, SPEC.md "Storybook"); a part of a
  * compound has none and shows its states in the stories of its compound.
  *
- * The components that do not have it yet are listed in states-stories-pending.json; the check
- * fails on a component added without one, and on a listed component that has one now or no
- * stories file of its own anymore, so the list only shrinks.
+ * Every one of them owes it: the epic #1443 gave a States story to each component that lacked
+ * one, so the list of the components still to do went with it, and the check fails on any
+ * component with a stories file of its own and no States story.
  */
 
 /** A States story: `export const States` in the stories file, as Storybook names a story by its export. */
@@ -16,23 +16,14 @@ export const hasStatesStory = (source: string): boolean => /^export const States
 export interface StatesReport {
   /** the components with their States story */
   done: string[];
-  /** with a stories file of their own, no States story, and not pending: added without one */
+  /** with a stories file of their own and no States story */
   missing: string[];
-  /** pending, but with a States story now or no stories file of their own: out of the list */
-  stale: string[];
 }
 
-/**
- * `stories`: each component with a stories file of its own, by tag, with the file's source;
- * `pending`: the components allowed to lack the States story for now.
- */
-export const checkStatesStories = (
-  stories: Record<string, string>,
-  pending: string[],
-): StatesReport => {
+/** `stories`: each component with a stories file of its own, by tag, with the file's source. */
+export const checkStatesStories = (stories: Record<string, string>): StatesReport => {
   const tags = Object.keys(stories).sort();
   const done = tags.filter((tag) => hasStatesStory(stories[tag]!));
-  const missing = tags.filter((tag) => !done.includes(tag) && !pending.includes(tag));
-  const stale = pending.filter((tag) => stories[tag] === undefined || done.includes(tag)).sort();
-  return { done, missing, stale };
+  const missing = tags.filter((tag) => !done.includes(tag));
+  return { done, missing };
 };

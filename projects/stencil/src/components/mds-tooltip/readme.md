@@ -333,6 +333,7 @@ The native `title` tooltip is not styleable and not announced consistently by sc
  - [mds-help](../mds-help)
  - [mds-keyboard](../mds-keyboard)
  - [mds-radial-menu-item](../mds-radial-menu-item)
+ - [mds-swatch](../mds-swatch)
 
 ### Depends on
 
@@ -345,6 +346,7 @@ graph TD;
   mds-help --> mds-tooltip
   mds-keyboard --> mds-tooltip
   mds-radial-menu-item --> mds-tooltip
+  mds-swatch --> mds-tooltip
   style mds-tooltip fill:#f9f,stroke:#333,stroke-width:4px
 ```
 

@@ -1,6 +1,5 @@
-// @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
-import { h, render } from 'preact'
+import { h, render, type ComponentChild } from 'preact'
 
 import initialConfig from '@maggioli-design-system/design-tokens/.magma-design-tokensrc.json'
 import {
@@ -9,9 +8,11 @@ import {
   reasonText,
   reconcileDraft,
   type StudioDraft,
-} from '../src/draft.js'
-import { App } from '../src/app.js'
-import { translator } from '../src/i18n.js'
+} from '../src/state/draft.js'
+import { Studio } from '../src/app/shell.js'
+import type { ConfigAction } from '../src/app/config-menu.js'
+import { translator } from '../src/shared/i18n/i18n.js'
+import { ConfigMenu, inStudio, startStudio } from './studio.mjs'
 
 // The studio mirrors its working config to localStorage. A restored draft
 // used to win over the config on disk even after the file changed or was
@@ -95,6 +96,7 @@ document.body.append(root)
 
 afterEach(() => {
   render(null, root)
+  location.hash = ''
   localStorage.clear()
   vi.unstubAllGlobals()
 })
@@ -121,27 +123,43 @@ function button (label: string): HTMLElement | undefined {
 const isDisabled = (el: HTMLElement | undefined): boolean =>
   Boolean(el?.hasAttribute('disabled') || (el as HTMLButtonElement | undefined)?.disabled)
 
+// the banner of the conflict: the banner of Magma that offers to keep the draft
+const conflict = (): Element | null | undefined => button('Keep the draft')?.closest('mds-banner')
+
+// the exit of the bar: the split button that saves the preset where a command takes saves
+const exit = () => root.querySelector<HTMLElement>('#studio-exit')
+
+/** The whole studio on Colours, its notices over the page (#1403: the shell shows them). */
+function open (...beside: ComponentChild[]) {
+  location.hash = '#/colours'
+  const state = startStudio()
+  render(inStudio(state, h(Studio, { state }), ...beside), root)
+}
+
 test('the app asks before a draft with edits wins over a changed file, and can take the file', async () => {
   localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(
     draftOf(edits, { path: PATH, hash: hashText(diskJson) }, true),
   ))
   serve(changed)
-  render(h(App, {}), root)
+  open()
 
   const banner = await vi.waitFor(() => {
-    const el = root.querySelector('.draft-conflict')
+    const el = conflict()
     if (!el) throw new Error('no conflict banner yet')
     return el
   })
+  // a warning: the draft and the file disagree, nothing is lost yet
+  expect(banner.getAttribute('variant')).toBe('warning')
   expect(banner.textContent).toContain(`${PATH} changed after this draft was saved`)
-  // saving now would write the draft over the file that changed
-  expect(isDisabled(button('Save *'))).toBe(true)
+  // saving now would write the draft over the file that changed: the exit waits for the answer
+  expect(exit()?.getAttribute('label')).toBe('Save the preset')
+  expect(isDisabled(exit()!)).toBe(true)
   // until answered, the stored draft keeps its old stamp: a reload asks again
   expect(storedDraft().source).toEqual({ path: PATH, hash: hashText(diskJson) })
 
   button('Use the file on disk')!.click()
   await vi.waitFor(() => {
-    if (root.querySelector('.draft-conflict')) throw new Error('banner still shown')
+    if (conflict()) throw new Error('banner still shown')
   })
   await vi.waitFor(() => {
     const draft = storedDraft()
@@ -149,7 +167,7 @@ test('the app asks before a draft with edits wins over a changed file, and can t
     expect(draft.source).toEqual({ path: PATH, hash: hashText(changedJson) })
     expect(draft.edited).toBe(false)
   })
-  expect(isDisabled(button('Saved'))).toBe(true)
+  expect(isDisabled(exit()!)).toBe(false)
 })
 
 test('keeping the draft restamps it on the file now on disk, with its edits unsaved', async () => {
@@ -157,7 +175,7 @@ test('keeping the draft restamps it on the file now on disk, with its edits unsa
     draftOf(edits, { path: PATH, hash: hashText(diskJson) }, true),
   ))
   serve(changed)
-  render(h(App, {}), root)
+  open()
 
   await vi.waitFor(() => {
     if (!button('Keep the draft')) throw new Error('no conflict banner yet')
@@ -169,8 +187,8 @@ test('keeping the draft restamps it on the file now on disk, with its edits unsa
     expect(draft.source).toEqual({ path: PATH, hash: hashText(changedJson) })
     expect(draft.edited).toBe(true)
   })
-  expect(root.querySelector('.draft-conflict')).toBeNull()
-  expect(isDisabled(button('Save *'))).toBe(false)
+  expect(conflict()).toBeUndefined()
+  expect(isDisabled(exit()!)).toBe(false)
 })
 
 test('a draft made on the file still on disk is restored without asking', async () => {
@@ -178,12 +196,12 @@ test('a draft made on the file still on disk is restored without asking', async 
     draftOf(edits, { path: PATH, hash: hashText(diskJson) }, true),
   ))
   serve(disk)
-  render(h(App, {}), root)
+  open()
 
   await vi.waitFor(() => {
-    if (!button('Save *')) throw new Error('server mode not adopted yet')
+    if (exit()?.getAttribute('label') !== 'Save the preset') throw new Error('server mode not adopted yet')
   })
-  expect(root.querySelector('.draft-conflict')).toBeNull()
+  expect(conflict()).toBeUndefined()
   expect(storedDraft().config).toEqual(edits)
 })
 
@@ -197,8 +215,8 @@ test('on the static site the studio asks no API and edits in memory', async () =
     return new Response(JSON.stringify({ path: PATH, config: changed, readOnly: null }))
   })
   try {
-    let actions: Array<{ id: string }> = []
-    render(h(App, { onConfigActions: (handed: Array<{ id: string }>) => (actions = handed) }), root)
+    let actions: ConfigAction[] = []
+    open(h(ConfigMenu, { take: (handed: ConfigAction[]) => (actions = handed) }))
     // the start-up check ran on the bundled config, the source of a studio with no API
     await vi.waitFor(() => {
       expect(storedDraft().source).toEqual({ path: null, hash: hashText(diskJson) })
@@ -207,7 +225,7 @@ test('on the static site the studio asks no API and edits in memory', async () =
     // the configuration leaves by the Config menu of the bar, with nothing to save or build
     expect(actions.map(({ id }) => id)).toContain('copy')
     expect(actions.map(({ id }) => id)).not.toContain('build')
-    expect(button('Save')).toBeUndefined()
+    expect(exit()?.getAttribute('label')).toBe('Download the preset')
   } finally {
     meta.remove()
   }

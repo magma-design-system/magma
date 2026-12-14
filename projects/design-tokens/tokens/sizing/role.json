@@ -1,9 +1,13 @@
 {
   "role": {
     "rhythm": {
+      "between-markers": {
+        "value": "{sizing.primitive.100}",
+        "description": "rhythm/between-markers: between small marks side by side in one group, such as colour swatches, badges or avatars (gap-between-markers)."
+      },
       "inline": {
         "value": "{sizing.primitive.300}",
-        "description": "rhythm/inline: between elements side by side, such as the actions of a row (gap-inline)."
+        "description": "rhythm/inline: between controls side by side, such as the actions of a row (gap-inline)."
       },
       "title-content": {
         "value": "{sizing.primitive.300}",

@@ -6,6 +6,7 @@ import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { describe, expect, test } from 'vitest'
 
+import { semantic } from '../semantic.config'
 import { semanticModel } from '../semantic.model'
 import { NAMESPACE } from '../scripts/dtcg/sets'
 import {
@@ -106,6 +107,29 @@ const motion = cssBlock('transitions.css', ':root {')
 const channels = (block: Map<string, string>) => (name: string) =>
   block.get(name)!.split(' ').map(Number) as [number, number, number]
 
+// A custom property a shadow names in the semantic layer (the inset edge, #1627), followed
+// through the declarations of a mode to where it ends: a palette custom property, or a value.
+const layerIn = (mode: 'light' | 'dark') => {
+  const { base: sections, dark: darkDecls } = semanticModel()
+  const decls = [...sections.flatMap(({ decls }) => decls), ...(mode === 'dark' ? darkDecls : [])]
+  return new Map(decls.map((decl) => [`--${decl.name}`, decl]))
+}
+const endIn = (mode: 'light' | 'dark') => {
+  const decls = layerIn(mode)
+  const end = (name: string): string => {
+    const decl = decls.get(name)
+    if (!decl) return name
+    return decl.value ?? end(`--${decl.ref}`)
+  }
+  return end
+}
+const shadowChannels = (mode: 'light' | 'dark') => (name: string) => {
+  const end = endIn(mode)(name)
+  return channels(mode === 'dark' ? new Map([...light, ...dark]) : light)(end)
+}
+const shadowAlpha = (mode: 'light' | 'dark') => (name: string) =>
+  Number(endIn(mode)(name).replace(/%$/, '')) / 100
+
 const base = readJson('base.tokens.json')
 const baseTokens = walk(base)
 const ext = (token: Token) => token.$extensions?.[NAMESPACE] ?? {}
@@ -150,6 +174,23 @@ describe('values', () => {
       return [5, 5, 5]
     })
     expect(ring.color).toEqual({ colorSpace: 'srgb', components: [0.0196, 0.0196, 0.0196], hex: '#050505', alpha: 0.3 })
+  })
+
+  // the inset edge (#1627): a var() with its fallback for the colour and for the alpha, both
+  // taken from the mode being built, never from the fallback
+  test('shadows parse a var() alpha and a var() with a fallback', () => {
+    const asked: string[] = []
+    const [edge] = shadow(
+      'inset 0 0 0 1px rgb(var(--magma-shadow-edge-ink, 5 5 5) / var(--magma-shadow-edge-alpha, 20%))',
+      (name) => { asked.push(name); return [244, 244, 244] },
+      (name) => { asked.push(name); return 0.28 },
+    )
+    expect(asked).toEqual(['--magma-shadow-edge-ink', '--magma-shadow-edge-alpha'])
+    expect(edge.inset).toBe(true)
+    expect(edge.spread).toEqual({ value: 1, unit: 'px' })
+    expect(edge.color).toEqual({ colorSpace: 'srgb', components: [0.9569, 0.9569, 0.9569], hex: '#f4f4f4', alpha: 0.28 })
+    expect(shadow('0 0 0 1px rgb(0 0 0 / 20%)', () => [0, 0, 0])[0].color.alpha).toBe(0.2)
+    expect(() => shadow('0 0 0 1px rgb(0 0 0 / var(--x))', () => [0, 0, 0])).toThrow(/resolver/)
   })
 })
 
@@ -285,7 +326,7 @@ describe('values match the stylesheets', () => {
         }
         case 'fontFamily': return css.split(',').map((name) => name.trim().replace(/^['"]|['"]$/g, '')).join(',')
         case 'cubicBezier': return cubicBezier(css)
-        case 'shadow': return shadow(css, channels(light))
+        case 'shadow': return shadow(css, shadowChannels('light'), shadowAlpha('light'))
         default: return css
       }
     }
@@ -328,10 +369,23 @@ describe('values match the stylesheets', () => {
     for (const { name } of semanticModel().themes) expect(ink(scenario('dark', name)), name).toBe('0 0 0')
   })
 
+  // the inset edge (#1627): a line marks an element against the page, so it flips with the mode,
+  // at the alpha of the mode (the base contrast level: the shadow is not restated under it)
+  test('the inset edge is the default text at the base alpha of each mode', () => {
+    const edge = (tree: Node) =>
+      (resolveValue(tree, lookup(tree, 'shadow.inset-edge').$value) as { color: DtcgColor }).color
+    for (const [mode, tree, palette] of [['light', lightTree, light], ['dark', darkTree, dark]] as const) {
+      const color = edge(tree)
+      expect(colorChannels(color).join(' '), mode).toBe(palette.get('--text-neutral-default'))
+      expect(color.alpha, mode).toBe(semantic.shadowEdge.alpha.base[mode] / 100)
+    }
+  })
+
   // The semantic layer, resolved the way the browser cascades semantic.css and
   // themes.css: base and the preview of every theme, then the dark ink, the base
   // contrast block, the theme block and the theme's own contrast block. Each role
-  // ends on a palette custom property, whose channels come from colors-rgb.css.
+  // ends on a palette custom property, whose channels come from colors-rgb.css; the
+  // alphas of the inset edge end on a value of their own (#1627).
   const model = semanticModel()
   const scenarios = ['light', 'dark'].flatMap((mode) =>
     model.themes.flatMap(({ name }) => [false, true].map((contrast) => ({ mode, theme: name, contrast }))))
@@ -346,21 +400,34 @@ describe('values match the stylesheets', () => {
       ...themed.decls,
       ...(contrast ? themed.contrast : []),
     ]
-    const vars = new Map(cascade.map(({ name, ref }) => [name, ref]))
+    const vars = new Map(cascade.map((decl) => [decl.name, decl]))
     const palette = mode === 'dark' ? dark : light
-    const cssChannels = (name: string): string => {
-      const ref = vars.get(name)
-      if (ref) return cssChannels(ref)
-      return palette.get(`--${name}`) ?? light.get(`--${name}`)!
+    /** Where a declaration ends: the channels of a palette custom property, or a value. */
+    const cssEnd = (name: string): { channels?: string, value?: string } => {
+      const decl = vars.get(name)
+      if (decl?.value !== undefined) return { value: decl.value }
+      if (decl?.ref) return cssEnd(decl.ref)
+      return { channels: palette.get(`--${name}`) ?? light.get(`--${name}`)! }
     }
     const tree = scenario(mode, contrast ? `${theme}-contrast-more` : theme)
     // the colour roles: magma.rhythm and magma.width hold the spaces and widths of #1189
     const roles = walk(tree).filter(([path, token]) => path[0] === 'magma' && token.$type === 'color')
-    expect(roles.length).toBe(vars.size)
+    const numbers = walk(tree).filter(([path, token]) => path[0] === 'magma' && token.$type === 'number')
+    const valued = [...vars.keys()].filter((name) => cssEnd(name).value !== undefined)
+    expect(roles.length).toBe(vars.size - valued.length)
+    expect(numbers.length).toBe(valued.length)
     for (const [path, token] of roles) {
       const name = ext(token).css!.slice(2)
       const color = resolveValue(tree, token.$value) as DtcgColor
-      expect(colorChannels(color).join(' '), `${path.join('.')} (--${name})`).toBe(cssChannels(name))
+      expect(colorChannels(color).join(' '), `${path.join('.')} (--${name})`).toBe(cssEnd(name).channels)
     }
+    for (const [path, token] of numbers) {
+      const name = ext(token).css!.slice(2)
+      const percent = Number(cssEnd(name).value!.replace(/%$/, ''))
+      expect(resolveValue(tree, token.$value), `${path.join('.')} (--${name})`).toBe(percent / 100)
+    }
+    // the alpha the inset edge reads: the dark value in dark, the stronger level under more
+    const alpha = resolveValue(tree, lookup(tree, 'magma.shadow.edge-alpha').$value)
+    expect(alpha).toBe(semantic.shadowEdge.alpha[contrast ? 'more' : 'base'][mode as 'light' | 'dark'] / 100)
   })
 })

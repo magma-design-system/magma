@@ -205,6 +205,7 @@ What it checks (spec sections 9.1 / 9.2):
 | every `<hue>-text-*` on every `<hue>-wash-*`, and every `text-*` on every neutral `wash-*` | APCA Lc | the text floors above, on the roles a wash level carries: `soft` the whole ladder, `base` `text-default` only, `strong` none | enforced (`text-on-hue` / `text-on-wash`); the rest reported |
 | `<hue>-fg` on `surface-default` / `-raised` (accents included) | APCA Lc | 60 | report-only |
 | `border-*` on the adjacent surface | WCAG2 | 3:1 | report-only (decorative borders have no floor) |
+| the inset edge (`--shadow-inset-edge`, #1627): its ink at its alpha over the paper of the mode, on every `surface-*`, every theme | WCAG2 | 3:1 | report-only with no preference (`shadow-edge`), enforced under `pref-contrast-more` (`shadow-edge-more`); category `edge`, measured by the CLI and the tests (`gatePairs` with `edges`), not yet by the studio (#1632) |
 
 Enforced failures must be listed in `contrast-baseline.json` (the known-offenders
 list, to be tuned in issue #571); the gate fails on a NEW enforced failure or on
@@ -302,11 +303,11 @@ bridges them in `tailwind-theme-typography.css`.
 | `actions/stacked` | `--magma-container-actions` | `23.75rem` (380px) | `--container-actions`, its literal: `@actions:`, `@max-actions:` |
 | `titles/<role>` | `--text-size-title-<role>` and its three companions | `var()` of the level (page `h3`, section and dialog `h5`, part and group `h6`) | `text-title-<role>` utilities of styles |
 
-- **The relations of the rhythm**: `inline`, `title-content`, `label-control` (300),
-  `between-containers` (400), `between-fields`, `content-actions`, `inset` (600), `between-groups` (1000),
-  `between-sections` (1600). Each is a literal, so a project that changes `--spacing` in its
-  `@theme` does not move it; `test/roles.test.mts` holds the values and `rhythm/step-ratio`
-  (each relation at least 1.5 times the one it contains).
+- **The relations of the rhythm**: `between-markers` (100), `inline`, `title-content`,
+  `label-control` (300), `between-containers` (400), `between-fields`, `content-actions`, `inset`
+  (600), `between-groups` (1000), `between-sections` (1600). Each is a literal, so a project
+  that changes `--spacing` in its `@theme` does not move it; `test/roles.test.mts` holds the
+  values and `rhythm/step-ratio` (each relation at least 1.5 times the one it contains).
 - **The threshold of a row of actions**: under `--magma-container-actions` of its container a
   row of actions stacks. A container query reads no `var()`, so the Tailwind bridge holds the
   literal (`role.container` of `tokens/sizing/role.json`, `--container-<key>`), and a theme that

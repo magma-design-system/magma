@@ -142,6 +142,7 @@ every other role keeps its name.
 | Text (5) | `--magma-text-{default,muted,subtle,disabled,on-emphasis}` | `text-fg-*` |
 | Border (4) | `--magma-border-{muted,default,strong,focus}` | `border-border-*` |
 | Shadow ink | `--magma-shadow-ink` - the colour of a projected shadow | `shadow-shadow-ink` |
+| Inset edge | `--magma-shadow-edge-ink`, `--magma-shadow-edge-alpha` - the colour of `--shadow-inset-edge`, read by the token only | none: `shadow-inset-edge` |
 | Neutral hue | `--magma-neutral-{fg,border}` | `text-neutral-fg`, `border-neutral-border` |
 | Accents | `--magma-accent-*` and `--magma-accent-ai-*`: `{surface,surface-subtle,surface-hover,surface-selected,fg,border,emphasis,emphasis-hover,emphasis-active,on-emphasis}` | `bg-accent-emphasis`, `text-accent-ai-fg`, ... |
 | Status hues | `--magma-<hue>-{wash-{soft,base,strong},text-{default,muted,subtle,disabled},border-{muted,default,strong},emphasis,emphasis-hover,emphasis-active,on-emphasis}` | `bg-danger-wash-base`, `text-danger-fg-default`, ... |
@@ -343,6 +344,11 @@ They read the role tokens of design-tokens (`typography.css`), with their value 
 - **`page-frame`**: the frame of a page, one element. `box-sizing: content-box`, the content at
   most `--magma-width-page` (1280px) and the gutter `--magma-width-page-gutter` outside it,
   centred: the edge of the page is the edge of the content of `mds-header-bar`.
+- **`clip-room`**: the room a region that clips leaves the effects of what it holds
+  (`surfaces/clip-room`): its padding, `--spacing(200)` (8px) all round, and the same negative
+  margin on the inline axis, so its content stays on the edges of its column. 8px is the reach of
+  the ring of the focus at the peak of its bounce, wider than the shadow of a card at rest on its
+  sides. The browser test is `projects/stencil/src/test/design-language.e2e.ts`.
 - **`field-group`**: a group of fields, on the `fieldset` of `titles/group`. No border, no inset
   and no margin of its own; the `legend` in the style of `text-title-group`,
   `rhythm/title-content` above the first field; the fields `rhythm/between-fields` apart. From
@@ -365,6 +371,22 @@ A box, not a padding of `html`: a page that zeroes the padding of `html` out of 
 many resets do, wins over every layer. A page that scrolls in a box of its own puts
 `var(--magma-status-bar-room, 0px)` at the end of that box. The browser test is in
 `mds-status-bar.e2e.ts`: when the sheet of the bar changes a part, the room follows it there.
+
+## The room of mds-preview docked (#1491)
+
+Under the desktop breakpoint (`width < 1024px`) an `mds-preview` without `dock="none"` docks small
+over the bottom of the window, and `base.css` gives the page its room the same way: a box after
+the body as tall as `--magma-preview-room`, and `scroll-padding-bottom` of the same. The page
+writes no padding for it (`max-desktop:pb-7000` went, a class the page forgets and a space that is
+no relation of the rhythm). The room is the small card written from the parts of the sheet of
+`mds-preview` (the tray, 200 above and 600 under; the padding of the card, 400 twice; the head,
+as tall as the lens, 1200; `rhythm/title-content`; the frame at `--container-2xs` in the ratio
+`--aspect-video`), plus `rhythm/between-fields`. Zoomed it is taller, but the focus on a control
+of the page shrinks it back. With a visible `mds-status-bar` on the same edge, the box and the
+padding take the taller of the two rooms (`max()`). A page that scrolls in a box of its own puts
+`var(--magma-preview-room, 0px)` at the end of that box; a product that changes
+`--mds-preview-docked-width` sets `--magma-preview-room` to match. The browser test is in
+`mds-preview.e2e.ts`: when the sheet of the card changes a part, the room follows it there.
 
 ## The bar of mds-header (#1189)
 

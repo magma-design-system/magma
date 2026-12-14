@@ -1,5 +1,6 @@
 import { render, vi } from '@stencil/vitest';
 import { userEvent } from 'vitest/browser';
+import { settledStyle } from '@test/fouc';
 
 // type="color" (#1260): a text field where a colour code is typed and validated, with a swatch of
 // the colour at its start and a button at its end that opens the colour picker of the platform. The value, in the event and in the
@@ -26,7 +27,14 @@ const setup = async <T extends HTMLElement = HTMLElement>(html: string): Promise
 };
 
 const text = (): HTMLInputElement => field.shadowRoot!.querySelector<HTMLInputElement>('.input')!;
-const swatch = (): HTMLElement => field.shadowRoot!.querySelector<HTMLElement>('.swatch')!;
+const swatch = (): HTMLMdsSwatchElement =>
+  field.shadowRoot!.querySelector<HTMLMdsSwatchElement>('.swatch')!;
+
+/** The style of the swatch (an mds-swatch, #1628) once it has hydrated and settled. */
+const drawn = async (): Promise<CSSStyleDeclaration> => {
+  await vi.waitFor(() => expect(swatch()).toHaveAttribute('hydrated'));
+  return settledStyle(swatch());
+};
 const action = (): HTMLMdsButtonElement =>
   field.shadowRoot!.querySelector<HTMLMdsButtonElement>('.color-picker-button')!;
 const picker = (): HTMLInputElement =>
@@ -331,32 +339,34 @@ describe('type color', () => {
       showPicker.mockRestore();
     });
 
-    it('draws the colour of the value, in a ring', async () => {
+    it('draws the colour of the value, inside its edge', async () => {
       await setup('<mds-input type="color" value="#2f6fd0"></mds-input>');
 
-      const style = getComputedStyle(swatch());
+      expect(swatch().color).toBe('#2f6fd0');
+      const style = await drawn();
       expect(style.backgroundColor).toBe('rgb(47, 111, 208)');
-      expect(style.borderTopWidth).not.toBe('0px');
-      expect(style.borderTopStyle).toBe('solid');
+      expect(style.boxShadow).toContain('inset');
       expect(style.borderRadius).not.toBe('0px');
     });
 
     it('follows the text while it is typed, and is empty while the text names no colour', async () => {
       await setup('<mds-input type="color"></mds-input>');
-      expect(getComputedStyle(swatch()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      expect((await drawn()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
 
       await typeText('f00');
-      expect(getComputedStyle(swatch()).backgroundColor).toBe('rgb(255, 0, 0)');
+      await vi.waitFor(async () => expect((await drawn()).backgroundColor).toBe('rgb(255, 0, 0)'));
 
       await typeText('0');
-      expect(getComputedStyle(swatch()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-      expect(getComputedStyle(swatch()).borderTopWidth).not.toBe('0px');
+      await vi.waitFor(async () =>
+        expect((await drawn()).backgroundColor).toBe('rgba(0, 0, 0, 0)'),
+      );
+      expect((await drawn()).boxShadow).toContain('inset');
     });
 
     it('keeps the swatch out of assistive technologies and of the order of the keyboard', async () => {
       await setup('<mds-input type="color" value="#2f6fd0"></mds-input>');
 
-      expect(swatch().tagName).toBe('DIV');
+      expect(swatch().tagName).toBe('MDS-SWATCH');
       expect(swatch()).toEqualAttribute('aria-hidden', 'true');
       expect(swatch().tabIndex).toBe(-1);
     });
@@ -435,7 +445,9 @@ describe('type color', () => {
       expect(text().value).toBe('#a89586');
       expect(changes).toEqual(['#a89586']);
       expect(new FormData(form).get('base')).toBe('#a89586');
-      expect(getComputedStyle(swatch()).backgroundColor).toBe('rgb(168, 149, 134)');
+      await vi.waitFor(async () =>
+        expect((await drawn()).backgroundColor).toBe('rgb(168, 149, 134)'),
+      );
     });
 
     it('replaces a text that named no colour with the colour picked', async () => {
@@ -463,7 +475,7 @@ describe('type color', () => {
       expect(field.value).toBe('#2f6fd0');
       expect(changes).toEqual([]);
       // the colour stays in sight
-      expect(getComputedStyle(swatch()).backgroundColor).toBe('rgb(47, 111, 208)');
+      expect((await drawn()).backgroundColor).toBe('rgb(47, 111, 208)');
     });
 
     it('shows the picker button again once the field can be changed', async () => {
@@ -522,6 +534,7 @@ describe('type color', () => {
       { size: 'sm', disc: 16 },
     ])('draws the swatch as large as the glyph of an icon at $size', async ({ size, disc }) => {
       await setup(`<mds-input type="color" size="${size}" value="#2f6fd0"></mds-input>`);
+      await drawn();
 
       const { width, height, left, top, bottom } = box(swatch());
       expect(width).toBe(disc);

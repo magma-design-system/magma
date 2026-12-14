@@ -2,6 +2,7 @@
 
 mds-button,
 mds-icon,
+mds-swatch,
 mds-text {
   &:not(:is([hydrated], .hydrated)) {
     @apply not-hydrated;

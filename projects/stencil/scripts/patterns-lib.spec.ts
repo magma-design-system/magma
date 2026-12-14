@@ -101,7 +101,7 @@ describe('renderList', () => {
       /Messages and states\n(.*\n)* {2}message-placement +decided +Where a message goes\n/,
     );
     expect(text).toMatch(
-      /\d+ pattern\(s\), \d+ building block\(s\) and \d+ domain\(s\) of the design language, \d+ decided\.\n$/,
+      /\d+ pattern\(s\), \d+ building block\(s\), \d+ layout\(s\) and \d+ domain\(s\) of the design language, \d+ decided\.\n$/,
     );
   });
 
@@ -111,7 +111,8 @@ describe('renderList', () => {
     expect(renderList(entries, { kind: 'pattern' })).not.toContain('rhythm');
     expect(renderList(entries, { kind: 'pattern' })).not.toContain('page-header');
     expect(renderList(entries, { status: 'decided' })).not.toContain('candidate');
-    expect(renderList(entries, { group: 'input' })).toMatch(/^Input\n/);
+    expect(renderList(entries, { kind: 'layout' })).toMatch(/^Layouts\n {2}list-and-detail /);
+    expect(renderList(entries, { kind: 'pattern', group: 'input' })).toMatch(/^Input\n/);
     expect(renderList(entries, { group: 'ai' })).toBe('No pattern matches.\n');
     expect(renderList(entries, { notValidated: true })).toContain('message-placement');
   });

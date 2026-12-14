@@ -272,9 +272,11 @@ graph TD;
   mds-help --> mds-icon
   mds-help --> mds-tooltip
   mds-tooltip --> mds-text
+  mds-chip --> mds-swatch
   mds-chip --> mds-icon
   mds-chip --> mds-text
   mds-chip --> mds-button
+  mds-swatch --> mds-tooltip
   mds-button --> mds-icon
   mds-button --> mds-spinner
   mds-button --> mds-text

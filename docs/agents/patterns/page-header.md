@@ -142,7 +142,7 @@ These hold in every product: a product layer cannot change them.
 | `at-most-three` | A row has at most three actions, and the labels of a row of three fit in 380 px with their gaps: the threshold of `stacked` is computed on them. Beyond three, the menu of the item takes one of the places (`more-in-menu`). (from `actions`) | review |
 | `more-in-menu` | When an item has more than three actions, its row keeps the main action, the secondary used most and the menu of the item, at the start of the row: an icon-only mds-button (more_vert, variant="dark" tone="text", an aria-label that names the item) with mds-dropdown. The menu holds the other actions, and Elimina last after an mds-separator (`destructive-in-menu`): one menu per item. (from `actions`) | review |
 | `title-content` | `gap-title-content` (300) between a title and the content it names (from `rhythm`) |  |
-| `inline` | `gap-inline` (300) between elements side by side in one row: the actions of a row, a field and the button beside it (from `rhythm`) |  |
+| `inline` | `gap-inline` (300) between controls side by side in one row: the actions of a row, a field and the button beside it (from `rhythm`) |  |
 | `between-sections` | `gap-between-sections` (1600) between two sections of a page, each with its title (from `rhythm`) |  |
 
 ## Situations

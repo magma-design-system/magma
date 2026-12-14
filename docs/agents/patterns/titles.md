@@ -13,7 +13,7 @@ need: >-
 principle: >-
   A title takes the style of its role, and its tag from the outline of the page: the two never
   follow each other.
-keywords: [title, heading, headline, h1, outline, typography, page title, section title, card title, legend, fieldset]
+keywords: [title, heading, headline, h1, outline, typography, page title, section title, card title, legend, fieldset, group of values, label]
 assumptions:
   - "A page of an application: a page to read (an article, a commentary) is a case of its own, not looked at."
   - "The sizes are those of the default theme: a theme moves a role through its tokens, and the markup stays as it is."
@@ -73,6 +73,11 @@ always-true:
     rule: "A title takes the style of its role, never a level chosen by eye or to get a smaller size: page h3, section and dialog h5, part and group h6 at the default theme; the styles h1, h2 and h4 have no role in a page of an application."
     serves: [intuitive, flexible]
     checked-by: review
+  - id: values-label
+    rule: "Inside a card or a panel, the name of a group of values that are read, not filled in (Fondo e testo, Accenti), is a label, never a title: mds-text typography=\"label\", the group a role=\"group\" named by it (aria-labelledby). In the style of a part, under the title of the part, it would read as a second title of the card. A group of fields is a fieldset (group)."
+    serves: [intuitive, inclusive]
+    carried-by: [mds-text typography=label, text-info-label]
+    checked-by: review
 
 open-choices: []
 
@@ -96,7 +101,8 @@ it, a dialog, a card or a panel, an item of an accordion, a group of fields. The
 style; the place in the outline picks the tag.
 
 Not here: the text that is not a title (`detail`, `caption`, `label`, the domain of the
-components and of typography), and a page to read, an article or a commentary, which has a
+components and of typography; the name of a group of values in a card is a label,
+`values-label`), and a page to read, an article or a commentary, which has a
 ladder of its own not looked at yet.
 
 ## What decides it
@@ -153,6 +159,7 @@ These hold in every product: a product layer cannot change them.
 | `one-h1` | The title of the page is its h1, and the only one. | inclusive | the guide | review |
 | `tag-is-structure` | The tag follows the outline of the page and never skips a level; the style follows the role of the title. With mds-text the tag is written whenever the style is not the level (typography="h3" tag="h1"): left out, the tag follows the style. | inclusive | the guide | review |
 | `by-role` | A title takes the style of its role, never a level chosen by eye or to get a smaller size: page h3, section and dialog h5, part and group h6 at the default theme; the styles h1, h2 and h4 have no role in a page of an application. | intuitive, flexible | the guide | review |
+| `values-label` | Inside a card or a panel, the name of a group of values that are read, not filled in (Fondo e testo, Accenti), is a label, never a title: mds-text typography="label", the group a role="group" named by it (aria-labelledby). In the style of a part, under the title of the part, it would read as a second title of the card. A group of fields is a fieldset (group). | intuitive, inclusive | `mds-text typography=label`, `text-info-label` | review |
 
 ## Situations
 
@@ -208,3 +215,4 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-11-05 | The kind of the domain is `design-language`, no longer `foundation`. | Named after what the file is, a domain of the design language, not after the item of the docs site that holds it: Foundation there is the umbrella of the decisions Magma stands on (principles, accessibility, color, typography, illustration, content), and the design language is one group of it. The design language, the building blocks and the patterns together are Behavior, as the header of the studio names them (#1253). |
 | 2026-11-07 | The title of an item of an accordion is a heading of the page only with `tag`, the level of its place: the heading wraps the button that opens the item, and the label is a `span` whatever its style. Left out, the item is a button, out of the outline. | The Accordion pattern of the WAI-ARIA Authoring Practices, and the button holds phrasing content only: the `h6` the label rendered inside it was invalid HTML, and Chromium listed it among the headings at the level of its style (h2 then h6, axe `heading-order`). No default level: only the page knows the place of the item. Rejected: the items never headings, where whoever navigates by headings cannot reach them. Chosen on the real component, with its proof (the accessibility tree of Chromium). https://github.com/magma-design-system/magma/issues/1304 |
 | 2026-11-10 | The headline of `mds-banner` takes the title of its place: `dialog` (`h5`) as the window of `mds-modal`, `part` (`h6`) in the page; its `typography` writes `h6` or `h5` instead, nothing larger. | The default of a component is the strongest carrier of a rule: `dialog` costs no attribute and a dialog cannot forget it. The default is the role, not the level, so a theme that moves a role moves the headline too (`by-role`). Rejected: `h4`, too large for a banner (vittorio, on #1189). https://github.com/magma-design-system/magma/issues/1192 |
+| 2026-12-11 | Inside a card or a panel, the name of a group of values is a label, `mds-text typography="label"`, never a title; the group is a `role="group"` named by it (`values-label`). | Magma Studio, the card of the pairs of a colour rebuilt by hand (vittorio, 2026-11-30): its groups Fondo e testo and Accenti. Rendered beside the names as titles of a part (`h4`): in the style `h6` of a part, under the title of the card in the same style, they read as two more titles of the card. The case `group` names a group of fields, a `fieldset` with its `legend`; a group of values to read has no fieldset, and its name is a label as the name of a field is. Chosen on the render, written here rather than in the guide of typography, since here an agent asks whether a text is a title (vittorio, 2026-12-11). Line 19 of the register of #1625. https://github.com/magma-design-system/magma/issues/1625 |

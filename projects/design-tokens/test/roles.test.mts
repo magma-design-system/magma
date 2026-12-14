@@ -35,6 +35,7 @@ const px = (value: string | undefined): number => {
 }
 
 const RHYTHM: Record<string, number> = {
+  'between-markers': 4,
   'inline': 12,
   'title-content': 12,
   'label-control': 12,
@@ -59,7 +60,7 @@ describe('rhythm', () => {
   // rhythm/step-ratio: each step at least 1.5 times the step it contains, for the relations
   // with no boundary between their elements
   test('each relation is at least 1.5 times the one it contains', () => {
-    const ladder = ['title-content', 'between-fields', 'between-groups', 'between-sections']
+    const ladder = ['between-markers', 'title-content', 'between-fields', 'between-groups', 'between-sections']
       .map((id) => px(vars.get(`--magma-rhythm-${id}`)))
     for (let i = 1; i < ladder.length; i++) expect(ladder[i] / ladder[i - 1]).toBeGreaterThanOrEqual(1.5)
   })

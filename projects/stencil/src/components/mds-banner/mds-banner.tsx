@@ -191,6 +191,10 @@ export class MdsBanner {
         aria-label={this.headline}
         role={this.ariaVariants[this.variant ?? 'primary'].role}
         aria-live={this.ariaVariants[this.variant ?? 'primary'].live}
+        // a mark the banner writes for its rows (mds-banner.css): an attribute, not a class, so a
+        // framework that writes the class of the host never drops it, and no :has() on what is
+        // slotted, which the slot change already reads
+        has-actions={this.hasActions ? '' : undefined}
         pref-animation={preferenceStore.state.animation}
         pref-contrast={preferenceStore.state.contrast}
         pref-mode={preferenceStore.state.mode}

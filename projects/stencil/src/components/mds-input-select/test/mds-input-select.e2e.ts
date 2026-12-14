@@ -183,6 +183,20 @@ describe('mds-input-select', () => {
       expect(root.shadowRoot!.querySelector('select')).toEqualAttribute('aria-label', 'Film');
     });
   });
+
+  // #1508: the host does not delegate the focus, so focus() on it leaves the native select out
+  describe('setFocus()', () => {
+    it('focuses the native select', async () => {
+      const { root } = await render<HTMLMdsInputSelectElement>(
+        '<mds-input-select><option value="1">First contact</option></mds-input-select>',
+      );
+
+      await root.setFocus();
+
+      expect(document.activeElement).toBe(root);
+      expect(root.shadowRoot!.activeElement).toBe(root.shadowRoot!.querySelector('select'));
+    });
+  });
 });
 
 // Like a native select, a required one left empty stops the submit of its form (#786)
