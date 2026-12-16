@@ -39,10 +39,10 @@ the other: the domain [`titles`](patterns/titles.md).
 | a part: a card, a panel, an item of an accordion | `h6` | the level of its place | `text-title-part` |
 | a group of fields | `h6` | the `legend` of its `fieldset` (`field-group`) | `text-title-group` |
 
-Without Tailwind the same roles are `typography-title-<role>`. `mds-text` takes the roles in
-its `typography` with #1200; until then it takes the style of the level with the tag of the
-place (`typography="h5" tag="h2"`), and a heading never skips a level
-(`titles/tag-is-structure`).
+Without Tailwind the same roles are `typography-title-<role>`, and `mds-text` takes them in
+its `typography`: `typography="section" tag="h2"`. Left without `tag`, a role renders the tag
+of the level it is styled as, so give the tag of its place in the outline: a heading never
+skips a level (`titles/tag-is-structure`).
 
 ## Reading measure
 
