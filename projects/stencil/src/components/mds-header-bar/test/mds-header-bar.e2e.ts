@@ -1,4 +1,4 @@
-import { render } from '@stencil/vitest';
+import { render, vi } from '@stencil/vitest';
 import { useLanguage } from '@test/language';
 import { describeConditionalSlot } from '@test/slot';
 import { page } from 'vitest/browser';
@@ -77,5 +77,39 @@ describe('mds-header-bar menu toggle', () => {
       role: 'button',
       'aria-label': 'Apri il menu',
     });
+  });
+});
+
+// #1484: the bar is its room above and under one row, so a row of controls md (900) makes it 68px
+// high, and 60px in the compact bar; under 768px the navigation folds into the hamburger, which
+// stands in the row alone, as tall as a button md
+describe('mds-header-bar size', () => {
+  afterEach(async () => {
+    // the size of the browser project in vitest.config.mts
+    await page.viewport(1280, 800);
+  });
+
+  it('is md by default', async () => {
+    const { root } = await render<HTMLMdsHeaderBarElement>(
+      '<mds-header-bar><span>Logo</span></mds-header-bar>',
+    );
+
+    expect(root.size).toBe('md');
+    expect(root.getAttribute('size')).toBe('md');
+  });
+
+  it.each([
+    [1280, 'md', 68],
+    [1280, 'sm', 60],
+    [375, 'md', 68],
+    [375, 'sm', 60],
+  ])('on a window of %ipx, a bar %s with controls md is %ipx high', async (width, size, height) => {
+    await page.viewport(width, 800);
+    const { root } = await render(
+      `<mds-header-bar size="${size}"><span>Logo</span><mds-button slot="nav">Pratiche</mds-button></mds-header-bar>`,
+    );
+
+    // the button and the hamburger take their height once they are hydrated
+    await vi.waitFor(() => expect(root.getBoundingClientRect().height).toBeCloseTo(height, 0));
   });
 });

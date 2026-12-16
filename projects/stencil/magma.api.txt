@@ -605,6 +605,7 @@ mds-header css --mds-header-z-index
 mds-header-bar encapsulation shadow
 mds-header-bar prop menu (attr menu) [reflect]: "all" | "desktop" | "mobile" | "none" = 'mobile'
 mds-header-bar prop nav (attr nav) [reflect]: "all" | "desktop" | "mobile" | "none" = 'desktop'
+mds-header-bar prop size (attr size) [reflect]: "md" | "sm" = 'md'
 mds-header-bar event mdsHeaderBarOpen: void [bubbles, cancelable, composed]
 mds-header-bar method setOpened(isOpened?: boolean) => Promise<void>
 mds-header-bar slot (default)
@@ -1853,6 +1854,7 @@ type FloatingUIRelation = "label" | "description"
 type FloatingUIStrategy = "absolute" | "fixed"
 type HeaderBarMenuType = "all" | "none" | "desktop" | "mobile"
 type HeaderBarNavType = "all" | "none" | "desktop" | "mobile"
+type HeaderBarSizeType = "sm" | "md"
 type HorizontalActionsAnimationType = "slide" | "fade"
 type InputControlsIconType = "arrow" | "arithmetic"
 type InputControlsLayoutType = "horizontal" | "vertical"

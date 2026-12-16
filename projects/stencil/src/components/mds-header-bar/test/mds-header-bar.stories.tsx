@@ -1,6 +1,7 @@
 import { h } from '@stencil/core';
 import { StateCell, StatesGrid } from '@fixture/states';
 import { menuDictionary, navDictionary } from '../meta/dictionary';
+import { HeaderBarSizeType, headerBarSizeDictionary } from '@type/header-bar';
 
 export default {
   title: 'UI / Structure / Header / Header bar',
@@ -14,6 +15,12 @@ export default {
     nav: {
       description: 'Sets the visibility type of the navigation menu',
       options: navDictionary,
+      control: { type: 'select' },
+    },
+    size: {
+      description:
+        'Sets the room above and under the row of the bar: `md` by default, `sm` for a compact application bar',
+      options: headerBarSizeDictionary,
       control: { type: 'select' },
     },
   },
@@ -48,7 +55,8 @@ export const Default = {
  * mds-header at the top of a page of its own (a box with `transform` and `overflow: hidden`, which
  * holds the header, sticky, and its backdrop, fixed). Its regions: the brand with the navigation,
  * with the navigation and the hamburger, with the hamburger alone, alone; the brand as a name
- * without a logo, the long name that wraps, a navigation of many actions. Inside a header `menu`
+ * without a logo, the long name that wraps, a navigation of many actions, the compact bar (`size`
+ * sm, 60px with its buttons md, #1484). Inside a header `menu`
  * and `nav` are written by the header, and a hamburger needs the `menu` slot of the header to
  * open anything: the bar shows them as its header says. The states that come from the header
  * (the floating appearance, the hidden bar, the breakpoints of `nav` and `menu`) are in the story
@@ -66,6 +74,8 @@ interface BarState {
   name: string;
   /** the brand is the name alone */
   noLogo?: boolean;
+  /** the room above and under the row of the bar */
+  size?: HeaderBarSizeType;
 }
 
 const barStates: BarState[] = [
@@ -101,18 +111,24 @@ const barStates: BarState[] = [
     nav: ['Servizi', 'Notizie', 'Contatti', 'Accedi'],
     name: 'Comune',
   },
+  {
+    state: 'compact, size sm',
+    nav: ['Pratiche', 'Nuova pratica'],
+    name: 'Servizi demografici',
+    size: 'sm',
+  },
 ];
 
 const TemplateStates = () => (
   <StatesGrid>
-    {barStates.map(({ state, header, menu, nav, name, noLogo }) => (
+    {barStates.map(({ state, header, menu, nav, name, noLogo, size }) => (
       <StateCell key={state} state={state}>
         <div
           class="relative overflow-hidden rounded-md bg-surface-default"
           style={{ transform: 'translateZ(0)' }}
         >
           <mds-header {...header}>
-            <mds-header-bar>
+            <mds-header-bar size={size}>
               <div class="flex gap-400 items-center">
                 {!noLogo && (
                   <mds-img
