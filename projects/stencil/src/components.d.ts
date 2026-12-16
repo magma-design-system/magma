@@ -36,7 +36,7 @@ import { MdsFileEventDetail } from "./components/mds-file/meta/event-detail";
 import { MdsFilePreviewEventDetail } from "./components/mds-file-preview/meta/event-detail";
 import { MdsFilterEventDetail } from "./components/mds-filter/meta/event-detail";
 import { MdsFilterItemEventDetail } from "./components/mds-filter-item/meta/event-detail";
-import { HeaderBarMenuType, HeaderBarNavType } from "./type/header-bar";
+import { HeaderBarMenuType, HeaderBarNavType, HeaderBarSizeType } from "./type/header-bar";
 import { MdsHeaderEventDetail, MdsHeaderVisibilityEventDetail } from "./components/mds-header/meta/event-detail";
 import { NavigationType, SnapType, ViewportType } from "./components/mds-horizontal-scroll/meta/types";
 import { CrossoriginType, DecodingType, ReferrerpolicyType } from "./components/mds-img/meta/types";
@@ -132,7 +132,7 @@ export { MdsFileEventDetail } from "./components/mds-file/meta/event-detail";
 export { MdsFilePreviewEventDetail } from "./components/mds-file-preview/meta/event-detail";
 export { MdsFilterEventDetail } from "./components/mds-filter/meta/event-detail";
 export { MdsFilterItemEventDetail } from "./components/mds-filter-item/meta/event-detail";
-export { HeaderBarMenuType, HeaderBarNavType } from "./type/header-bar";
+export { HeaderBarMenuType, HeaderBarNavType, HeaderBarSizeType } from "./type/header-bar";
 export { MdsHeaderEventDetail, MdsHeaderVisibilityEventDetail } from "./components/mds-header/meta/event-detail";
 export { NavigationType, SnapType, ViewportType } from "./components/mds-horizontal-scroll/meta/types";
 export { CrossoriginType, DecodingType, ReferrerpolicyType } from "./components/mds-img/meta/types";
@@ -1362,6 +1362,11 @@ export namespace Components {
           * @param isOpened whether the menu should be opened
          */
         "setOpened": (isOpened?: boolean) => Promise<void>;
+        /**
+          * Sets the room above and under the row of the bar: `md` (16px) by default, `sm` (12px) for a compact application bar, 60px high with controls of size `md` in it, the hamburger included. The bar does not change the size of the controls it holds: give them `size="md"`.
+          * @default 'md'
+         */
+        "size": HeaderBarSizeType;
     }
     /**
      * @category overlays
@@ -7035,6 +7040,11 @@ declare namespace LocalJSX {
           * Emits when the component is opened
          */
         "onMdsHeaderBarOpen"?: (event: MdsHeaderBarCustomEvent<void>) => void;
+        /**
+          * Sets the room above and under the row of the bar: `md` (16px) by default, `sm` (12px) for a compact application bar, 60px high with controls of size `md` in it, the hamburger included. The bar does not change the size of the controls it holds: give them `size="md"`.
+          * @default 'md'
+         */
+        "size"?: HeaderBarSizeType;
     }
     /**
      * @category overlays
@@ -9781,6 +9791,7 @@ declare namespace LocalJSX {
     interface MdsHeaderBarAttributes {
         "menu": HeaderBarMenuType;
         "nav": HeaderBarNavType;
+        "size": HeaderBarSizeType;
     }
     interface MdsHelpAttributes {
         "icon": string;

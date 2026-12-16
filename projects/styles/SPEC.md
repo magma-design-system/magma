@@ -393,9 +393,10 @@ padding take the taller of the two rooms (`max()`). A page that scrolls in a box
 `mds-header` stands in the flow at the top of the page and stays put, sticky: the page starts under
 its bar by itself, and `base.css` only keeps a field reached with Shift+Tab under the bar
 (WCAG 2.4.11), `rhythm/between-fields` lower: `html:has(mds-header)` takes a `scroll-padding-top`
-of the bar, one row (its inset, 400 twice, and a button, 900), plus the margin the floating bar
-(`appearance="inline"`) stands lower, 600 and 400 up to 767px. No script measures the bar; content
-taller than a button makes it taller than that room. The browser test is in `mds-header.e2e.ts`.
+of the bar, one row (its inset, 400 twice, or 300 twice in the compact bar `size="sm"`, #1484,
+and a button, 900), plus the margin the floating bar (`appearance="inline"`) stands lower, 600 and
+400 up to 767px. No script measures the bar; content taller than a button makes it taller than
+that room. The browser test is in `mds-header.e2e.ts`.
 
 ## Focus utilities
 

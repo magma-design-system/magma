@@ -13,7 +13,7 @@ import {
 import { hasChildWithSlot } from '@common/slot';
 import clsx from 'clsx';
 import { preferenceStore } from '@common/preference';
-import { HeaderBarMenuType, HeaderBarNavType } from '@type/header-bar';
+import { HeaderBarMenuType, HeaderBarNavType, HeaderBarSizeType } from '@type/header-bar';
 import { Locale } from '@common/locale';
 import localeEl from './meta/locale.el.json';
 import localeEn from './meta/locale.en.json';
@@ -56,6 +56,13 @@ export class MdsHeaderBar {
    * Sets the visibility type of the navigation menu
    */
   @Prop({ reflect: true }) nav: HeaderBarNavType = 'desktop';
+
+  /**
+   * Sets the room above and under the row of the bar: `md` (16px) by default, `sm` (12px) for a
+   * compact application bar, 60px high with controls of size `md` in it, the hamburger included.
+   * The bar does not change the size of the controls it holds: give them `size="md"`.
+   */
+  @Prop({ reflect: true }) size: HeaderBarSizeType = 'md';
 
   private onNavSlotChange = (): void => {
     this.hasNav = hasChildWithSlot(this.host, 'nav');

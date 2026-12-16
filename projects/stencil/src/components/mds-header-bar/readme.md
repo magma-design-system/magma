@@ -25,12 +25,14 @@ The `<mds-header-bar>` web component is the top bar of a Magma application layou
 
 #### Properties & Visual Configurations
 
-The two props are both responsive visibility switches sharing the value set `'all' | 'desktop' | 'mobile' | 'none'`, where the value names the breakpoint(s) at which the region is shown (`'none'` hides it entirely, `'all'` always shows it).
+`menu` and `nav` are both responsive visibility switches sharing the value set `'all' | 'desktop' | 'mobile' | 'none'`, where the value names the breakpoint(s) at which the region is shown (`'none'` hides it entirely, `'all'` always shows it).
 
 - **`menu`** controls when the hamburger button appears. It defaults to `'mobile'`, so the collapsed menu surfaces only on small screens; set it to `'all'` to always expose the menu trigger or `'none'` to suppress it.
 - **`nav`** controls when the inline horizontal navigation is shown. It defaults to `'desktop'`, the typical complement to `menu`: links sit inline on wide viewports and fold into the hamburger on narrow ones.
 
 Inside `mds-header` both are written by the header from its own `menu` and `nav` when it loads, replacing the values set on the bar: set them on `mds-header` there.
+
+- **`size`** sets the room above and under the row of the bar, and so its height: the bar is that room twice plus its tallest item. `md`, the default, is 16px (`400`): 68px with controls of size `md` (36px). `sm` is the compact application bar, 12px (`300`): 60px with controls `md`, the hamburger included, at every width. The bar leaves the size of the controls it holds to you: an `mds-input`, `lg` by default (48px), makes a bar `sm` 72px high, so give it `size="md"`. The `scroll-padding-top` that the styles of Magma give the page under an `mds-header` counts the room of both sizes. Unlike `menu` and `nav`, `size` is set on the bar, inside `mds-header` too.
 
 
 ### 2. Examples
@@ -80,6 +82,27 @@ The content of the bar stands on the frame of the page. Put the `page-frame` uti
 <main class="page-frame">
   <h1 class="text-title-page">Pratiche</h1>
 </main>
+```
+
+#### A Compact Application Bar
+
+`size="sm"` brings the room above and under the row from 16px to 12px: with controls of size `md` in the row the bar is 60px high at every width, the hamburger included. Give the field of a search `size="md"`, since an `mds-input` is `lg` by default, and a width, since it takes none of its own in the row.
+
+```html
+<mds-header>
+  <mds-header-bar size="sm">
+    <mds-text typography="h6" tag="p">Servizi demografici</mds-text>
+    <mds-input
+      slot="nav"
+      size="md"
+      type="search"
+      class="w-2xs"
+      placeholder="Cerca una pratica"
+      aria-label="Cerca una pratica"
+    ></mds-input>
+    <mds-button slot="nav" variant="primary" tone="strong">Nuova pratica</mds-button>
+  </mds-header-bar>
+</mds-header>
 ```
 
 #### Controlling Hamburger Visibility
@@ -241,6 +264,24 @@ Setting both to `none` hides all interactive regions and leaves a branding-only 
 </mds-header-bar>
 ```
 
+#### Do Not Shrink the Bar with a Padding of Your Own
+
+The room above and under the row of the bar is its `size`. A padding written on the host or on its `content` part makes a bar the `scroll-padding-top` of the page does not know, so a field reached with Shift+Tab stops at the wrong distance under it; and a compact bar keeps controls of size `md`, while a field `lg` (the default of `mds-input`) makes it 72px high.
+
+```html
+<!-- INCORRECT -->
+<mds-header-bar style="padding-block: 12px">
+  <mds-text typography="h6" tag="p">Servizi demografici</mds-text>
+  <mds-input slot="nav" type="search" class="w-2xs" aria-label="Cerca"></mds-input>
+</mds-header-bar>
+
+<!-- CORRECT -->
+<mds-header-bar size="sm">
+  <mds-text typography="h6" tag="p">Servizi demografici</mds-text>
+  <mds-input slot="nav" size="md" type="search" class="w-2xs" aria-label="Cerca"></mds-input>
+</mds-header-bar>
+```
+
 #### Do Not Pierce Shadow DOM to Style the Hamburger or Nav
 
 `mds-header-bar` has no public CSS custom property: the documented customization hooks are the shadow parts `content`, `actions`, `nav`, `hamburger`, and, inside an `mds-header`, the header's public `--mds-header-color`, which colors the hamburger too. Targeting undocumented internal classes couples your code to implementation details that can change at any minor release.
@@ -296,10 +337,11 @@ The accepted values for both props are `'all' | 'desktop' | 'mobile' | 'none'`. 
 
 ## Properties
 
-| Property | Attribute | Description                                     | Type                                       | Default     |
-| -------- | --------- | ----------------------------------------------- | ------------------------------------------ | ----------- |
-| `menu`   | `menu`    | Sets the visibility type of the hamburger menu  | `"all" \| "desktop" \| "mobile" \| "none"` | `'mobile'`  |
-| `nav`    | `nav`     | Sets the visibility type of the navigation menu | `"all" \| "desktop" \| "mobile" \| "none"` | `'desktop'` |
+| Property | Attribute | Description                                                                                                                                                                                                                                                                | Type                                       | Default     |
+| -------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----------- |
+| `menu`   | `menu`    | Sets the visibility type of the hamburger menu                                                                                                                                                                                                                             | `"all" \| "desktop" \| "mobile" \| "none"` | `'mobile'`  |
+| `nav`    | `nav`     | Sets the visibility type of the navigation menu                                                                                                                                                                                                                            | `"all" \| "desktop" \| "mobile" \| "none"` | `'desktop'` |
+| `size`   | `size`    | Sets the room above and under the row of the bar: `md` (16px) by default, `sm` (12px) for a compact application bar, 60px high with controls of size `md` in it, the hamburger included. The bar does not change the size of the controls it holds: give them `size="md"`. | `"md" \| "sm"`                             | `'md'`      |
 
 
 ## Events

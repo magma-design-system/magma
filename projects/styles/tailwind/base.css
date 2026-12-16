@@ -178,7 +178,8 @@
    * field reached with Shift+Tab stops under it (WCAG 2.4.11), rhythm/between-fields lower, as at
    * the bar of mds-status-bar. No script measures the bar: it is one row, its inset (400 twice) and
    * a button (900); the floating bar (`inline`) stands its margin lower, 600, and 400 up to 767px
-   * (--mds-header-inline-margin, -mobile). */
+   * (--mds-header-inline-margin, -mobile). The compact bar (`size="sm"`, #1484) has an inset of
+   * 300: its rules name both elements, so they outweigh the ones of the appearance alone. */
 
   html:has(mds-header) {
     scroll-padding-top: calc(
@@ -196,6 +197,26 @@
     html:has(mds-header[appearance='inline']) {
       scroll-padding-top: calc(
         --spacing(400) + 2 * --spacing(400) + --spacing(900) + var(--magma-rhythm-between-fields)
+      );
+    }
+  }
+
+  html:has(mds-header mds-header-bar[size='sm']) {
+    scroll-padding-top: calc(
+      2 * --spacing(300) + --spacing(900) + var(--magma-rhythm-between-fields)
+    );
+  }
+
+  html:has(mds-header[appearance='inline'] mds-header-bar[size='sm']) {
+    scroll-padding-top: calc(
+      --spacing(600) + 2 * --spacing(300) + --spacing(900) + var(--magma-rhythm-between-fields)
+    );
+  }
+
+  @media (width <= 767px) {
+    html:has(mds-header[appearance='inline'] mds-header-bar[size='sm']) {
+      scroll-padding-top: calc(
+        --spacing(400) + 2 * --spacing(300) + --spacing(900) + var(--magma-rhythm-between-fields)
       );
     }
   }

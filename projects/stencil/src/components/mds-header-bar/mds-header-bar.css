@@ -35,6 +35,14 @@
   z-index: var(--mds-header-z-index, 1000);
 }
 
+/* the compact application bar (#1484): 300 above and under its row, 60px with controls of size md
+   (900), the hamburger included; the bar leaves the size of the controls it holds to the product.
+   The scroll-padding-top of base.css counts the same room */
+
+:host([size='sm']) {
+  padding-block: --spacing(300);
+}
+
 .logo {
   color: inherit;
   display: flex;

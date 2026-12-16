@@ -261,21 +261,29 @@ describe('mds-header', () => {
 
       afterEach(() => sheet.remove());
 
+      // the compact bar (size sm, #1484) has an inset of 300 instead of 400
       it.each([
-        [1280, 'stripe'],
-        [1280, 'inline'],
-        [375, 'stripe'],
-        [375, 'inline'],
-      ])('at %ipx, %s, ends rhythm/between-fields under the bar', async (width, appearance) => {
-        await page.viewport(width, 800);
-        // on a phone the navigation folds into the hamburger of the menu
-        const { headerBar } = await layout(
-          `appearance="${appearance}"`,
-          `${BAR}<div slot="menu">Pratiche</div>`,
-        );
+        [1280, 'stripe', 'md'],
+        [1280, 'inline', 'md'],
+        [375, 'stripe', 'md'],
+        [375, 'inline', 'md'],
+        [1280, 'stripe', 'sm'],
+        [1280, 'inline', 'sm'],
+        [375, 'stripe', 'sm'],
+        [375, 'inline', 'sm'],
+      ])(
+        'at %ipx, %s, a bar %s, ends rhythm/between-fields under the bar',
+        async (width, appearance, size) => {
+          await page.viewport(width, 800);
+          // on a phone the navigation folds into the hamburger of the menu
+          const { headerBar } = await layout(
+            `appearance="${appearance}"`,
+            `${BAR.replace('<mds-header-bar>', `<mds-header-bar size="${size}">`)}<div slot="menu">Pratiche</div>`,
+          );
 
-        expect(padding()).toBeCloseTo(boxOf(headerBar).bottom + 24, 0);
-      });
+          expect(padding()).toBeCloseTo(boxOf(headerBar).bottom + 24, 0);
+        },
+      );
 
       it('leaves the page alone without a header', async () => {
         await render('<p>Pratiche</p>');
