@@ -55,9 +55,13 @@
      that holds it (#1692) */
   --private-input-date-range-panel-radius: var(--magma-radius-md);
 
-  /* the header is a bar of the panel: it stands on the surface of the calendars, lighter than
-     the wash of a strip of mds-tab */
-  --private-input-date-range-ends-background: rgb(var(--magma-surface-raised));
+  /* the surface of the calendars: the header, a bar of the panel, stands on it, lighter than
+     the wash of a strip of mds-tab; behind the presets it shows at their rounded corners */
+  --private-input-date-range-surface: rgb(var(--magma-surface-raised));
+
+  /* the presets stand on the surface of the dropdown, a column whose two corners beside the
+     calendars are rounded, with the radius they had as a block of their own */
+  --private-input-date-range-presets-radius: var(--magma-radius-lg);
 
   /* the voices of the header keep the radius they have in a strip of mds-tab, which takes it
      from the corners of the strip, flat here: the radius of the strip less its padding, capped
@@ -171,7 +175,7 @@
 }
 
 .ends {
-  --mds-tab-tabs-background: var(--private-input-date-range-ends-background);
+  --mds-tab-tabs-background: var(--private-input-date-range-surface);
   --mds-tab-tabs-radius: 0;
   --mds-tab-item-radius: var(--private-input-date-range-end-radius);
 }
@@ -185,22 +189,28 @@
 }
 
 .calendars {
+  background-color: var(--private-input-date-range-surface);
   display: flex;
   flex-wrap: nowrap;
   min-width: max-content;
 }
 
-/* the presets stand on the surface of the panel, beside the calendars */
+/* the presets stand on the surface of the dropdown, beside the calendars */
 
 .calendar-preselection-panel {
   align-content: start;
+  background-color: var(--mds-dropdown-background);
+  border-end-end-radius: var(--private-input-date-range-presets-radius);
+  border-start-end-radius: var(--private-input-date-range-presets-radius);
   box-sizing: border-box;
+  corner-shape: var(--magma-corner-shape);
   display: grid;
   min-inline-size: max-content;
   padding: --spacing(400);
 }
 
 .calendar-single {
+  background-color: var(--private-input-date-range-surface);
   display: flex;
   flex-wrap: nowrap;
   min-width: max-content;
