@@ -173,6 +173,14 @@ answer comes from".
   (`@maggioli-design-system/magma/dist/mcp/cli.js`, `BIN_FILE` of `src/root.ts`, held to the
   `bin` of magma by `test/shipped.test.ts`), which a client running node on the installed copy
   names.
+- **The browser driver of `check_setup`** (`preview-driver`, #1704): found by `driversOf` of
+  `src/render.ts`, the function `render_preview` loads its driver with: `playwright-core`, else
+  `playwright`, resolved from the project, then from magma. Magma ships none: it is an optional
+  peer (#1180), so the range is read from `peerDependencies` of the installed magma
+  `package.json`, never written here (playwright numbers its versions as playwright-core does,
+  so the range of `playwright-core` holds for both). The browsers in its message are those of
+  `render_preview` (`docs/agents/mcp.md`): the Chrome or Edge of the machine, Chromium only
+  without either.
 - **The Magma block of `check_setup`** (`agent-context`, #1524): the block the install guide
   writes into the project's root agent file (step 3.8 of the packages' `AGENTS.md`), found by
   its markers, which the install guide and the check take from the lint core

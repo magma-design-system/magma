@@ -165,9 +165,11 @@ Ask the user only what detection left undecided. Typical questions:
    the plugin for the team: MERGE the two keys of [\`agents/mcp.md\`](agents/mcp.md) into
    \`.claude/settings.json\`, unless the project keeps \`.claude/\` out of git. For the other clients MERGE the entry into \`.vscode/mcp.json\`,
    \`.cursor/mcp.json\` or \`opencode.json\`; never both the plugin and an \`.mcp.json\` entry,
-   or the server runs twice. Then call its \`check_setup\` tool: it lists what the integration
-   still misses. A plugin installed in this session has no tools yet: call it once the user
-   has typed \`/reload-plugins\`, or leave it to the next session.
+   or the server runs twice. Install \`playwright-core\` (\`npm i -D playwright-core\`) unless the
+   project has \`playwright-core\`, \`playwright\` or \`@playwright/test\`: \`render_preview\`
+   needs it. Then call its \`check_setup\` tool: it lists what the integration still misses
+   (the driver too, \`preview-driver\`). A plugin installed in this session has no tools yet:
+   call it once the user has typed \`/reload-plugins\`, or leave it to the next session.
 8. Write the Magma block into the project's agent file, so that an agent opening the project
    later knows Magma is there: into \`AGENTS.md\` at the root (create it if missing), and
    into the root \`CLAUDE.md\` too when one exists and does not import \`@AGENTS.md\`, since

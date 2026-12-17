@@ -12,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 import magma from '@maggioli-design-system/magma/eslint';
 import { hasMagmaBlock, magmaRoot } from '@maggioli-design-system/magma/lint';
 import { packageDir, pathFor, projectFolder, readJsonFile, type ToolContext } from './context.js';
+import { driversOf } from './render.js';
 import { BIN_FILE } from './root.js';
 import { tokensOf } from './tokens.js';
 import { ToolError, type Tool } from './protocol.js';
@@ -444,7 +445,7 @@ export const checkSetup = (context: ToolContext): Tool => ({
   name: 'check_setup',
   title: 'Check the Magma integration of the project',
   description:
-    "Look at the project and list what its Magma integration misses, each with the guide that fixes it: design-tokens and styles installed in the range magma depends on, the React or Angular wrapper at magma's version, the fonts of the typography, an icon set, the icon path, the lint in ESLint and Stylelint, this server in the client configuration. Names the folder it read as the project and how the server found it. Read-only.",
+    "Look at the project and list what its Magma integration misses, each with the guide that fixes it: design-tokens and styles installed in the range magma depends on, the React or Angular wrapper at magma's version, the fonts of the typography, an icon set, the icon path, the lint in ESLint and Stylelint, this server in the client configuration, the browser driver of render_preview. Names the folder it read as the project and how the server found it. Read-only.",
   inputSchema: { type: 'object', properties: {} },
   outputSchema: {
     type: 'object',
@@ -486,10 +487,13 @@ export const checkSetup = (context: ToolContext): Tool => ({
         `No package.json in ${projectFolder(context)}: start the server in the project, or pass --root <the project's folder>.`,
       );
     const declared = { ...project.devDependencies, ...project.dependencies };
-    const magmaManifest = readJsonFile<{ version: string; dependencies?: Record<string, string> }>(
-      path.join(magmaRoot(context.settings), 'package.json'),
-    );
+    const magmaManifest = readJsonFile<{
+      version: string;
+      dependencies?: Record<string, string>;
+      peerDependencies?: Record<string, string>;
+    }>(path.join(magmaRoot(context.settings), 'package.json'));
     const version = magmaManifest?.version ?? 'unknown';
+    const magmaPeers = magmaManifest?.peerDependencies;
     const installed = (name: string) => {
       const dir = packageDir(context, name);
       return dir
@@ -676,6 +680,28 @@ export const checkSetup = (context: ToolContext): Tool => ({
                 ...entries.map((entry) => entry.name),
               ].join(', ') + ' starts magma-mcp.'
             : 'No client configuration starts magma-mcp: the Magma plugin for Claude Code, .vscode/mcp.json for VS Code, .cursor/mcp.json for Cursor, opencode.json for OpenCode.',
+      guide: 'agents/mcp.md',
+    });
+
+    // the browser driver render_preview needs (#1704): found as render_preview does (driversOf in
+    // render.ts: playwright-core, else playwright, resolved from the project, then from magma).
+    // It is an optional peer of magma (#1180), so nothing installs it; the range is the one
+    // magma declares in peerDependencies, read from the installed package.json. playwright
+    // numbers its versions as playwright-core does, so the one range holds for both
+    const driver = driversOf(context)[0];
+    const driverVersion = driver ? installed(driver.id) : undefined;
+    const driverRange = magmaPeers?.['playwright-core'];
+    const driverOutside = Boolean(
+      driverVersion && driverRange && !satisfies(driverVersion, driverRange),
+    );
+    checks.push({
+      id: 'preview-driver',
+      ok: Boolean(driver) && !driverOutside,
+      detail: !driver
+        ? 'render_preview has no browser driver: run npm i -D playwright-core (a project with @playwright/test has it already). It drives the Google Chrome or Microsoft Edge of the machine; only without either does it need npx playwright install chromium.'
+        : driverOutside
+          ? `${driver.id} ${driverVersion} is outside ${driverRange}, the range magma ${version} declares for the browser driver of render_preview: update it (npm i -D playwright-core@latest).`
+          : `${driver.id}${driverVersion ? ` ${driverVersion}` : ''} drives the previews of render_preview.`,
       guide: 'agents/mcp.md',
     });
 
