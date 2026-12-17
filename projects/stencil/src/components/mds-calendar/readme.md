@@ -351,6 +351,7 @@ Type: `Promise<void>`
 | `--mds-calendar-max-width`                   | The maximum inline size of the calendar; it fills its container up to this width.                                                                      |
 | `--mds-calendar-padding`                     | Public. The internal padding of the calendar container.                                                                                                |
 | `--mds-calendar-select-month-or-year-height` | The height of the month/year selector in the calendar header.                                                                                          |
+| `--mds-calendar-select-month-or-year-radius` | The border-radius of the month/year selector in the calendar header, the one of the calendar capped as the one of a button by default.                 |
 | `--mds-calendar-select-month-or-year-width`  | The width of the month/year selector in the calendar header.                                                                                           |
 
 

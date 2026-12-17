@@ -9,6 +9,7 @@
  * @prop --mds-calendar-max-width: The maximum inline size of the calendar; it fills its container up to this width.
  * @prop --mds-calendar-padding: Public. The internal padding of the calendar container.
  * @prop --mds-calendar-select-month-or-year-height: The height of the month/year selector in the calendar header.
+ * @prop --mds-calendar-select-month-or-year-radius: The border-radius of the month/year selector in the calendar header, the one of the calendar capped as the one of a button by default.
  * @prop --mds-calendar-select-month-or-year-width: The width of the month/year selector in the calendar header.
  */
 
@@ -20,6 +21,12 @@
   --mds-calendar-background: rgb(var(--magma-surface-raised));
   --mds-calendar-padding: --spacing(400);
   --mds-calendar-select-month-or-year-height: --spacing(900);
+
+  /* a control of the height of a button: capped as mds-button's (#913) */
+  --mds-calendar-select-month-or-year-radius: min(
+    var(--mds-calendar-border-radius),
+    var(--magma-corner-cap) * var(--mds-calendar-select-month-or-year-height)
+  );
   --mds-calendar-select-month-or-year-width: --spacing(5600);
   --mds-calendar-max-width: --spacing(12000);
 
@@ -83,12 +90,7 @@ nav {
   align-items: stretch;
   background-color: rgb(var(--magma-wash-base));
   block-size: var(--mds-calendar-select-month-or-year-height);
-
-  /* a control of the height of a button: capped as mds-button's (#913) */
-  border-radius: min(
-    var(--mds-calendar-border-radius),
-    var(--magma-corner-cap) * var(--mds-calendar-select-month-or-year-height)
-  );
+  border-radius: var(--mds-calendar-select-month-or-year-radius);
   box-sizing: border-box;
   corner-shape: var(--magma-corner-shape);
   display: flex;

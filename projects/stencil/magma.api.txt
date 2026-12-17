@@ -313,6 +313,7 @@ mds-calendar css --mds-calendar-day-number-color INTERNAL
 mds-calendar css --mds-calendar-max-width INTERNAL
 mds-calendar css --mds-calendar-padding
 mds-calendar css --mds-calendar-select-month-or-year-height INTERNAL
+mds-calendar css --mds-calendar-select-month-or-year-radius INTERNAL
 mds-calendar css --mds-calendar-select-month-or-year-width INTERNAL
 mds-calendar-cell encapsulation shadow
 mds-calendar-cell prop date (attr date) [reflect]: string | undefined
