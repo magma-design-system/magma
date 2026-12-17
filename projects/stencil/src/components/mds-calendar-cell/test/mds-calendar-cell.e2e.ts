@@ -53,26 +53,30 @@ describe('mds-calendar-cell', () => {
         })
         .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
 
+    /** A week inside a range, in the mode: the sixth and the seventh cell are the weekend. */
+    const renderWeek = async (mode: string): Promise<HTMLElement[]> => {
+      // the palette of the page: the roles resolve to their values in the mode, not to the
+      // fallbacks the components carry; the store follows <html> after a tick
+      sheet = document.createElement('style');
+      sheet.textContent = [colors, globals, semantic].join('\n');
+      document.head.append(sheet);
+      document.documentElement.setAttribute('data-magma-pref', '');
+      document.documentElement.classList.toggle('pref-mode-dark', mode === 'dark');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const { root } = await render(
+        `<div>${Array.from(
+          { length: 7 },
+          (_, day) =>
+            `<mds-calendar-cell label="${day + 8}" month="current" selection="middle"></mds-calendar-cell>`,
+        ).join('')}</div>`,
+      );
+      return Array.from(root.querySelectorAll('mds-calendar-cell'));
+    };
+
     it.each(['light', 'dark'])(
       'reads the text of the selection on the band, in %s',
       async (mode) => {
-        // the palette of the page: the roles resolve to their values in the mode, not to the
-        // fallbacks the components carry; the store follows <html> after a tick
-        sheet = document.createElement('style');
-        sheet.textContent = [colors, globals, semantic].join('\n');
-        document.head.append(sheet);
-        document.documentElement.setAttribute('data-magma-pref', '');
-        document.documentElement.classList.toggle('pref-mode-dark', mode === 'dark');
-        await new Promise((resolve) => setTimeout(resolve, 50));
-        // a week: the sixth and the seventh cell are the weekend
-        const { root } = await render(
-          `<div>${Array.from(
-            { length: 7 },
-            (_, day) =>
-              `<mds-calendar-cell label="${day + 8}" month="current" selection="middle"></mds-calendar-cell>`,
-          ).join('')}</div>`,
-        );
-        const saturday = root.querySelectorAll('mds-calendar-cell')[5];
+        const saturday = (await renderWeek(mode))[5];
         const band = luminance(background(saturday, '.area-background'));
         const text = luminance(
           getComputedStyle(saturday.shadowRoot!.querySelector('.action')!).color,
@@ -81,6 +85,19 @@ describe('mds-calendar-cell', () => {
         expect(
           (Math.max(band, text) + 0.05) / (Math.min(band, text) + 0.05),
         ).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+
+    // #1692: the step of the weekend is the shaded one in both modes; in dark the hover step of
+    // the accent surface, the lighter there, drew the weekend brighter than the week
+    it.each(['light', 'dark'])(
+      'draws the band of the weekend darker than the week, in %s',
+      async (mode) => {
+        const week = await renderWeek(mode);
+        const friday = luminance(background(week[4], '.area-background'));
+
+        expect(luminance(background(week[5], '.area-background'))).toBeLessThan(friday);
+        expect(luminance(background(week[6], '.area-background'))).toBeLessThan(friday);
       },
     );
   });
