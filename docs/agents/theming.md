@@ -90,11 +90,11 @@ The ladder in the default theme (`--magma-surface-*`, Tailwind `bg-surface-*`):
 
 | Level | Light | Dark |
 | --- | --- | --- |
-| `sunken` | `#e8e8e8` | `#020202` |
-| `muted` | `#ebebeb` | `#0d0d0d` |
-| `default` | `#f2f2f2` | `#1d1d1d` |
-| `raised` | `#f8f8f8` | `#303030` |
-| `overlay` | `#ffffff` | `#4a4a4a` |
+| `sunken` | `#ebebeb` | `#0f0f0f` |
+| `muted` | `#eeeeee` | `#161616` |
+| `default` | `#f2f2f2` | `#1b1b1b` |
+| `raised` | `#f8f8f8` | `#242424` |
+| `overlay` | `#ffffff` | `#2e2e2e` |
 
 In both modes the ladder rises toward the light: `sunken` and `muted` sit below the page,
 `raised` and `overlay` above it. Light keeps the page a soft grey so that a card can be

@@ -48,9 +48,12 @@
 ## Sizing
 
 Many components expose `size`, with different value sets: `sm` / `md` / `lg` / `xl` on
-`mds-button`, `sm` / `md` / `lg` on `mds-input-switch`, `sm` / `md` on the `mds-pref-*`
-controls, and on `mds-input-select` it is the number of visible rows, as on a native
-`<select>`. Check the component's `AGENTS.md`. Do not override size via inline
+`mds-button`, `sm` / `md` / `lg` on `mds-input-switch` and on the fields (`mds-input`,
+`mds-input-select`, `mds-input-date`, `mds-input-date-range`), `sm` / `md` on the `mds-pref-*`
+controls. On a field `size` is the height, `lg` (48px) by default, taller than the default
+`md` (36px) of `mds-button`. The rows `mds-input-select` shows at once, the `size` of a
+native `<select>`, are its `rows`; a number in its `size` is still read as rows, deprecated
+until the next major. Check the component's `AGENTS.md`. Do not override size via inline
 `width`/`height` - use the prop.
 
 ## Events

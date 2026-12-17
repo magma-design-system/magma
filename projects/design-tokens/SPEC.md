@@ -96,7 +96,8 @@ wrong tool for near-background colors, where it clamps low contrast and collapse
 the usable band - the mechanism behind the "too black" dark mode (dark had
 nothing between `#000` and `#3c3c3c`). Lightness placement gives a controlled
 elevation ladder with a fixed perceptual step between roles in both modes, and
-the dark base is lifted off pure black (`default` = OKLCH 23% L = `#1d1d1d`).
+the dark base is lifted off pure black (`default` = OKLCH 22% L = `#1b1b1b`, the ladder
+of `theme.surfaces` in `.magma-design-tokensrc.json`, #1459).
 
 The engine (`src/lib/surface.mts`) uses `chroma-js` directly, bypassing
 Leonardo's `searchColors`. Chroma and hue come from the family key color

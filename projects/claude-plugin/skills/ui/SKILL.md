@@ -45,6 +45,7 @@ The tools of the server, and what each one answers: [references/tools.md](refere
 - Set text with the semantic typography utilities (`text-title-h3`, `text-info-detail`), never composed from `font-*` and `text-*` primitives
 - Space two elements, or a container and its content, with the relation of the rhythm (`gap-inline`, `gap-between-fields`, `p-inset`), never with a numeric step or a value picked by eye (lint: `magma/rhythm-relations`)
 - Write the other Magma steps in full: `h-400` is 1rem, while Tailwind's `h-4` is 0.01rem
+- Never set `--spacing`, not even back to Tailwind's `0.25rem` so that `p-4` is 16px
 - Reference an icon by a slug of the sets the project serves, never an inline `<svg>` or an imported icon package
 - Keep Magma's focus styles (`focus-bounce`, `focus-zoom`), never hand-rolled ones
 

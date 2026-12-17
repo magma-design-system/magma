@@ -64,6 +64,10 @@
 - **Write the other Magma steps in full: `h-400` is 1rem, while Tailwind's `h-4` is
   0.01rem.** A step is its number times `--spacing` (0.0025rem): a width or a height
   (`w-900`, `h-600`), the padding of a control of your own ([`assets.md`](assets.md)).
+- **Never set `--spacing`, not even back to Tailwind's `0.25rem` so that `p-4` is 16px.**
+  The components measure their own sizes in steps of it (the height of a button is
+  `--spacing(900)`), so a new value resizes every component, while the relations of the
+  rhythm, written in pixels, stay as they are: write the steps in full instead.
 - **Reference an icon by a slug of the sets the project serves, never an inline `<svg>`
   or an imported icon package** ([`conventions.md`](conventions.md), "Icons").
 - **Keep Magma's focus styles (`focus-bounce`, `focus-zoom`), never hand-rolled ones.**
