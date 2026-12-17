@@ -4,6 +4,21 @@ Every release of `@maggioli-design-system/styles`, newest first. Each section is
 release with the same tag, written by git-cliff from the conventional commits of the
 package.
 
+## [styles@17.9.0] - 2026-12-17
+
+### Documentation
+
+- *(design-tokens,styles)* The inset edge in the specs and in the notes of the DTCG data
+- *(magma,styles)* The alphas of the inset edge written once, in the spec
+
+### Features
+
+- *(design-tokens,styles)* The rhythm of small marks in a group, between-markers
+- *(design-tokens,styles)* Add shadow-inset-edge, an edge inside content with its own colour
+- *(styles,magma)* The styles keep the room of mds-preview docked, as for mds-status-bar
+- *(styles)* Clip-room, and the rules of surfaces for a region that clips
+- *(mds-header-bar,styles)* A size for the bar, sm for a compact application bar of 60px
+
 ## [styles@17.8.0] - 2026-11-19
 
 ### Features

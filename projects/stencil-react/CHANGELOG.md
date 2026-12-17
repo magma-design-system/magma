@@ -7,6 +7,103 @@ package.
 It is released together with `magma`, at the same version: the sections are the
 releases of `magma`.
 
+## [magma@2.16.0] - 2026-12-17
+
+### Bug Fixes
+
+- *(magma)* Read imported component css in the figma library skill
+- *(mds-button)* The current box keeps its bevel, the server markup under its ceiling
+- *(mcp)* Count the Claude Code plugin at every scope in check_setup
+- *(mds-file-preview)* Render the file name as a span, not a heading
+- *(mds-modal)* Keep a slotted window within the screen and scroll it
+- *(mds-button,mds-policy-ai)* Open new tabs with noopener,noreferrer
+- *(mds-button)* Write the text and outline tones of an accent with its fg at rest
+- *(mds-input)* Dictate in the language of the page
+- *(mds-input)* Dictate in the language of the field's part of the page
+- *(mds-input-field)* Focus the slotted control when the label is clicked
+- *(mds-input-field)* Focus an mds-input-date from the label, skip a fieldset-disabled control
+- *(mds-preview)* Keep the focus in view, a lens of 48px, the lens on the first row of the head
+- *(magma)* Name the knobs of mds-preview as magma/host-knobs asks
+- *(mcp)* Each step of a render carries __name, and runs on a loaded page
+- *(mcp)* A page of the images of the build has 60 s to load and settle
+- *(mds-banner)* With actions, the body takes the extra height and the actions sit at the foot
+
+### Changes
+
+- *(magma)* Propose the Claude Code plugin at bootstrap instead of registering it unasked
+- *(mds-button-dropdown)* A stretched primary action starts its label at the start edge
+- *(mds-chip,mds-input,mds-pref-theme-item)* Draw their swatches with mds-swatch
+
+### Documentation
+
+- *(magma)* Write the lists of two pattern previews with mds-list
+- *(magma)* Name the history list of record-detail in the use of work-on-it
+- *(magma)* The hover of a control is the one place for text on wash-strong
+- *(magma)* The generated states in the token docs and the glossary
+- *(magma)* Name the private advisory as the only security channel
+- *(stencil)* Write the rule of the knobs on :host in the SPEC and the coding standards
+- *(stencil)* Write the design decisions on :host and the order of a knob's name
+- *(magma)* Route the agent context to the design decisions on :host and to /component-new
+- *(mds-button)* Say that target blank opens a tab without access to the page
+- *(magma)* The accent fg is the ink of a text or outline button at rest
+- *(mds-chip)* State the chip's purpose, the metadata of a record; actions are buttons
+- *(mds-input)* Drop the comparison with the field's texts
+- *(mds-input)* The dictation language is the nearest lang in Examples too
+- *(magma)* Each mistake to avoid opens with the rule it keeps, in bold, and names its lint rule
+- *(mds-pref-language)* Regenerate the readme, Stencil 4.45.6 renders the JSDoc link as a link
+- *(mds-preview)* Write its usage docs
+- *(magma)* Show every pattern proposal rendered, and propose the components it lacks
+- *(magma)* Regenerate the readme of mds-pref-language
+- *(magma,mcp)* The layouts in the pattern skills and in the answers of get_pattern
+- *(magma)* The rhythm names the room between small marks, between-markers
+- *(magma)* Rhythm/ladder-only checked by magma/rhythm-relations, the guides on the relations
+- *(magma)* The inset edge in the colour guide, the tokens and the contracts
+- *(magma,styles)* The alphas of the inset edge written once, in the spec
+- *(magma)* A colour swatch is mds-swatch, in color.md and in the rhythm preview
+- *(magma)* Count 120 components after the sync with main
+- *(magma)* The layout workspace leaves the room of the docked result to the styles
+- *(magma)* Compare alternatives, #1489, is no longer a part of the same epic
+- *(magma)* Keep the studio's commands in AGENTS.md short, within the context budget
+- *(magma)* Report a correction the person made to what Magma answered
+- *(magma)* Start here, the design loop of a view for a product that uses Magma
+- *(mds-banner)* Banners of one height are messages; a set of choices is cards
+- *(magma)* The guides say what the code does: the surfaces, the title roles, the size of a field
+- *(magma,claude-plugin)* Never set --spacing, a rule of the mistakes and of the skill ui
+
+### Features
+
+- *(mds-list)* A list of links, cards or chips with marker none
+- *(mcp,claude-plugin)* Show proposals rendered, propose a missing component with a prototype
+- *(mds-button)* The current button and the labels on the generated roles
+- *(magma)* Ask the scope of the Claude Code plugin at install and write the Magma block
+- *(mcp,lint)* Report in check_setup a project whose agent file lacks the Magma block
+- *(mds-button-dropdown)* Dropdown-icon puts another icon on the chevron, as three dots
+- *(mds-tab)* Show the tabs as a select on a narrow container with narrow="select"
+- *(mds-preview)* Add the result of an editor, drawn at a width of its own and docked small
+- *(mds-preview)* Tune the result through custom properties on the host, with its tests
+- *(mds-preview)* Give the result its title through headline and tag
+- *(mds-preview)* Dock the result in a tray on the bottom edge, as mds-status-bar
+- *(magma,lint)* Add the pattern edit-with-preview
+- *(magma)* Use mds-preview in the pattern edit-with-preview
+- *(magma)* Add the pattern list-and-detail
+- *(lint,mcp,stencil)* The kind layout, the regions of a whole view with their narrow form
+- *(magma)* The layouts workspace and list-and-detail, and every view on a narrow window
+- *(lint,mcp)* Find_component and get_component name the layout a component fills
+- *(lint,mcp)* Rhythm-relations, a numeric spacing step where a relation of the rhythm belongs
+- *(mds-swatch)* Add mds-swatch, a marker of one colour with an inset edge
+- *(styles,magma)* The styles keep the room of mds-preview docked, as for mds-status-bar
+- *(mds-input-select)* Add setFocus(), so the label of mds-input-field focuses a select
+- *(mds-separator)* Add tone, strong (border-default) or weak (border-muted)
+- *(magma)* List-and-detail opens on its overview first; the item waits on #1518
+- *(magma)* The name of a group of values in a card is a label, not a title (titles)
+- *(magma)* The actions of an introduction in lg, and a list of rows closed by a rule
+- *(magma)* An action names the work it opens; twin actions down a list share one column
+- *(mds-header-bar,styles)* A size for the bar, sm for a compact application bar of 60px
+
+### Refactor
+
+- *(stencil)* Every component owes its States story, the pending list is gone (#1443)
+
 ## [magma@2.15.0] - 2026-11-19
 
 ### Bug Fixes
