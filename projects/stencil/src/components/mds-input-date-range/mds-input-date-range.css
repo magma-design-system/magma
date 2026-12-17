@@ -55,10 +55,6 @@
      that holds it (#1692) */
   --private-input-date-range-panel-radius: var(--magma-radius-md);
 
-  /* but the two corners of the calendars that face the presets, with the radius of a calendar
-     of its own: there the surface of the calendars meets the one of the panel */
-  --private-input-date-range-calendar-radius: var(--magma-radius-lg);
-
   /* the header is a bar of the panel: it stands on the surface of the calendars, lighter than
      the wash of a strip of mds-tab */
   --private-input-date-range-ends-background: rgb(var(--magma-surface-raised));
@@ -219,13 +215,6 @@
   inline-size: var(--mds-input-date-range-calendar-width);
   max-inline-size: var(--mds-input-date-range-calendar-width);
   min-inline-size: var(--mds-input-date-range-calendar-width);
-}
-
-/* the calendar clips its view to its own corners: the two beside the presets are rounded */
-
-.calendar-preselection-panel + mds-calendar {
-  border-end-start-radius: var(--private-input-date-range-calendar-radius);
-  border-start-start-radius: var(--private-input-date-range-calendar-radius);
 }
 
 .action-open-calendar-wrapper {
