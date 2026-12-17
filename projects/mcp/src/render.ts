@@ -297,15 +297,26 @@ interface Page {
   screenshot: (options?: Record<string, unknown>) => Promise<Buffer>;
 }
 
+/** The packages that drive the browser, in the order render_preview tries them. */
+export const DRIVER_IDS = ['playwright-core', 'playwright'] as const;
+
+/**
+ * The browser drivers the project has, in the order render_preview tries them, resolved from the
+ * project first and from magma next (resolvePackage). check_setup reads the first one too.
+ */
+export const driversOf = (context: ToolContext): { id: string; file: string }[] =>
+  DRIVER_IDS.flatMap((id) => {
+    const file = resolvePackage(context, id);
+    return file ? [{ id, file }] : [];
+  });
+
 /**
  * The browser driver: playwright-core from the project, else playwright, which depends on it.
  * Magma ships no browser and installs no driver: a project that renders adds playwright-core.
  */
 const chromiumOf = async (context: ToolContext): Promise<Chromium | undefined> => {
-  for (const id of ['playwright-core', 'playwright'])
+  for (const { file } of driversOf(context))
     try {
-      const file = resolvePackage(context, id);
-      if (!file) continue;
       const module = (await import(pathToFileURL(file).href)) as {
         chromium?: Chromium;
         default?: { chromium?: Chromium };

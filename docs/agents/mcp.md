@@ -101,7 +101,9 @@ still reads but deprecates.
 `render_preview` also needs a browser driver, which Magma does not install:
 `npm i -D playwright-core` (a project with `@playwright/test` has it already). It drives the
 Google Chrome or Microsoft Edge of the machine and downloads no browser; on a machine with
-neither, `npx playwright install chromium`.
+neither, `npx playwright install chromium`. Step 3.7 of the installed `AGENTS.md` installs it,
+and `check_setup` reports a missing one (`preview-driver`), or a version outside the range
+Magma declares for it.
 
 `npx --no magma-mcp` runs the installed version, so the answers always match the components
 the project uses. Keep `--no`: without it, a client that starts the server before
@@ -123,10 +125,11 @@ an answer names (a preview, the layer of a pattern) is absolute.
 
 For a person who builds a product with Magma and designs its views with Claude Code, starting
 from the screens the product has today. It needs the Magma plugin (above), `playwright-core`
-for `render_preview`, and, for the object model and the checks of the design principles, the
-plugin v2 of Vittorio Vittori (public: in Claude Code, `/plugin marketplace add vitto/v2`, then
-`/plugin install v2@v2`), with `/v2:design-interview`, `design-build`, which loads by itself on
-UI work, and `/v2:design-audit`. Magma says how a view is built, v2 what must hold for the
+for `render_preview` (`check_setup` reports it missing as `preview-driver`), and, for the
+object model and the checks of the design principles, the plugin v2 of Vittorio Vittori
+(public: in Claude Code, `/plugin marketplace add vitto/v2`, then `/plugin install v2@v2`),
+with `/v2:design-interview`, `design-build`, which loads by itself on UI work, and
+`/v2:design-audit`. Magma says how a view is built, v2 what must hold for the
 people who use it; where they disagree, the agent follows Magma and says so.
 
 1. **The context and the screens.** The screenshots of the views as they are, each with what

@@ -4,5 +4,13 @@
   "dependencies": {
     "@maggioli-design-system/design-tokens": "^15.2.2",
     "@maggioli-design-system/styles": "^17.3.0"
+  },
+  "peerDependencies": {
+    "playwright-core": ">=1.9.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
   }
 }
