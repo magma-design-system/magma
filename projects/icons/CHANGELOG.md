@@ -4,6 +4,13 @@ Every release of `@maggioli-design-system/icons`, newest first. Each section is 
 release with the same tag, written by git-cliff from the conventional commits of the
 package.
 
+## [icons@1.96.0] - 2026-12-17
+
+### Features
+
+- *(icons)* Add menu-apps, the grid of nine squares that opens the list of the apps
+## [svg-icons@4.6.0] - 2026-10-20
+
 ## [icons@1.95.0] - 2026-10-20
 
 ### Build
