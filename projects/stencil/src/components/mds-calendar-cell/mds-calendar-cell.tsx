@@ -1,4 +1,5 @@
 import { Component, Host, h, Prop } from '@stencil/core';
+import { preferenceStore } from '@common/preference';
 import {
   CalendarCellSelectionOrieintationType,
   CalendarCellSelectionPositionType,
@@ -63,7 +64,10 @@ export class MdsCalendarCell {
 
   render() {
     return (
-      <Host>
+      <Host
+        pref-mode={preferenceStore.state.mode}
+        pref-theme-scheme={preferenceStore.state['theme-scheme']}
+      >
         <div class="inner-dot"></div>
         <div class="area-background"></div>
         <mds-button

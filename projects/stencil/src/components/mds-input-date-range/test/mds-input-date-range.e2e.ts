@@ -729,6 +729,72 @@ describe('the end the calendar picks', () => {
     await vi.waitFor(() => expect(dropdownOf(root)).not.toHaveAttribute('visible'));
   });
 
+  describe('on opening the panel again (#1692)', () => {
+    // Escape is heard on the window: it closes the panel wherever the focus is
+    const closeCalendar = async ({ host, waitForChanges }: Range): Promise<void> => {
+      await userEvent.keyboard('{Escape}');
+      await waitForChanges();
+      await vi.waitFor(() => expect(dropdownOf(host)).not.toHaveAttribute('visible'));
+    };
+
+    it('starts again from the start of the range it picked and closed', async () => {
+      const { root, waitForChanges } = await render<HTMLMdsInputDateRangeElement>(
+        `<mds-input-date-range delay="50">${SLOTTED_INPUTS}</mds-input-date-range>`,
+      );
+      const range = { host: root, waitForChanges };
+      await openCalendar(range);
+      await pick(range, day(10));
+      await pick(range, day(14));
+      await vi.waitFor(() => expect(dropdownOf(root)).not.toHaveAttribute('visible'));
+
+      await openCalendar(range);
+      await expectActive(root, 'start');
+
+      await pick(range, day(5));
+      await vi.waitFor(() => expect(dates(root)).toEqual([day(5), day(14)]));
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      expect(dropdownOf(root)).toHaveAttribute('visible');
+    });
+
+    it('starts again from the end the range lacks', async () => {
+      const { range } = await setup();
+      await openCalendar(range);
+      await pick(range, day(10));
+      await closeCalendar(range);
+
+      await openCalendar(range);
+
+      await expectActive(range.host, 'end');
+    });
+
+    it('forgets the end the header named', async () => {
+      const { range } = await setup(`start-date="${day(10)}" end-date="${day(20)}"`);
+      await openCalendar(range);
+      await userEvent.click(voiceOf(range.host, 'end'));
+      await expectActive(range.host, 'end');
+      await closeCalendar(range);
+
+      await openCalendar(range);
+
+      await expectActive(range.host, 'start');
+    });
+
+    it('still picks the end of the field gone into since it closed', async () => {
+      const { range } = await setup(`start-date="${day(10)}" end-date="${day(20)}"`);
+      await openCalendar(range);
+      await pick(range, day(5));
+
+      // the click in the field closes the panel, as a click outside it
+      await userEvent.click(inputOf(range.host, 'end'));
+      await vi.waitFor(() => expect(dropdownOf(range.host)).not.toHaveAttribute('visible'));
+      await openCalendar(range);
+      await expectActive(range.host, 'end');
+
+      await pick(range, day(25));
+      await vi.waitFor(() => expect(dates(range.host)).toEqual([day(5), day(25)]));
+    });
+  });
+
   describe('the header', () => {
     it('shows each end with its date, or asks for one', async () => {
       const { range } = await setup('start-date="2026-03-10"');

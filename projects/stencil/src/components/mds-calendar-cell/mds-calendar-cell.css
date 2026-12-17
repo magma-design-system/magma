@@ -156,7 +156,8 @@
   /* selection: a pale band on the days of a range and a full dot on each chosen day, the start
    * and the end alike; the dot used to be a pale hole in a strong band, which read as a day left
    * out where a start fell on a Sunday, alone at the end of its row (#341). Inside the band the
-   * weekend keeps a step of its own (#1142). The band takes the accent surface at rest, a step
+   * weekend keeps a step of its own (#1142), the darker in both modes, see the pref-mode sheet
+   * (#1692). The band takes the accent surface at rest, a step
    * over the subtle one of a preview: the selected role has the subtle value today, and would
    * draw a range and its preview alike */
 
@@ -369,3 +370,4 @@
 }
 
 @import './css/mds-calendar-cell-view-selection.css';
+@import './css/mds-calendar-cell-pref-mode.css';
