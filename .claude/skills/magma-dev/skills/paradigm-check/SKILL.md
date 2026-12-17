@@ -197,7 +197,7 @@ When the maintainer says the drafts are done:
    the draft read-only.
 3. Each separate action only on its own ok, naming it. A merge follows `docs/WORKFLOW.md` rule 1
    (`gh pr merge <n> --merge` into the branch of an epic, `gh pr merge <n>` into the queue of `main`): an ok naming the pull request, a green pipeline, never
-   `--auto` or `--admin`.
+   `--auto` or `--admin` (the one auto-merge allowed, from a cloud session: rule 1).
 4. Show the table of step 0 again, and go on with step 7.
 
 ## 7. Write what the round taught
