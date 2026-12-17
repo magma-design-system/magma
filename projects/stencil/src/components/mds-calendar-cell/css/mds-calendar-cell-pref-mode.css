@@ -1,0 +1,45 @@
+/* Theme preference. The component reflects the resolved theme mode and scheme
+ * from <html> onto its host as pref-mode + pref-theme-scheme (see
+ * subscribePreference in @common/preference); these plain shadow selectors refine
+ * for dark. `dark` is the explicit choice; `system` and no controller follow the
+ * OS via @media; the scheme axis gates it. Cross-browser, no :host-context.
+ *
+ * Inside the band of a range the weekend keeps a step of its own (#1142), the shaded one: in
+ * light the hover step of the accent surface is the darker, in dark the lighter, which drew
+ * the weekend brighter than the days of the week (#1692). In dark the two steps swap, so the
+ * weekend is the darker band in both modes. A property set by a product still wins: the copies
+ * read it first, as in the base sheet. */
+
+:host([pref-mode='dark']:not([pref-theme-scheme='light'])),
+:host([pref-theme-scheme='dark']) {
+  --private-calendar-cell-selection-current-month-background: var(
+    --mds-calendar-cell-selection-current-month-background,
+    rgb(var(--magma-accent-surface-hover))
+  );
+  --private-calendar-cell-selection-current-month-weekend-background: var(
+    --mds-calendar-cell-selection-current-month-weekend-background,
+    rgb(var(--magma-accent-surface))
+  );
+  --private-calendar-cell-selection-current-month-weekend-boundaries-background: var(
+    --mds-calendar-cell-selection-current-month-weekend-boundaries-background,
+    rgb(var(--magma-accent-surface))
+  );
+}
+
+@media (prefers-color-scheme: dark) {
+  :host([pref-mode='system']:not([pref-theme-scheme='light'])),
+  :host(:not([pref-mode]):not([pref-theme-scheme='light'])) {
+    --private-calendar-cell-selection-current-month-background: var(
+      --mds-calendar-cell-selection-current-month-background,
+      rgb(var(--magma-accent-surface-hover))
+    );
+    --private-calendar-cell-selection-current-month-weekend-background: var(
+      --mds-calendar-cell-selection-current-month-weekend-background,
+      rgb(var(--magma-accent-surface))
+    );
+    --private-calendar-cell-selection-current-month-weekend-boundaries-background: var(
+      --mds-calendar-cell-selection-current-month-weekend-boundaries-background,
+      rgb(var(--magma-accent-surface))
+    );
+  }
+}

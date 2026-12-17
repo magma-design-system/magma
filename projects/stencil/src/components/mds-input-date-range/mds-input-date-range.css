@@ -50,6 +50,35 @@
   /* private */
   --private-input-date-range-transition-duration: var(--mds-input-date-range-transition-duration);
 
+  /* the panel is made of flat blocks, the header, the presets and the calendars, side by side
+     with no gap and no corners of their own: the panel clips them to the corners of the dropdown
+     that holds it (#1692) */
+  --private-input-date-range-panel-radius: var(--magma-radius-md);
+
+  /* the surface of the calendars: the header, a bar of the panel, stands on it, lighter than
+     the wash of a strip of mds-tab; behind the presets it shows at their rounded corners */
+  --private-input-date-range-surface: rgb(var(--magma-surface-raised));
+
+  /* the presets stand on the surface of the dropdown, a column whose two corners beside the
+     calendars are rounded, with the radius they had as a block of their own */
+  --private-input-date-range-presets-radius: var(--magma-radius-lg);
+
+  /* the voices of the header keep the radius they have in a strip of mds-tab, which takes it
+     from the corners of the strip, flat here: the radius of the strip less its padding, capped
+     at a part of the height of the voice */
+  --private-input-date-range-end-radius: min(
+    calc(var(--magma-radius-2xl) - --spacing(200)),
+    var(--magma-corner-cap) * --spacing(900)
+  );
+
+  /* the selector of the month and the year keeps the radius it has in a calendar of its own,
+     which takes it from the corners of the calendar, flat here: the radius of mds-calendar,
+     capped at a part of the height of the selector */
+  --private-input-date-range-calendar-select-radius: min(
+    var(--magma-radius-lg),
+    var(--magma-corner-cap) * --spacing(900)
+  );
+
   @apply text-info-detail;
 
   /* capped at a part of the height of the field like mds-button's (#913) */
@@ -139,8 +168,16 @@
 /* the panel: the header with the two ends of the range over the calendars */
 
 .panel {
+  border-radius: var(--private-input-date-range-panel-radius);
+  corner-shape: var(--magma-corner-shape);
   display: grid;
-  gap: --spacing(200);
+  overflow: clip;
+}
+
+.ends {
+  --mds-tab-tabs-background: var(--private-input-date-range-surface);
+  --mds-tab-tabs-radius: 0;
+  --mds-tab-item-radius: var(--private-input-date-range-end-radius);
 }
 
 /* the two ends share the width of the header, each growing from its own text: split in equal
@@ -152,31 +189,38 @@
 }
 
 .calendars {
+  background-color: var(--private-input-date-range-surface);
   display: flex;
   flex-wrap: nowrap;
-  gap: --spacing(200);
   min-width: max-content;
 }
 
+/* the presets stand on the surface of the dropdown, beside the calendars */
+
 .calendar-preselection-panel {
   align-content: start;
-  background-color: rgb(var(--magma-wash-base));
-  border-radius: var(--magma-radius-lg);
+  background-color: var(--mds-dropdown-background);
+  border-end-end-radius: var(--private-input-date-range-presets-radius);
+  border-start-end-radius: var(--private-input-date-range-presets-radius);
   box-sizing: border-box;
+  corner-shape: var(--magma-corner-shape);
   display: grid;
   min-inline-size: max-content;
   padding: --spacing(400);
 }
 
 .calendar-single {
+  background-color: var(--private-input-date-range-surface);
   display: flex;
   flex-wrap: nowrap;
-  gap: --spacing(200);
   min-width: max-content;
 }
 
 .calendar-single mds-calendar,
 .calendars mds-calendar {
+  --mds-calendar-border-radius: 0;
+  --mds-calendar-select-month-or-year-radius: var(--private-input-date-range-calendar-select-radius);
+
   flex: 0 0 var(--mds-input-date-range-calendar-width);
   inline-size: var(--mds-input-date-range-calendar-width);
   max-inline-size: var(--mds-input-date-range-calendar-width);

@@ -56,10 +56,14 @@ export class MdsInputDateRange {
   @State() hasPreselection: boolean = false;
   /**
    * The end of the range the calendar picks: the one of the field last focused or clicked, or of
-   * the voice of the header clicked; after a pick in the calendar, the end. With no start it is
-   * the start whatever this says, see effectiveActiveEnd().
+   * the voice of the header clicked; after a pick in the calendar, the end. Each opening of the
+   * panel starts again from the end the range lacks, unless a field was gone into since the last
+   * one, see handleDropdownVisible(). With no start it is the start whatever this says, see
+   * effectiveActiveEnd().
    */
   @State() activeEnd: CalendarRangeEndType = 'start';
+  /** A field named the active end since the last opening of the panel, see activeEnd. */
+  private endNamedByField = false;
   // the disabled state of the host as a form control: its own disabled, or a disabled fieldset
   // around it, which disables the host but not the calendar button in its shadow root
   @State() private formDisabled = false;
@@ -435,9 +439,14 @@ export class MdsInputDateRange {
 
   // the field the user goes into names the end the calendar picks (#341)
   private handleFocusIn = (event: FocusEvent): void => {
-    const end = this.endOfField(event.target);
-    if (end !== null) this.activeEnd = end;
+    this.nameEndByField(this.endOfField(event.target));
   };
+
+  private nameEndByField(end: CalendarRangeEndType | null): void {
+    if (end === null) return;
+    this.activeEnd = end;
+    this.endNamedByField = true;
+  }
 
   private focusInput = (element: HTMLMdsInputDateElement): void => {
     element.focusInput();
@@ -445,8 +454,7 @@ export class MdsInputDateRange {
 
   private handleHostClick = (ev: MouseEvent): void => {
     // a click on a field already focused fires no focusin: it still names the end
-    const end = this.endOfField(ev.target);
-    if (end !== null) this.activeEnd = end;
+    this.nameEndByField(this.endOfField(ev.target));
     // a click in the panel reaches the host too, retargeted: it is not a click on the field
     if (ev.target !== this.host || ev.composedPath().includes(this.dropdownRef as EventTarget)) {
       return;
@@ -457,7 +465,7 @@ export class MdsInputDateRange {
   private focusStartDateInput = (ev: MouseEvent): void => {
     ev.preventDefault();
     ev.stopPropagation();
-    this.activeEnd = 'start';
+    this.nameEndByField('start');
     this.focusInput(
       this.host.querySelector('mds-input-date[slot="start"]') as HTMLMdsInputDateElement,
     );
@@ -466,7 +474,7 @@ export class MdsInputDateRange {
   private focusEndDateInput = (ev: MouseEvent): void => {
     ev.preventDefault();
     ev.stopPropagation();
-    this.activeEnd = 'end';
+    this.nameEndByField('end');
     this.focusInput(
       this.host.querySelector('mds-input-date[slot="end"]') as HTMLMdsInputDateElement,
     );
@@ -522,6 +530,7 @@ export class MdsInputDateRange {
     this.internalStartDate = this.initialStartDate;
     this.internalEndDate = this.initialEndDate;
     this.activeEnd = this.firstMissingEnd();
+    this.endNamedByField = false;
     this.visibleCalendarDate = this.resolveVisibleCalendarDate(
       this.initialStartDate,
       this.initialEndDate,
@@ -768,6 +777,18 @@ export class MdsInputDateRange {
     this.calendarKey += 1;
   };
 
+  /**
+   * The end a pick or the header left active is a step of the panel that was open: each opening
+   * starts again from the end the range lacks, the start of a complete range, so a new range is
+   * picked from its start (#1692). A field gone into since the last opening still names its end
+   * (#341). The events of the dropdowns inside the panel bubble up here too: they are not this.
+   */
+  private readonly handleDropdownVisible = (ev: CustomEvent): void => {
+    if (ev.target !== this.dropdownRef) return;
+    if (!this.endNamedByField) this.activeEnd = this.firstMissingEnd();
+    this.endNamedByField = false;
+  };
+
   private renderCalendarPreselectionPanel() {
     if (!this.hasPreselection) return null;
 
@@ -892,6 +913,7 @@ export class MdsInputDateRange {
           disable-auto-placement
           placement="bottom-end"
           role="group"
+          onMdsDropdownVisible={this.handleDropdownVisible}
         >
           <div class="panel">
             {this.renderEnds()}
