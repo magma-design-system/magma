@@ -29,6 +29,7 @@ import { BannerTypographyType } from './meta/types';
  * @slot action - Add `HTML elements` or `components`, it is **recommended** to use `mds-button` element.
  * @part text - The text wrapper of the `default` and `content` slots
  * @category feedback
+ * @density container
  */
 
 @Component({

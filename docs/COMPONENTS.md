@@ -78,6 +78,7 @@ Every component that stands alone sits in one category, the shelf a reader brows
 
 - `@category <id>` on a component that stands alone, one id from the table below;
 - `@parent <tag>` on a part, naming the component it is a direct child of; several tags, space-separated, where it sits in several (`@parent mds-table-row mds-table-footer`). The first one leads to its compound, whose category the part takes.
+- `@density <group>` on a component that stands alone, the group of the density its spaces follow (#691): `container` (what holds content: cards, banners, tables, dialogs), `control` (what takes a click or a value: buttons, fields, tabs), `marker` (what marks content: badges, chips, labels, dots) or `none` (no room of its own to scale: an icon, an image, a rule, a link in the text). A part takes the group of its first parent; it writes its own only when it differs (`mds-calendar-cell` is a `control` in a `container`). The groups, and how a sheet follows its group: [`projects/stencil/SPEC.md`](../projects/stencil/SPEC.md#density).
 
 | Category      | What it holds                                                                         |
 | ------------- | ------------------------------------------------------------------------------------- |

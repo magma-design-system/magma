@@ -41,10 +41,10 @@
   color: rgb(var(--magma-text-default));
   corner-shape: var(--magma-corner-shape);
   display: flex;
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-container));
   max-width: --spacing(8000);
   min-width: --spacing(7200);
-  padding: --spacing(400);
+  padding: calc(--spacing(400) * var(--magma-density-container));
   pointer-events: auto;
   position: relative;
   transition-duration: var(--private-push-notification-item-duration);
@@ -65,9 +65,9 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-container));
   min-width: 1px;
-  padding-top: --spacing(200);
+  padding-top: calc(--spacing(200) * var(--magma-density-container));
 }
 
 .actions--hidden,
@@ -92,7 +92,7 @@
   @apply transition-cosmetic;
 
   opacity: 0;
-  padding: --spacing(150);
+  padding: calc(--spacing(150) * var(--magma-density-container));
   position: absolute;
   right: 0;
   top: 0;
@@ -111,7 +111,7 @@
 .header {
   align-items: baseline;
   display: flex;
-  gap: --spacing(100);
+  gap: calc(--spacing(100) * var(--magma-density-container));
   justify-content: space-between;
   min-width: 0;
   overflow: hidden;
@@ -125,7 +125,7 @@
 
 .time {
   flex-shrink: 0;
-  margin-right: --spacing(100);
+  margin-right: calc(--spacing(100) * var(--magma-density-container));
   white-space: nowrap;
 }
 
@@ -146,12 +146,12 @@
   background-color: var(--mds-push-notification-item-icon-background-color);
   border-radius: var(--magma-radius-full);
   fill: var(--mds-push-notification-item-icon-color);
-  height: --spacing(900);
-  width: --spacing(900);
+  height: calc(--spacing(900) * var(--magma-density-container));
+  width: calc(--spacing(900) * var(--magma-density-container));
 }
 
 .avatar::part(svg) {
-  width: --spacing(600);
+  width: calc(--spacing(600) * var(--magma-density-container));
 }
 
 :host([src]) .avatar {
@@ -159,7 +159,7 @@
 }
 
 :host([icon]) .avatar::part(wrapper) {
-  padding: --spacing(150);
+  padding: calc(--spacing(150) * var(--magma-density-container));
 }
 
 @import './css/mds-push-notification-item-pref-animation.css';

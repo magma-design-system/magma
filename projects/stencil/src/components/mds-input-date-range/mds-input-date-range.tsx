@@ -37,6 +37,7 @@ export interface EventDate {
  * @slot start - Add `HTML elements` or `components` to this slot.
  * @slot end - Add `HTML elements` or `components` to this slot.
  * @category forms
+ * @density control
  */
 @Component({
   tag: 'mds-input-date-range',

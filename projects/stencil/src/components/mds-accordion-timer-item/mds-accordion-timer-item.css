@@ -27,8 +27,8 @@
 
   color: var(--mds-accordion-timer-item-color);
   display: grid;
-  padding-bottom: --spacing(400);
-  padding-top: --spacing(400);
+  padding-bottom: calc(--spacing(400) * var(--magma-density-container));
+  padding-top: calc(--spacing(400) * var(--magma-density-container));
   position: relative;
   transition-duration: var(--private-accordion-timer-item-duration);
   transition-property: color;
@@ -37,7 +37,7 @@
 
 .row {
   display: flex;
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-container));
 }
 
 .accordion {
@@ -72,7 +72,7 @@
   corner-shape: var(--magma-corner-shape);
   cursor: pointer;
   display: flex;
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-container));
   justify-content: space-between;
   padding: 0;
   text-align: left;
@@ -80,7 +80,7 @@
 
 .content {
   display: grid;
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-container));
   grid-template-rows: 0fr;
   min-height: 0;
   opacity: 0;
@@ -116,7 +116,7 @@
 :host([selected]:not([selected='false'])) .content {
   grid-template-rows: 1fr;
   opacity: 1;
-  padding-top: --spacing(400);
+  padding-top: calc(--spacing(400) * var(--magma-density-container));
 }
 
 @import './css/mds-accordion-timer-item-pref-animation.css';

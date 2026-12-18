@@ -13,6 +13,8 @@ import {
   rewriteGuideLinks,
   rewriteUsageLinks,
   rootOf,
+  densityOf,
+  DENSITY_GROUPS,
   taxonomyErrors,
   unknownUsageFiles,
   type ComponentTaxonomy,
@@ -356,7 +358,7 @@ export class MdsX {}
   });
 
   const table: ComponentTaxonomy[] = [
-    { tag: 'mds-table', category: 'data', parents: [] },
+    { tag: 'mds-table', category: 'data', parents: [], density: 'container' },
     { tag: 'mds-table-body', parents: ['mds-table'] },
     { tag: 'mds-table-row', parents: ['mds-table-body'] },
     { tag: 'mds-table-cell', parents: ['mds-table-row', 'mds-table-footer'] },
@@ -382,8 +384,8 @@ export class MdsX {}
     expect(
       taxonomyErrors([
         { tag: 'mds-a', parents: [] },
-        { tag: 'mds-b', category: 'data', parents: ['mds-c'] },
-        { tag: 'mds-c', category: 'Patterns', parents: [] },
+        { tag: 'mds-b', category: 'data', parents: ['mds-c'], density: 'control' },
+        { tag: 'mds-c', category: 'Patterns', parents: [], density: 'marker' },
         { tag: 'mds-d', parents: ['mds-e'] },
         { tag: 'mds-f', parents: ['mds-g'] },
         { tag: 'mds-g', parents: ['mds-f'] },
@@ -396,6 +398,37 @@ export class MdsX {}
       'mds-d: its first @parent never reaches a component with a @category',
       'mds-f: its first @parent never reaches a component with a @category',
       'mds-g: its first @parent never reaches a component with a @category',
+    ]);
+  });
+
+  it('reads the group of the density from the JSDoc of the class (#691)', () => {
+    expect(
+      readTaxonomy('mds-x', source('/**\n * @category forms\n * @density control\n */')),
+    ).toEqual({ tag: 'mds-x', category: 'forms', parents: [], density: 'control' });
+  });
+
+  it('gives a part the group of its first parent unless it names its own', () => {
+    const byTag = new Map(
+      [
+        ...table,
+        { tag: 'mds-table-header-cell', parents: ['mds-table-row'], density: 'control' },
+      ].map((c) => [c.tag, c]),
+    );
+    expect(densityOf('mds-table-cell', byTag)).toBe('container');
+    expect(densityOf('mds-table-header-cell', byTag)).toBe('control');
+    expect(densityOf('mds-missing', byTag)).toBeUndefined();
+  });
+
+  it('names a component that stands alone without a group, or with a wrong one', () => {
+    expect(
+      taxonomyErrors([
+        { tag: 'mds-a', category: 'data', parents: [] },
+        { tag: 'mds-b', category: 'data', parents: [], density: 'big' },
+        { tag: 'mds-c', parents: ['mds-b'] },
+      ]),
+    ).toEqual([
+      `mds-a: no @density (one of ${DENSITY_GROUPS.join(', ')})`,
+      `mds-b: @density big is not one of ${DENSITY_GROUPS.join(', ')}`,
     ]);
   });
 

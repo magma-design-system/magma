@@ -26,7 +26,7 @@
 
 :host {
   --mds-push-notification-fadeout-delay: 0s;
-  --mds-push-notification-gap: --spacing(200);
+  --mds-push-notification-gap: calc(--spacing(200) * var(--magma-density-container));
   --mds-push-notification-items-intro-delay: var(--duration-300);
   --mds-push-notification-items-outro-delay: 0ms;
   --mds-push-notification-items-duration: var(--duration-300);
@@ -47,12 +47,12 @@
   box-sizing: content-box !important;
   display: flex;
   flex-direction: column;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-container));
   max-width: --spacing(9000);
   min-width: --spacing(7200);
   overflow-x: hidden;
-  padding: --spacing(400);
-  padding-left: --spacing(2400);
+  padding: calc(--spacing(400) * var(--magma-density-container));
+  padding-left: calc(--spacing(2400) * var(--magma-density-container));
   position: fixed;
   right: 0;
   top: 0;

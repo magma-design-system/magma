@@ -5,6 +5,7 @@ import { FormattedAuthor } from './meta/interface';
 
 /**
  * @category content
+ * @density none
  */
 @Component({
   tag: 'mds-bibliography',

@@ -514,6 +514,8 @@ Each of them, and its group, says in one line what it is for in `scripts/dtcg/de
 | `--magma-outline-focus`    | `2px solid var(--magma-outline-focus-color)` | Focus ring style                |
 | `--magma-backdrop-color` / `--magma-backdrop-blur` | `0 0 0` / `4px` | Scrim colour (channel triplet) and blur behind modals and drawers |
 | `--magma-selection-background` / `--magma-selection-color` | `rgb(var(--label-sky-09))` / `rgb(var(--label-sky-01))` | Text selection |
+| `--magma-density-container` / `-control` / `-marker` | `1` | How dense each group of components is (#691): a number that multiplies their padding, gaps and heights and the rhythm between them, where they are used; `0.75` compact, `1.25` comfortable. Set it on `:root` or on a region; registered with `@property` (`<number>`, inherits). See [`docs/agents/theming.md`](../../docs/agents/theming.md#density) |
+| `--magma-radius-container` / `-control` / `-marker` | not set | The radius of each group of components, a theme's choice: unset, each component keeps its own step. Set it on `:root, [data-corner-shape]` with a step of the scale, so it follows the corner axis |
 | `--magma-<layer>-z-index`  | header `1000`, notification `2000`, modal `3000`, backdrop `4000`, dropdown `5000`, tooltip `6000`, theme-overlay `7000`, context-menu `8000` | The stacking scale of the floating layers; slot your own layers between them |
 
 Example override:

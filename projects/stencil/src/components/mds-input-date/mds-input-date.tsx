@@ -31,6 +31,7 @@ import localeIt from './meta/locale.it.json';
 /**
  * @part input-date - The native date input
  * @category forms
+ * @density control
  */
 @Component({
   tag: 'mds-input-date',

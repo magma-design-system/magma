@@ -8,6 +8,7 @@ import { ThemeInputVariantType } from '@type/variant';
  * but no validation messages.
  * @part content - The wrapper of the default slot, above the message
  * @category forms
+ * @density container
  */
 @Component({
   tag: 'mds-input-field',

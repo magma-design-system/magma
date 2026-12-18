@@ -292,7 +292,7 @@ function readComponentTaxonomy() {
   const errors = taxonomyErrors(components);
   if (errors.length > 0) {
     throw new Error(
-      `Every component needs a @category or a @parent (docs/COMPONENTS.md, "Categories"):\n${errors.join('\n')}`,
+      `Every component needs a @category or a @parent, and a @density of its own or of its parent (docs/COMPONENTS.md, "Categories"):\n${errors.join('\n')}`,
     );
   }
   return components;

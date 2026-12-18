@@ -5,8 +5,8 @@
 :host([expanded]) {
   --mds-input-tip-item-color: rgb(var(--magma-text-on-emphasis));
 
-  padding-left: --spacing(200);
-  padding-right: --spacing(200);
+  padding-left: calc(--spacing(200) * var(--magma-density-container));
+  padding-right: calc(--spacing(200) * var(--magma-density-container));
 }
 
 :host([expanded]) .content {

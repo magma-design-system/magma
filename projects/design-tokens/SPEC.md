@@ -296,7 +296,7 @@ bridges them in `tailwind-theme-typography.css`.
 
 | Rule | Custom property | Value | Tailwind |
 | --- | --- | --- | --- |
-| `rhythm/<id>` | `--magma-rhythm-<id>` | a literal from `sizing.primitive` (`between-fields` 24px) | `--spacing-<id>`: `gap-between-fields`, `p-inset` |
+| `rhythm/<id>` | `--magma-rhythm-<id>` | a literal from `sizing.primitive` (`between-fields` 24px) | `--spacing-<id>`, times the density of its group: `gap-between-fields`, `p-inset` |
 | `widths/reading` | `--magma-width-reading` | `56ch` (`typography.sizing.text`) | `--spacing-text`: `max-w-text`, the cap of the reset and of `mds-text` |
 | `widths/form` | `--magma-width-form` | `var(--magma-width-reading)` | `--container-form`: `max-w-form` |
 | `widths/page` | `--magma-width-page`, `--magma-width-page-gutter` | 1280px, 24px | the `page-frame` utility of styles |
@@ -314,10 +314,17 @@ bridges them in `tailwind-theme-typography.css`.
   literal (`role.container` of `tokens/sizing/role.json`, `--container-<key>`), and a theme that
   moves the role does not move the queries; `test/roles.test.mts` holds the two equal. UI code
   writes `@max-actions:`, a component sheet `@container (width < --theme(--container-actions))`.
-- **Density** (#691) will turn each rhythm token into a multiple of `--magma-unit-container`
-  and declare it again on each density scope. A custom property resolves where it is declared:
-  the Tailwind bridge `--spacing-<id>` is declared on `:root`, so a scope below it (a region)
-  has to declare the bridges again as well, or the utilities keep the value of `:root`.
+- **Density** (#691): the rhythm tokens stay literals, and each relation is multiplied where
+  it is used by the density of the group of what it separates, the `density` of each relation
+  in `role.json` (`container` for `inset`, `title-content`, `content-actions` and the spaces
+  between containers, groups and sections; `control` for `between-fields`, `label-control`
+  and `inline`; `marker` for `between-markers`). A custom property resolves where it is
+  declared, so a multiplied token on `:root` would not follow a region with its own density:
+  the Tailwind bridges sit in an `@theme inline` block at the end of the theme, so
+  `gap-between-fields` writes `calc(var(--magma-rhythm-between-fields, 24px) *
+  var(--magma-density-control, 1))` in the class itself. The `density` key is source only: it
+  does not reach DTCG. `test/roles.test.mts` holds the bridges; the stencil spec of the
+  density (`scripts/density-lib.spec.ts`) holds its copy of the groups equal to `role.json`.
 - **The measure of text** (#1204): `--spacing-text`, the `max-w-text` the reset puts on `p`, `li`
   and `figcaption`, is `var(--magma-width-reading, 56ch)`, so a theme that moves the reading
   measure moves every capped text with it. The literal `56ch` is written once, in
@@ -404,7 +411,8 @@ Tailwind needs what plain CSS does not, and only there:
   of the property it names as fallback (the titles by role: a sheet that only references the
   theme, as the components do, gets the literal, #1200).
 - **The theme alone declares what only Tailwind reads**: the bridges of the roles, `var()` of the
-  role with its value as fallback (`--spacing-<rhythm>`, `--container-form`), or its literal
+  role with its value as fallback (`--container-form`; `--spacing-<rhythm>`, inline and times
+  its density, above), or its literal
   where Tailwind reads no `var()` (`--container-actions`, a container query); and the size
   namespaces `--width-*`, `--min-width-*`, `--max-width-*`, `--flex-basis-*`, which point at a
   container size (#1057).

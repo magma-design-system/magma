@@ -12,7 +12,7 @@ principle: >-
   never a value of your own.
 keywords: [rhythm, spacing, space, gap, padding, margin, proximity, distance, inset, ladder, marker, swatch]
 assumptions:
-  - "The values are those of the standard density: a denser or a roomier screen scales every step by one factor (the domain density)."
+  - "The values are those of the standard density: a denser or a roomier screen multiplies each relation by the density of the group of what it separates, where the relation is used (density/rhythm)."
   - "The space inside a control (the padding of a button, of an input) is the component's own, not a relation."
 components: [mds-input-field, mds-banner, mds-note, mds-dropdown, mds-card]
 related: []
@@ -199,11 +199,12 @@ Situations every application has, each with its case: they give the examples, th
 
 ## Magma gaps
 
-- `mds-keyboard` puts the keys of a shortcut `--spacing(100)` apart, not with the role: a
-  density theme does not move it (`between-markers`).
+- `mds-keyboard` puts the keys of a shortcut `--spacing(100)` apart, not with the role: it
+  follows the density of the markers, but not a product that changes the role
+  (`between-markers`).
 - `mds-banner` draws its 600 (the inset, the space between its body and its actions) with
-  `--spacing(600)`, not with the roles: a density theme does not move it (`inset`,
-  `content-actions`).
+  `--spacing(600)`, not with the roles: it follows the density of the containers, but not a
+  product that changes the roles (`inset`, `content-actions`).
 
 ## Decisions
 
@@ -222,3 +223,4 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-11-05 | The kind of the domain is `design-language`, no longer `foundation`. | Named after what the file is, a domain of the design language, not after the item of the docs site that holds it: Foundation there is the umbrella of the decisions Magma stands on (principles, accessibility, color, typography, illustration, content), and the design language is one group of it. The design language, the building blocks and the patterns together are Behavior, as the header of the studio names them (#1253). |
 | 2026-11-30 | Small marks side by side in one group stand 100 apart, a relation of its own (`between-markers`): the ladder of the relations with no boundary gets a step below `inline`, 100, 300, 600, 1000, 1600, and `step-ratio` holds (300 / 100 = 3); `inline` (300) stays for controls side by side (the actions of a row, a field and its button). | Reviewing the redesign of the studio, the maintainer replaced `gap-inline` with `gap-100` between the swatches of a theme on its home, and the rule "an agent writes the relation, never its step" (2026-10-30) asks for a name. The name is the maintainer's, like `between-fields`: a marker is the size group of the small elements in the dimension axis of the themes (#691). https://github.com/magma-design-system/magma/issues/1626 |
 | 2026-11-30 | `ladder-only` is held by the lint, `magma/rhythm-relations`: a numeric step of a gap, of the space between children or of a padding is reported, a step of a relation with each relation that takes it and what it is for, a step off the ladder with the ladder; a warning in `recommended`, an error in `strict`, which holds the previews through `check.patterns`. The margins are not read. | The rule of 2026-10-30, "an agent writes the relation, never its step", had nothing to catch a step: the maintainer wrote `gap-100` between the swatches of the studio (#1626). Chosen by the maintainer from four questions: the previews held, not exempt; the candidates with what each is for, not their names alone; the steps off the ladder too, as the rule says "No other value"; a warning for a product that already exists, as the palette. https://github.com/magma-design-system/magma/issues/1630 |
+| 2026-12-18 | A density no longer redefines the role tokens: they stay literals, and each relation is multiplied where it is used by the density of the group of what it separates (density/rhythm); the Tailwind bridges are inline, so `gap-between-fields` writes the relation times the density of the controls where the class is used. | A token multiplied on `:root` resolves there, and a region of the page with its own density would not move it; at 1 nothing changes. https://github.com/magma-design-system/magma/issues/691 |

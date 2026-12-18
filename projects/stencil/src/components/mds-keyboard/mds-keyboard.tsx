@@ -15,6 +15,7 @@ import { KeyboardTest } from './meta/type';
 /**
  * @slot - Add `mds-keyboard-key` elements or `components` to this slot.
  * @category tags
+ * @density marker
  */
 @Component({
   tag: 'mds-keyboard',

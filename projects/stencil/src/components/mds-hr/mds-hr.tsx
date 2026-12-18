@@ -3,6 +3,7 @@ import { preferenceStore } from '@common/preference';
 
 /**
  * @category structure
+ * @density none
  */
 @Component({
   tag: 'mds-hr',

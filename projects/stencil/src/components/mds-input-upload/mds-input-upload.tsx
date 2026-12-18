@@ -38,6 +38,7 @@ const isSort = (value: unknown): value is AttachmentSort => value === 'date' || 
 
 /**
  * @category forms
+ * @density container
  */
 @Component({
   tag: 'mds-input-upload',

@@ -2,11 +2,11 @@
 
 :host {
   display: inline-flex;
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-control));
 }
 
 .input {
-  width: --spacing(1200);
+  width: calc(--spacing(1200) * var(--magma-density-control));
 }
 
 .input::part(field) {

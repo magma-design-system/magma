@@ -11,6 +11,7 @@ import localeIt from './meta/locale.it.json';
 
 /**
  * @category navigation
+ * @density control
  */
 @Component({
   tag: 'mds-paginator',

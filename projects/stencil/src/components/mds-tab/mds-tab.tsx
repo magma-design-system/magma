@@ -43,6 +43,7 @@ const NARROW_OPTION_ATTRIBUTES = ['disabled', 'label', 'title', 'value'];
  * content.
  * @slot - Add `mds-tab-item` element/s.
  * @category navigation
+ * @density control
  */
 
 @Component({

@@ -103,6 +103,32 @@
   syntax: '<length>';
 }
 
+/* Density (#691): the multiplier of the spaces of each group of components, `1` the
+   values of Magma as they are. A theme, a product (in its overrides layer) or a region of
+   the page (on any element: it inherits) sets it: 0.75 compact, 1.25 comfortable. Each
+   component multiplies its spaces by the one of its group where it uses them, so a region
+   follows its own (projects/stencil/SPEC.md, "Density"). The radius of a group is a theme's
+   `--magma-radius-container`, `-control`, `-marker`, which Magma does not declare: unset,
+   each component keeps its own step. */
+
+@property --magma-density-container {
+  inherits: true;
+  initial-value: 1;
+  syntax: '<number>';
+}
+
+@property --magma-density-control {
+  inherits: true;
+  initial-value: 1;
+  syntax: '<number>';
+}
+
+@property --magma-density-marker {
+  inherits: true;
+  initial-value: 1;
+  syntax: '<number>';
+}
+
 /* Colors */
 
 @property --magma-backdrop-color {
@@ -264,6 +290,9 @@
   --magma-backdrop-opacity: 0.1;
   --magma-backdrop-z-index: 4000;
   --magma-context-menu-z-index: 8000;
+  --magma-density-container: 1;
+  --magma-density-control: 1;
+  --magma-density-marker: 1;
   --magma-disabled-opacity: 0.5;
   --magma-dropdown-z-index: 5000;
   --magma-header-z-index: 1000;

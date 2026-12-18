@@ -5,7 +5,7 @@
 ## To generate a new web-component:
 
 ```
-nx run stencil:generate mds-component-name --category <id>   # or --parent <tag> for a part
+nx run stencil:generate mds-component-name --category <id> --density <group>   # or --parent <tag> for a part
 ```
 
 ## To build a web-component:

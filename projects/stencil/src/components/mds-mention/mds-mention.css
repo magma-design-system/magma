@@ -9,13 +9,13 @@
 
   align-items: center;
   background-color: rgb(var(--magma-wash-base));
-  border-radius: var(--magma-radius-full);
+  border-radius: var(--magma-radius-marker, var(--magma-radius-full));
   color: rgb(var(--magma-text-muted));
   cursor: pointer;
   display: inline-flex;
   fill: currentcolor;
   padding: --spacing(25);
-  padding-right: --spacing(200);
+  padding-right: calc(--spacing(200) * var(--magma-density-marker));
   vertical-align: middle;
 }
 

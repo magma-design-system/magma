@@ -62,7 +62,7 @@
 
 .input.has-right-icons {
   padding-right: calc(
-    var(--private-input-toggle-area) + var(--private-input-icon-size) + --spacing(200)
+    var(--private-input-toggle-area) + var(--private-input-icon-size) + calc(--spacing(200) * var(--magma-density-control))
   );
 }
 

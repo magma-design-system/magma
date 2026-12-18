@@ -21,6 +21,21 @@ describe('mds-badge', () => {
     },
   );
 
+  // #691: a badge is a marker, padded by the density of the markers of its region
+  it('pads itself by the density of the markers, not of the controls', async () => {
+    const padding = async (style: string) => {
+      const { root } = await render(
+        `<div style="${style}"><mds-badge label="Bozza"></mds-badge></div>`,
+      );
+      const css = getComputedStyle(root.querySelector('mds-badge')!);
+      return [css.paddingTop, css.paddingLeft];
+    };
+
+    expect(await padding('')).toEqual(['4px', '8px']);
+    expect(await padding('--magma-density-marker: 0.5')).toEqual(['2px', '4px']);
+    expect(await padding('--magma-density-control: 0.5')).toEqual(['4px', '8px']);
+  });
+
   it('keeps its fill with the strong tone', async () => {
     const { root } = await render(
       '<mds-badge tone="strong" variant="error" label="Bozza"></mds-badge>',

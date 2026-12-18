@@ -5,6 +5,7 @@ import { AvatarSizeType } from './meta/types';
 /**
  * @slot - Add `mds-avatar-stack-item` elements to display in the stack.
  * @category data
+ * @density marker
  */
 @Component({
   tag: 'mds-avatar-stack',

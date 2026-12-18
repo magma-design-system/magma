@@ -11,6 +11,7 @@ import localeIt from './meta/locale.it.json';
 
 /**
  * @category content
+ * @density container
  */
 @Component({
   tag: 'mds-url-view',

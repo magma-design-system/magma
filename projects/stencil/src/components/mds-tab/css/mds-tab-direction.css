@@ -2,7 +2,7 @@
    the cap */
 
 :host([direction='vertical']) {
-  --mds-tab-tabs-radius: var(--magma-radius-2xl);
+  --mds-tab-tabs-radius: var(--magma-radius-control, var(--magma-radius-2xl));
 
   grid-template-columns: var(--mds-tab-direction-vertical-columns);
   grid-template-rows: 1fr;

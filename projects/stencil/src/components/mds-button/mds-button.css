@@ -34,18 +34,18 @@
   --mds-button-border-default-opacity: 0;
   --mds-button-border-opacity: 0;
   --mds-button-border-width: --spacing(50);
-  --mds-button-gap: --spacing(200);
+  --mds-button-gap: calc(--spacing(200) * var(--magma-density-control));
   --mds-button-line-clamp: 1;
 
   /* past half the height the browser clamps the radius; where corner-shape cannot be
      drawn, --magma-corner-cap gives the round look-alike of that clamp (#913) */
   --mds-button-radius: min(
-    var(--magma-radius-2xl),
+    var(--magma-radius-control, var(--magma-radius-2xl)),
     var(--magma-corner-cap) * var(--private-button-height)
   );
 
   /* the min-height of the size */
-  --private-button-height: --spacing(900);
+  --private-button-height: calc(--spacing(900) * var(--magma-density-control));
 
   @apply focus-bounce;
 
@@ -66,7 +66,7 @@
   justify-self: flex-start;
   min-height: var(--private-button-height);
   min-width: var(--private-button-height);
-  padding: 0 --spacing(400);
+  padding: 0 calc(--spacing(400) * var(--magma-density-control));
   position: relative;
   transition-duration: var(--duration-200);
   transition-property:

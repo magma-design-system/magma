@@ -97,13 +97,17 @@ export const FAMILIES = [
   opacities, blurs and offsets of styles/css/globals.css (`--magma-overlay-opacity`)
 */
 const NOT_COLOUR =
-  /^magma-(?:radius-|shadow-|rhythm-|width-|corner-|outline-|spacing-|view-transition-)|-(?:z-index|duration|opacity|blur|offset)$/;
+  /^magma-(?:radius-|shadow-|rhythm-|width-|corner-|outline-|spacing-|density-|view-transition-)|-(?:z-index|duration|opacity|blur|offset)$/;
 
 /*
   The axes of the system and of the page, read anywhere (decided on #1499): the corner shape of
-  the theme, the gutter of the page a component aligns to, the focus ring of the system
+  the theme, the gutter of the page a component aligns to, the focus ring of the system, and the
+  density of each group (#691), which multiplies the spacing where the rules write it, with the
+  radius a theme gives each group, read with the step of the component as its fallback: that
+  step is the decision, and counts once
 */
-export const SYSTEM_TOKENS = /^magma-(?:corner-|width-page-gutter$|outline-)/;
+export const SYSTEM_TOKENS =
+  /^magma-(?:corner-|width-page-gutter$|outline-|density-|radius-(?:container|control|marker)$)/;
 
 /*
   The behaviour of the system, the same in every component, applied anywhere: the focus

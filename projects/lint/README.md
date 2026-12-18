@@ -198,7 +198,9 @@ picked by hand. The tools of the MCP server, which answer from this core, have t
   `use`; `--*` a custom property, which exists when the consumption map of styles lists it as a
   token or as the theme name a token publishes, when the DTCG data of design-tokens has it as a
   token that is not internal or as a `cssOnly` entry of a group (a role no Tailwind theme variable publishes, `--magma-width-page`, `--magma-width-dialog`:
-  `loadTokenNames`), or when a component documents it as public; `magma/*` a rule of the lint; any other name a class, which exists when it is a
+  `loadTokenNames`), when the DTCG globals of styles have it as one that is not internal (a
+  global design decision, `--magma-density-control`, #691: the same `loadTokenNames`), or when
+  a component documents it as public; `magma/*` a rule of the lint; any other name a class, which exists when it is a
   Magma utility of the consumption map or `<utility>-<key>` of a namespace and a token or a
   keyword of it, as `explain_class` reads a class (`loadThemeNames` of `src/core/data.ts`). A
   planned carrier must not exist yet, as a planned lint rule; the release that has it makes the

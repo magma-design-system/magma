@@ -348,17 +348,10 @@ export const loadThemeNames = (settings?: MagmaSettings): ThemeNames => {
   );
 };
 
-/**
- * The custom properties of the tokens of the installed version, from their DTCG data: the `css`
- * of every token that is not internal, and the `css` of the `cssOnly` entries of a group (a
- * value with no DTCG type, `--magma-width-reading`: the README of design-tokens, "Token data").
- * A role a utility or a component reads with no Tailwind theme variable (`--magma-width-page`)
- * is here and not in the consumption map; the carriers of a domain are checked against both.
- */
-export const loadTokenNames = (settings?: MagmaSettings): Set<string> => {
-  const tokens = locate('tokens', settings);
-  return readJson(
-    tokens,
+/** The custom properties of one DTCG file: the `css` of every token that is not internal and of every `cssOnly` entry. */
+const tokenNamesOf = (file: string): Set<string> =>
+  readJson(
+    file,
     (base: DtcgNode) => {
       const found = new Set<string>();
       const walk = (node: DtcgNode) => {
@@ -381,9 +374,24 @@ export const loadTokenNames = (settings?: MagmaSettings): Set<string> => {
       walk(base);
       return found;
     },
-    `token-names:${tokens}`,
+    `token-names:${file}`,
   );
-};
+
+/**
+ * The custom properties of the tokens of the installed version, from their DTCG data: the `css`
+ * of every token that is not internal, and the `css` of the `cssOnly` entries of a group (a
+ * value with no DTCG type, `--magma-width-reading`: the README of design-tokens, "Token data").
+ * A role a utility or a component reads with no Tailwind theme variable (`--magma-width-page`)
+ * is here and not in the consumption map; the carriers of a domain are checked against both.
+ * Beside the base set of design-tokens, the globals of styles (`globals.tokens.json`: the
+ * global design decisions, the multipliers of the density among them, #691), the same shape
+ * (the README of styles, "Token data").
+ */
+export const loadTokenNames = (settings?: MagmaSettings): Set<string> =>
+  new Set([
+    ...tokenNamesOf(locate('tokens', settings)),
+    ...tokenNamesOf(locate('globals', settings)),
+  ]);
 
 /** The colour utilities and the raw palette keys of the installed version. */
 export const loadPalette = (settings?: MagmaSettings): PaletteInfo => {

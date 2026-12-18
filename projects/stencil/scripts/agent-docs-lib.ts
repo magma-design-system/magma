@@ -478,11 +478,27 @@ export const COMPONENT_CATEGORIES = [
   },
 ] as const;
 
+/**
+ * The groups of the density (#691): each scales its spaces by its own multiplier,
+ * `--magma-density-<group>`, which a theme, a product or a region of the page sets from
+ * outside (1 by default). Every component that stands alone names its group with
+ * `@density <group>` in the JSDoc of its class; a part takes the group of its first
+ * parent unless it names its own. `none` keeps the component as it is at every density:
+ * what follows the text (text, link, quote), what its author sizes (img, icon), what has
+ * no space at all (hr). docs/agents/patterns/density.md describes the same groups.
+ */
+export const DENSITY_GROUPS = ['container', 'control', 'marker', 'none'] as const;
+
+/** The group of the density of a component (DENSITY_GROUPS). */
+export type DensityGroup = (typeof DENSITY_GROUPS)[number];
+
 /** The place of a component in the catalogue: its category, or the parents of a part. */
 export interface ComponentTaxonomy {
   tag: string;
   category?: string;
   parents: string[];
+  /** The group of the density it names with `@density`, when it names one. */
+  density?: string;
 }
 
 /**
@@ -500,7 +516,30 @@ export function readTaxonomy(tag: string, source: string): ComponentTaxonomy {
     tag,
     category: texts('category')[0],
     parents: texts('parent').flatMap((text) => text.split(/\s+/)),
+    density: texts('density')[0],
   };
+}
+
+/**
+ * The group of the density of a component: the one it names with `@density`, else the
+ * one of its first parent, up to the component that stands alone; undefined when none
+ * names one, for a missing parent or a loop.
+ */
+export function densityOf(
+  tag: string,
+  byTag: Map<string, ComponentTaxonomy>,
+  seen: Set<string> = new Set(),
+): DensityGroup | undefined {
+  const entry = byTag.get(tag);
+  if (!entry || seen.has(tag)) return undefined;
+  if (entry.density !== undefined) {
+    return (DENSITY_GROUPS as readonly string[]).includes(entry.density)
+      ? (entry.density as DensityGroup)
+      : undefined;
+  }
+  if (entry.parents.length === 0) return undefined;
+  seen.add(tag);
+  return densityOf(entry.parents[0], byTag, seen);
 }
 
 /**
@@ -522,7 +561,9 @@ export function rootOf(
 /**
  * What is wrong with the categories and the parents of the components, one line each:
  * neither tag or both, a category outside COMPONENT_CATEGORIES, a parent that is not a
- * component, a part whose first parents never reach a component with a category.
+ * component, a part whose first parents never reach a component with a category; and
+ * for the density (#691), a group outside DENSITY_GROUPS, or a component that stands
+ * alone without `@density`.
  */
 export function taxonomyErrors(components: ComponentTaxonomy[]): string[] {
   const byTag = new Map(components.map((c) => [c.tag, c]));
@@ -542,6 +583,14 @@ export function taxonomyErrors(components: ComponentTaxonomy[]): string[] {
     }
     if (category === undefined && parents.length > 0 && rootOf(tag, byTag) === undefined) {
       errors.push(`${tag}: its first @parent never reaches a component with a @category`);
+    }
+  }
+  const groups: readonly string[] = DENSITY_GROUPS;
+  for (const { tag, category, density } of components) {
+    if (density !== undefined && !groups.includes(density)) {
+      errors.push(`${tag}: @density ${density} is not one of ${groups.join(', ')}`);
+    } else if (density === undefined && category !== undefined) {
+      errors.push(`${tag}: no @density (one of ${groups.join(', ')})`);
     }
   }
   return errors;

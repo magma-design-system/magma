@@ -5,7 +5,7 @@
 
 :host {
   --mds-price-table-features-border-color: rgb(var(--magma-border-muted));
-  --mds-price-table-features-padding: --spacing(300);
+  --mds-price-table-features-padding: calc(--spacing(300) * var(--magma-density-container));
   --mds-price-table-features-transition-duration: var(--duration-200);
   --private-price-table-features-transition-duration: var(--mds-price-table-features-transition-duration);
 
@@ -18,7 +18,7 @@
 }
 
 .table-wrapper {
-  scroll-margin-inline: --spacing(600);
+  scroll-margin-inline: calc(--spacing(600) * var(--magma-density-container));
   width: 100%;
 }
 

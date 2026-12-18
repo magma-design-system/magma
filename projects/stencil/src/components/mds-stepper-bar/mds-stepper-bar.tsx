@@ -17,6 +17,7 @@ import { StepperBarNavigationType } from './meta/meta';
  * @part items - Selects the `items` container element wrapped in shadowDOM.
  * @part contents - Selects the `contents` container element wrapped in shadowDOM.
  * @category navigation
+ * @density control
  */
 
 @Component({

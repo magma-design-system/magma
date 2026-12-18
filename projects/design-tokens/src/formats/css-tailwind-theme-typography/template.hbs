@@ -62,12 +62,9 @@ Generated at {{ date }}
   --container-{{@key}}: {{container.value}};
 {{/each}}
 
-{{!-- the bridges of the design language (#1189): a relation of the rhythm is a spacing key
-  (gap-between-fields, p-inset), the column of a form a container key (max-w-form). The roles
-  are declared by typography.css; the literal is the fallback, which editors show --}}
-{{#each properties.role.rhythm as | step |}}
-  --spacing-{{@key}}: var(--magma-rhythm-{{@key}}, {{step.value}});
-{{/each}}
+{{!-- the column of a form is a container key (max-w-form), declared by typography.css; the
+  literal is the fallback, which editors show. The relations of the rhythm are in the inline
+  block at the end --}}
   --container-form: var(--magma-width-form, {{properties.role.width.reading.value}});
 
 {{!-- the bridge of --magma-container-actions, the threshold of a row of actions
@@ -146,3 +143,14 @@ Generated at {{ date }}
   grid-template-columns: {{grid.value}};
 }
 {{/each}}
+
+{{!-- the bridges of the rhythm (#1189): a relation is a spacing key (gap-between-fields, p-inset).
+  Inline, so each utility writes the relation where it is used, multiplied by the density of the
+  group of what it separates (#691, role.json: density): a region of the page that sets its own
+  --magma-density-<group> moves the utilities inside it. The roles are declared by typography.css;
+  the literal is the fallback, which editors show --}}
+@theme inline {
+{{#each properties.role.rhythm as | step |}}
+  --spacing-{{@key}}: calc(var(--magma-rhythm-{{@key}}, {{step.value}}) * var(--magma-density-{{step.density}}, 1));
+{{/each}}
+}

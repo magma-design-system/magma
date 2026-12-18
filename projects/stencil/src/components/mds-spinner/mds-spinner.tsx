@@ -4,6 +4,7 @@ import awaitIcon from './assets/await-rounded.svg';
 
 /**
  * @category feedback
+ * @density marker
  */
 @Component({
   tag: 'mds-spinner',

@@ -4,14 +4,14 @@
   border-bottom-left-radius: var(--magma-radius-lg);
   border-bottom-right-radius: var(--magma-radius-lg);
   margin-top: calc(-1 * var(--mds-banner-cockade-distance));
-  padding: --spacing(200);
+  padding: calc(--spacing(200) * var(--magma-density-container));
   padding-top: var(--mds-banner-cockade-distance);
 }
 
 @container mds-banner (max-width: 300px) {
   :host(:not([hide-cockade])) .icon,
   :host([hide-cockade='false']) .icon {
-    padding-top: --spacing(200);
+    padding-top: calc(--spacing(200) * var(--magma-density-container));
   }
 
   .body {

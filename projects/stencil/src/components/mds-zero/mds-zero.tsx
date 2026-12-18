@@ -10,6 +10,7 @@ import clsx from 'clsx';
  * @part contents - Selects the wrapper of the elements with attribute `slot="content"`.
  * @part actions - Selects the wrapper of the elements with attribute `slot="action"`.
  * @category feedback
+ * @density container
  */
 
 @Component({

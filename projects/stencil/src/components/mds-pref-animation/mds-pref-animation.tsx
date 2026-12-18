@@ -14,6 +14,7 @@ import { TabSizeType } from '@type/button';
 
 /**
  * @category preferences
+ * @density control
  */
 @Component({
   tag: 'mds-pref-animation',
