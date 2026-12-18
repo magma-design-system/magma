@@ -5,7 +5,7 @@
   container-name: mds-author;
   container-type: inline-size;
   display: flex;
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-container, 1));
   width: 100%;
 }
 

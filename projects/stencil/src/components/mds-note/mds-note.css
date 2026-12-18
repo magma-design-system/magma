@@ -13,7 +13,7 @@
   --mds-note-background: rgb(var(--label-yellow-10));
   --mds-note-color: rgb(var(--label-yellow-02));
   --mds-note-fold-color: rgb(var(--magma-wash-soft));
-  --mds-note-fold-size: --spacing(1000);
+  --mds-note-fold-size: calc(--spacing(1000) * var(--magma-density-container, 1));
   --mds-note-selection-background: var(--magma-selection-background);
   --mds-note-selection-color: var(--magma-selection-color);
   --mds-note-transition-duration: var(--duration-300);
@@ -26,9 +26,9 @@
   color: var(--mds-note-color);
   corner-shape: var(--magma-corner-shape);
   display: grid;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-container, 1));
   overflow: hidden;
-  padding: --spacing(600);
+  padding: calc(--spacing(600) * var(--magma-density-container, 1));
   position: relative;
   transition-duration: var(--private-note-transition-duration);
   transition-property: color, background-color;
@@ -40,13 +40,13 @@
 }
 
 :host([deletable]:not([deletable='false'])) {
-  padding-right: --spacing(1600);
+  padding-right: calc(--spacing(1600) * var(--magma-density-container, 1));
 }
 
 :host([deletable]:not([deletable='false'])) .button-close {
   position: absolute;
-  right: --spacing(400);
-  top: --spacing(400);
+  right: calc(--spacing(400) * var(--magma-density-container, 1));
+  top: calc(--spacing(400) * var(--magma-density-container, 1));
 }
 
 .fold {
@@ -73,7 +73,7 @@
   border-radius: var(--magma-radius-full);
   cursor: pointer;
   fill: var(--mds-note-color);
-  padding: --spacing(100);
+  padding: calc(--spacing(100) * var(--magma-density-container, 1));
   transition-duration: var(--duration-200);
   transition-property: background-color, fill, outline, outline-offset;
 }

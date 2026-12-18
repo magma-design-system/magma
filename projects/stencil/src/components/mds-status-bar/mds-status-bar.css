@@ -35,13 +35,13 @@ mds-modal {
   background-color: var(--mds-status-bar-backdrop);
   border-radius: var(--magma-radius-xl) var(--magma-radius-xl) 0 0;
   corner-shape: var(--magma-corner-shape);
-  margin-left: --spacing(600);
-  margin-right: --spacing(600);
+  margin-left: calc(--spacing(600) * var(--magma-density-container, 1));
+  margin-right: calc(--spacing(600) * var(--magma-density-container, 1));
 
   /* the area is the window of the inner mds-modal, which gives a slotted window the width of a
      dialog (#1202): the area hugs the bar instead, and a rule of this tree wins over ::slotted */
   max-width: none;
-  padding: --spacing(200) --spacing(200) --spacing(600);
+  padding: calc(--spacing(200) * var(--magma-density-container, 1)) calc(--spacing(200) * var(--magma-density-container, 1)) calc(--spacing(600) * var(--magma-density-container, 1));
   transition-property: background-color, transform, opacity;
   width: auto;
 }
@@ -59,16 +59,16 @@ mds-modal {
   corner-shape: var(--magma-corner-shape);
   display: inline-flex;
   flex-wrap: wrap;
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-container, 1));
   max-width: var(--mds-status-bar-max-width);
-  padding: --spacing(600);
+  padding: calc(--spacing(600) * var(--magma-density-container, 1));
 }
 
 .actions {
   display: inline-flex;
   flex-grow: 1;
   flex-wrap: wrap;
-  gap: var(--magma-rhythm-inline);
+  gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control, 1));
 }
 
 @media (width <= 480px) {
@@ -76,7 +76,7 @@ mds-modal {
     border-radius: 0;
     margin-left: 0;
     margin-right: 0;
-    padding: --spacing(400);
+    padding: calc(--spacing(400) * var(--magma-density-container, 1));
     width: 100%;
   }
 

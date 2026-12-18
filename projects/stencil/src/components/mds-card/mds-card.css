@@ -16,20 +16,20 @@
    still wins over :host */
 
 :host {
-  --mds-card-gap: var(--magma-rhythm-title-content);
-  --mds-card-padding: var(--magma-rhythm-inset);
+  --mds-card-gap: calc(var(--magma-rhythm-title-content) * var(--magma-density-container, 1));
+  --mds-card-padding: calc(var(--magma-rhythm-inset) * var(--magma-density-container, 1));
   --mds-card-background: rgb(var(--magma-surface-raised));
   --mds-card-color: rgb(var(--magma-text-default));
 
   background-color: var(--mds-card-background);
-  border-radius: var(--magma-radius-2xl);
+  border-radius: var(--magma-radius-container, var(--magma-radius-2xl));
   box-shadow: var(--shadow-md-sharp);
   color: var(--mds-card-color);
   container-name: mds-card;
   container-type: inline-size;
   corner-shape: var(--magma-corner-shape);
   display: grid;
-  min-height: --spacing(400);
+  min-height: calc(--spacing(400) * var(--magma-density-container, 1));
   overflow: hidden;
 }
 
@@ -77,7 +77,7 @@
    --mds-card-gap still wins */
 
 .layout:not(.layout--disabled, .layout--f) ::slotted([slot='footer']) {
-  margin-block-start: max(0px, var(--magma-rhythm-content-actions) - var(--mds-card-gap));
+  margin-block-start: max(0px, calc(var(--magma-rhythm-content-actions) * var(--magma-density-container, 1)) - var(--mds-card-gap));
 }
 
 .layout {
@@ -224,7 +224,7 @@
       'media header'
       'media content'
       'media footer';
-    grid-template-columns: minmax(--spacing(6000), 1fr) 2fr;
+    grid-template-columns: minmax(calc(--spacing(6000) * var(--magma-density-container, 1)), 1fr) 2fr;
     grid-template-rows:
       min-content
       1fr
@@ -236,7 +236,7 @@
       'media header'
       'media content'
       'media content';
-    grid-template-columns: minmax(--spacing(6000), 1fr) 2fr;
+    grid-template-columns: minmax(calc(--spacing(6000) * var(--magma-density-container, 1)), 1fr) 2fr;
     grid-template-rows:
       min-content
       1fr
@@ -247,7 +247,7 @@
     grid-template-areas:
       'media header'
       'media footer';
-    grid-template-columns: minmax(--spacing(6000), 1fr) 2fr;
+    grid-template-columns: minmax(calc(--spacing(6000) * var(--magma-density-container, 1)), 1fr) 2fr;
     grid-template-rows:
       min-content
       1fr;
@@ -257,7 +257,7 @@
     grid-template-areas:
       'media content'
       'media footer';
-    grid-template-columns: minmax(--spacing(6000), 1fr) 2fr;
+    grid-template-columns: minmax(calc(--spacing(6000) * var(--magma-density-container, 1)), 1fr) 2fr;
     grid-template-rows:
       1fr
       min-content;
@@ -267,7 +267,7 @@
 
   .layout--cm:not(.layout--disabled) {
     grid-template-areas: 'media content';
-    grid-template-columns: minmax(--spacing(6000), 1fr) 2fr;
+    grid-template-columns: minmax(calc(--spacing(6000) * var(--magma-density-container, 1)), 1fr) 2fr;
     grid-template-rows: 1fr;
   }
 

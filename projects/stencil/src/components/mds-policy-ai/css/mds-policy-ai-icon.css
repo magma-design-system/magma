@@ -12,11 +12,11 @@
 
 .icon-tip-content {
   display: grid;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-marker, 1));
 }
 
 .icon-help::part(icon) {
   height: --spacing(600);
-  padding: --spacing(100);
+  padding: calc(--spacing(100) * var(--magma-density-marker, 1));
   width: --spacing(600);
 }

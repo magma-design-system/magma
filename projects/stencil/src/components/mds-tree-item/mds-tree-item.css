@@ -71,7 +71,7 @@
   --mds-tree-item-label-icon-default-color: var(--mds-tree-label-icon-default-color);
   --mds-tree-item-label-icon-hover-color: var(--mds-tree-label-icon-hover-color);
   --mds-tree-item-line-clamp: var(--mds-tree-line-clamp);
-  --mds-tree-item-toggle-gap: var(--mds-tree-toggle-gap, --spacing(100));
+  --mds-tree-item-toggle-gap: var(--mds-tree-toggle-gap, calc(--spacing(100) * var(--magma-density-control, 1)));
   --mds-tree-item-toggle-icon-async-background: var(--mds-tree-toggle-icon-async-background);
   --mds-tree-item-toggle-icon-async-color: var(--mds-tree-toggle-icon-async-color);
   --mds-tree-item-toggle-icon-chevron-default-background: var(
@@ -152,14 +152,14 @@
   align-items: stretch;
   display: flex;
   flex-grow: 1;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-control, 1));
   justify-content: space-between;
   min-width: 0;
 }
 
 .label-action {
   --mds-button-line-clamp: var(--mds-tree-item-line-clamp);
-  --padding: --spacing(100);
+  --padding: calc(--spacing(100) * var(--magma-density-control, 1));
 
   background-color: var(--mds-tree-item-label-default-background);
 

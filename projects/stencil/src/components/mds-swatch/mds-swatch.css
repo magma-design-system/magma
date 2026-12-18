@@ -24,7 +24,7 @@
   --mds-swatch-shadow: var(--shadow-inset-edge);
 
   /* the side, which the radius of the square reads too */
-  --private-swatch-side: --spacing(400);
+  --private-swatch-side: calc(--spacing(400) * var(--magma-density-marker, 1));
 
   background-color: var(--private-swatch-color, transparent);
   border-radius: var(--mds-swatch-radius);
@@ -39,11 +39,11 @@
 }
 
 :host([size='sm']) {
-  --private-swatch-side: --spacing(300);
+  --private-swatch-side: calc(--spacing(300) * var(--magma-density-marker, 1));
 }
 
 :host([size='lg']) {
-  --private-swatch-side: --spacing(600);
+  --private-swatch-side: calc(--spacing(600) * var(--magma-density-marker, 1));
 }
 
 /* The square, rounded on the corner axis of the theme. A circle declares no corner-shape: it is
@@ -83,7 +83,7 @@
    (vittorio on the audit of 2026-12-01: a defect, the area grows) */
 
 :host([tooltip]) {
-  --private-swatch-target-outset: calc((--spacing(600) - var(--private-swatch-side)) / 2);
+  --private-swatch-target-outset: calc((calc(--spacing(600) * var(--magma-density-marker, 1)) - var(--private-swatch-side)) / 2);
 
   margin: var(--private-swatch-target-outset);
 }

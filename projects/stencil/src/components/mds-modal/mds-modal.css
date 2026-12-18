@@ -34,7 +34,7 @@
 
 :host {
   --mds-modal-custom-closed-transform: rotateX(10deg) rotateY(0) scale(1.25) translate(0, 10%);
-  --mds-modal-custom-window-distance: --spacing(600);
+  --mds-modal-custom-window-distance: calc(--spacing(600) * var(--magma-density-container, 1));
   --mds-modal-overlay-color: var(--magma-overlay-color);
   --mds-modal-overlay-opacity: var(--magma-overlay-opacity);
   --mds-modal-transition-duration: var(--duration-500);
@@ -65,7 +65,7 @@
   --private-modal-custom-opened-transform: translate(0, 0);
   --private-modal-opened-transform: none;
   --private-modal-transition-window-transform: translate(0);
-  --private-modal-window-close-margin: --spacing(2000);
+  --private-modal-window-close-margin: calc(--spacing(2000) * var(--magma-density-container, 1));
 
   /* The host is a layout-neutral wrapper; the native <dialog> is the overlay. */
   display: contents;

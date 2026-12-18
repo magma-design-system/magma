@@ -22,7 +22,7 @@
   border-radius: var(--magma-radius-full);
   color: var(--mds-input-tip-item-color);
   display: flex;
-  height: --spacing(300);
+  height: calc(--spacing(300) * var(--magma-density-container, 1));
   justify-content: center;
   min-width: --spacing(300);
   padding: 0;
@@ -45,7 +45,7 @@ mds-text {
 .content {
   display: grid;
   grid-template-columns: 0fr;
-  height: --spacing(300);
+  height: calc(--spacing(300) * var(--magma-density-container, 1));
   opacity: 0;
   overflow: hidden;
   transition-duration: var(--private-input-tip-item-content-transition-duration);

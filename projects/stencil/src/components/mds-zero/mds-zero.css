@@ -19,13 +19,13 @@
 
   align-items: center;
   background-color: rgb(var(--magma-surface-muted));
-  border-radius: var(--magma-radius-xl);
+  border-radius: var(--magma-radius-container, var(--magma-radius-xl));
   corner-shape: var(--magma-corner-shape);
   display: flex;
   flex-direction: column;
-  gap: var(--magma-rhythm-content-actions);
+  gap: calc(var(--magma-rhythm-content-actions) * var(--magma-density-container, 1));
   justify-items: center;
-  padding: var(--magma-rhythm-inset);
+  padding: calc(var(--magma-rhythm-inset) * var(--magma-density-container, 1));
   transition-duration: var(--private-zero-transition-duration);
   transition-property: box-shadow, background-color;
 }
@@ -34,7 +34,7 @@
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: var(--magma-rhythm-title-content);
+  gap: calc(var(--magma-rhythm-title-content) * var(--magma-density-container, 1));
   justify-items: center;
   max-width: var(--mds-zero-contents-max-width);
   text-align: center;
@@ -43,7 +43,7 @@
 :host .actions {
   align-items: center;
   display: flex;
-  gap: var(--magma-rhythm-inline);
+  gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control, 1));
   justify-items: center;
   width: 100%;
 }

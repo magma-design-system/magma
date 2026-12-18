@@ -47,14 +47,14 @@
 
   align-items: center;
   background-color: var(--mds-toast-background);
-  border-radius: var(--magma-radius-xl);
+  border-radius: var(--magma-radius-container, var(--magma-radius-xl));
   box-shadow: var(--mds-toast-shadow);
   corner-shape: var(--magma-corner-shape);
   display: inline-flex;
-  gap: --spacing(400);
-  margin-inline: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-container, 1));
+  margin-inline: calc(--spacing(400) * var(--magma-density-container, 1));
   max-width: 100%;
-  padding: --spacing(400);
+  padding: calc(--spacing(400) * var(--magma-density-container, 1));
   pointer-events: none;
   transition-duration: var(--private-toast-transition-duration);
 
@@ -105,7 +105,7 @@
 
 .actions {
   display: flex;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-container, 1));
 }
 
 .actions--hidden {

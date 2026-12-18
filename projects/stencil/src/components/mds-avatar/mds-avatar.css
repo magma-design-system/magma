@@ -23,7 +23,7 @@
   container-type: inline-size;
   display: inline-flex;
   overflow: hidden;
-  width: --spacing(1200);
+  width: calc(--spacing(1200) * var(--magma-density-marker, 1));
 }
 
 /* the inner boxes repeat the radius of the host, so they take its corner shape too: round for

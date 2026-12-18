@@ -54,14 +54,14 @@
   --mds-dropdown-z-index: var(--magma-dropdown-z-index);
 
   background-color: var(--mds-dropdown-background);
-  border-radius: var(--magma-radius-md);
+  border-radius: var(--magma-radius-container, var(--magma-radius-md));
   box-sizing: border-box;
   corner-shape: var(--magma-corner-shape);
   display: none;
   filter: var(--mds-dropdown-drop-shadow);
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-container, 1));
   opacity: 0;
-  padding: --spacing(600);
+  padding: calc(--spacing(600) * var(--magma-density-container, 1));
   pointer-events: none;
   position: fixed;
   transform: var(--mds-dropdown-transform-from);
@@ -106,7 +106,7 @@
   fill: var(--mds-dropdown-arrow-background);
   pointer-events: none;
   position: fixed;
-  top: --spacing(-400);
+  top: calc(--spacing(-400) * var(--magma-density-container, 1));
 }
 
 ::slotted(*) {

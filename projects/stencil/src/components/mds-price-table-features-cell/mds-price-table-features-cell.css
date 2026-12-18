@@ -10,7 +10,7 @@
  */
 
 :host {
-  --mds-price-table-features-cell-padding: var(--mds-price-table-features-padding, --spacing(300));
+  --mds-price-table-features-cell-padding: var(--mds-price-table-features-padding, calc(--spacing(300) * var(--magma-density-container, 1)));
   --mds-price-table-features-cell-icon-supported-color-hover: rgb(var(--label-green-06));
   --mds-price-table-features-cell-icon-supported-color: rgb(var(--label-green-06));
   --mds-price-table-features-cell-icon-unsupported-color-hover: rgb(var(--magma-text-disabled));

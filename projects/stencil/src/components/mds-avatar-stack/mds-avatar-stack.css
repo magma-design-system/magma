@@ -22,13 +22,13 @@
   --mds-avatar-stack-count-color: rgb(var(--magma-text-subtle));
   --mds-avatar-stack-lg-border: --spacing(100);
   --mds-avatar-stack-lg-offset: 2;
-  --mds-avatar-stack-lg-size: --spacing(1500);
+  --mds-avatar-stack-lg-size: calc(--spacing(1500) * var(--magma-density-marker, 1));
   --mds-avatar-stack-md-border: --spacing(100);
   --mds-avatar-stack-md-offset: 1.75;
-  --mds-avatar-stack-md-size: --spacing(1200);
+  --mds-avatar-stack-md-size: calc(--spacing(1200) * var(--magma-density-marker, 1));
   --mds-avatar-stack-sm-border: --spacing(50);
   --mds-avatar-stack-sm-offset: 1.5;
-  --mds-avatar-stack-sm-size: --spacing(900);
+  --mds-avatar-stack-sm-size: calc(--spacing(900) * var(--magma-density-marker, 1));
 
   background-color: var(--mds-avatar-stack-background);
   border-radius: var(--magma-radius-full);

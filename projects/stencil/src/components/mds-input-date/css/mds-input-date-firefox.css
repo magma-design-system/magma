@@ -8,8 +8,8 @@
      back the room it takes so the fields sit as in Chromium */
 
   :host([slot]) .input {
-    clip-path: inset(0 --spacing(500) 0 0);
-    margin-right: calc(-1 * --spacing(500));
+    clip-path: inset(0 calc(--spacing(500) * var(--magma-density-control, 1)) 0 0);
+    margin-right: calc(-1 * calc(--spacing(500) * var(--magma-density-control, 1)));
   }
 
   /* standalone: the field paints the background and the ring, so it cannot be clipped. The

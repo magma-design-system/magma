@@ -15,7 +15,7 @@
 :host {
   --mds-table-transition-duration: var(--duration-300);
   --private-table-transition-duration: var(--mds-table-transition-duration);
-  --mds-table-actions-gap: --spacing(200);
+  --mds-table-actions-gap: calc(--spacing(200) * var(--magma-density-container, 1));
   --mds-table-background-alt: rgb(var(--magma-surface-raised));
   --mds-table-background: rgb(var(--magma-surface-overlay));
 
@@ -23,11 +23,11 @@
   --magma-field-fill: var(--magma-surface-default);
   --mds-table-border-color: rgb(var(--magma-border-muted));
   --mds-table-border-width: --spacing(50);
-  --mds-table-cell-padding: --spacing(400);
+  --mds-table-cell-padding: calc(--spacing(400) * var(--magma-density-container, 1));
   --mds-table-color-alt: rgb(var(--magma-text-muted));
   --mds-table-color: rgb(var(--magma-text-default));
   --mds-table-separator-color: rgb(var(--magma-border-muted));
-  --mds-table-batch-actions-width: --spacing(4800);
+  --mds-table-batch-actions-width: calc(--spacing(4800) * var(--magma-density-container, 1));
 
   /* internal: the cells draw with the separator colour, which a consumer can set apart from
      the frame; by default both are border-muted, so frame and grid read as one */
@@ -39,7 +39,7 @@
   background-color: var(--mds-table-background-alt);
   border: var(--mds-table-border-width) solid var(--mds-table-border-color) !important;
   border-color: var(--mds-table-border-color);
-  border-radius: var(--magma-radius-2xl);
+  border-radius: var(--magma-radius-container, var(--magma-radius-2xl));
   corner-shape: var(--magma-corner-shape);
   display: flex;
   overflow: hidden;

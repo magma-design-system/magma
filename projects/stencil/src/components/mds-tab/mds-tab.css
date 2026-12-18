@@ -113,13 +113,13 @@
   /* stylelint-disable-next-line magma/token-values -- 125ms no --duration-* step says it */
   --mds-tab-slide-delay: 0.125s;
   --mds-tab-tabs-background: rgb(var(--magma-wash-soft));
-  --mds-tab-tabs-gap: --spacing(200);
+  --mds-tab-tabs-gap: calc(--spacing(200) * var(--magma-density-control, 1));
   --mds-tab-tabs-overflow-shadow-size: --spacing(600);
   --mds-tab-tabs-overflow-shadow: 0 0 var(--mds-tab-tabs-overflow-shadow-size) --spacing(-50)
     rgb(var(--magma-shadow-ink) / 0.375);
-  --mds-tab-tabs-padding: --spacing(200);
+  --mds-tab-tabs-padding: calc(--spacing(200) * var(--magma-density-control, 1));
   --mds-tab-tabs-radius: min(
-    var(--magma-radius-2xl),
+    var(--magma-radius-control, var(--magma-radius-2xl)),
     var(--magma-corner-cap) * var(--private-tab-item-height) + var(--mds-tab-tabs-padding)
   );
   --mds-tab-tabs-wrapper-margin: 0;
@@ -130,14 +130,14 @@
   --private-tab-transition-duration: var(--mds-tab-transition-duration);
 
   /* the height of an item, an mds-button md unless the tab sets size="sm" */
-  --private-tab-item-height: --spacing(900);
+  --private-tab-item-height: calc(--spacing(900) * var(--magma-density-control, 1));
   --mds-tab-transition-timing-function: var(--ease-out-expo);
   --mds-tab-corner-shape: var(--magma-corner-shape);
 
   border-radius: var(--mds-tab-tabs-radius);
   corner-shape: var(--mds-tab-corner-shape, round);
   display: grid;
-  gap: 0 --spacing(600);
+  gap: 0 calc(--spacing(600) * var(--magma-density-control, 1));
   grid-template-rows: min-content auto;
   position: relative;
 }
@@ -155,7 +155,7 @@
 }
 
 :host([size='sm']) {
-  --private-tab-item-height: --spacing(700);
+  --private-tab-item-height: calc(--spacing(700) * var(--magma-density-control, 1));
 }
 
 :host([animation='slide']) ::slotted(mds-tab-item) {
@@ -223,7 +223,7 @@
   box-sizing: border-box;
   display: flex;
   flex-grow: 1;
-  gap: --spacing(600);
+  gap: calc(--spacing(600) * var(--magma-density-control, 1));
   height: var(--mds-tab-contents-height);
   overflow-x: auto;
   overflow-y: hidden;

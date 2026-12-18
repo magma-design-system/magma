@@ -94,7 +94,7 @@
     var(--shadow-md-sharp)
   );
   --private-paginator-item-shadow: var(--mds-paginator-item-shadow, none);
-  --private-paginator-item-size: var(--mds-paginator-item-size, --spacing(900));
+  --private-paginator-item-size: var(--mds-paginator-item-size, calc(--spacing(900) * var(--magma-density-control, 1)));
 
   @apply ease-out
     focus-bounce;
@@ -111,7 +111,7 @@
   height: var(--private-paginator-item-size);
   justify-content: center;
   min-width: var(--private-paginator-item-size);
-  padding-inline: --spacing(300);
+  padding-inline: calc(--spacing(300) * var(--magma-density-control, 1));
   transition-duration: var(--private-paginator-item-transition-duration);
   transition-property: background-color, box-shadow, color, outline, outline-offset;
   user-select: none;

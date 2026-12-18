@@ -16,8 +16,8 @@
   --mds-accordion-color: rgb(var(--magma-text-muted));
   --mds-accordion-description-color: rgb(var(--magma-text-default));
   --mds-accordion-duration: var(--duration-300);
-  --mds-accordion-padding-selected: --spacing(400) 0 --spacing(800) 0;
-  --mds-accordion-padding-unselected: --spacing(400) 0;
+  --mds-accordion-padding-selected: calc(--spacing(400) * var(--magma-density-container, 1)) 0 calc(--spacing(800) * var(--magma-density-container, 1)) 0;
+  --mds-accordion-padding-unselected: calc(--spacing(400) * var(--magma-density-container, 1)) 0;
 
   display: grid;
 }

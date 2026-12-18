@@ -29,16 +29,16 @@
 
   /* the size of the field, lg by default: its height and its padding; the calendar button sits
      in a square as tall as the field */
-  --private-input-date-range-height: --spacing(1200);
-  --private-input-date-range-padding-inline: --spacing(400);
-  --private-input-date-range-calendar-area: --spacing(1200);
+  --private-input-date-range-height: calc(1lh + (--spacing(1200) - 1lh) * var(--magma-density-control, 1)); /* density: manual */
+  --private-input-date-range-padding-inline: calc(--spacing(400) * var(--magma-density-control, 1));
+  --private-input-date-range-calendar-area: calc(--spacing(1200) * var(--magma-density-control, 1));
 
   /* a field stands a step off its surface: overlay on a page, the step below inside an overlay
      surface, which passes it as --magma-field-fill (#1193) */
   --mds-input-date-range-background: rgb(var(--magma-field-fill, var(--magma-surface-overlay)));
-  --mds-input-date-range-calendar-width: --spacing(8800);
+  --mds-input-date-range-calendar-width: calc(--spacing(8800) * var(--magma-density-control, 1));
   --mds-input-date-range-fields-firefox-justify-content: start;
-  --mds-input-date-range-fields-gap: 0 --spacing(200);
+  --mds-input-date-range-fields-gap: 0 calc(--spacing(200) * var(--magma-density-control, 1));
   --mds-input-date-range-icon-color: rgb(var(--magma-accent-fg));
   --mds-input-date-range-ring: 0 0 0 1px rgb(var(--mds-input-date-range-variant-color-rgb) / 0.1);
   --mds-input-date-range-shadow:
@@ -83,7 +83,7 @@
 
   /* capped at a part of the height of the field like mds-button's (#913) */
   border-radius: min(
-    var(--magma-radius-2xl),
+    var(--magma-radius-control, var(--magma-radius-2xl)),
     var(--magma-corner-cap) * var(--private-input-date-range-height)
   );
   color: rgb(var(--magma-text-default));
@@ -91,14 +91,14 @@
   corner-shape: var(--magma-corner-shape);
   cursor: text;
   display: flex;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-control, 1));
   overflow: visible;
   position: relative;
 }
 
 .date-preselection {
   display: grid;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-control, 1));
 }
 
 .inputs {
@@ -206,7 +206,7 @@
   corner-shape: var(--magma-corner-shape);
   display: grid;
   min-inline-size: max-content;
-  padding: --spacing(400);
+  padding: calc(--spacing(400) * var(--magma-density-control, 1));
 }
 
 .calendar-single {

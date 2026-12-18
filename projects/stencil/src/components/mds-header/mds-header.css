@@ -41,11 +41,11 @@
   --mds-header-hidden-bar-translate-stripe: translateY(-110%);
   --mds-header-modal-icon-color: rgb(var(--magma-text-on-emphasis));
   --mds-header-backdrop-blur-strength: --spacing(50);
-  --mds-header-backdrop-height: --spacing(1600);
+  --mds-header-backdrop-height: calc(--spacing(1600) * var(--magma-density-container, 1));
   --mds-header-backdrop-show: true;
   --mds-header-z-index: var(--magma-header-z-index);
-  --mds-header-inline-margin-mobile: --spacing(400);
-  --mds-header-inline-margin: --spacing(600);
+  --mds-header-inline-margin-mobile: calc(--spacing(400) * var(--magma-density-container, 1));
+  --mds-header-inline-margin: calc(--spacing(600) * var(--magma-density-container, 1));
   --mds-header-backdrop-background-image: linear-gradient(
     to top,
     rgb(var(--magma-backdrop-color) / 0),

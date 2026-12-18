@@ -13,7 +13,7 @@
 
   align-items: center;
   display: flex;
-  gap: --spacing(100);
+  gap: calc(--spacing(100) * var(--magma-density-control, 1));
 }
 
 /* Animation preference: scroll-behavior is a keyword and cannot be derived from
@@ -37,9 +37,9 @@
   display: flex;
   flex-shrink: 1;
   gap: --spacing(50);
-  margin-inline: --spacing(200);
+  margin-inline: calc(--spacing(200) * var(--magma-density-control, 1));
   overflow: auto;
-  padding: --spacing(200);
+  padding: calc(--spacing(200) * var(--magma-density-control, 1));
   scroll-behavior: var(--mds-paginator-scroll-behavior);
   transition-duration: var(--private-paginator-transition-duration);
   transition-property: background-color, box-shadow;

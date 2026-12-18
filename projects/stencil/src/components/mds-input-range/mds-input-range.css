@@ -18,12 +18,12 @@
   --mds-input-range-thumb-background-disabled: rgb(var(--magma-wash-strong));
   --mds-input-range-thumb-background: rgb(var(--magma-surface-overlay));
   --mds-input-range-thumb-cursor: col-resize;
-  --mds-input-range-thumb-size: --spacing(400);
+  --mds-input-range-thumb-size: calc(--spacing(400) * var(--magma-density-control, 1));
   --mds-input-range-track-background-disabled: rgb(var(--magma-wash-strong));
   --mds-input-range-track-background: rgb(var(--magma-wash-strong));
   --mds-input-range-track-progress-background-disabled: rgb(var(--magma-border-strong));
   --mds-input-range-track-progress-background: rgb(var(--magma-accent-emphasis-hover));
-  --mds-input-range-track-size: --spacing(600);
+  --mds-input-range-track-size: calc(--spacing(600) * var(--magma-density-control, 1));
 
   /* private properties */
   --private-border-width: calc(
@@ -40,7 +40,7 @@
     drop-shadow(0 0 1px rgb(var(--magma-shadow-ink) / 0.1));
 
   display: grid;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-control, 1));
 
   /* one column as wide as the host, never as its content: an implicit auto column grew to the
    * min-content of the label and of the native input, and the parts overflowed a narrower host
@@ -53,7 +53,7 @@
 
 .header {
   display: flex;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-control, 1));
 }
 
 /* truncate on the host gave no ellipsis: the text sits in a block of the shadow root of
@@ -91,7 +91,7 @@
   background-color: transparent;
   border-radius: var(--magma-radius-full);
   flex-grow: 1;
-  height: --spacing(400);
+  height: calc(--spacing(400) * var(--magma-density-control, 1));
   margin: 0;
 
   /* a native range input is 129 px wide in Chromium, and the automatic minimum of a flex item
@@ -242,14 +242,14 @@
 .tip-bubble {
   background-color: rgb(var(--magma-surface-overlay));
   border-radius: var(--magma-radius-3xs);
-  bottom: --spacing(100);
+  bottom: calc(--spacing(100) * var(--magma-density-control, 1));
   box-sizing: border-box;
   color: rgb(var(--magma-text-default));
   corner-shape: var(--magma-corner-shape);
   display: flex;
   left: var(--private-input-range-tip-centre);
-  padding-block: --spacing(100);
-  padding-inline: --spacing(200);
+  padding-block: calc(--spacing(100) * var(--magma-density-control, 1));
+  padding-inline: calc(--spacing(200) * var(--magma-density-control, 1));
   position: absolute;
 
   /* centred on the thumb, inside the track: its left edge from 0 to the track less the bubble */
@@ -272,11 +272,11 @@
   background-color: rgb(var(--magma-surface-overlay));
   bottom: 0;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
-  height: --spacing(100);
+  height: calc(--spacing(100) * var(--magma-density-control, 1));
   left: var(--private-input-range-tip-centre);
   position: absolute;
   translate: -50% 0;
-  width: --spacing(250);
+  width: calc(--spacing(250) * var(--magma-density-control, 1));
 }
 
 .track-total {
@@ -293,8 +293,8 @@
 
 .contrast-area {
   border-radius: var(--mds-input-range-track-size);
-  margin-left: --spacing(100);
-  margin-right: --spacing(100);
+  margin-left: calc(--spacing(100) * var(--magma-density-control, 1));
+  margin-right: calc(--spacing(100) * var(--magma-density-control, 1));
 }
 
 @import './css/mds-input-range-pref-animation.css';

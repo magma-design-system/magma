@@ -16,7 +16,7 @@
   );
   --mds-kpi-item-text-animation-speed: var(--mds-kpi-text-animation-speed, 0.15);
   --mds-kpi-item-transition-duration: var(--duration-300);
-  --private-kpi-item-padding: --spacing(400);
+  --private-kpi-item-padding: calc(--spacing(400) * var(--magma-density-container, 1));
   --private-kpi-item-radius: var(--magma-radius-4xl);
   --private-kpi-item-transition-duration: var(--mds-kpi-item-transition-duration);
 
@@ -79,7 +79,7 @@
   flex-shrink: 0;
   gap: 0;
   justify-content: center;
-  padding: --spacing(400);
+  padding: calc(--spacing(400) * var(--magma-density-container, 1));
   text-align: center;
   transition-duration: var(--private-kpi-item-transition-duration);
   transition-property: background-color, border-radius, box-shadow;

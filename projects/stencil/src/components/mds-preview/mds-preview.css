@@ -34,23 +34,23 @@
   --mds-preview-tray-background: rgb(var(--magma-text-default) / 0.1);
   --mds-preview-tray-backdrop-filter: blur(--spacing(250));
   --mds-preview-tray-radius: var(--magma-radius-xl);
-  --mds-preview-docked-padding: --spacing(400);
-  --mds-preview-gap: var(--magma-rhythm-title-content);
-  --mds-preview-head-gap: var(--magma-rhythm-inline);
+  --mds-preview-docked-padding: calc(--spacing(400) * var(--magma-density-container, 1));
+  --mds-preview-gap: calc(var(--magma-rhythm-title-content) * var(--magma-density-container, 1));
+  --mds-preview-head-gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control, 1));
   --mds-preview-docked-background: rgb(var(--magma-surface-overlay));
   --mds-preview-docked-radius: var(--magma-radius-lg);
   --mds-preview-docked-shadow: var(--shadow-md);
   --mds-preview-frame-background: rgb(var(--magma-surface-default));
   --mds-preview-frame-border-color: rgb(var(--magma-border-default));
   --mds-preview-frame-radius: var(--magma-radius-md);
-  --mds-preview-lens-inset: --spacing(200);
+  --mds-preview-lens-inset: calc(--spacing(200) * var(--magma-density-container, 1));
   --mds-preview-transition-duration: var(--duration-300);
   --mds-preview-transition-timing-function: var(--ease-in-out-circ, cubic-bezier(0.785, 0.135, 0.15, 0.86));
   --private-preview-transition-duration: var(--mds-preview-transition-duration);
 
   /* the height of the lens, the size lg of mds-button: the first step of its scale that reaches
      a touch target of 44px (design-audit of #1491, AB7) */
-  --private-preview-lens-size: --spacing(1200);
+  --private-preview-lens-size: calc(--spacing(1200) * var(--magma-density-container, 1));
 
   display: block;
   min-width: 0;
@@ -165,14 +165,14 @@
 
       /* the padding of the tray of mds-status-bar: a little around the card, more towards the
          bottom edge it rests on */
-      padding: --spacing(200) --spacing(200) --spacing(600);
+      padding: calc(--spacing(200) * var(--magma-density-container, 1)) calc(--spacing(200) * var(--magma-density-container, 1)) calc(--spacing(600) * var(--magma-density-container, 1));
       position: fixed;
       transition-duration: var(--private-preview-transition-duration);
       transition-property: width, left, right;
       transition-timing-function: var(--mds-preview-transition-timing-function);
 
       /* the card, its padding, and the tray around it */
-      width: calc(var(--mds-preview-docked-width) + 2 * var(--mds-preview-docked-padding) + 2 * --spacing(200));
+      width: calc(var(--mds-preview-docked-width) + 2 * var(--mds-preview-docked-padding) + 2 * calc(--spacing(200) * var(--magma-density-container, 1)));
       z-index: var(--mds-preview-z-index);
     }
 
@@ -182,7 +182,7 @@
       box-shadow: var(--mds-preview-docked-shadow);
       corner-shape: var(--magma-corner-shape);
       height: auto;
-      max-height: calc(100dvh - --spacing(800) - 2 * var(--mds-preview-docked-padding));
+      max-height: calc(100dvh - calc(--spacing(800) * var(--magma-density-container, 1)) - 2 * var(--mds-preview-docked-padding));
       padding: var(--mds-preview-docked-padding);
       position: relative;
     }
@@ -271,7 +271,7 @@
 @keyframes mds-preview-enter {
   from {
     opacity: 0;
-    translate: --spacing(200) 0;
+    translate: calc(--spacing(200) * var(--magma-density-container, 1)) 0;
   }
 }
 
@@ -281,7 +281,7 @@
 @media (width <= 480px) {
   :host(:not([dock='none'])[zoomed]) .box {
     border-radius: 0;
-    padding: --spacing(400);
+    padding: calc(--spacing(400) * var(--magma-density-container, 1));
     width: 100%;
   }
 
