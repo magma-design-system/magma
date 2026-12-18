@@ -113,3 +113,75 @@ describe('mds-header-bar size', () => {
     await vi.waitFor(() => expect(root.getBoundingClientRect().height).toBeCloseTo(height, 0));
   });
 });
+
+// #1696: the controls of the nav keep their own height and stand in the middle of the row, as the
+// content of the bar does, whatever the heights beside them: the host of mds-button goes to the
+// start of a flex row of its own (align-self), and a field stretches to the row
+describe('mds-header-bar nav alignment', () => {
+  // the reproduction of #1696; the 18rem of w-2xs written inline, since the page of the tests loads
+  // no utility, and a field takes no width of its own in a flex row (#1697)
+  const field = (size: string): string =>
+    `<mds-input slot="nav" size="${size}" type="search" class="w-2xs" style="width: 18rem" placeholder="Cerca una pratica" aria-label="Cerca una pratica"></mds-input>`;
+
+  // in a header with a menu to open, which gives the bar its hamburger
+  const renderBar = async (nav: string): Promise<HTMLMdsHeaderBarElement> => {
+    const { root } = await render(
+      `<mds-header><mds-header-bar><mds-text typography="h6" tag="p">Servizi demografici</mds-text>${nav}</mds-header-bar><div slot="menu">Menu</div></mds-header>`,
+    );
+    const bar = root.querySelector('mds-header-bar')!;
+    // the controls take their height once they are hydrated, and the bar renders its hamburger
+    await vi.waitFor(() =>
+      [
+        bar,
+        bar.shadowRoot!.querySelector('.menu'),
+        ...bar.querySelectorAll('[slot="nav"]'),
+      ].forEach((element) => expect(element).toHaveAttribute('hydrated')),
+    );
+    return bar;
+  };
+
+  const box = (element: Element): { height: number; middle: number } => {
+    const { height, top } = element.getBoundingClientRect();
+    return { height, middle: top + height / 2 };
+  };
+
+  afterEach(async () => {
+    // the size of the browser project in vitest.config.mts
+    await page.viewport(1280, 800);
+  });
+
+  it('centres a button md beside a field lg', async () => {
+    await page.viewport(1440, 800);
+    const bar = await renderBar(`${field('lg')}<mds-button slot="nav">Pratiche</mds-button>`);
+    const input = box(bar.querySelector('mds-input')!);
+    const button = box(bar.querySelector('mds-button')!);
+
+    expect([input.height, button.height]).toEqual([48, 36]);
+    expect(Math.abs(button.middle - input.middle)).toBeLessThanOrEqual(0.5);
+  });
+
+  // between 768 and 1023px the hamburger, always md (36px), stands in the row beside the nav
+  it('keeps a field sm 28px high beside the hamburger, centred with the buttons sm', async () => {
+    await page.viewport(1023, 800);
+    const bar = await renderBar(
+      `${field('sm')}<mds-button slot="nav" size="sm">Pratiche</mds-button>`,
+    );
+    const input = box(bar.querySelector('mds-input')!);
+    const button = box(bar.querySelector('mds-button')!);
+    const hamburger = box(bar.shadowRoot!.querySelector('.menu')!);
+
+    expect([hamburger.height, input.height, button.height]).toEqual([36, 28, 28]);
+    expect(Math.abs(input.middle - hamburger.middle)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(button.middle - hamburger.middle)).toBeLessThanOrEqual(0.5);
+  });
+
+  it('centres the hamburger beside a field lg', async () => {
+    await page.viewport(1023, 800);
+    const bar = await renderBar(field('lg'));
+    const input = box(bar.querySelector('mds-input')!);
+    const hamburger = box(bar.shadowRoot!.querySelector('.menu')!);
+
+    expect([input.height, hamburger.height]).toEqual([48, 36]);
+    expect(Math.abs(hamburger.middle - input.middle)).toBeLessThanOrEqual(0.5);
+  });
+});
