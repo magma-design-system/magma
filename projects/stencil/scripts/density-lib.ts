@@ -6,7 +6,7 @@
  * declarations of its sheets scale, and writes them so that at 1 not a pixel moves:
  *
  *   padding: --spacing(400);
- *   padding: calc(--spacing(400) * var(--magma-density-control, 1));
+ *   padding: calc(--spacing(400) * var(--magma-density-control));
  *
  * The rhythm relations follow the group of what they separate (decision 3 of #691,
  * RHYTHM_GROUPS), whatever the group of the component that uses them. The rewrite is
@@ -41,8 +41,11 @@ export const RHYTHM_GROUPS: Readonly<Record<string, ScalingGroup>> = {
   'between-markers': 'marker',
 };
 
-/** The multiplier of a group, with 1 where no theme sets it and no token sheet is loaded. */
-export const densityVar = (group: ScalingGroup): string => `var(--magma-density-${group}, 1)`;
+/**
+ * The multiplier of a group, read bare: the build writes its fallback, 1, from globals.css, as
+ * for every `--magma-*` token (projects/stencil/SPEC.md, "Reading a `--magma-*` token").
+ */
+export const densityVar = (group: ScalingGroup): string => `var(--magma-density-${group})`;
 
 /**
  * Below one step of the spacing (100, 4px at the standard density) a value is a hairline:
@@ -129,9 +132,9 @@ export function verdictOf(decl: Declaration, group: DensityGroup): Verdict {
   return { kind: 'scale', group };
 }
 
-/** A space bare, or as this file multiplies it: `calc(<space> * var(--magma-density-<g>, 1))`. */
+/** A space bare, or as this file multiplies it: `calc(<space> * var(--magma-density-<g>))`, with or without the fallback the build adds. */
 const SPACE =
-  /calc\(\s*(--spacing\(\s*-?\d+(?:\.\d+)?\s*\)|var\(\s*--magma-rhythm-[a-z-]+\s*\))\s*\*\s*var\(\s*--magma-density-([a-z]+)\s*,\s*1\s*\)\s*\)|(--spacing\(\s*(-?\d+(?:\.\d+)?)\s*\)|var\(\s*--magma-rhythm-([a-z-]+)\s*\))/g;
+  /calc\(\s*(--spacing\(\s*-?\d+(?:\.\d+)?\s*\)|var\(\s*--magma-rhythm-[a-z-]+\s*\))\s*\*\s*var\(\s*--magma-density-([a-z]+)\s*(?:,\s*1\s*)?\)\s*\)|(--spacing\(\s*(-?\d+(?:\.\d+)?)\s*\)|var\(\s*--magma-rhythm-([a-z-]+)\s*\))/g;
 
 /** True when a bare space is already multiplied by a formula of its own (`calc(x * var(...) + y)`). */
 const multipliedAt = (value: string, start: number, end: number): boolean =>

@@ -13,7 +13,7 @@
 
   align-items: flex-start;
   display: flex;
-  gap: calc(--spacing(100) * var(--magma-density-container, 1));
+  gap: calc(--spacing(100) * var(--magma-density-container));
 }
 
 .text {

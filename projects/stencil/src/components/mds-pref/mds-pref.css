@@ -2,7 +2,7 @@
 
 :host {
   display: grid;
-  gap: calc(--spacing(400) * var(--magma-density-container, 1));
+  gap: calc(--spacing(400) * var(--magma-density-container));
 }
 
 :host([controller]) {
@@ -15,5 +15,5 @@
 
 .reload-required {
   display: grid;
-  gap: calc(--spacing(200) * var(--magma-density-container, 1));
+  gap: calc(--spacing(200) * var(--magma-density-container));
 }

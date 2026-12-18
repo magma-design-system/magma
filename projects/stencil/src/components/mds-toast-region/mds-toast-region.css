@@ -5,7 +5,7 @@
  */
 
 :host {
-  --mds-toast-region-gap: calc(--spacing(200) * var(--magma-density-container, 1));
+  --mds-toast-region-gap: calc(--spacing(200) * var(--magma-density-container));
 
   bottom: 0;
   display: flex;

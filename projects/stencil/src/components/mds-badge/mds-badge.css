@@ -25,7 +25,7 @@
   color: var(--mds-badge-color);
   display: inline-flex;
   min-width: min-content;
-  padding: calc(--spacing(100) * var(--magma-density-marker, 1)) calc(--spacing(200) * var(--magma-density-marker, 1));
+  padding: calc(--spacing(100) * var(--magma-density-marker)) calc(--spacing(200) * var(--magma-density-marker));
   transition-duration: var(--private-badge-transition-duration);
   transition-property: background-color, border-color, border-width, color;
   transition-timing-function: var(--ease-out-quad);

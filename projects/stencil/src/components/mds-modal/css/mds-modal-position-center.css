@@ -16,8 +16,8 @@
 }
 
 :host([position='left']) .action-close {
-  right: calc(--spacing(300) * var(--magma-density-container, 1));
-  top: calc(--spacing(300) * var(--magma-density-container, 1));
+  right: calc(--spacing(300) * var(--magma-density-container));
+  top: calc(--spacing(300) * var(--magma-density-container));
 }
 
 :host([position='left'][opened]) .action-close {
@@ -52,8 +52,8 @@
 }
 
 :host([position='right']) .action-close {
-  left: calc(--spacing(300) * var(--magma-density-container, 1));
-  top: calc(--spacing(300) * var(--magma-density-container, 1));
+  left: calc(--spacing(300) * var(--magma-density-container));
+  top: calc(--spacing(300) * var(--magma-density-container));
 }
 
 :host([position='right']:not([opened])) .action-close {

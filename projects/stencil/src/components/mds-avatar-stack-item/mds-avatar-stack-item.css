@@ -26,7 +26,7 @@
   /* apply: default to the md variant for standalone use; inside a stack the
    * parent overrides these via ::slotted (see mds-avatar-stack-slotted-size). */
   --mds-avatar-stack-item-border: var(--mds-avatar-stack-md-border, --spacing(100));
-  --mds-avatar-stack-item-size: var(--mds-avatar-stack-md-size, calc(--spacing(1200) * var(--magma-density-marker, 1)));
+  --mds-avatar-stack-item-size: var(--mds-avatar-stack-md-size, calc(--spacing(1200) * var(--magma-density-marker)));
   --mds-avatar-stack-item-offset: var(--mds-avatar-stack-md-offset, 1.75);
   --mds-avatar-stack-item-offset-margin: calc(
     var(--mds-avatar-stack-item-size) / var(--mds-avatar-stack-item-offset)

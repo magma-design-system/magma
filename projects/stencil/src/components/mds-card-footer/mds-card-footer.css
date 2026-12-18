@@ -14,7 +14,7 @@
 .actions {
   align-items: center;
   display: flex;
-  gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control, 1));
+  gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
   justify-content: flex-end;
 }
 

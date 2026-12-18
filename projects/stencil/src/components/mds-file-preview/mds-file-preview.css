@@ -16,7 +16,7 @@
   --mds-file-preview-icon-background: inherit;
   --mds-file-preview-icon-color: var(--mds-file-preview-color);
   --mds-file-preview-transition-duration: 0s;
-  --private-file-preview-padding: calc(--spacing(400) * var(--magma-density-container, 1));
+  --private-file-preview-padding: calc(--spacing(400) * var(--magma-density-container));
   --private-file-preview-transition-duration: var(--mds-file-preview-transition-duration);
 
   align-items: stretch;
@@ -43,7 +43,7 @@
   border-radius: inherit;
   corner-shape: inherit;
   display: grid;
-  gap: calc(--spacing(200) * var(--magma-density-container, 1));
+  gap: calc(--spacing(200) * var(--magma-density-container));
   padding: var(--private-file-preview-padding);
   width: 100%;
 }
@@ -90,8 +90,8 @@
 }
 
 .preview--status {
-  gap: calc(--spacing(200) * var(--magma-density-container, 1));
-  padding: calc(--spacing(400) * var(--magma-density-container, 1));
+  gap: calc(--spacing(200) * var(--magma-density-container));
+  padding: calc(--spacing(400) * var(--magma-density-container));
 }
 
 .icon {
@@ -114,7 +114,7 @@
 .infos {
   align-items: baseline;
   display: flex;
-  gap: calc(--spacing(200) * var(--magma-density-container, 1));
+  gap: calc(--spacing(200) * var(--magma-density-container));
 }
 
 .suffix {

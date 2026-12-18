@@ -14,7 +14,7 @@
   display: grid;
 
   /* between the label and the control (#1189, rhythm/label-control) */
-  gap: calc(var(--magma-rhythm-label-control) * var(--magma-density-control, 1));
+  gap: calc(var(--magma-rhythm-label-control) * var(--magma-density-control));
 }
 
 .message-window {
@@ -32,8 +32,8 @@
 
 .message-window:has(.message:not(:empty)) {
   background-color: var(--mds-input-field-message-background);
-  gap: calc(--spacing(200) * var(--magma-density-container, 1));
-  padding: calc(--spacing(200) * var(--magma-density-container, 1));
+  gap: calc(--spacing(200) * var(--magma-density-container));
+  padding: calc(--spacing(200) * var(--magma-density-container));
 }
 
 .message {
@@ -41,10 +41,10 @@
   flex-direction: column;
   height: auto;
   interpolate-size: allow-keywords;
-  padding-bottom: calc(--spacing(200) * var(--magma-density-container, 1));
-  padding-left: calc(--spacing(200) * var(--magma-density-container, 1));
-  padding-right: calc(--spacing(200) * var(--magma-density-container, 1));
-  padding-top: calc(--spacing(100) * var(--magma-density-container, 1));
+  padding-bottom: calc(--spacing(200) * var(--magma-density-container));
+  padding-left: calc(--spacing(200) * var(--magma-density-container));
+  padding-right: calc(--spacing(200) * var(--magma-density-container));
+  padding-top: calc(--spacing(100) * var(--magma-density-container));
   transition-duration: var(--duration-300);
   transition-property: height, margin-top, opacity, padding;
   transition-timing-function: var(--ease-out-expo);
@@ -66,7 +66,7 @@
 .label-row {
   align-items: center;
   display: flex;
-  gap: calc(--spacing(100) * var(--magma-density-container, 1));
+  gap: calc(--spacing(100) * var(--magma-density-container));
 }
 
 .label-icon {
@@ -81,7 +81,7 @@
   container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
-  gap: calc(--spacing(200) * var(--magma-density-container, 1));
+  gap: calc(--spacing(200) * var(--magma-density-container));
 }
 
 ::slotted(*:first-child) {

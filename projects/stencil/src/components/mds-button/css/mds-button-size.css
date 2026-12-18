@@ -3,9 +3,9 @@
     var(--magma-radius-control, var(--magma-radius-md)),
     var(--magma-corner-cap) * var(--private-button-height)
   );
-  --private-button-height: calc(--spacing(700) * var(--magma-density-control, 1));
+  --private-button-height: calc(--spacing(700) * var(--magma-density-control));
 
-  padding: 0 calc(--spacing(300) * var(--magma-density-control, 1));
+  padding: 0 calc(--spacing(300) * var(--magma-density-control));
 
   .icon {
     height: --spacing(400);
@@ -21,40 +21,40 @@
 }
 
 :host([size='md']) {
-  --private-button-height: calc(--spacing(900) * var(--magma-density-control, 1));
+  --private-button-height: calc(--spacing(900) * var(--magma-density-control));
 
-  padding-left: calc(--spacing(400) * var(--magma-density-control, 1));
-  padding-right: calc(--spacing(400) * var(--magma-density-control, 1));
+  padding-left: calc(--spacing(400) * var(--magma-density-control));
+  padding-right: calc(--spacing(400) * var(--magma-density-control));
 
   &:host([icon][icon-position='left']) {
-    padding-left: calc(--spacing(300) * var(--magma-density-control, 1));
+    padding-left: calc(--spacing(300) * var(--magma-density-control));
   }
 
   &:host([icon][icon-position='right']) {
-    padding-right: calc(--spacing(300) * var(--magma-density-control, 1));
+    padding-right: calc(--spacing(300) * var(--magma-density-control));
   }
 }
 
 :host([size='lg']) {
-  --private-button-height: calc(--spacing(1200) * var(--magma-density-control, 1));
+  --private-button-height: calc(--spacing(1200) * var(--magma-density-control));
 
-  padding-left: calc(--spacing(500) * var(--magma-density-control, 1));
-  padding-right: calc(--spacing(500) * var(--magma-density-control, 1));
+  padding-left: calc(--spacing(500) * var(--magma-density-control));
+  padding-right: calc(--spacing(500) * var(--magma-density-control));
 
   &:host([icon][icon-position='left']) {
-    padding-left: calc(--spacing(400) * var(--magma-density-control, 1));
+    padding-left: calc(--spacing(400) * var(--magma-density-control));
   }
 
   &:host([icon][icon-position='right']) {
-    padding-right: calc(--spacing(400) * var(--magma-density-control, 1));
+    padding-right: calc(--spacing(400) * var(--magma-density-control));
   }
 }
 
 :host([size='xl']) {
-  --private-button-height: calc(--spacing(1300) * var(--magma-density-control, 1));
+  --private-button-height: calc(--spacing(1300) * var(--magma-density-control));
 
-  padding-left: calc(--spacing(600) * var(--magma-density-control, 1));
-  padding-right: calc(--spacing(600) * var(--magma-density-control, 1));
+  padding-left: calc(--spacing(600) * var(--magma-density-control));
+  padding-right: calc(--spacing(600) * var(--magma-density-control));
 
   .icon {
     height: --spacing(800);

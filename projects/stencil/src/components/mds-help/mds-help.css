@@ -28,12 +28,12 @@
   cursor: help;
   display: inline-flex;
   fill: currentcolor;
-  height: calc(--spacing(400) * var(--magma-density-container, 1));
+  height: calc(--spacing(400) * var(--magma-density-container));
   justify-content: flex-start;
-  margin-left: calc(--spacing(100) * var(--magma-density-container, 1));
+  margin-left: calc(--spacing(100) * var(--magma-density-container));
   overflow: visible;
   position: relative;
-  width: calc(--spacing(400) * var(--magma-density-container, 1));
+  width: calc(--spacing(400) * var(--magma-density-container));
 }
 
 i {

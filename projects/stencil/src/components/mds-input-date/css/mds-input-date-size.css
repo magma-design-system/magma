@@ -3,13 +3,13 @@
  * button fills the one of an md field, an sm field gets an sm button (see the render). */
 
 :host([size='md']) {
-  --private-input-date-height: calc(1lh + (--spacing(900) - 1lh) * var(--magma-density-control, 1)); /* density: manual */
-  --private-input-date-padding-inline: calc(--spacing(300) * var(--magma-density-control, 1));
-  --private-input-date-calendar-area: calc(--spacing(1000) * var(--magma-density-control, 1));
+  --private-input-date-height: calc(1lh + (--spacing(900) - 1lh) * var(--magma-density-control)); /* density: manual */
+  --private-input-date-padding-inline: calc(--spacing(300) * var(--magma-density-control));
+  --private-input-date-calendar-area: calc(--spacing(1000) * var(--magma-density-control));
 }
 
 :host([size='sm']) {
-  --private-input-date-height: calc(1lh + (--spacing(700) - 1lh) * var(--magma-density-control, 1)); /* density: manual */
-  --private-input-date-padding-inline: calc(--spacing(200) * var(--magma-density-control, 1));
-  --private-input-date-calendar-area: calc(--spacing(800) * var(--magma-density-control, 1));
+  --private-input-date-height: calc(1lh + (--spacing(700) - 1lh) * var(--magma-density-control)); /* density: manual */
+  --private-input-date-padding-inline: calc(--spacing(200) * var(--magma-density-control));
+  --private-input-date-calendar-area: calc(--spacing(800) * var(--magma-density-control));
 }

@@ -6,8 +6,8 @@
   box-shadow: var(--shadow-sm-sharp);
   corner-shape: var(--magma-corner-shape);
   display: inline-flex;
-  gap: calc(--spacing(300) * var(--magma-density-marker, 1));
-  padding: calc(--spacing(400) * var(--magma-density-marker, 1));
+  gap: calc(--spacing(300) * var(--magma-density-marker));
+  padding: calc(--spacing(400) * var(--magma-density-marker));
 }
 
 /* a tab hanging from the top edge: 24px on its 32px width was half a circle at the bottom, the
@@ -20,9 +20,9 @@
   border-top-right-radius: var(--magma-radius-none);
   fill: rgb(var(--magma-accent-ai-surface-subtle));
   height: --spacing(600);
-  margin-top: calc(--spacing(-400) * var(--magma-density-marker, 1));
-  padding: calc(--spacing(100) * var(--magma-density-marker, 1));
-  padding-top: calc(--spacing(400) * var(--magma-density-marker, 1));
+  margin-top: calc(--spacing(-400) * var(--magma-density-marker));
+  padding: calc(--spacing(100) * var(--magma-density-marker));
+  padding-top: calc(--spacing(400) * var(--magma-density-marker));
   width: --spacing(600);
 }
 
@@ -34,7 +34,7 @@
   @apply grid-cols-full;
 
   display: grid;
-  gap: calc(--spacing(300) * var(--magma-density-marker, 1));
+  gap: calc(--spacing(300) * var(--magma-density-marker));
 }
 
 .mini-card-button {
@@ -51,8 +51,8 @@
   .mini-card-icon {
     border-top-left-radius: var(--magma-radius-none);
     border-top-right-radius: var(--magma-radius-none);
-    margin-top: calc(--spacing(-400) * var(--magma-density-marker, 1));
-    padding-top: calc(--spacing(200) * var(--magma-density-marker, 1));
+    margin-top: calc(--spacing(-400) * var(--magma-density-marker));
+    padding-top: calc(--spacing(200) * var(--magma-density-marker));
   }
 
   .mini-card-button {

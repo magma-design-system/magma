@@ -23,9 +23,9 @@
   corner-shape: var(--magma-corner-shape);
   display: flex;
   flex-direction: column;
-  gap: calc(var(--magma-rhythm-content-actions) * var(--magma-density-container, 1));
+  gap: calc(var(--magma-rhythm-content-actions) * var(--magma-density-container));
   justify-items: center;
-  padding: calc(var(--magma-rhythm-inset) * var(--magma-density-container, 1));
+  padding: calc(var(--magma-rhythm-inset) * var(--magma-density-container));
   transition-duration: var(--private-zero-transition-duration);
   transition-property: box-shadow, background-color;
 }
@@ -34,7 +34,7 @@
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--magma-rhythm-title-content) * var(--magma-density-container, 1));
+  gap: calc(var(--magma-rhythm-title-content) * var(--magma-density-container));
   justify-items: center;
   max-width: var(--mds-zero-contents-max-width);
   text-align: center;
@@ -43,7 +43,7 @@
 :host .actions {
   align-items: center;
   display: flex;
-  gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control, 1));
+  gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
   justify-items: center;
   width: 100%;
 }

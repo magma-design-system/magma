@@ -1,15 +1,15 @@
 :host([size='sm']) {
-  gap: calc(--spacing(200) * var(--magma-density-marker, 1));
+  gap: calc(--spacing(200) * var(--magma-density-marker));
 }
 
 :host([size='md']) {
-  gap: calc(--spacing(200) * var(--magma-density-marker, 1));
+  gap: calc(--spacing(200) * var(--magma-density-marker));
 }
 
 :host([size='lg']) {
-  gap: calc(--spacing(300) * var(--magma-density-marker, 1));
+  gap: calc(--spacing(300) * var(--magma-density-marker));
 }
 
 :host([size='xl']) {
-  gap: calc(--spacing(300) * var(--magma-density-marker, 1));
+  gap: calc(--spacing(300) * var(--magma-density-marker));
 }

@@ -24,7 +24,7 @@
   /* the gutter of the page outside the content, its frame inside (#1189, widths/page): the content
      of the bar starts where the content of a page-frame does, and a theme that moves the page moves
      the bar with it */
-  padding: calc(--spacing(400) * var(--magma-density-container, 1)) var(--magma-width-page-gutter);
+  padding: calc(--spacing(400) * var(--magma-density-container)) var(--magma-width-page-gutter);
 
   /* in the flow of mds-header, which stays put while the page scrolls (#1189, surfaces/band) */
   position: relative;
@@ -40,7 +40,7 @@
    The scroll-padding-top of base.css counts the same room */
 
 :host([size='sm']) {
-  padding-block: calc(--spacing(300) * var(--magma-density-container, 1));
+  padding-block: calc(--spacing(300) * var(--magma-density-container));
 }
 
 .logo {
@@ -52,20 +52,20 @@
   align-items: center;
   display: flex;
   flex-grow: 1;
-  gap: calc(--spacing(400) * var(--magma-density-container, 1));
+  gap: calc(--spacing(400) * var(--magma-density-container));
   justify-content: space-between;
   max-width: var(--magma-width-page);
 }
 
 .actions {
   display: flex;
-  gap: calc(--spacing(600) * var(--magma-density-container, 1));
+  gap: calc(--spacing(600) * var(--magma-density-container));
 }
 
 .nav {
   display: inline-flex;
   flex-shrink: 0;
-  gap: calc(--spacing(400) * var(--magma-density-container, 1));
+  gap: calc(--spacing(400) * var(--magma-density-container));
 }
 
 .nav--hidden {

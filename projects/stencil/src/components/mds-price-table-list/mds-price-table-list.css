@@ -15,8 +15,8 @@
   border-radius: var(--magma-radius-xl);
   corner-shape: var(--magma-corner-shape);
   display: grid;
-  gap: calc(--spacing(600) * var(--magma-density-container, 1));
-  padding: calc(--spacing(600) * var(--magma-density-container, 1));
+  gap: calc(--spacing(600) * var(--magma-density-container));
+  padding: calc(--spacing(600) * var(--magma-density-container));
   transition-duration: var(--private-price-table-list-transition-duration);
   transition-property: background-color, color;
 }
@@ -35,12 +35,12 @@
 
 .main {
   display: grid;
-  gap: calc(--spacing(300) * var(--magma-density-container, 1));
+  gap: calc(--spacing(300) * var(--magma-density-container));
 }
 
 .footer {
   display: grid;
-  gap: calc(--spacing(400) * var(--magma-density-container, 1));
+  gap: calc(--spacing(400) * var(--magma-density-container));
 }
 
 @import './css/mds-price-table-list-pref-animation.css';

@@ -22,7 +22,7 @@
   --mds-stepper-bar-scrollbar-track-background: rgb(var(--magma-wash-strong));
 
   display: grid;
-  gap: calc(--spacing(600) * var(--magma-density-control, 1));
+  gap: calc(--spacing(600) * var(--magma-density-control));
   position: relative;
 }
 

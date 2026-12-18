@@ -2,8 +2,8 @@
 
 :host {
   display: grid;
-  gap: calc(--spacing(400) * var(--magma-density-container, 1));
-  padding-left: calc(--spacing(400) * var(--magma-density-container, 1));
+  gap: calc(--spacing(400) * var(--magma-density-container));
+  padding-left: calc(--spacing(400) * var(--magma-density-container));
 }
 
 /* the indent is the room of the markers: a list without them has none */

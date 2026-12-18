@@ -15,7 +15,7 @@
   display: inline-flex;
   fill: currentcolor;
   padding: --spacing(25);
-  padding-right: calc(--spacing(200) * var(--magma-density-marker, 1));
+  padding-right: calc(--spacing(200) * var(--magma-density-marker));
   vertical-align: middle;
 }
 

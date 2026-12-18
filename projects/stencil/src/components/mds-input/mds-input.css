@@ -50,12 +50,12 @@
     0 1px --spacing(50) 0 rgb(var(--mds-input-variant-color-rgb) / 0.06);
   --mds-input-textarea-field-sizing: content;
   --mds-input-textarea-resize: none;
-  --mds-input-textarea-max-height: calc(--spacing(6400) * var(--magma-density-control, 1));
-  --mds-input-textarea-min-height: calc(--spacing(2400) * var(--magma-density-control, 1));
+  --mds-input-textarea-max-height: calc(--spacing(6400) * var(--magma-density-control));
+  --mds-input-textarea-min-height: calc(--spacing(2400) * var(--magma-density-control));
   --mds-input-tip-background: rgb(var(--magma-surface-inverse-muted));
-  --mds-input-tip-horizontal-offset-focused: calc(--spacing(100) * var(--magma-density-control, 1));
-  --mds-input-tip-horizontal-offset: calc(--spacing(100) * var(--magma-density-control, 1));
-  --mds-input-tip-vertical-offset: calc(--spacing(100) * var(--magma-density-control, 1));
+  --mds-input-tip-horizontal-offset-focused: calc(--spacing(100) * var(--magma-density-control));
+  --mds-input-tip-horizontal-offset: calc(--spacing(100) * var(--magma-density-control));
+  --mds-input-tip-vertical-offset: calc(--spacing(100) * var(--magma-density-control));
   --mds-input-variant-color-rgb: var(--magma-accent-fg);
 
   /* capped at a part of the height of the field like mds-button's (#913) */
@@ -71,29 +71,29 @@
   --private-input-transition-duration: var(--mds-input-transition-duration);
 
   /* the size of the field, lg by default: what makes up its height and its density */
-  --private-input-height: calc(1lh + (--spacing(1200) - 1lh) * var(--magma-density-control, 1)); /* density: manual */
-  --private-input-padding-block: calc(--spacing(300) * var(--magma-density-control, 1));
-  --private-input-padding-inline: calc(--spacing(400) * var(--magma-density-control, 1));
+  --private-input-height: calc(1lh + (--spacing(1200) - 1lh) * var(--magma-density-control)); /* density: manual */
+  --private-input-padding-block: calc(--spacing(300) * var(--magma-density-control));
+  --private-input-padding-inline: calc(--spacing(400) * var(--magma-density-control));
   --private-input-icon-size: --spacing(600);
-  --private-input-icon-offset-block: calc(--spacing(300) * var(--magma-density-control, 1));
-  --private-input-icon-offset-inline: calc(--spacing(300) * var(--magma-density-control, 1));
-  --private-input-control-size: calc(--spacing(1200) * var(--magma-density-control, 1));
-  --private-input-counter-width: calc(--spacing(700) * var(--magma-density-control, 1));
-  --private-input-counter-height: calc(--spacing(600) * var(--magma-density-control, 1));
-  --private-input-toggle-offset: calc(--spacing(150) * var(--magma-density-control, 1));
-  --private-input-toggle-padding: calc(--spacing(1000) * var(--magma-density-control, 1));
-  --private-input-toggle-area: calc(--spacing(1200) * var(--magma-density-control, 1));
+  --private-input-icon-offset-block: calc(--spacing(300) * var(--magma-density-control));
+  --private-input-icon-offset-inline: calc(--spacing(300) * var(--magma-density-control));
+  --private-input-control-size: calc(--spacing(1200) * var(--magma-density-control));
+  --private-input-counter-width: calc(--spacing(700) * var(--magma-density-control));
+  --private-input-counter-height: calc(--spacing(600) * var(--magma-density-control));
+  --private-input-toggle-offset: calc(--spacing(150) * var(--magma-density-control));
+  --private-input-toggle-padding: calc(--spacing(1000) * var(--magma-density-control));
+  --private-input-toggle-area: calc(--spacing(1200) * var(--magma-density-control));
 
   /* where the text starts after an icon: the field and the password mask both start there */
   --private-input-icon-padding: calc(
-    var(--private-input-icon-offset-inline) + var(--private-input-icon-size) + calc(--spacing(200) * var(--magma-density-control, 1))
+    var(--private-input-icon-offset-inline) + var(--private-input-icon-size) + calc(--spacing(200) * var(--magma-density-control))
   );
 
   border-radius: var(--mds-input-border-radius);
   container-type: inline-size;
   corner-shape: var(--magma-corner-shape);
   display: flex;
-  gap: calc(--spacing(200) * var(--magma-density-control, 1));
+  gap: calc(--spacing(200) * var(--magma-density-control));
   position: relative;
 
   @apply text-info-detail;
@@ -311,12 +311,12 @@
  * sides (#1368). The classes follow a disabled fieldset too, which no attribute of the host shows. */
 
 .input.has-counter-vertical {
-  padding-right: calc(var(--private-input-counter-width) + calc(--spacing(100) * var(--magma-density-control, 1)));
+  padding-right: calc(var(--private-input-counter-width) + calc(--spacing(100) * var(--magma-density-control)));
 }
 
 .input.has-counter-horizontal {
-  padding-left: calc(var(--private-input-control-size) + calc(--spacing(200) * var(--magma-density-control, 1)));
-  padding-right: calc(var(--private-input-control-size) + calc(--spacing(200) * var(--magma-density-control, 1)));
+  padding-left: calc(var(--private-input-control-size) + calc(--spacing(200) * var(--magma-density-control)));
+  padding-right: calc(var(--private-input-control-size) + calc(--spacing(200) * var(--magma-density-control)));
   text-align: center;
 }
 

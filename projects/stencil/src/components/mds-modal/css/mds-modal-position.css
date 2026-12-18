@@ -98,8 +98,8 @@
 }
 
 :host([position='left']) .action-close {
-  right: calc(--spacing(300) * var(--magma-density-container, 1));
-  top: calc(--spacing(300) * var(--magma-density-container, 1));
+  right: calc(--spacing(300) * var(--magma-density-container));
+  top: calc(--spacing(300) * var(--magma-density-container));
 }
 
 :host([position='left'][opened]) .action-close {
@@ -139,8 +139,8 @@
 }
 
 :host([position='right']) .action-close {
-  left: calc(--spacing(300) * var(--magma-density-container, 1));
-  top: calc(--spacing(300) * var(--magma-density-container, 1));
+  left: calc(--spacing(300) * var(--magma-density-container));
+  top: calc(--spacing(300) * var(--magma-density-container));
 }
 
 :host([position='right']:not([opened])) .action-close {
@@ -214,13 +214,13 @@
   :host([position='center']) .action-close,
   :host([position='top-left']) .action-close,
   :host([position='top-right']) .action-close {
-    right: calc(--spacing(300) * var(--magma-density-container, 1));
-    top: calc(--spacing(300) * var(--magma-density-container, 1));
+    right: calc(--spacing(300) * var(--magma-density-container));
+    top: calc(--spacing(300) * var(--magma-density-container));
   }
 
   :host([position='top']) .action-close {
-    bottom: calc(--spacing(300) * var(--magma-density-container, 1));
-    right: calc(--spacing(300) * var(--magma-density-container, 1));
+    bottom: calc(--spacing(300) * var(--magma-density-container));
+    right: calc(--spacing(300) * var(--magma-density-container));
   }
 
   :host([position='bottom'][opened]) .action-close,
@@ -280,14 +280,14 @@
   :host([position='center']) .action-close,
   :host([position='top']) .action-close,
   :host([position='top-left']) .action-close {
-    right: calc(--spacing(300) * var(--magma-density-container, 1));
-    top: calc(--spacing(300) * var(--magma-density-container, 1));
+    right: calc(--spacing(300) * var(--magma-density-container));
+    top: calc(--spacing(300) * var(--magma-density-container));
   }
 
   :host([position='bottom-right']) .action-close,
   :host([position='top-right']) .action-close {
-    left: calc(--spacing(300) * var(--magma-density-container, 1));
-    top: calc(--spacing(300) * var(--magma-density-container, 1));
+    left: calc(--spacing(300) * var(--magma-density-container));
+    top: calc(--spacing(300) * var(--magma-density-container));
   }
 
   :host([position='bottom'][opened]) .action-close,

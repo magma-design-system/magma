@@ -17,6 +17,6 @@
   --mds-kpi-text-animation-placeholder-char: ' ';
 
   display: grid;
-  gap: calc(--spacing(400) * var(--magma-density-container, 1));
-  grid-template-columns: repeat(auto-fit, minmax(calc(--spacing(4500) * var(--magma-density-container, 1)), 1fr));
+  gap: calc(--spacing(400) * var(--magma-density-container));
+  grid-template-columns: repeat(auto-fit, minmax(calc(--spacing(4500) * var(--magma-density-container)), 1fr));
 }

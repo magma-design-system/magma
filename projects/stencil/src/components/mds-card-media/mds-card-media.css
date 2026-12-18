@@ -10,10 +10,10 @@
 .content {
   align-items: flex-end;
   display: flex;
-  gap: calc(--spacing(200) * var(--magma-density-container, 1));
+  gap: calc(--spacing(200) * var(--magma-density-container));
   inset: 0;
   justify-content: center;
-  padding: calc(--spacing(400) * var(--magma-density-container, 1));
+  padding: calc(--spacing(400) * var(--magma-density-container));
   position: absolute;
 }
 

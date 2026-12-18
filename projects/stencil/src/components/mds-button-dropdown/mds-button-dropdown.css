@@ -15,7 +15,7 @@
   );
 
   /* the min-height of the size, as mds-button's */
-  --private-button-dropdown-height: calc(--spacing(900) * var(--magma-density-control, 1));
+  --private-button-dropdown-height: calc(--spacing(900) * var(--magma-density-control));
 
   align-self: flex-start;
   border-radius: var(--mds-button-dropdown-radius);
@@ -30,7 +30,7 @@
 mds-dropdown {
   border-radius: var(--mds-button-dropdown-window-radius);
   gap: --spacing(50);
-  padding: calc(--spacing(200) * var(--magma-density-control, 1));
+  padding: calc(--spacing(200) * var(--magma-density-control));
 }
 
 mds-button {

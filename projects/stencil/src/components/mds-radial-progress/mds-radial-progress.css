@@ -30,13 +30,13 @@
   display: flex;
   height: auto;
   justify-content: center;
-  padding: calc(--spacing(200) * var(--magma-density-marker, 1));
+  padding: calc(--spacing(200) * var(--magma-density-marker));
   transition-duration: var(--duration-500);
 
   /* not --mds-radial-progress: the tween moves the ring, a transition on top would lag it (#1177) */
   transition-property: background-color, --mds-radial-progress-color;
   transition-timing-function: ease-out;
-  width: calc(--spacing(1200) * var(--magma-density-marker, 1));
+  width: calc(--spacing(1200) * var(--magma-density-marker));
 }
 
 .value-container {

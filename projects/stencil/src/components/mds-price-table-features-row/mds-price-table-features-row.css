@@ -43,7 +43,7 @@
 }
 
 :host(:hover) > ::slotted([type='label']) {
-  transform: translate(calc(--spacing(200) * var(--magma-density-container, 1)), 0);
+  transform: translate(calc(--spacing(200) * var(--magma-density-container)), 0);
 }
 
 @import './css/mds-price-table-features-pref-animation.css';

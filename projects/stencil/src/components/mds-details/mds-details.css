@@ -15,7 +15,7 @@
 
   align-items: flex-start;
   display: flex;
-  gap: calc(--spacing(200) * var(--magma-density-container, 1));
+  gap: calc(--spacing(200) * var(--magma-density-container));
 }
 
 .content {
@@ -26,7 +26,7 @@
 
 .details {
   display: grid;
-  gap: calc(--spacing(400) * var(--magma-density-container, 1));
+  gap: calc(--spacing(400) * var(--magma-density-container));
   grid-template-rows: 0fr;
   opacity: 0;
   overflow: hidden;
@@ -43,7 +43,7 @@
 
 .content-expander {
   display: grid;
-  gap: calc(--spacing(500) * var(--magma-density-container, 1));
+  gap: calc(--spacing(500) * var(--magma-density-container));
   min-height: 0;
 }
 
@@ -51,7 +51,7 @@
   grid-template-rows: 1fr;
   opacity: 1;
   overflow: visible;
-  padding-top: calc(--spacing(300) * var(--magma-density-container, 1));
+  padding-top: calc(--spacing(300) * var(--magma-density-container));
   pointer-events: auto;
 
   /* inherit, not visible: the open content of a details inside a closed one stays hidden */
@@ -68,7 +68,7 @@
   border-radius: min(var(--magma-radius-xs), var(--magma-corner-cap) * --spacing(600));
   corner-shape: var(--magma-corner-shape);
   display: inline-flex;
-  gap: calc(--spacing(200) * var(--magma-density-container, 1));
+  gap: calc(--spacing(200) * var(--magma-density-container));
 }
 
 .header:focus-visible {
@@ -106,7 +106,7 @@
 
 .actions {
   display: flex;
-  gap: calc(--spacing(400) * var(--magma-density-container, 1));
+  gap: calc(--spacing(400) * var(--magma-density-container));
 }
 
 @import './css/mds-details-pref-animation.css';

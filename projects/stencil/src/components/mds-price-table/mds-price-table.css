@@ -2,5 +2,5 @@
 
 :host {
   display: grid;
-  gap: calc(--spacing(600) * var(--magma-density-container, 1));
+  gap: calc(--spacing(600) * var(--magma-density-container));
 }

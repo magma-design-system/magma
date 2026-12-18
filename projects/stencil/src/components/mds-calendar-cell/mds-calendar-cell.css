@@ -58,7 +58,7 @@
   --private-calendar-cell-background: var(--mds-calendar-cell-background, transparent);
   --private-calendar-cell-boundaries-padding: var(
     --mds-calendar-cell-boundaries-padding,
-    calc(--spacing(100) * var(--magma-density-control, 1))
+    calc(--spacing(100) * var(--magma-density-control))
   );
   --private-calendar-cell-color: var(
     --mds-calendar-cell-color,

@@ -15,9 +15,9 @@ mds-icon {
   border-bottom-right-radius: var(--magma-radius-xs);
   corner-shape: var(--magma-corner-shape);
   display: inline-flex;
-  gap: calc(--spacing(200) * var(--magma-density-container, 1));
-  height: calc(--spacing(600) * var(--magma-density-container, 1));
+  gap: calc(--spacing(200) * var(--magma-density-container));
+  height: calc(--spacing(600) * var(--magma-density-container));
   justify-self: start;
-  padding-left: calc(--spacing(200) * var(--magma-density-container, 1));
-  padding-right: calc(--spacing(200) * var(--magma-density-container, 1));
+  padding-left: calc(--spacing(200) * var(--magma-density-container));
+  padding-right: calc(--spacing(200) * var(--magma-density-container));
 }

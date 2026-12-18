@@ -53,9 +53,9 @@
   --private-input-select-icon-transition-duration: var(--mds-input-select-icon-transition-duration);
 
   /* the size of the field, lg by default: its height, its padding and the box of the arrow */
-  --private-input-select-height: calc(1lh + (--spacing(1200) - 1lh) * var(--magma-density-control, 1)); /* density: manual */
-  --private-input-select-padding-inline: calc(--spacing(400) * var(--magma-density-control, 1));
-  --private-input-select-arrow-area: calc(--spacing(1200) * var(--magma-density-control, 1));
+  --private-input-select-height: calc(1lh + (--spacing(1200) - 1lh) * var(--magma-density-control)); /* density: manual */
+  --private-input-select-padding-inline: calc(--spacing(400) * var(--magma-density-control));
+  --private-input-select-arrow-area: calc(--spacing(1200) * var(--magma-density-control));
 
   /* the radius of mds-input, capped at a part of the height of the field like it (#913, #995);
      the top tip keeps clear of the corner by it (#1368) */

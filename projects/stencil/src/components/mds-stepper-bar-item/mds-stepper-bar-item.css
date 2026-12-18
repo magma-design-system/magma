@@ -33,7 +33,7 @@
   --mds-stepper-bar-item-icon-color-done: rgb(var(--magma-success-on-emphasis));
   --mds-stepper-bar-item-icon-color-current: rgb(var(--magma-text-on-emphasis));
   --mds-stepper-bar-item-icon-color: rgb(var(--magma-text-subtle));
-  --mds-stepper-bar-item-min-width: calc(--spacing(4500) * var(--magma-density-marker, 1));
+  --mds-stepper-bar-item-min-width: calc(--spacing(4500) * var(--magma-density-marker));
   --mds-stepper-bar-item-progress-background: rgb(var(--magma-wash-strong));
   --mds-stepper-bar-item-progress-color: rgb(var(--magma-success-emphasis));
   --mds-stepper-bar-item-progress-thickness: --spacing(200);
@@ -46,7 +46,7 @@
   flex-direction: column;
   flex-grow: 1;
   flex-shrink: 0;
-  gap: calc(--spacing(400) * var(--magma-density-marker, 1));
+  gap: calc(--spacing(400) * var(--magma-density-marker));
   min-width: var(--mds-stepper-bar-item-min-width);
   position: relative;
   scroll-snap-align: center;
@@ -122,7 +122,7 @@
   display: flex;
   fill: var(--mds-stepper-bar-item-icon-color);
   flex-shrink: 0;
-  padding: calc(--spacing(200) * var(--magma-density-marker, 1));
+  padding: calc(--spacing(200) * var(--magma-density-marker));
   position: relative;
   transition-duration: var(--private-stepper-bar-item-duaration);
   transition-property: background-color, fill;
@@ -139,8 +139,8 @@
 
 .infos {
   display: grid;
-  gap: calc(--spacing(100) * var(--magma-density-marker, 1));
-  padding-left: calc(--spacing(100) * var(--magma-density-marker, 1));
+  gap: calc(--spacing(100) * var(--magma-density-marker));
+  padding-left: calc(--spacing(100) * var(--magma-density-marker));
 }
 
 .text {

@@ -3,15 +3,15 @@
  * `rows`) matches neither, so the field stays lg. */
 
 :host([size='md']) {
-  --private-input-select-height: calc(1lh + (--spacing(900) - 1lh) * var(--magma-density-control, 1)); /* density: manual */
-  --private-input-select-padding-inline: calc(--spacing(300) * var(--magma-density-control, 1));
-  --private-input-select-arrow-area: calc(--spacing(1000) * var(--magma-density-control, 1));
+  --private-input-select-height: calc(1lh + (--spacing(900) - 1lh) * var(--magma-density-control)); /* density: manual */
+  --private-input-select-padding-inline: calc(--spacing(300) * var(--magma-density-control));
+  --private-input-select-arrow-area: calc(--spacing(1000) * var(--magma-density-control));
 }
 
 :host([size='sm']) {
-  --private-input-select-height: calc(1lh + (--spacing(700) - 1lh) * var(--magma-density-control, 1)); /* density: manual */
-  --private-input-select-padding-inline: calc(--spacing(200) * var(--magma-density-control, 1));
-  --private-input-select-arrow-area: calc(--spacing(800) * var(--magma-density-control, 1));
+  --private-input-select-height: calc(1lh + (--spacing(700) - 1lh) * var(--magma-density-control)); /* density: manual */
+  --private-input-select-padding-inline: calc(--spacing(200) * var(--magma-density-control));
+  --private-input-select-arrow-area: calc(--spacing(800) * var(--magma-density-control));
 
   .icon {
     height: --spacing(400);

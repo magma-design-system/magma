@@ -71,6 +71,16 @@ describe('scaleValue', () => {
     });
   });
 
+  it('reads the multiplier bare: the build writes its fallback, as for every --magma-* token', () => {
+    expect(control).toBe('var(--magma-density-control)');
+    expect(scaleValue('calc(--spacing(400) * var(--magma-density-control, 1))', 'control')).toEqual(
+      {
+        value: `calc(--spacing(400) * ${control})`,
+        moved: 1,
+      },
+    );
+  });
+
   it('leaves a space that a formula of its own already multiplies', () => {
     const formula = `calc(--spacing(400) * ${control} + 1px)`;
     expect(scaleValue(formula, 'container')).toEqual({ value: formula, moved: 0 });
