@@ -32,7 +32,7 @@ illustration, content), and the design language is one group of it, Design langu
 | Who reads them | the `get_pattern` tool of the MCP server, the `ui` and `review` skills of the Claude Code plugin, the agents of the products, the docs site |
 | The format and its checks | `projects/lint/src/core/patterns.ts`, which ships inside `magma` |
 | The template | `projects/stencil/template/pattern.md`; for a domain, `projects/stencil/template/design-language.md`; for a block, `projects/stencil/template/block.md`; for a layout, `projects/stencil/template/layout.md` |
-| The contributor skills | `.claude/skills/magma-dev/skills/pattern-new`, `pattern-change`, `pattern-preview`, `pattern-list` (the maintainers' plugin `magma-dev`, not the plugin that ships) |
+| The contributor skills | `.claude/skills/magma-dev/skills/design`, the entry, and its children `design-language`, `design-layout`, `design-block`, `design-pattern` (the maintainers' plugin `magma-dev`, not the plugin that ships) |
 | A product layer | `magma/patterns/<id>.md` in the product's own repository |
 
 ## The method
@@ -46,13 +46,20 @@ illustration, content), and the design language is one group of it, Design langu
   thing are a defect. A new component comes as a proposal attached to the pattern: its intent,
   its API and what it is built on, with a prototype rendered in the draft preview; on the
   maintainer's yes it becomes an issue the pattern waits on. What the new pattern makes redundant is deprecated in its favour or
-  overwritten. The steps are those of `/magma-dev:pattern-new`, step 2, which `/magma-dev:pattern-change` follows
-  when a change swaps the components of a case or replaces a pattern (#1394).
+  overwritten. The steps are those of the skill `/magma-dev:design` (`references/new.md`, step
+  2), which a change follows too when it swaps the components of a case or replaces a pattern
+  (#1394).
 - **Every proposal is seen before it is kept.** A new pattern, block or domain, and a change to
   one, is shown rendered with the real components of the build before it is written as decided:
   each case as a draft preview (`.claude/previews`, served live by `mcp:serve.previews`), and each
   decision with its options side by side. The maintainer corrects it there, and sees the
   correction rendered again (the maintainer's rule, 2026-11-23).
+- **Every choice at its level, recorded at once.** One explanation of the maintainer touches
+  several levels (the design language, a layout, a block, a pattern, the files 4 and 5 of a
+  component, the product); each statement is given its level, checked against what is decided
+  there, and recorded in the register of choices with its date and his words until it is
+  written in its file, one pull request per destination. A view is built one region at a time,
+  each approved before the next, and in one block only where what it uses is proven (#1625).
 - **The variables of the situation, never a domain.** A pattern is defined on the few questions
   that decide the case (for `message-placement`: what the message is about, its outcome, whether
   its place is on screen, now or later, whether a decision is needed, what an action changed).
@@ -398,10 +405,11 @@ try: Press Salva: the error shows above the form, and what was written stays.
   stage: the repository's `.vscode/settings.json` maps the entry point the server writes,
   `.claude/previews/tailwind.css` (`docs/EDITOR_TOKENS.md`, "Tailwind classes").
 
-`/magma-dev:pattern-preview <id>` makes the previews a pattern lacks. `/magma-dev:pattern-new` and `/magma-dev:pattern-change`
-show every case as a draft preview while the proposal is written, so the maintainer corrects
-it before it is kept (The method, "Every proposal is seen before it is kept"), and call it again
-to save the previews, so a new or changed case leaves with its preview.
+`preview <id>` of the skill of its kind (`/magma-dev:design-pattern preview <id>`) makes the
+previews a file lacks. `new` and `change` show every case as a draft preview while the proposal
+is written, so the maintainer corrects it before it is kept (The method, "Every proposal is seen
+before it is kept"), and save the previews the same way, so a new or changed case leaves with
+its preview.
 
 ## The check
 
@@ -463,7 +471,7 @@ a prototype of it, markup marked `data-prototype="<tag>"`, which `render_preview
 `prototypes` instead of reporting it, and reports (`prototype-shipped`) once the release has
 the component; the component is proposed to Magma with its API and the image of the prototype
 (`agents/reporting.md`, "A component Magma lacks"), which becomes the issue a pattern of Magma
-waits on, as a proposal of `/magma-dev:pattern-new` does (#1492).
+waits on, as a proposal of `/magma-dev:design` does (#1492).
 
 The products learn the format from the section "A product's layer" of the shipped catalogue
 (`agents/patterns.md`, written by `sync-agent-docs.ts`), and write a layer with the plugin
@@ -481,19 +489,27 @@ check on a product's folder.
 
 With Claude Code on this repository:
 
-- `/magma-dev:pattern-new <the need>`: checks the list first, then the components that hold the role,
-  turns a candidate into a pattern or starts a new one, researches the sources, writes the
-  file, shows every case rendered as a draft for the maintainer to correct, runs the check, asks
-  only the decisions the sources do not settle with their options rendered, attaches the
-  proposal of a component the pattern needs and Magma lacks, opens the pull request;
-- `/magma-dev:pattern-change <id>`: shows why the current answer was decided, asks whether the change is
-  the default or one product's layer, shows the case as it is and as changed, rendered, before
-  writing it, keeps the old id on a rename, checks the components that hold the role when a
-  change swaps them;
-- `/magma-dev:pattern-preview <id>`: for each case with no preview, shows two options live and saves the
-  one the maintainer chooses; its drafts and the saved previews open in `mcp:serve.previews`,
-  for the maintainer to adjust by hand;
-- `/magma-dev:pattern-list`: the list, read only.
+- `/magma-dev:design <what to design>`: the entry. It takes the references and the maintainer's
+  words for a view, a flow or a rule, sorts each statement by level, checks it against what is
+  decided, asks what is open with the options rendered, records every choice in the register of
+  choices, passes each group to the skill of its level, builds a view piece by piece, and at the
+  end of a view writes the register's lines of Magma, one pull request per destination;
+- `/magma-dev:design-language`, `/magma-dev:design-layout`, `/magma-dev:design-block` and
+  `/magma-dev:design-pattern`, launched by name or read by `design`, each for the files of its
+  kind:
+  - `new <the need>`: checks the list first, then the components that hold the role, turns a
+    candidate into the file or starts a new one, researches the sources, writes the file, shows
+    every case rendered as a draft for the maintainer to correct, runs the check, asks only the
+    decisions the sources do not settle with their options rendered, attaches the proposal of a
+    component the file needs and Magma lacks, opens the pull request;
+  - `change <id>`: shows why the current answer was decided, asks whether the change is the
+    default or one product's layer, shows the case as it is and as changed, rendered, before
+    writing it, keeps the old id on a rename, checks the components that hold the role when a
+    change swaps them;
+  - `preview <id>`: for each case with no preview, shows two options live and saves the one the
+    maintainer chooses; its drafts and the saved previews open in `mcp:serve.previews`, for the
+    maintainer to adjust by hand;
+  - `list`: the list of its kind, read only.
 
 Without Claude:
 

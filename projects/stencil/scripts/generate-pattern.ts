@@ -77,9 +77,11 @@ const file = join(PATTERNS_DIR, `${id}.md`);
 const existing = existsSync(file)
   ? parsePatternFile(readFileSync(file, 'utf8'), file).data
   : undefined;
+/** The skill of magma-dev that changes a file of this kind: design-language, design-layout... */
+const skillOf = (kind: string) => (kind === DESIGN_LANGUAGE ? kind : `design-${kind}`);
 if (existing && existing.status !== 'candidate')
   fail(
-    `${relative(REPO, file)} exists, ${existing.status}: change it instead (/magma-dev:pattern-change ${id}).`,
+    `${relative(REPO, file)} exists, ${existing.status}: change it instead (/magma-dev:${skillOf(existing.kind)} change ${id}).`,
   );
 const kind = option('kind') ?? existing?.kind ?? 'pattern';
 if (kind !== 'pattern' && kind !== BLOCK && kind !== LAYOUT && kind !== DESIGN_LANGUAGE)

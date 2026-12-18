@@ -31,7 +31,8 @@ Two cases where the copy you see is not the one you edit:
 | `context-review` | Bring the agent context up to date before a pull request |
 | `magma-figma-component` | Align a component of the Figma library with the code |
 | `paradigm-check` | Judge the issues and pull requests of contributors, and reply; launched by a maintainer only |
-| `pattern-change`, `pattern-list`, `pattern-new`, `pattern-preview` | Define, change, list and preview the patterns |
+| `design` | Design a view, a flow or a rule from the maintainer's words: each statement by level, checked against what is decided, recorded in the register of choices, a view built piece by piece |
+| `design-language`, `design-layout`, `design-block`, `design-pattern` | The children of `design`: new, change, preview and list of the files of their level; launched by name, or read by `design` |
 | `when-and-where` | Write the need and the place of a family of components, the files 4 and 5 of epic #1579, from where it stands |
 
 The skills of this plugin are for the design system itself. The state of the work, its preview
@@ -45,6 +46,11 @@ A skill is `skills/<name>/SKILL.md`, its frontmatter `name` equal to its folder;
 reads sit next to it. A skill with side effects or a high cost that only a person should launch
 takes `disable-model-invocation: true`: its description then stays out of what every session
 loads. Name the new skill in `AGENTS.md` as `/magma-dev:<name>`.
+
+A family of skills has one entry and its children (`design`, #1625): only the entry is chosen
+from what the person says; the children take `disable-model-invocation: true` and are launched
+by name or read by the entry; what they share is written once, in the `references/` of the
+entry, and a child holds only what differs.
 
 Its description says what it does and when to use it in 300 characters at most; the rest goes
 in its body. Claude Code lists the descriptions of every plugin the person has enabled within one
