@@ -21,6 +21,7 @@ const block = (file: string, selector: string): Map<string, string> => {
 
 const vars = block('typography.css', ':root {')
 const theme = block('tailwind-theme-typography.css', '@theme {')
+const inlineTheme = block('tailwind-theme-typography.css', '@theme inline {')
 type Extension = { css?: string, tier?: string, cssOnly?: Array<{ css: string, value: string }> }
 type Node = { $value?: unknown, $type?: string, $description?: string, $extensions: Record<string, Extension> }
 const base = JSON.parse(readFileSync(resolve(DIST, 'dtcg', 'base.tokens.json'), 'utf8')) as Record<string, unknown>
@@ -77,8 +78,25 @@ describe('rhythm', () => {
     expect(px(vars.get('--magma-rhythm-content-actions'))).toBeGreaterThan(px(vars.get('--magma-rhythm-title-content')))
   })
 
-  test.each(Object.keys(RHYTHM))('the Tailwind theme bridges %s as a spacing key, with its value as fallback', (id) => {
-    expect(theme.get(`--spacing-${id}`)).toBe(`var(--magma-rhythm-${id}, ${vars.get(`--magma-rhythm-${id}`)})`)
+  // #691: inline, so the utility writes it where it is used, times the density of its group
+  const DENSITY: Record<string, string> = {
+    'between-markers': 'marker',
+    'inline': 'control',
+    'title-content': 'container',
+    'label-control': 'control',
+    'between-containers': 'container',
+    'between-fields': 'control',
+    'content-actions': 'container',
+    'inset': 'container',
+    'between-groups': 'container',
+    'between-sections': 'container',
+  }
+
+  test.each(Object.keys(RHYTHM))('the Tailwind theme bridges %s as a spacing key, with its value as fallback, times its density', (id) => {
+    expect(theme.get(`--spacing-${id}`)).toBeUndefined()
+    expect(inlineTheme.get(`--spacing-${id}`)).toBe(
+      `calc(var(--magma-rhythm-${id}, ${vars.get(`--magma-rhythm-${id}`)}) * var(--magma-density-${DENSITY[id]}, 1))`,
+    )
   })
 })
 

@@ -3,42 +3,52 @@
     "rhythm": {
       "between-markers": {
         "value": "{sizing.primitive.100}",
+        "density": "marker",
         "description": "rhythm/between-markers: between small marks side by side in one group, such as colour swatches, badges or avatars (gap-between-markers)."
       },
       "inline": {
         "value": "{sizing.primitive.300}",
+        "density": "control",
         "description": "rhythm/inline: between controls side by side, such as the actions of a row (gap-inline)."
       },
       "title-content": {
         "value": "{sizing.primitive.300}",
+        "density": "container",
         "description": "rhythm/title-content: between a title and its content (gap-title-content)."
       },
       "label-control": {
         "value": "{sizing.primitive.300}",
+        "density": "control",
         "description": "rhythm/label-control: between the label of a field and its control (gap-label-control)."
       },
       "between-containers": {
         "value": "{sizing.primitive.400}",
+        "density": "container",
         "description": "rhythm/between-containers: between containers with a boundary, such as the cards of a set (gap-between-containers)."
       },
       "between-fields": {
         "value": "{sizing.primitive.600}",
+        "density": "control",
         "description": "rhythm/between-fields: between the fields of a form (gap-between-fields)."
       },
       "content-actions": {
         "value": "{sizing.primitive.600}",
+        "density": "container",
         "description": "rhythm/content-actions: between the content of a container and the row of actions that closes it, such as the footer of a card (gap-content-actions)."
       },
       "inset": {
         "value": "{sizing.primitive.600}",
+        "density": "container",
         "description": "rhythm/inset: inside a container of a part, such as a card or a banner, shared by its regions (p-inset)."
       },
       "between-groups": {
         "value": "{sizing.primitive.1000}",
+        "density": "container",
         "description": "rhythm/between-groups: between the groups of fields of a form (gap-between-groups)."
       },
       "between-sections": {
         "value": "{sizing.primitive.1600}",
+        "density": "container",
         "description": "rhythm/between-sections: between the sections of a page (gap-between-sections)."
       }
     },
