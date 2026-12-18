@@ -61,8 +61,8 @@ What a component must do so that the consumer conventions hold:
 - **Styling API**: every shadow part is documented with `@part` in the JSDoc, every CSS custom property with `@prop` in the component CSS. A knob is named `--mds-<tag>[-<part>][-<variant>][-<state>]-<property>`: the part, the variant and the state it acts on, then the CSS property it sets, the state before the property (`--mds-chip-selected-background`, `--mds-tab-item-selected-color`, `--mds-modal-window-max-height`), `radius`, `shadow` and `background` short for `border-radius`, `box-shadow` and `background-color`, a duration as `transition-duration` or `animation-duration` (decided on #1499: the order of `mds-button` and `mds-modal`, in which every name ends with a property `magma/host-knobs` can find among the ones stylelint knows); the knobs of the items a parent sets on them may be documented by the parent (`mds-tab` documents `--mds-tab-item-default-color`). A custom property is **internal** unless its description starts with the mark: `Public.` for one promised to the products, `Public, static.` for a promised one that takes a value of its own rather than a token (the colours of an animated illustration, a cover colour from a catalogue record), which the consumer colour rule lets take a literal (`@prop --mds-button-radius: Public. Sets the border-radius of the component`). Mark one public only when a product needs it and no role, theme or prop gives it: a size or the layout in the page, a `z-index`, a line clamp, a timing of the behaviour, the root background, colour, radius or gap; the colours and sizes of inner parts and states, the durations of transitions, the pieces of a shadow and the copy on an item of a value its parent exposes stay internal (#1095). The public custom properties and the parts are the only styling surface consumers are allowed to use ([`conventions.md`](../../docs/agents/conventions.md#styling-components-from-outside)): rename or remove a public one only as a breaking change; an internal one may change in any release. `component-docs.ts` moves the mark into `documentation.json` (`visibility`, `static`) after the stencil build and fails it on a description that tries the mark and misses it (`scripts/style-contract-lib.ts`); the shipped `AGENTS.md` lists only the public ones and counts the others.
 - **Stylesheets**: every `.css` in a component's folder is reached from its `styleUrl` through `@import` or `@reference`, except the document sheets no sheet may import: `css/<tag>-property.css`, which `projects/styles/scripts/properties.ts` collects into globals.css, and `css/<tag>-pre-hydration.css`, which `projects/styles/scripts/hydrated.ts` collects into hydrated.css. A sheet nothing reaches never gets into the build, yet `check.tokens` still scans it: delete a dead one rather than leave it. `scripts/unreachable-sheets.spec.ts` fails on any (#1004).
 - **The box before hydration**: on a page that does not render it on the server, a host is an undefined element until the loader defines it: inline, and as big as its light DOM, 0 x 0 when it has none. A component whose box would move the page when it hydrates writes that box in `css/<tag>-pre-hydration.css`, next to the `:host` it copies: document CSS, every rule on `<tag>[attribute]...:not(:is([hydrated], .hydrated))` and nothing else, since page CSS beats `:host` whatever its layer and a rule that still matched the hydrated host would override it for good. `hydrated.ts` fails on any other selector and on an at-rule (`projects/styles/scripts/hydrated-lib.ts`). `mds-img` is the first (#1409): its display and width, and the ratio of `width` and `height` through typed `attr()`, which a browser without it drops. The server-rendered pages have their box from the declarative shadow root (#629).
-- **Values come from the tokens**, as colours do: lengths from the spacing scale (`--spacing(400)`, never `16px` or `1rem`), radii from `var(--magma-radius-*)`, durations and easings from `var(--duration-*)` and `var(--ease-*)`, stacking from the `--magma-*-z-index` tokens. A design decision among them (a colour, a radius, a shadow, a motion, a `z-index`) reaches the rules from a custom property on `:host` whose default is the token (next point). A literal only where no token can say it: `0`, `100%`, the `50%` that centers, the `1px` hairline, the alpha of a role (`rgb(var(--magma-text-default) / 0.08)`), a count. Stylelint rejects `em` and `ex` (`unit-disallowed-list`): a length that follows the text uses `lh` or `cap`, or a token. `magma/token-values` rejects a `px`, `rem`, `s` or `ms` literal in a component sheet, and a colour written as a literal (a hex, an `rgb()` of numbers): a shadow is `rgb(var(--magma-shadow-ink) / <alpha>)`; a value no token can say (a duration off the scale, a length the component's TypeScript parses with `cssSizeToNumber`, the white of a highlight, the palette of an illustration) keeps its literal under `stylelint-disable-next-line magma/token-values -- <the reason>` ([`CODING_STANDARDS.md`](../../docs/CODING_STANDARDS.md#component-sheets-values-from-the-tokens), #1059, #1092).
-- **The design decisions on `:host`** (#1499): the decisions the Magma tokens feed into a component, its colours (surfaces, ink, borders), radii, shadows, motion (durations, easings) and `z-index`, reach its rules from custom properties declared on `:host`, with the token as default (`--mds-banner-background: rgb(var(--magma-surface-overlay))`, `--mds-banner-radius: var(--magma-radius-2xl)`), as `mds-banner`, `mds-modal` and `mds-button` do. Why: the inspector shows on the host which tokens reach the component, so one sees where the design decisions pass, what works and what is to fix on the token side, and a value tried on the element reaches the shadow tree. Any custom property on `:host` counts, a knob `--mds-<tag>-*` with its `@prop`, a `--private-*` that picks among tokens (the palette of a variant of `mds-button`, which its tones read), a role `--magma-*` declared again for what the component holds (`mds-banner` passes `--magma-field-fill` to its fields); a variant, a state or a preference sets it again on its `:host(...)` and the rules below do not change. Not every part of every component: spacing, sizes and the rest of the geometry stay written in the rules (`mds-banner` keeps `gap: --spacing(600)`), unless the spacing is itself a choice of the look worth a knob (`--mds-button-gap`); the text keeps its typography classes. Read anywhere, since they are no decision of the component: `corner-shape: var(--magma-corner-shape)`, the page gutter `var(--magma-width-page-gutter)`, the focus ring (`--magma-outline-*`, `@apply focus-bounce`) and the hiding before hydration (`@apply not-hydrated`). `magma/host-knobs` holds it with the names of the knobs (Styling API); the sheets that do not follow it yet are in `scripts/host-knobs-pending.json`, each with the count of what the rule reports in it, a count that only goes down ([`CODING_STANDARDS.md`](../../docs/CODING_STANDARDS.md#component-sheets-the-design-decisions-on-host)).
+- **Values come from the tokens**, as colours do: lengths from the spacing scale (`--spacing(400)`, never `16px` or `1rem`), multiplied by the density of the group of the component ([Density](#density)), radii from `var(--magma-radius-*)`, durations and easings from `var(--duration-*)` and `var(--ease-*)`, stacking from the `--magma-*-z-index` tokens. A design decision among them (a colour, a radius, a shadow, a motion, a `z-index`) reaches the rules from a custom property on `:host` whose default is the token (next point). A literal only where no token can say it: `0`, `100%`, the `50%` that centers, the `1px` hairline, the alpha of a role (`rgb(var(--magma-text-default) / 0.08)`), a count. Stylelint rejects `em` and `ex` (`unit-disallowed-list`): a length that follows the text uses `lh` or `cap`, or a token. `magma/token-values` rejects a `px`, `rem`, `s` or `ms` literal in a component sheet, and a colour written as a literal (a hex, an `rgb()` of numbers): a shadow is `rgb(var(--magma-shadow-ink) / <alpha>)`; a value no token can say (a duration off the scale, a length the component's TypeScript parses with `cssSizeToNumber`, the white of a highlight, the palette of an illustration) keeps its literal under `stylelint-disable-next-line magma/token-values -- <the reason>` ([`CODING_STANDARDS.md`](../../docs/CODING_STANDARDS.md#component-sheets-values-from-the-tokens), #1059, #1092).
+- **The design decisions on `:host`** (#1499): the decisions the Magma tokens feed into a component, its colours (surfaces, ink, borders), radii, shadows, motion (durations, easings) and `z-index`, reach its rules from custom properties declared on `:host`, with the token as default (`--mds-banner-background: rgb(var(--magma-surface-overlay))`, `--mds-banner-radius: var(--magma-radius-container, var(--magma-radius-2xl))`), as `mds-banner`, `mds-modal` and `mds-button` do. Why: the inspector shows on the host which tokens reach the component, so one sees where the design decisions pass, what works and what is to fix on the token side, and a value tried on the element reaches the shadow tree. Any custom property on `:host` counts, a knob `--mds-<tag>-*` with its `@prop`, a `--private-*` that picks among tokens (the palette of a variant of `mds-button`, which its tones read), a role `--magma-*` declared again for what the component holds (`mds-banner` passes `--magma-field-fill` to its fields); a variant, a state or a preference sets it again on its `:host(...)` and the rules below do not change. Not every part of every component: spacing, sizes and the rest of the geometry stay written in the rules (`mds-banner` keeps `gap: calc(--spacing(600) * var(--magma-density-container, 1))`), unless the spacing is itself a choice of the look worth a knob (`--mds-button-gap`); the text keeps its typography classes. Read anywhere, since they are no decision of the component: `corner-shape: var(--magma-corner-shape)`, the multipliers of the density and the radius roles of a theme ([Density](#density)), the page gutter `var(--magma-width-page-gutter)`, the focus ring (`--magma-outline-*`, `@apply focus-bounce`) and the hiding before hydration (`@apply not-hydrated`). `magma/host-knobs` holds it with the names of the knobs (Styling API); the sheets that do not follow it yet are in `scripts/host-knobs-pending.json`, each with the count of what the rule reports in it, a count that only goes down ([`CODING_STANDARDS.md`](../../docs/CODING_STANDARDS.md#component-sheets-the-design-decisions-on-host)).
 - **Colours** come from the semantic roles (`rgb(var(--magma-surface-raised))`, `rgb(var(--magma-accent-emphasis))`), not from a raw palette step; the exceptions are the ones [`docs/agents/color.md`](../../docs/agents/color.md) lists (`label-*` for colours that encode data, the `--tone-neutral-seed` knockout). The contract: `projects/styles/SEMANTIC_COLOR_SPEC.md`.
 
 ### Reading a `--magma-*` token: never write its fallback
@@ -90,6 +90,75 @@ The chain keeps only the links that can resolve: a role declared on the `:root` 
 same sheet (`--magma-tint-*`) is skipped for the design token behind it, which a consumer may
 load on its own (`var(--magma-accent-emphasis, var(--variant-primary-04, 36 103 231))`). Every
 link is repeated in each declarative shadow root of a pre-rendered page.
+
+### Density
+
+A product, a theme or a region of the page sets how dense the components are with three
+multipliers, unitless and 1 by default (#691): `--magma-density-container`, `-control` and
+`-marker`. A component does not choose the density: it says which group its spaces follow and
+writes them so that the multiplier reaches them. At 1, not a pixel moves.
+
+**The group** is the `@density` docs tag of the component (`container`, `control`, `marker`
+or `none`; [`docs/COMPONENTS.md`](../../docs/COMPONENTS.md#categories)), next to its
+`@category`; a part takes the group of its first parent unless it writes its own.
+
+**A space is multiplied where it is used**, never where a token is declared: a custom
+property resolves its `var()` on the element that declares it, so a multiplier set on a
+region would not reach a value computed on `:root`.
+
+```css
+/* a space of the component: the group of the component */
+padding: calc(--spacing(400) * var(--magma-density-control, 1));
+
+/* a relation of the rhythm: the group of what it separates, whatever the component */
+gap: calc(var(--magma-rhythm-between-fields) * var(--magma-density-control, 1));
+margin-block-start: calc(var(--magma-rhythm-inset) * var(--magma-density-container, 1));
+```
+
+The rhythm follows the group of what it separates: `inset`, `title-content`,
+`content-actions`, `between-containers`, `between-groups` and `between-sections` the
+container one, `between-fields`, `label-control` and `inline` the control one,
+`between-markers` the marker one (`role.json`, `density`; the Tailwind utilities of the rhythm,
+`gap-between-fields`, multiply the same way).
+
+**What stays** at every density, and is written bare: a hairline under one step
+(`--spacing(50)`, `--spacing(75)`); a border, an outline, a ring, an underline; a shadow and a
+filter (the depth, #1711); a radius (next paragraph); the type (size, line, tracking); the
+size of an icon, which follows the text; an `@property` default; the minimum and maximum widths
+of a `container`, which are the layout's. A component of group `none` keeps every space.
+
+**An exception of a part** is a comment on the line of the declaration:
+`/* density: none */` keeps it, `/* density: <group> */` gives it another group (a control drawn
+by the sheet of a container, for example), `/* density: manual */` marks a formula that reads a multiplier itself.
+The fields are manual: the line stays and only the padding around it scales, so the text never
+gets clipped.
+
+```css
+--private-input-height: calc(1lh + (--spacing(1200) - 1lh) * var(--magma-density-control, 1)); /* density: manual */
+```
+
+`mds-button`, `mds-button-dropdown` and `mds-tab-item` scale their height whole instead: at
+0.75 a medium button is 27px, at 1.25 it is 45px, over the 44px of the larger target (WCAG
+2.5.5); [`density.md`](../../docs/agents/patterns/density.md) says which density is for which
+context.
+
+**The radius** does not follow the density: a theme sets it per group through three roles
+Magma does not declare, `--magma-radius-container`, `-control` and `-marker`. A component reads
+the role of its group in front of the step it has today, so with no theme nothing changes; a
+shape that means a circle (a radio, an avatar, a dot) reads none.
+
+```css
+--mds-card-radius: var(--magma-radius-container, var(--magma-radius-2xl));
+```
+
+`nx run stencil:density` writes the multipliers into the sheets (`scripts/density.ts`, the
+rules in `scripts/density-lib.ts`): a space that misses its multiplier gets it, one multiplied
+by another group is moved to its own, one that stays loses it. It is idempotent, so it runs
+again after a component changes group, and on the branch of Magma 3.
+`nx run stencil:check.density` (CI) is the same rewrite that fails instead of writing, and
+fails on a component with no group and on a `manual` declaration that reads no multiplier;
+`-- --report` lists every space with what it does and why. The scaffold writes the spaces of a
+new component already multiplied (`--density <group>`, [Scaffolding](#scaffolding-a-new-component)).
 
 ### Vendor prefixes come from the build
 
@@ -264,11 +333,11 @@ Authoring templates with inline rules and section prompts live in [`template/usa
 A new component starts from its approved proposal: the issue that says its intent, why no component holds the role, its API (props, slots, events), what it is built on and its accessibility, with the prototype the maintainer saw rendered (#1492). A proposal comes from `/magma-dev:pattern-new` (a pattern that needs it) or from the agent of a product (`docs/agents/reporting.md`, "A component Magma lacks"). The API of the proposal is the starting point of the props, slots and events; a change to it is said in the issue. The prototype is markup marked `data-prototype="<tag>"`, in the draft or the preview of the case that waits on the component (`magma-gap`): once the build has the component, `render_preview` reports every prototype of it (`prototype-shipped`) and the build of the preview images fails on it, so the change that adds the component writes it in those previews and drops their `magma-gap`.
 
 ```bash
-nx run stencil:generate mds-component-name --category <id>    # a component that stands alone
-nx run stencil:generate mds-component-name --parent <tag>     # a part of a compound
+nx run stencil:generate mds-component-name --category <id> --density <group>  # a component that stands alone
+nx run stencil:generate mds-component-name --parent <tag>     # a part of a compound (--density only where it differs)
 ```
 
-`scripts/generate-component.ts` writes the component from [`template/component/`](template/component) and [`template/usage/`](template/usage), with no prompt, so it runs under Nx and under an agent (#1499): `mds-component-name.tsx` with its place in the catalogue in the JSDoc above `@Component` and the preferences reflected on the host; `mds-component-name.css` with its design decisions as custom properties on `:host` ([The design decisions on `:host`](#authoring-rules)) and the spacing in the rules; `css/` with the fouc sheet and the `pref-animation`, `pref-contrast` and `pref-mode` sheets (delete the ones the component does not refine, with their `@import`); `test/` with a Vitest e2e and the stories file titled `UI / <Category title> / <Name>` with its `States` story, or, for a part, the MDX page of its usage docs under the page of its parent; `usage/` with the three files. The build fails on a component with neither `@category` nor `@parent`: the categories and the rules are in [`docs/COMPONENTS.md`](../../docs/COMPONENTS.md#categories). Building the component a pattern proposed, from its issue to its pull request: the skill `/magma-dev:component-new` (`.claude/skills/magma-dev/skills/component-new/SKILL.md`).
+`scripts/generate-component.ts` writes the component from [`template/component/`](template/component) and [`template/usage/`](template/usage), with no prompt, so it runs under Nx and under an agent (#1499): `mds-component-name.tsx` with its place in the catalogue in the JSDoc above `@Component` and the preferences reflected on the host; `mds-component-name.css` with its design decisions as custom properties on `:host` ([The design decisions on `:host`](#authoring-rules)) and the spacing in the rules, multiplied by the density of its group ([Density](#density)); `css/` with the fouc sheet and the `pref-animation`, `pref-contrast` and `pref-mode` sheets (delete the ones the component does not refine, with their `@import`); `test/` with a Vitest e2e and the stories file titled `UI / <Category title> / <Name>` with its `States` story, or, for a part, the MDX page of its usage docs under the page of its parent; `usage/` with the three files. The build fails on a component with neither `@category` nor `@parent`, or with no `@density` of its own or of its parent: the categories and the rules are in [`docs/COMPONENTS.md`](../../docs/COMPONENTS.md#categories). Building the component a pattern proposed, from its issue to its pull request: the skill `/magma-dev:component-new` (`.claude/skills/magma-dev/skills/component-new/SKILL.md`).
 
 `npm run generate.usage` (from `projects/stencil`, with npm and not Nx: the script prompts) still writes the usage files of an existing component that has none.
 

@@ -2,7 +2,7 @@
 
 > Scope: dark mode, the user preferences (contrast, motion, consumption), the named
 > themes, the surface levels and elevation, the global design decisions you may override,
-> and the corner geometry axis. Requires the styles setup in [`assets.md`](assets.md).
+> the density of the components and the corner geometry axis. Requires the styles setup in [`assets.md`](assets.md).
 > The color roles themselves: [`color.md`](color.md).
 
 The component layer already handles these - **do not re-implement them in app code**.
@@ -161,6 +161,45 @@ Override `--magma-*` vars only inside the `overrides` cascade layer:
 @layer overrides { :root { --magma-disabled-opacity: 0.35; } }
 ```
 
+## Density
+
+Three multipliers set how dense the components are, one per group of components, so a
+product makes its tables tighter without shrinking its buttons below a finger:
+
+| Multiplier | The group | For example |
+| --- | --- | --- |
+| `--magma-density-container` | what holds content | cards, banners, tables, dialogs, dropdowns |
+| `--magma-density-control` | what takes a click or a value | buttons, fields, tabs, switches |
+| `--magma-density-marker` | what marks content | badges, chips, labels, mentions |
+
+Each is a number, `1` by default: `0.75` compact, `1` standard, `1.25` comfortable, and
+any value between. It multiplies the padding, the gaps and the heights of the group, and
+the rhythm between them (`gap-between-fields` follows the controls, `p-inset` the
+containers). It never changes the text, the borders, the shadows, the radii or the icons.
+Set it in the `overrides` layer, on `:root` for the product or on an element for a region
+of the page (a dense table, a roomy form):
+
+```css
+@layer overrides {
+  :root {
+    --magma-density-container: 0.75;
+    --magma-density-marker: 0.75;
+  }
+
+  .data-view {
+    --magma-density-control: 0.75;
+  }
+}
+```
+
+The rhythm utilities and the components already multiply; a space in your own CSS that
+should follow the density multiplies by the group of what it separates, where it is used:
+`padding: calc(var(--magma-rhythm-inset) * var(--magma-density-container))`.
+
+A compact control is 27px high: keep `1` or more where it is touched, `1.25` puts a
+button over the 44px of a large target. Which density for which context:
+[`patterns/density.md`](patterns/density.md).
+
 ## Corner geometry
 
 Corner geometry is an axis of its own, because the shape and the radius scale tuned
@@ -177,6 +216,25 @@ by itself changes the shape WITHOUT the scale.
 In your own CSS take radii from the `--magma-radius-*` scale (`none`, `3xs` ... `5xl`,
 `full`), which follows the axis: `border-radius: var(--magma-radius-lg)`. A raw
 `--radius-*` token or a pixel value stays the same under every shape.
+
+The radius of a whole group of components is a decision of the product too: three roles,
+`--magma-radius-container`, `--magma-radius-control` and `--magma-radius-marker`, which
+Magma does not set. Unset, every component keeps its own step; set, the role replaces the
+step of every component of its group, at every size. A shape that means a circle (a radio,
+an avatar, a dot) keeps it. Take the value from the scale, and set the role on
+`[data-corner-shape]` too, so a subtree with another shape gets the radius tuned for it:
+
+```css
+@layer overrides {
+  :root,
+  [data-corner-shape] {
+    --magma-radius-container: var(--magma-radius-lg);
+    --magma-radius-control: var(--magma-radius-full);
+  }
+}
+```
+
+The radius does not follow the density: a compact card keeps the radius of the product.
 
 A browser without `corner-shape` (Firefox, Safari) gets round corners and the round
 scale on its own. A control of your own whose radius is past half its height
