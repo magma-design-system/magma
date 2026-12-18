@@ -14,6 +14,7 @@ type AvatarContent = 'count' | 'image' | 'initials' | 'icon' | 'fallback';
  * @part wrapper - The wrapper which contains media displayed
  * @part media - The media displayed
  * @category data
+ * @density marker
  */
 
 @Component({

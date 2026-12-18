@@ -40,6 +40,7 @@ const toDay = (iso: string): DateTime => DateTime.fromISO(iso).startOf('day');
 /**
  * @slot preselection - Add `HTML elements` or `components` shown in the calendar preselection area.
  * @category forms
+ * @density container
  */
 @Component({
   tag: 'mds-calendar',

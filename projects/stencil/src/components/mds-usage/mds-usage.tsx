@@ -14,6 +14,7 @@ import localeIt from './meta/locale.it.json';
  * @part icon - The icon of the header, the one of `variant` unless `icon` is set
  * @part label - The label of the header, the name of `variant` unless `alias` is set
  * @category content
+ * @density container
  */
 
 @Component({

@@ -30,6 +30,7 @@ const mountedPrefs = new Set<HTMLElement>();
  *    </mds-pref-language>
  *  </mds-pref>
  * @category preferences
+ * @density container
  */
 
 @Component({

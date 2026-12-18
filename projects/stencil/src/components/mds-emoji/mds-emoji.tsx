@@ -27,6 +27,7 @@ const PART_ORIGINS: Record<keyof SvgDictionary, string> = {
 
 /**
  * @category content
+ * @density none
  */
 @Component({
   tag: 'mds-emoji',

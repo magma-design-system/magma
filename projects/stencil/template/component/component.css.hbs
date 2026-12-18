@@ -12,7 +12,8 @@
    (projects/stencil/SPEC.md, "The design decisions on :host"): its colours, radii, shadows,
    motion and z-index are custom properties on :host with the token as default, so the inspector
    shows which tokens reach {{tag}}; the rules read them. A variant, a state or a preference sets
-   one again on its :host(...). Spacing and geometry stay written in the rules. A knob is named
+   one again on its :host(...). Spacing and geometry stay written in the rules, each space
+   multiplied by the density of its group (SPEC.md, "Density"). A knob is named
    --{{tag}}[-<part>][-<variant>][-<state>]-<property>, internal unless a product needs it and no
    role, theme or prop gives it: then its @prop starts with `Public.` (SPEC.md, Styling API) */
 
@@ -31,8 +32,8 @@
   color: var(--{{tag}}-color);
   corner-shape: var(--magma-corner-shape);
   display: flex;
-  gap: --spacing(200);
-  padding: --spacing(400);
+  gap: {{gap}};
+  padding: {{padding}};
   transition-duration: var(--private-{{short}}-transition-duration);
   transition-property: background-color, color;
   transition-timing-function: var(--{{tag}}-transition-timing-function);

@@ -3,6 +3,7 @@ import { Component, Host, h } from '@stencil/core';
 /**
  * @slot - Add `mds-kpi-item` element/s.
  * @category data
+ * @density container
  */
 
 @Component({

@@ -30,6 +30,7 @@ import localeIt from './meta/locale.it.json';
 /**
  * @part media - The native `<img>` that shows the picture
  * @category content
+ * @density none
  */
 @Component({
   tag: 'mds-img',

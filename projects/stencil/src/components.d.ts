@@ -200,6 +200,7 @@ export { NoiseType, PreloadType } from "./components/mds-video-wall/meta/types";
 export namespace Components {
     /**
      * @category structure
+     * @density container
      */
     interface MdsAccordion {
         /**
@@ -237,6 +238,7 @@ export namespace Components {
     }
     /**
      * @category structure
+     * @density container
      */
     interface MdsAccordionTimer {
         /**
@@ -288,11 +290,13 @@ export namespace Components {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsAuthor {
     }
     /**
      * @category data
+     * @density marker
      */
     interface MdsAvatar {
         /**
@@ -323,6 +327,7 @@ export namespace Components {
     }
     /**
      * @category data
+     * @density marker
      */
     interface MdsAvatarStack {
         /**
@@ -362,6 +367,7 @@ export namespace Components {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsBadge {
         /**
@@ -386,6 +392,7 @@ export namespace Components {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface MdsBanner {
         /**
@@ -427,6 +434,7 @@ export namespace Components {
     }
     /**
      * @category data
+     * @density marker
      */
     interface MdsBenchmarkBar {
         /**
@@ -460,6 +468,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsBibliography {
         /**
@@ -510,6 +519,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsBook {
         /**
@@ -566,6 +576,7 @@ export namespace Components {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsBreadcrumb {
         /**
@@ -589,6 +600,7 @@ export namespace Components {
     }
     /**
      * @category actions
+     * @density control
      */
     interface MdsButton {
         /**
@@ -686,6 +698,7 @@ export namespace Components {
     }
     /**
      * @category actions
+     * @density control
      */
     interface MdsButtonDropdown {
         /**
@@ -777,11 +790,13 @@ export namespace Components {
     }
     /**
      * @category actions
+     * @density control
      */
     interface MdsButtonGroup {
     }
     /**
      * @category forms
+     * @density container
      */
     interface MdsCalendar {
         /**
@@ -868,6 +883,7 @@ export namespace Components {
     }
     /**
      * @parent mds-calendar
+     * @density control
      */
     interface MdsCalendarCell {
         /**
@@ -914,6 +930,7 @@ export namespace Components {
     }
     /**
      * @category structure
+     * @density container
      */
     interface MdsCard {
         /**
@@ -944,6 +961,7 @@ export namespace Components {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsChip {
         /**
@@ -994,6 +1012,7 @@ export namespace Components {
     }
     /**
      * @category structure
+     * @density container
      */
     interface MdsDetails {
         /**
@@ -1004,6 +1023,7 @@ export namespace Components {
     }
     /**
      * @category overlays
+     * @density container
      */
     interface MdsDropdown {
         /**
@@ -1083,6 +1103,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsEmoji {
         /**
@@ -1132,6 +1153,7 @@ export namespace Components {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsEntity {
         /**
@@ -1161,6 +1183,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsFile {
         /**
@@ -1191,6 +1214,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsFilePreview {
         /**
@@ -1246,6 +1270,7 @@ export namespace Components {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsFilter {
         /**
@@ -1296,6 +1321,7 @@ export namespace Components {
     }
     /**
      * @category structure
+     * @density container
      */
     interface MdsHeader {
         /**
@@ -1370,6 +1396,7 @@ export namespace Components {
     }
     /**
      * @category overlays
+     * @density container
      */
     interface MdsHelp {
         /**
@@ -1389,6 +1416,7 @@ export namespace Components {
     }
     /**
      * @category structure
+     * @density container
      */
     interface MdsHorizontalScroll {
         /**
@@ -1409,11 +1437,13 @@ export namespace Components {
     }
     /**
      * @category structure
+     * @density none
      */
     interface MdsHr {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsIcon {
         /**
@@ -1428,6 +1458,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsImg {
         /**
@@ -1481,6 +1512,7 @@ export namespace Components {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInput {
         /**
@@ -1636,6 +1668,7 @@ export namespace Components {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInputDate {
         /**
@@ -1720,6 +1753,7 @@ export namespace Components {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInputDateRange {
         /**
@@ -1813,6 +1847,7 @@ export namespace Components {
     }
     /**
      * @category forms
+     * @density container
      */
     interface MdsInputField {
         /**
@@ -1840,6 +1875,7 @@ export namespace Components {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInputOtp {
         /**
@@ -1869,6 +1905,7 @@ export namespace Components {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInputRange {
         /**
@@ -1918,6 +1955,7 @@ export namespace Components {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInputSelect {
         /**
@@ -1989,6 +2027,7 @@ export namespace Components {
     }
     /**
      * @category forms
+     * @density marker
      */
     interface MdsInputSwitch {
         /**
@@ -2048,6 +2087,7 @@ export namespace Components {
     }
     /**
      * @parent mds-input mds-input-date mds-input-select
+     * @density container
      */
     interface MdsInputTip {
         /**
@@ -2077,6 +2117,7 @@ export namespace Components {
     }
     /**
      * @category forms
+     * @density container
      */
     interface MdsInputUpload {
         /**
@@ -2127,6 +2168,7 @@ export namespace Components {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsKeyboard {
         /**
@@ -2153,6 +2195,7 @@ export namespace Components {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsKpi {
     }
@@ -2180,6 +2223,7 @@ export namespace Components {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsLabel {
         /**
@@ -2214,6 +2258,7 @@ export namespace Components {
     }
     /**
      * @category actions
+     * @density none
      */
     interface MdsLink {
         /**
@@ -2260,6 +2305,7 @@ export namespace Components {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsList {
         /**
@@ -2289,6 +2335,7 @@ export namespace Components {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsMention {
         /**
@@ -2311,6 +2358,7 @@ export namespace Components {
     }
     /**
      * @category overlays
+     * @density container
      */
     interface MdsModal {
         /**
@@ -2354,6 +2402,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsNote {
         /**
@@ -2369,6 +2418,7 @@ export namespace Components {
     }
     /**
      * @category feedback
+     * @density marker
      */
     interface MdsNotification {
         /**
@@ -2408,6 +2458,7 @@ export namespace Components {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsPaginator {
         /**
@@ -2440,6 +2491,7 @@ export namespace Components {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsPolicyAi {
         /**
@@ -2478,6 +2530,7 @@ export namespace Components {
      * </mds-pref-language>
      * </mds-pref>
      * @category preferences
+     * @density container
      */
     interface MdsPref {
         /**
@@ -2495,6 +2548,7 @@ export namespace Components {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefAnimation {
         /**
@@ -2508,6 +2562,7 @@ export namespace Components {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefConsumption {
         /**
@@ -2521,6 +2576,7 @@ export namespace Components {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefContrast {
         /**
@@ -2534,6 +2590,7 @@ export namespace Components {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefLanguage {
         /**
@@ -2564,6 +2621,7 @@ export namespace Components {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefMode {
         /**
@@ -2586,6 +2644,7 @@ export namespace Components {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefTheme {
         /**
@@ -2639,6 +2698,7 @@ export namespace Components {
      * flow of the page; under it, it docks small in a corner of the window, always in view, and its
      * lens zooms it without leaving the controls.
      * @category content
+     * @density container
      */
     interface MdsPreview {
         /**
@@ -2672,6 +2732,7 @@ export namespace Components {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsPriceTable {
     }
@@ -2726,6 +2787,7 @@ export namespace Components {
     }
     /**
      * @category feedback
+     * @density marker
      */
     interface MdsProgress {
         /**
@@ -2761,6 +2823,7 @@ export namespace Components {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface MdsPushNotification {
         /**
@@ -2849,6 +2912,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsQuote {
         /**
@@ -2864,6 +2928,7 @@ export namespace Components {
     }
     /**
      * @category actions
+     * @density control
      */
     interface MdsRadialMenu {
         /**
@@ -2951,6 +3016,7 @@ export namespace Components {
     }
     /**
      * @category feedback
+     * @density marker
      */
     interface MdsRadialProgress {
         /**
@@ -2975,6 +3041,7 @@ export namespace Components {
     }
     /**
      * @category structure
+     * @density none
      */
     interface MdsSeparator {
         /**
@@ -2985,6 +3052,7 @@ export namespace Components {
     }
     /**
      * @category feedback
+     * @density marker
      */
     interface MdsSpinner {
         /**
@@ -2995,6 +3063,7 @@ export namespace Components {
     }
     /**
      * @category actions
+     * @density container
      */
     interface MdsStatusBar {
         /**
@@ -3022,6 +3091,7 @@ export namespace Components {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsStepperBar {
         /**
@@ -3037,6 +3107,7 @@ export namespace Components {
     }
     /**
      * @parent mds-stepper-bar
+     * @density marker
      */
     interface MdsStepperBarItem {
         /**
@@ -3089,6 +3160,7 @@ export namespace Components {
      * step of a palette): named for assistive technology by its label and its value, with an inset
      * edge that keeps it visible on any surface, whatever its colour.
      * @category tags
+     * @density marker
      */
     interface MdsSwatch {
         /**
@@ -3119,6 +3191,7 @@ export namespace Components {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsTab {
         /**
@@ -3159,6 +3232,7 @@ export namespace Components {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsTabBar {
     }
@@ -3247,6 +3321,7 @@ export namespace Components {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsTable {
         /**
@@ -3385,6 +3460,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsText {
         /**
@@ -3416,6 +3492,7 @@ export namespace Components {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface MdsToast {
         /**
@@ -3454,6 +3531,7 @@ export namespace Components {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface MdsToastRegion {
         /**
@@ -3469,6 +3547,7 @@ export namespace Components {
     }
     /**
      * @category overlays
+     * @density container
      */
     interface MdsTooltip {
         /**
@@ -3537,6 +3616,7 @@ export namespace Components {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsTree {
         /**
@@ -3634,6 +3714,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsUrlView {
         /**
@@ -3656,6 +3737,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsUsage {
         /**
@@ -3674,6 +3756,7 @@ export namespace Components {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsVideoWall {
         /**
@@ -3712,6 +3795,7 @@ export namespace Components {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface MdsZero {
     }
@@ -3934,6 +4018,7 @@ declare global {
     }
     /**
      * @category structure
+     * @density container
      */
     interface HTMLMdsAccordionElement extends Components.MdsAccordion, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsAccordionElementEventMap>(type: K, listener: (this: HTMLMdsAccordionElement, ev: MdsAccordionCustomEvent<HTMLMdsAccordionElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -3976,6 +4061,7 @@ declare global {
     }
     /**
      * @category structure
+     * @density container
      */
     interface HTMLMdsAccordionTimerElement extends Components.MdsAccordionTimer, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsAccordionTimerElementEventMap>(type: K, listener: (this: HTMLMdsAccordionTimerElement, ev: MdsAccordionTimerCustomEvent<HTMLMdsAccordionTimerElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4016,6 +4102,7 @@ declare global {
     };
     /**
      * @category data
+     * @density container
      */
     interface HTMLMdsAuthorElement extends Components.MdsAuthor, HTMLStencilElement {
     }
@@ -4025,6 +4112,7 @@ declare global {
     };
     /**
      * @category data
+     * @density marker
      */
     interface HTMLMdsAvatarElement extends Components.MdsAvatar, HTMLStencilElement {
     }
@@ -4034,6 +4122,7 @@ declare global {
     };
     /**
      * @category data
+     * @density marker
      */
     interface HTMLMdsAvatarStackElement extends Components.MdsAvatarStack, HTMLStencilElement {
     }
@@ -4052,6 +4141,7 @@ declare global {
     };
     /**
      * @category tags
+     * @density marker
      */
     interface HTMLMdsBadgeElement extends Components.MdsBadge, HTMLStencilElement {
     }
@@ -4064,6 +4154,7 @@ declare global {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface HTMLMdsBannerElement extends Components.MdsBanner, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsBannerElementEventMap>(type: K, listener: (this: HTMLMdsBannerElement, ev: MdsBannerCustomEvent<HTMLMdsBannerElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4081,6 +4172,7 @@ declare global {
     };
     /**
      * @category data
+     * @density marker
      */
     interface HTMLMdsBenchmarkBarElement extends Components.MdsBenchmarkBar, HTMLStencilElement {
     }
@@ -4090,6 +4182,7 @@ declare global {
     };
     /**
      * @category content
+     * @density none
      */
     interface HTMLMdsBibliographyElement extends Components.MdsBibliography, HTMLStencilElement {
     }
@@ -4099,6 +4192,7 @@ declare global {
     };
     /**
      * @category content
+     * @density none
      */
     interface HTMLMdsBookElement extends Components.MdsBook, HTMLStencilElement {
     }
@@ -4111,6 +4205,7 @@ declare global {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface HTMLMdsBreadcrumbElement extends Components.MdsBreadcrumb, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsBreadcrumbElementEventMap>(type: K, listener: (this: HTMLMdsBreadcrumbElement, ev: MdsBreadcrumbCustomEvent<HTMLMdsBreadcrumbElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4148,6 +4243,7 @@ declare global {
     };
     /**
      * @category actions
+     * @density control
      */
     interface HTMLMdsButtonElement extends Components.MdsButton, HTMLStencilElement {
     }
@@ -4160,6 +4256,7 @@ declare global {
     }
     /**
      * @category actions
+     * @density control
      */
     interface HTMLMdsButtonDropdownElement extends Components.MdsButtonDropdown, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsButtonDropdownElementEventMap>(type: K, listener: (this: HTMLMdsButtonDropdownElement, ev: MdsButtonDropdownCustomEvent<HTMLMdsButtonDropdownElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4177,6 +4274,7 @@ declare global {
     };
     /**
      * @category actions
+     * @density control
      */
     interface HTMLMdsButtonGroupElement extends Components.MdsButtonGroup, HTMLStencilElement {
     }
@@ -4200,6 +4298,7 @@ declare global {
     }
     /**
      * @category forms
+     * @density container
      */
     interface HTMLMdsCalendarElement extends Components.MdsCalendar, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsCalendarElementEventMap>(type: K, listener: (this: HTMLMdsCalendarElement, ev: MdsCalendarCustomEvent<HTMLMdsCalendarElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4217,6 +4316,7 @@ declare global {
     };
     /**
      * @parent mds-calendar
+     * @density control
      */
     interface HTMLMdsCalendarCellElement extends Components.MdsCalendarCell, HTMLStencilElement {
     }
@@ -4226,6 +4326,7 @@ declare global {
     };
     /**
      * @category structure
+     * @density container
      */
     interface HTMLMdsCardElement extends Components.MdsCard, HTMLStencilElement {
     }
@@ -4276,6 +4377,7 @@ declare global {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface HTMLMdsChipElement extends Components.MdsChip, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsChipElementEventMap>(type: K, listener: (this: HTMLMdsChipElement, ev: MdsChipCustomEvent<HTMLMdsChipElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4296,6 +4398,7 @@ declare global {
     }
     /**
      * @category structure
+     * @density container
      */
     interface HTMLMdsDetailsElement extends Components.MdsDetails, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsDetailsElementEventMap>(type: K, listener: (this: HTMLMdsDetailsElement, ev: MdsDetailsCustomEvent<HTMLMdsDetailsElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4318,6 +4421,7 @@ declare global {
     }
     /**
      * @category overlays
+     * @density container
      */
     interface HTMLMdsDropdownElement extends Components.MdsDropdown, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsDropdownElementEventMap>(type: K, listener: (this: HTMLMdsDropdownElement, ev: MdsDropdownCustomEvent<HTMLMdsDropdownElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4335,6 +4439,7 @@ declare global {
     };
     /**
      * @category content
+     * @density none
      */
     interface HTMLMdsEmojiElement extends Components.MdsEmoji, HTMLStencilElement {
     }
@@ -4344,6 +4449,7 @@ declare global {
     };
     /**
      * @category data
+     * @density container
      */
     interface HTMLMdsEntityElement extends Components.MdsEntity, HTMLStencilElement {
     }
@@ -4356,6 +4462,7 @@ declare global {
     }
     /**
      * @category content
+     * @density container
      */
     interface HTMLMdsFileElement extends Components.MdsFile, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsFileElementEventMap>(type: K, listener: (this: HTMLMdsFileElement, ev: MdsFileCustomEvent<HTMLMdsFileElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4377,6 +4484,7 @@ declare global {
     }
     /**
      * @category content
+     * @density container
      */
     interface HTMLMdsFilePreviewElement extends Components.MdsFilePreview, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsFilePreviewElementEventMap>(type: K, listener: (this: HTMLMdsFilePreviewElement, ev: MdsFilePreviewCustomEvent<HTMLMdsFilePreviewElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4397,6 +4505,7 @@ declare global {
     }
     /**
      * @category forms
+     * @density control
      */
     interface HTMLMdsFilterElement extends Components.MdsFilter, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsFilterElementEventMap>(type: K, listener: (this: HTMLMdsFilterElement, ev: MdsFilterCustomEvent<HTMLMdsFilterElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4438,6 +4547,7 @@ declare global {
     }
     /**
      * @category structure
+     * @density container
      */
     interface HTMLMdsHeaderElement extends Components.MdsHeader, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsHeaderElementEventMap>(type: K, listener: (this: HTMLMdsHeaderElement, ev: MdsHeaderCustomEvent<HTMLMdsHeaderElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4475,6 +4585,7 @@ declare global {
     };
     /**
      * @category overlays
+     * @density container
      */
     interface HTMLMdsHelpElement extends Components.MdsHelp, HTMLStencilElement {
     }
@@ -4484,6 +4595,7 @@ declare global {
     };
     /**
      * @category structure
+     * @density container
      */
     interface HTMLMdsHorizontalScrollElement extends Components.MdsHorizontalScroll, HTMLStencilElement {
     }
@@ -4493,6 +4605,7 @@ declare global {
     };
     /**
      * @category structure
+     * @density none
      */
     interface HTMLMdsHrElement extends Components.MdsHr, HTMLStencilElement {
     }
@@ -4502,6 +4615,7 @@ declare global {
     };
     /**
      * @category content
+     * @density none
      */
     interface HTMLMdsIconElement extends Components.MdsIcon, HTMLStencilElement {
     }
@@ -4515,6 +4629,7 @@ declare global {
     }
     /**
      * @category content
+     * @density none
      */
     interface HTMLMdsImgElement extends Components.MdsImg, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsImgElementEventMap>(type: K, listener: (this: HTMLMdsImgElement, ev: MdsImgCustomEvent<HTMLMdsImgElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4540,6 +4655,7 @@ declare global {
     }
     /**
      * @category forms
+     * @density control
      */
     interface HTMLMdsInputElement extends Components.MdsInput, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsInputElementEventMap>(type: K, listener: (this: HTMLMdsInputElement, ev: MdsInputCustomEvent<HTMLMdsInputElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4561,6 +4677,7 @@ declare global {
     }
     /**
      * @category forms
+     * @density control
      */
     interface HTMLMdsInputDateElement extends Components.MdsInputDate, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsInputDateElementEventMap>(type: K, listener: (this: HTMLMdsInputDateElement, ev: MdsInputDateCustomEvent<HTMLMdsInputDateElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4584,6 +4701,7 @@ declare global {
     }
     /**
      * @category forms
+     * @density control
      */
     interface HTMLMdsInputDateRangeElement extends Components.MdsInputDateRange, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsInputDateRangeElementEventMap>(type: K, listener: (this: HTMLMdsInputDateRangeElement, ev: MdsInputDateRangeCustomEvent<HTMLMdsInputDateRangeElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4610,6 +4728,7 @@ declare global {
     };
     /**
      * @category forms
+     * @density container
      */
     interface HTMLMdsInputFieldElement extends Components.MdsInputField, HTMLStencilElement {
     }
@@ -4619,6 +4738,7 @@ declare global {
     };
     /**
      * @category forms
+     * @density control
      */
     interface HTMLMdsInputOtpElement extends Components.MdsInputOtp, HTMLStencilElement {
     }
@@ -4632,6 +4752,7 @@ declare global {
     }
     /**
      * @category forms
+     * @density control
      */
     interface HTMLMdsInputRangeElement extends Components.MdsInputRange, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsInputRangeElementEventMap>(type: K, listener: (this: HTMLMdsInputRangeElement, ev: MdsInputRangeCustomEvent<HTMLMdsInputRangeElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4665,6 +4786,7 @@ declare global {
     }
     /**
      * @category forms
+     * @density control
      */
     interface HTMLMdsInputSelectElement extends Components.MdsInputSelect, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsInputSelectElementEventMap>(type: K, listener: (this: HTMLMdsInputSelectElement, ev: MdsInputSelectCustomEvent<HTMLMdsInputSelectElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4685,6 +4807,7 @@ declare global {
     }
     /**
      * @category forms
+     * @density marker
      */
     interface HTMLMdsInputSwitchElement extends Components.MdsInputSwitch, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsInputSwitchElementEventMap>(type: K, listener: (this: HTMLMdsInputSwitchElement, ev: MdsInputSwitchCustomEvent<HTMLMdsInputSwitchElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4702,6 +4825,7 @@ declare global {
     };
     /**
      * @parent mds-input mds-input-date mds-input-select
+     * @density container
      */
     interface HTMLMdsInputTipElement extends Components.MdsInputTip, HTMLStencilElement {
     }
@@ -4723,6 +4847,7 @@ declare global {
     }
     /**
      * @category forms
+     * @density container
      */
     interface HTMLMdsInputUploadElement extends Components.MdsInputUpload, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsInputUploadElementEventMap>(type: K, listener: (this: HTMLMdsInputUploadElement, ev: MdsInputUploadCustomEvent<HTMLMdsInputUploadElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4740,6 +4865,7 @@ declare global {
     };
     /**
      * @category tags
+     * @density marker
      */
     interface HTMLMdsKeyboardElement extends Components.MdsKeyboard, HTMLStencilElement {
     }
@@ -4758,6 +4884,7 @@ declare global {
     };
     /**
      * @category data
+     * @density container
      */
     interface HTMLMdsKpiElement extends Components.MdsKpi, HTMLStencilElement {
     }
@@ -4779,6 +4906,7 @@ declare global {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface HTMLMdsLabelElement extends Components.MdsLabel, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsLabelElementEventMap>(type: K, listener: (this: HTMLMdsLabelElement, ev: MdsLabelCustomEvent<HTMLMdsLabelElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4796,6 +4924,7 @@ declare global {
     };
     /**
      * @category actions
+     * @density none
      */
     interface HTMLMdsLinkElement extends Components.MdsLink, HTMLStencilElement {
     }
@@ -4805,6 +4934,7 @@ declare global {
     };
     /**
      * @category data
+     * @density container
      */
     interface HTMLMdsListElement extends Components.MdsList, HTMLStencilElement {
     }
@@ -4826,6 +4956,7 @@ declare global {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface HTMLMdsMentionElement extends Components.MdsMention, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsMentionElementEventMap>(type: K, listener: (this: HTMLMdsMentionElement, ev: MdsMentionCustomEvent<HTMLMdsMentionElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4849,6 +4980,7 @@ declare global {
     }
     /**
      * @category overlays
+     * @density container
      */
     interface HTMLMdsModalElement extends Components.MdsModal, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsModalElementEventMap>(type: K, listener: (this: HTMLMdsModalElement, ev: MdsModalCustomEvent<HTMLMdsModalElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4869,6 +5001,7 @@ declare global {
     }
     /**
      * @category content
+     * @density container
      */
     interface HTMLMdsNoteElement extends Components.MdsNote, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsNoteElementEventMap>(type: K, listener: (this: HTMLMdsNoteElement, ev: MdsNoteCustomEvent<HTMLMdsNoteElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4886,6 +5019,7 @@ declare global {
     };
     /**
      * @category feedback
+     * @density marker
      */
     interface HTMLMdsNotificationElement extends Components.MdsNotification, HTMLStencilElement {
     }
@@ -4898,6 +5032,7 @@ declare global {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface HTMLMdsPaginatorElement extends Components.MdsPaginator, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsPaginatorElementEventMap>(type: K, listener: (this: HTMLMdsPaginatorElement, ev: MdsPaginatorCustomEvent<HTMLMdsPaginatorElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4924,6 +5059,7 @@ declare global {
     };
     /**
      * @category tags
+     * @density marker
      */
     interface HTMLMdsPolicyAiElement extends Components.MdsPolicyAi, HTMLStencilElement {
     }
@@ -4948,6 +5084,7 @@ declare global {
      * </mds-pref-language>
      * </mds-pref>
      * @category preferences
+     * @density container
      */
     interface HTMLMdsPrefElement extends Components.MdsPref, HTMLStencilElement {
     }
@@ -4960,6 +5097,7 @@ declare global {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface HTMLMdsPrefAnimationElement extends Components.MdsPrefAnimation, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsPrefAnimationElementEventMap>(type: K, listener: (this: HTMLMdsPrefAnimationElement, ev: MdsPrefAnimationCustomEvent<HTMLMdsPrefAnimationElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4980,6 +5118,7 @@ declare global {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface HTMLMdsPrefConsumptionElement extends Components.MdsPrefConsumption, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsPrefConsumptionElementEventMap>(type: K, listener: (this: HTMLMdsPrefConsumptionElement, ev: MdsPrefConsumptionCustomEvent<HTMLMdsPrefConsumptionElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5000,6 +5139,7 @@ declare global {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface HTMLMdsPrefContrastElement extends Components.MdsPrefContrast, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsPrefContrastElementEventMap>(type: K, listener: (this: HTMLMdsPrefContrastElement, ev: MdsPrefContrastCustomEvent<HTMLMdsPrefContrastElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5021,6 +5161,7 @@ declare global {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface HTMLMdsPrefLanguageElement extends Components.MdsPrefLanguage, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsPrefLanguageElementEventMap>(type: K, listener: (this: HTMLMdsPrefLanguageElement, ev: MdsPrefLanguageCustomEvent<HTMLMdsPrefLanguageElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5061,6 +5202,7 @@ declare global {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface HTMLMdsPrefModeElement extends Components.MdsPrefMode, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsPrefModeElementEventMap>(type: K, listener: (this: HTMLMdsPrefModeElement, ev: MdsPrefModeCustomEvent<HTMLMdsPrefModeElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5082,6 +5224,7 @@ declare global {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface HTMLMdsPrefThemeElement extends Components.MdsPrefTheme, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsPrefThemeElementEventMap>(type: K, listener: (this: HTMLMdsPrefThemeElement, ev: MdsPrefThemeCustomEvent<HTMLMdsPrefThemeElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5126,6 +5269,7 @@ declare global {
      * flow of the page; under it, it docks small in a corner of the window, always in view, and its
      * lens zooms it without leaving the controls.
      * @category content
+     * @density container
      */
     interface HTMLMdsPreviewElement extends Components.MdsPreview, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsPreviewElementEventMap>(type: K, listener: (this: HTMLMdsPreviewElement, ev: MdsPreviewCustomEvent<HTMLMdsPreviewElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5143,6 +5287,7 @@ declare global {
     };
     /**
      * @category data
+     * @density container
      */
     interface HTMLMdsPriceTableElement extends Components.MdsPriceTable, HTMLStencilElement {
     }
@@ -5206,6 +5351,7 @@ declare global {
     };
     /**
      * @category feedback
+     * @density marker
      */
     interface HTMLMdsProgressElement extends Components.MdsProgress, HTMLStencilElement {
     }
@@ -5220,6 +5366,7 @@ declare global {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface HTMLMdsPushNotificationElement extends Components.MdsPushNotification, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsPushNotificationElementEventMap>(type: K, listener: (this: HTMLMdsPushNotificationElement, ev: MdsPushNotificationCustomEvent<HTMLMdsPushNotificationElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5257,6 +5404,7 @@ declare global {
     };
     /**
      * @category content
+     * @density none
      */
     interface HTMLMdsQuoteElement extends Components.MdsQuote, HTMLStencilElement {
     }
@@ -5266,6 +5414,7 @@ declare global {
     };
     /**
      * @category actions
+     * @density control
      */
     interface HTMLMdsRadialMenuElement extends Components.MdsRadialMenu, HTMLStencilElement {
     }
@@ -5284,6 +5433,7 @@ declare global {
     };
     /**
      * @category feedback
+     * @density marker
      */
     interface HTMLMdsRadialProgressElement extends Components.MdsRadialProgress, HTMLStencilElement {
     }
@@ -5293,6 +5443,7 @@ declare global {
     };
     /**
      * @category structure
+     * @density none
      */
     interface HTMLMdsSeparatorElement extends Components.MdsSeparator, HTMLStencilElement {
     }
@@ -5302,6 +5453,7 @@ declare global {
     };
     /**
      * @category feedback
+     * @density marker
      */
     interface HTMLMdsSpinnerElement extends Components.MdsSpinner, HTMLStencilElement {
     }
@@ -5311,6 +5463,7 @@ declare global {
     };
     /**
      * @category actions
+     * @density container
      */
     interface HTMLMdsStatusBarElement extends Components.MdsStatusBar, HTMLStencilElement {
     }
@@ -5323,6 +5476,7 @@ declare global {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface HTMLMdsStepperBarElement extends Components.MdsStepperBar, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsStepperBarElementEventMap>(type: K, listener: (this: HTMLMdsStepperBarElement, ev: MdsStepperBarCustomEvent<HTMLMdsStepperBarElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5343,6 +5497,7 @@ declare global {
     }
     /**
      * @parent mds-stepper-bar
+     * @density marker
      */
     interface HTMLMdsStepperBarItemElement extends Components.MdsStepperBarItem, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsStepperBarItemElementEventMap>(type: K, listener: (this: HTMLMdsStepperBarItemElement, ev: MdsStepperBarItemCustomEvent<HTMLMdsStepperBarItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5363,6 +5518,7 @@ declare global {
      * step of a palette): named for assistive technology by its label and its value, with an inset
      * edge that keeps it visible on any surface, whatever its colour.
      * @category tags
+     * @density marker
      */
     interface HTMLMdsSwatchElement extends Components.MdsSwatch, HTMLStencilElement {
     }
@@ -5375,6 +5531,7 @@ declare global {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface HTMLMdsTabElement extends Components.MdsTab, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsTabElementEventMap>(type: K, listener: (this: HTMLMdsTabElement, ev: MdsTabCustomEvent<HTMLMdsTabElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5395,6 +5552,7 @@ declare global {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface HTMLMdsTabBarElement extends Components.MdsTabBar, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsTabBarElementEventMap>(type: K, listener: (this: HTMLMdsTabBarElement, ev: MdsTabBarCustomEvent<HTMLMdsTabBarElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5456,6 +5614,7 @@ declare global {
     }
     /**
      * @category data
+     * @density container
      */
     interface HTMLMdsTableElement extends Components.MdsTable, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsTableElementEventMap>(type: K, listener: (this: HTMLMdsTableElement, ev: MdsTableCustomEvent<HTMLMdsTableElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5538,6 +5697,7 @@ declare global {
     };
     /**
      * @category content
+     * @density none
      */
     interface HTMLMdsTextElement extends Components.MdsText, HTMLStencilElement {
     }
@@ -5550,6 +5710,7 @@ declare global {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface HTMLMdsToastElement extends Components.MdsToast, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsToastElementEventMap>(type: K, listener: (this: HTMLMdsToastElement, ev: MdsToastCustomEvent<HTMLMdsToastElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5567,6 +5728,7 @@ declare global {
     };
     /**
      * @category feedback
+     * @density container
      */
     interface HTMLMdsToastRegionElement extends Components.MdsToastRegion, HTMLStencilElement {
     }
@@ -5576,6 +5738,7 @@ declare global {
     };
     /**
      * @category overlays
+     * @density container
      */
     interface HTMLMdsTooltipElement extends Components.MdsTooltip, HTMLStencilElement {
     }
@@ -5585,6 +5748,7 @@ declare global {
     };
     /**
      * @category navigation
+     * @density control
      */
     interface HTMLMdsTreeElement extends Components.MdsTree, HTMLStencilElement {
     }
@@ -5618,6 +5782,7 @@ declare global {
     }
     /**
      * @category content
+     * @density container
      */
     interface HTMLMdsUrlViewElement extends Components.MdsUrlView, HTMLStencilElement {
         addEventListener<K extends keyof HTMLMdsUrlViewElementEventMap>(type: K, listener: (this: HTMLMdsUrlViewElement, ev: MdsUrlViewCustomEvent<HTMLMdsUrlViewElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5635,6 +5800,7 @@ declare global {
     };
     /**
      * @category content
+     * @density container
      */
     interface HTMLMdsUsageElement extends Components.MdsUsage, HTMLStencilElement {
     }
@@ -5644,6 +5810,7 @@ declare global {
     };
     /**
      * @category content
+     * @density container
      */
     interface HTMLMdsVideoWallElement extends Components.MdsVideoWall, HTMLStencilElement {
     }
@@ -5653,6 +5820,7 @@ declare global {
     };
     /**
      * @category feedback
+     * @density container
      */
     interface HTMLMdsZeroElement extends Components.MdsZero, HTMLStencilElement {
     }
@@ -5788,6 +5956,7 @@ declare namespace LocalJSX {
 
     /**
      * @category structure
+     * @density container
      */
     interface MdsAccordion {
         /**
@@ -5841,6 +6010,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category structure
+     * @density container
      */
     interface MdsAccordionTimer {
         /**
@@ -5912,11 +6082,13 @@ declare namespace LocalJSX {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsAuthor {
     }
     /**
      * @category data
+     * @density marker
      */
     interface MdsAvatar {
         /**
@@ -5947,6 +6119,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category data
+     * @density marker
      */
     interface MdsAvatarStack {
         /**
@@ -5986,6 +6159,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsBadge {
         /**
@@ -6010,6 +6184,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface MdsBanner {
         /**
@@ -6055,6 +6230,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category data
+     * @density marker
      */
     interface MdsBenchmarkBar {
         /**
@@ -6088,6 +6264,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsBibliography {
         /**
@@ -6138,6 +6315,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsBook {
         /**
@@ -6194,6 +6372,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsBreadcrumb {
         /**
@@ -6225,6 +6404,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category actions
+     * @density control
      */
     interface MdsButton {
         /**
@@ -6326,6 +6506,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category actions
+     * @density control
      */
     interface MdsButtonDropdown {
         /**
@@ -6425,11 +6606,13 @@ declare namespace LocalJSX {
     }
     /**
      * @category actions
+     * @density control
      */
     interface MdsButtonGroup {
     }
     /**
      * @category forms
+     * @density container
      */
     interface MdsCalendar {
         /**
@@ -6535,6 +6718,7 @@ declare namespace LocalJSX {
     }
     /**
      * @parent mds-calendar
+     * @density control
      */
     interface MdsCalendarCell {
         /**
@@ -6581,6 +6765,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category structure
+     * @density container
      */
     interface MdsCard {
         /**
@@ -6611,6 +6796,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsChip {
         /**
@@ -6673,6 +6859,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category structure
+     * @density container
      */
     interface MdsDetails {
         /**
@@ -6687,6 +6874,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category overlays
+     * @density container
      */
     interface MdsDropdown {
         /**
@@ -6778,6 +6966,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsEmoji {
         /**
@@ -6788,6 +6977,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsEntity {
         /**
@@ -6817,6 +7007,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsFile {
         /**
@@ -6851,6 +7042,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsFilePreview {
         /**
@@ -6914,6 +7106,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsFilter {
         /**
@@ -6972,6 +7165,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category structure
+     * @density container
      */
     interface MdsHeader {
         /**
@@ -7048,6 +7242,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category overlays
+     * @density container
      */
     interface MdsHelp {
         /**
@@ -7067,6 +7262,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category structure
+     * @density container
      */
     interface MdsHorizontalScroll {
         /**
@@ -7087,11 +7283,13 @@ declare namespace LocalJSX {
     }
     /**
      * @category structure
+     * @density none
      */
     interface MdsHr {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsIcon {
         /**
@@ -7101,6 +7299,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsImg {
         /**
@@ -7162,6 +7361,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInput {
         /**
@@ -7316,6 +7516,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInputDate {
         /**
@@ -7398,6 +7599,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInputDateRange {
         /**
@@ -7497,6 +7699,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category forms
+     * @density container
      */
     interface MdsInputField {
         /**
@@ -7536,6 +7739,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInputOtp {
         /**
@@ -7573,6 +7777,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInputRange {
         /**
@@ -7634,6 +7839,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category forms
+     * @density control
      */
     interface MdsInputSelect {
         /**
@@ -7705,6 +7911,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category forms
+     * @density marker
      */
     interface MdsInputSwitch {
         /**
@@ -7772,6 +7979,7 @@ declare namespace LocalJSX {
     }
     /**
      * @parent mds-input mds-input-date mds-input-select
+     * @density container
      */
     interface MdsInputTip {
         /**
@@ -7801,6 +8009,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category forms
+     * @density container
      */
     interface MdsInputUpload {
         /**
@@ -7847,6 +8056,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsKeyboard {
         /**
@@ -7873,6 +8083,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsKpi {
     }
@@ -7900,6 +8111,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsLabel {
         /**
@@ -7938,6 +8150,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category actions
+     * @density none
      */
     interface MdsLink {
         /**
@@ -7984,6 +8197,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsList {
         /**
@@ -8013,6 +8227,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsMention {
         /**
@@ -8039,6 +8254,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category overlays
+     * @density container
      */
     interface MdsModal {
         /**
@@ -8094,6 +8310,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsNote {
         /**
@@ -8113,6 +8330,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category feedback
+     * @density marker
      */
     interface MdsNotification {
         /**
@@ -8152,6 +8370,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsPaginator {
         /**
@@ -8188,6 +8407,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category tags
+     * @density marker
      */
     interface MdsPolicyAi {
         /**
@@ -8226,6 +8446,7 @@ declare namespace LocalJSX {
      * </mds-pref-language>
      * </mds-pref>
      * @category preferences
+     * @density container
      */
     interface MdsPref {
         /**
@@ -8243,6 +8464,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefAnimation {
         /**
@@ -8260,6 +8482,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefConsumption {
         /**
@@ -8277,6 +8500,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefContrast {
         /**
@@ -8294,6 +8518,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefLanguage {
         /**
@@ -8336,6 +8561,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefMode {
         /**
@@ -8362,6 +8588,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category preferences
+     * @density control
      */
     interface MdsPrefTheme {
         /**
@@ -8427,6 +8654,7 @@ declare namespace LocalJSX {
      * flow of the page; under it, it docks small in a corner of the window, always in view, and its
      * lens zooms it without leaving the controls.
      * @category content
+     * @density container
      */
     interface MdsPreview {
         /**
@@ -8464,6 +8692,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsPriceTable {
     }
@@ -8518,6 +8747,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category feedback
+     * @density marker
      */
     interface MdsProgress {
         /**
@@ -8553,6 +8783,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface MdsPushNotification {
         /**
@@ -8644,6 +8875,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsQuote {
         /**
@@ -8659,6 +8891,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category actions
+     * @density control
      */
     interface MdsRadialMenu {
         /**
@@ -8746,6 +8979,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category feedback
+     * @density marker
      */
     interface MdsRadialProgress {
         /**
@@ -8770,6 +9004,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category structure
+     * @density none
      */
     interface MdsSeparator {
         /**
@@ -8780,6 +9015,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category feedback
+     * @density marker
      */
     interface MdsSpinner {
         /**
@@ -8790,6 +9026,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category actions
+     * @density container
      */
     interface MdsStatusBar {
         /**
@@ -8813,6 +9050,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsStepperBar {
         /**
@@ -8832,6 +9070,7 @@ declare namespace LocalJSX {
     }
     /**
      * @parent mds-stepper-bar
+     * @density marker
      */
     interface MdsStepperBarItem {
         /**
@@ -8888,6 +9127,7 @@ declare namespace LocalJSX {
      * step of a palette): named for assistive technology by its label and its value, with an inset
      * edge that keeps it visible on any surface, whatever its colour.
      * @category tags
+     * @density marker
      */
     interface MdsSwatch {
         /**
@@ -8918,6 +9158,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsTab {
         /**
@@ -8962,6 +9203,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsTabBar {
         /**
@@ -9066,6 +9308,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category data
+     * @density container
      */
     interface MdsTable {
         /**
@@ -9189,6 +9432,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density none
      */
     interface MdsText {
         /**
@@ -9220,6 +9464,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface MdsToast {
         /**
@@ -9262,6 +9507,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface MdsToastRegion {
         /**
@@ -9277,6 +9523,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category overlays
+     * @density container
      */
     interface MdsTooltip {
         /**
@@ -9345,6 +9592,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category navigation
+     * @density control
      */
     interface MdsTree {
         /**
@@ -9442,6 +9690,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsUrlView {
         /**
@@ -9468,6 +9717,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsUsage {
         /**
@@ -9486,6 +9736,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category content
+     * @density container
      */
     interface MdsVideoWall {
         /**
@@ -9524,6 +9775,7 @@ declare namespace LocalJSX {
     }
     /**
      * @category feedback
+     * @density container
      */
     interface MdsZero {
     }
@@ -10457,6 +10709,7 @@ declare module "@stencil/core" {
         interface IntrinsicElements {
             /**
              * @category structure
+             * @density container
              */
             "mds-accordion": LocalJSX.IntrinsicElements["mds-accordion"] & JSXBase.HTMLAttributes<HTMLMdsAccordionElement>;
             /**
@@ -10465,6 +10718,7 @@ declare module "@stencil/core" {
             "mds-accordion-item": LocalJSX.IntrinsicElements["mds-accordion-item"] & JSXBase.HTMLAttributes<HTMLMdsAccordionItemElement>;
             /**
              * @category structure
+             * @density container
              */
             "mds-accordion-timer": LocalJSX.IntrinsicElements["mds-accordion-timer"] & JSXBase.HTMLAttributes<HTMLMdsAccordionTimerElement>;
             /**
@@ -10473,14 +10727,17 @@ declare module "@stencil/core" {
             "mds-accordion-timer-item": LocalJSX.IntrinsicElements["mds-accordion-timer-item"] & JSXBase.HTMLAttributes<HTMLMdsAccordionTimerItemElement>;
             /**
              * @category data
+             * @density container
              */
             "mds-author": LocalJSX.IntrinsicElements["mds-author"] & JSXBase.HTMLAttributes<HTMLMdsAuthorElement>;
             /**
              * @category data
+             * @density marker
              */
             "mds-avatar": LocalJSX.IntrinsicElements["mds-avatar"] & JSXBase.HTMLAttributes<HTMLMdsAvatarElement>;
             /**
              * @category data
+             * @density marker
              */
             "mds-avatar-stack": LocalJSX.IntrinsicElements["mds-avatar-stack"] & JSXBase.HTMLAttributes<HTMLMdsAvatarStackElement>;
             /**
@@ -10489,26 +10746,32 @@ declare module "@stencil/core" {
             "mds-avatar-stack-item": LocalJSX.IntrinsicElements["mds-avatar-stack-item"] & JSXBase.HTMLAttributes<HTMLMdsAvatarStackItemElement>;
             /**
              * @category tags
+             * @density marker
              */
             "mds-badge": LocalJSX.IntrinsicElements["mds-badge"] & JSXBase.HTMLAttributes<HTMLMdsBadgeElement>;
             /**
              * @category feedback
+             * @density container
              */
             "mds-banner": LocalJSX.IntrinsicElements["mds-banner"] & JSXBase.HTMLAttributes<HTMLMdsBannerElement>;
             /**
              * @category data
+             * @density marker
              */
             "mds-benchmark-bar": LocalJSX.IntrinsicElements["mds-benchmark-bar"] & JSXBase.HTMLAttributes<HTMLMdsBenchmarkBarElement>;
             /**
              * @category content
+             * @density none
              */
             "mds-bibliography": LocalJSX.IntrinsicElements["mds-bibliography"] & JSXBase.HTMLAttributes<HTMLMdsBibliographyElement>;
             /**
              * @category content
+             * @density none
              */
             "mds-book": LocalJSX.IntrinsicElements["mds-book"] & JSXBase.HTMLAttributes<HTMLMdsBookElement>;
             /**
              * @category navigation
+             * @density control
              */
             "mds-breadcrumb": LocalJSX.IntrinsicElements["mds-breadcrumb"] & JSXBase.HTMLAttributes<HTMLMdsBreadcrumbElement>;
             /**
@@ -10517,26 +10780,32 @@ declare module "@stencil/core" {
             "mds-breadcrumb-item": LocalJSX.IntrinsicElements["mds-breadcrumb-item"] & JSXBase.HTMLAttributes<HTMLMdsBreadcrumbItemElement>;
             /**
              * @category actions
+             * @density control
              */
             "mds-button": LocalJSX.IntrinsicElements["mds-button"] & JSXBase.HTMLAttributes<HTMLMdsButtonElement>;
             /**
              * @category actions
+             * @density control
              */
             "mds-button-dropdown": LocalJSX.IntrinsicElements["mds-button-dropdown"] & JSXBase.HTMLAttributes<HTMLMdsButtonDropdownElement>;
             /**
              * @category actions
+             * @density control
              */
             "mds-button-group": LocalJSX.IntrinsicElements["mds-button-group"] & JSXBase.HTMLAttributes<HTMLMdsButtonGroupElement>;
             /**
              * @category forms
+             * @density container
              */
             "mds-calendar": LocalJSX.IntrinsicElements["mds-calendar"] & JSXBase.HTMLAttributes<HTMLMdsCalendarElement>;
             /**
              * @parent mds-calendar
+             * @density control
              */
             "mds-calendar-cell": LocalJSX.IntrinsicElements["mds-calendar-cell"] & JSXBase.HTMLAttributes<HTMLMdsCalendarCellElement>;
             /**
              * @category structure
+             * @density container
              */
             "mds-card": LocalJSX.IntrinsicElements["mds-card"] & JSXBase.HTMLAttributes<HTMLMdsCardElement>;
             /**
@@ -10557,34 +10826,42 @@ declare module "@stencil/core" {
             "mds-card-media": LocalJSX.IntrinsicElements["mds-card-media"] & JSXBase.HTMLAttributes<HTMLMdsCardMediaElement>;
             /**
              * @category tags
+             * @density marker
              */
             "mds-chip": LocalJSX.IntrinsicElements["mds-chip"] & JSXBase.HTMLAttributes<HTMLMdsChipElement>;
             /**
              * @category structure
+             * @density container
              */
             "mds-details": LocalJSX.IntrinsicElements["mds-details"] & JSXBase.HTMLAttributes<HTMLMdsDetailsElement>;
             /**
              * @category overlays
+             * @density container
              */
             "mds-dropdown": LocalJSX.IntrinsicElements["mds-dropdown"] & JSXBase.HTMLAttributes<HTMLMdsDropdownElement>;
             /**
              * @category content
+             * @density none
              */
             "mds-emoji": LocalJSX.IntrinsicElements["mds-emoji"] & JSXBase.HTMLAttributes<HTMLMdsEmojiElement>;
             /**
              * @category data
+             * @density container
              */
             "mds-entity": LocalJSX.IntrinsicElements["mds-entity"] & JSXBase.HTMLAttributes<HTMLMdsEntityElement>;
             /**
              * @category content
+             * @density container
              */
             "mds-file": LocalJSX.IntrinsicElements["mds-file"] & JSXBase.HTMLAttributes<HTMLMdsFileElement>;
             /**
              * @category content
+             * @density container
              */
             "mds-file-preview": LocalJSX.IntrinsicElements["mds-file-preview"] & JSXBase.HTMLAttributes<HTMLMdsFilePreviewElement>;
             /**
              * @category forms
+             * @density control
              */
             "mds-filter": LocalJSX.IntrinsicElements["mds-filter"] & JSXBase.HTMLAttributes<HTMLMdsFilterElement>;
             /**
@@ -10593,6 +10870,7 @@ declare module "@stencil/core" {
             "mds-filter-item": LocalJSX.IntrinsicElements["mds-filter-item"] & JSXBase.HTMLAttributes<HTMLMdsFilterItemElement>;
             /**
              * @category structure
+             * @density container
              */
             "mds-header": LocalJSX.IntrinsicElements["mds-header"] & JSXBase.HTMLAttributes<HTMLMdsHeaderElement>;
             /**
@@ -10601,34 +10879,42 @@ declare module "@stencil/core" {
             "mds-header-bar": LocalJSX.IntrinsicElements["mds-header-bar"] & JSXBase.HTMLAttributes<HTMLMdsHeaderBarElement>;
             /**
              * @category overlays
+             * @density container
              */
             "mds-help": LocalJSX.IntrinsicElements["mds-help"] & JSXBase.HTMLAttributes<HTMLMdsHelpElement>;
             /**
              * @category structure
+             * @density container
              */
             "mds-horizontal-scroll": LocalJSX.IntrinsicElements["mds-horizontal-scroll"] & JSXBase.HTMLAttributes<HTMLMdsHorizontalScrollElement>;
             /**
              * @category structure
+             * @density none
              */
             "mds-hr": LocalJSX.IntrinsicElements["mds-hr"] & JSXBase.HTMLAttributes<HTMLMdsHrElement>;
             /**
              * @category content
+             * @density none
              */
             "mds-icon": LocalJSX.IntrinsicElements["mds-icon"] & JSXBase.HTMLAttributes<HTMLMdsIconElement>;
             /**
              * @category content
+             * @density none
              */
             "mds-img": LocalJSX.IntrinsicElements["mds-img"] & JSXBase.HTMLAttributes<HTMLMdsImgElement>;
             /**
              * @category forms
+             * @density control
              */
             "mds-input": LocalJSX.IntrinsicElements["mds-input"] & JSXBase.HTMLAttributes<HTMLMdsInputElement>;
             /**
              * @category forms
+             * @density control
              */
             "mds-input-date": LocalJSX.IntrinsicElements["mds-input-date"] & JSXBase.HTMLAttributes<HTMLMdsInputDateElement>;
             /**
              * @category forms
+             * @density control
              */
             "mds-input-date-range": LocalJSX.IntrinsicElements["mds-input-date-range"] & JSXBase.HTMLAttributes<HTMLMdsInputDateRangeElement>;
             /**
@@ -10637,14 +10923,17 @@ declare module "@stencil/core" {
             "mds-input-date-range-preselection": LocalJSX.IntrinsicElements["mds-input-date-range-preselection"] & JSXBase.HTMLAttributes<HTMLMdsInputDateRangePreselectionElement>;
             /**
              * @category forms
+             * @density container
              */
             "mds-input-field": LocalJSX.IntrinsicElements["mds-input-field"] & JSXBase.HTMLAttributes<HTMLMdsInputFieldElement>;
             /**
              * @category forms
+             * @density control
              */
             "mds-input-otp": LocalJSX.IntrinsicElements["mds-input-otp"] & JSXBase.HTMLAttributes<HTMLMdsInputOtpElement>;
             /**
              * @category forms
+             * @density control
              */
             "mds-input-range": LocalJSX.IntrinsicElements["mds-input-range"] & JSXBase.HTMLAttributes<HTMLMdsInputRangeElement>;
             /**
@@ -10657,14 +10946,17 @@ declare module "@stencil/core" {
             "mds-input-range-value": LocalJSX.IntrinsicElements["mds-input-range-value"] & JSXBase.HTMLAttributes<HTMLMdsInputRangeValueElement>;
             /**
              * @category forms
+             * @density control
              */
             "mds-input-select": LocalJSX.IntrinsicElements["mds-input-select"] & JSXBase.HTMLAttributes<HTMLMdsInputSelectElement>;
             /**
              * @category forms
+             * @density marker
              */
             "mds-input-switch": LocalJSX.IntrinsicElements["mds-input-switch"] & JSXBase.HTMLAttributes<HTMLMdsInputSwitchElement>;
             /**
              * @parent mds-input mds-input-date mds-input-select
+             * @density container
              */
             "mds-input-tip": LocalJSX.IntrinsicElements["mds-input-tip"] & JSXBase.HTMLAttributes<HTMLMdsInputTipElement>;
             /**
@@ -10673,10 +10965,12 @@ declare module "@stencil/core" {
             "mds-input-tip-item": LocalJSX.IntrinsicElements["mds-input-tip-item"] & JSXBase.HTMLAttributes<HTMLMdsInputTipItemElement>;
             /**
              * @category forms
+             * @density container
              */
             "mds-input-upload": LocalJSX.IntrinsicElements["mds-input-upload"] & JSXBase.HTMLAttributes<HTMLMdsInputUploadElement>;
             /**
              * @category tags
+             * @density marker
              */
             "mds-keyboard": LocalJSX.IntrinsicElements["mds-keyboard"] & JSXBase.HTMLAttributes<HTMLMdsKeyboardElement>;
             /**
@@ -10685,6 +10979,7 @@ declare module "@stencil/core" {
             "mds-keyboard-key": LocalJSX.IntrinsicElements["mds-keyboard-key"] & JSXBase.HTMLAttributes<HTMLMdsKeyboardKeyElement>;
             /**
              * @category data
+             * @density container
              */
             "mds-kpi": LocalJSX.IntrinsicElements["mds-kpi"] & JSXBase.HTMLAttributes<HTMLMdsKpiElement>;
             /**
@@ -10693,14 +10988,17 @@ declare module "@stencil/core" {
             "mds-kpi-item": LocalJSX.IntrinsicElements["mds-kpi-item"] & JSXBase.HTMLAttributes<HTMLMdsKpiItemElement>;
             /**
              * @category tags
+             * @density marker
              */
             "mds-label": LocalJSX.IntrinsicElements["mds-label"] & JSXBase.HTMLAttributes<HTMLMdsLabelElement>;
             /**
              * @category actions
+             * @density none
              */
             "mds-link": LocalJSX.IntrinsicElements["mds-link"] & JSXBase.HTMLAttributes<HTMLMdsLinkElement>;
             /**
              * @category data
+             * @density container
              */
             "mds-list": LocalJSX.IntrinsicElements["mds-list"] & JSXBase.HTMLAttributes<HTMLMdsListElement>;
             /**
@@ -10709,22 +11007,27 @@ declare module "@stencil/core" {
             "mds-list-item": LocalJSX.IntrinsicElements["mds-list-item"] & JSXBase.HTMLAttributes<HTMLMdsListItemElement>;
             /**
              * @category tags
+             * @density marker
              */
             "mds-mention": LocalJSX.IntrinsicElements["mds-mention"] & JSXBase.HTMLAttributes<HTMLMdsMentionElement>;
             /**
              * @category overlays
+             * @density container
              */
             "mds-modal": LocalJSX.IntrinsicElements["mds-modal"] & JSXBase.HTMLAttributes<HTMLMdsModalElement>;
             /**
              * @category content
+             * @density container
              */
             "mds-note": LocalJSX.IntrinsicElements["mds-note"] & JSXBase.HTMLAttributes<HTMLMdsNoteElement>;
             /**
              * @category feedback
+             * @density marker
              */
             "mds-notification": LocalJSX.IntrinsicElements["mds-notification"] & JSXBase.HTMLAttributes<HTMLMdsNotificationElement>;
             /**
              * @category navigation
+             * @density control
              */
             "mds-paginator": LocalJSX.IntrinsicElements["mds-paginator"] & JSXBase.HTMLAttributes<HTMLMdsPaginatorElement>;
             /**
@@ -10733,6 +11036,7 @@ declare module "@stencil/core" {
             "mds-paginator-item": LocalJSX.IntrinsicElements["mds-paginator-item"] & JSXBase.HTMLAttributes<HTMLMdsPaginatorItemElement>;
             /**
              * @category tags
+             * @density marker
              */
             "mds-policy-ai": LocalJSX.IntrinsicElements["mds-policy-ai"] & JSXBase.HTMLAttributes<HTMLMdsPolicyAiElement>;
             /**
@@ -10752,22 +11056,27 @@ declare module "@stencil/core" {
              * </mds-pref-language>
              * </mds-pref>
              * @category preferences
+             * @density container
              */
             "mds-pref": LocalJSX.IntrinsicElements["mds-pref"] & JSXBase.HTMLAttributes<HTMLMdsPrefElement>;
             /**
              * @category preferences
+             * @density control
              */
             "mds-pref-animation": LocalJSX.IntrinsicElements["mds-pref-animation"] & JSXBase.HTMLAttributes<HTMLMdsPrefAnimationElement>;
             /**
              * @category preferences
+             * @density control
              */
             "mds-pref-consumption": LocalJSX.IntrinsicElements["mds-pref-consumption"] & JSXBase.HTMLAttributes<HTMLMdsPrefConsumptionElement>;
             /**
              * @category preferences
+             * @density control
              */
             "mds-pref-contrast": LocalJSX.IntrinsicElements["mds-pref-contrast"] & JSXBase.HTMLAttributes<HTMLMdsPrefContrastElement>;
             /**
              * @category preferences
+             * @density control
              */
             "mds-pref-language": LocalJSX.IntrinsicElements["mds-pref-language"] & JSXBase.HTMLAttributes<HTMLMdsPrefLanguageElement>;
             /**
@@ -10776,10 +11085,12 @@ declare module "@stencil/core" {
             "mds-pref-language-item": LocalJSX.IntrinsicElements["mds-pref-language-item"] & JSXBase.HTMLAttributes<HTMLMdsPrefLanguageItemElement>;
             /**
              * @category preferences
+             * @density control
              */
             "mds-pref-mode": LocalJSX.IntrinsicElements["mds-pref-mode"] & JSXBase.HTMLAttributes<HTMLMdsPrefModeElement>;
             /**
              * @category preferences
+             * @density control
              */
             "mds-pref-theme": LocalJSX.IntrinsicElements["mds-pref-theme"] & JSXBase.HTMLAttributes<HTMLMdsPrefThemeElement>;
             /**
@@ -10792,10 +11103,12 @@ declare module "@stencil/core" {
              * flow of the page; under it, it docks small in a corner of the window, always in view, and its
              * lens zooms it without leaving the controls.
              * @category content
+             * @density container
              */
             "mds-preview": LocalJSX.IntrinsicElements["mds-preview"] & JSXBase.HTMLAttributes<HTMLMdsPreviewElement>;
             /**
              * @category data
+             * @density container
              */
             "mds-price-table": LocalJSX.IntrinsicElements["mds-price-table"] & JSXBase.HTMLAttributes<HTMLMdsPriceTableElement>;
             /**
@@ -10824,10 +11137,12 @@ declare module "@stencil/core" {
             "mds-price-table-list-item": LocalJSX.IntrinsicElements["mds-price-table-list-item"] & JSXBase.HTMLAttributes<HTMLMdsPriceTableListItemElement>;
             /**
              * @category feedback
+             * @density marker
              */
             "mds-progress": LocalJSX.IntrinsicElements["mds-progress"] & JSXBase.HTMLAttributes<HTMLMdsProgressElement>;
             /**
              * @category feedback
+             * @density container
              */
             "mds-push-notification": LocalJSX.IntrinsicElements["mds-push-notification"] & JSXBase.HTMLAttributes<HTMLMdsPushNotificationElement>;
             /**
@@ -10836,10 +11151,12 @@ declare module "@stencil/core" {
             "mds-push-notification-item": LocalJSX.IntrinsicElements["mds-push-notification-item"] & JSXBase.HTMLAttributes<HTMLMdsPushNotificationItemElement>;
             /**
              * @category content
+             * @density none
              */
             "mds-quote": LocalJSX.IntrinsicElements["mds-quote"] & JSXBase.HTMLAttributes<HTMLMdsQuoteElement>;
             /**
              * @category actions
+             * @density control
              */
             "mds-radial-menu": LocalJSX.IntrinsicElements["mds-radial-menu"] & JSXBase.HTMLAttributes<HTMLMdsRadialMenuElement>;
             /**
@@ -10848,26 +11165,32 @@ declare module "@stencil/core" {
             "mds-radial-menu-item": LocalJSX.IntrinsicElements["mds-radial-menu-item"] & JSXBase.HTMLAttributes<HTMLMdsRadialMenuItemElement>;
             /**
              * @category feedback
+             * @density marker
              */
             "mds-radial-progress": LocalJSX.IntrinsicElements["mds-radial-progress"] & JSXBase.HTMLAttributes<HTMLMdsRadialProgressElement>;
             /**
              * @category structure
+             * @density none
              */
             "mds-separator": LocalJSX.IntrinsicElements["mds-separator"] & JSXBase.HTMLAttributes<HTMLMdsSeparatorElement>;
             /**
              * @category feedback
+             * @density marker
              */
             "mds-spinner": LocalJSX.IntrinsicElements["mds-spinner"] & JSXBase.HTMLAttributes<HTMLMdsSpinnerElement>;
             /**
              * @category actions
+             * @density container
              */
             "mds-status-bar": LocalJSX.IntrinsicElements["mds-status-bar"] & JSXBase.HTMLAttributes<HTMLMdsStatusBarElement>;
             /**
              * @category navigation
+             * @density control
              */
             "mds-stepper-bar": LocalJSX.IntrinsicElements["mds-stepper-bar"] & JSXBase.HTMLAttributes<HTMLMdsStepperBarElement>;
             /**
              * @parent mds-stepper-bar
+             * @density marker
              */
             "mds-stepper-bar-item": LocalJSX.IntrinsicElements["mds-stepper-bar-item"] & JSXBase.HTMLAttributes<HTMLMdsStepperBarItemElement>;
             /**
@@ -10875,14 +11198,17 @@ declare module "@stencil/core" {
              * step of a palette): named for assistive technology by its label and its value, with an inset
              * edge that keeps it visible on any surface, whatever its colour.
              * @category tags
+             * @density marker
              */
             "mds-swatch": LocalJSX.IntrinsicElements["mds-swatch"] & JSXBase.HTMLAttributes<HTMLMdsSwatchElement>;
             /**
              * @category navigation
+             * @density control
              */
             "mds-tab": LocalJSX.IntrinsicElements["mds-tab"] & JSXBase.HTMLAttributes<HTMLMdsTabElement>;
             /**
              * @category navigation
+             * @density control
              */
             "mds-tab-bar": LocalJSX.IntrinsicElements["mds-tab-bar"] & JSXBase.HTMLAttributes<HTMLMdsTabBarElement>;
             /**
@@ -10895,6 +11221,7 @@ declare module "@stencil/core" {
             "mds-tab-item": LocalJSX.IntrinsicElements["mds-tab-item"] & JSXBase.HTMLAttributes<HTMLMdsTabItemElement>;
             /**
              * @category data
+             * @density container
              */
             "mds-table": LocalJSX.IntrinsicElements["mds-table"] & JSXBase.HTMLAttributes<HTMLMdsTableElement>;
             /**
@@ -10923,22 +11250,27 @@ declare module "@stencil/core" {
             "mds-table-row": LocalJSX.IntrinsicElements["mds-table-row"] & JSXBase.HTMLAttributes<HTMLMdsTableRowElement>;
             /**
              * @category content
+             * @density none
              */
             "mds-text": LocalJSX.IntrinsicElements["mds-text"] & JSXBase.HTMLAttributes<HTMLMdsTextElement>;
             /**
              * @category feedback
+             * @density container
              */
             "mds-toast": LocalJSX.IntrinsicElements["mds-toast"] & JSXBase.HTMLAttributes<HTMLMdsToastElement>;
             /**
              * @category feedback
+             * @density container
              */
             "mds-toast-region": LocalJSX.IntrinsicElements["mds-toast-region"] & JSXBase.HTMLAttributes<HTMLMdsToastRegionElement>;
             /**
              * @category overlays
+             * @density container
              */
             "mds-tooltip": LocalJSX.IntrinsicElements["mds-tooltip"] & JSXBase.HTMLAttributes<HTMLMdsTooltipElement>;
             /**
              * @category navigation
+             * @density control
              */
             "mds-tree": LocalJSX.IntrinsicElements["mds-tree"] & JSXBase.HTMLAttributes<HTMLMdsTreeElement>;
             /**
@@ -10947,18 +11279,22 @@ declare module "@stencil/core" {
             "mds-tree-item": LocalJSX.IntrinsicElements["mds-tree-item"] & JSXBase.HTMLAttributes<HTMLMdsTreeItemElement>;
             /**
              * @category content
+             * @density container
              */
             "mds-url-view": LocalJSX.IntrinsicElements["mds-url-view"] & JSXBase.HTMLAttributes<HTMLMdsUrlViewElement>;
             /**
              * @category content
+             * @density container
              */
             "mds-usage": LocalJSX.IntrinsicElements["mds-usage"] & JSXBase.HTMLAttributes<HTMLMdsUsageElement>;
             /**
              * @category content
+             * @density container
              */
             "mds-video-wall": LocalJSX.IntrinsicElements["mds-video-wall"] & JSXBase.HTMLAttributes<HTMLMdsVideoWallElement>;
             /**
              * @category feedback
+             * @density container
              */
             "mds-zero": LocalJSX.IntrinsicElements["mds-zero"] & JSXBase.HTMLAttributes<HTMLMdsZeroElement>;
         }

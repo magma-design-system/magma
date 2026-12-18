@@ -32,6 +32,7 @@ import localeIt from './meta/locale.it.json';
  * @slot - Add `text string`, `HTML elements` or `components` to this slot.
  * @part dropdown - The `mds-dropdown` that the arrow opens, with the default slot inside
  * @category actions
+ * @density control
  */
 @Component({
   tag: 'mds-button-dropdown',

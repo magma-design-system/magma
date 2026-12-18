@@ -32,6 +32,7 @@ const isLanguageCode = (value?: string | null): value is string =>
 /**
  * @slot - Add `mds-pref-language-item` element/s.
  * @category preferences
+ * @density control
  */
 
 @Component({

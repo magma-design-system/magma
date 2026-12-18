@@ -100,6 +100,7 @@ export interface MdsInputInterface {
  * @part tip-top - Selects the verbose status of input on top of element
  * @part tip-bottom - Selects the verbose status of input on bottom of element
  * @category forms
+ * @density control
  */
 @Component({
   tag: 'mds-input',

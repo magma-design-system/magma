@@ -31,6 +31,7 @@ const DEFAULT_WIDTH = 1024;
  * lens zooms it without leaving the controls.
  *
  * @category content
+ * @density container
  * @slot - The result: an `<iframe>`, a document of its own (for a change that reaches
  * the whole page: a theme, a mode, a language), or the components of a part, written as they
  * will be
