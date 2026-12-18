@@ -100,7 +100,7 @@
 
 /* A group of fields (widths/field and titles/group, #1189): the fieldset of a form, with no
  * border and no inset of its own, its legend in the style of a group title, the fields
- * --magma-rhythm-between-fields apart. From 28rem up it lays out two tracks: a short field
+ * --magma-rhythm-between-fields apart, at the density of the controls (#691). From 28rem up it lays out two tracks: a short field
  * (mds-input-field short) takes one, so two short fields in a row share it and a lone one is
  * half; every other child spans both. A track is never narrower than half of 28rem less half
  * the gap, so the threshold is measured on the group itself, with no container query to place,
@@ -111,15 +111,15 @@
   align-items: start;
   border: 0;
   display: grid;
-  gap: var(--magma-rhythm-between-fields, 24px);
+  gap: calc(var(--magma-rhythm-between-fields, 24px) * var(--magma-density-control, 1));
   grid-template-columns: repeat(
     auto-fill,
     minmax(
       min(
         100%,
         max(
-          14rem - var(--magma-rhythm-between-fields, 24px) / 2,
-          (100% - var(--magma-rhythm-between-fields, 24px)) / 2 - 1px
+          14rem - var(--magma-rhythm-between-fields, 24px) * var(--magma-density-control, 1) / 2,
+          (100% - var(--magma-rhythm-between-fields, 24px) * var(--magma-density-control, 1)) / 2 - 1px
         )
       ),
       1fr
@@ -136,7 +136,7 @@
   & > legend {
     @apply text-title-group;
 
-    margin-block-end: var(--magma-rhythm-title-content, 12px);
+    margin-block-end: calc(var(--magma-rhythm-title-content, 12px) * var(--magma-density-container, 1));
     padding: 0;
   }
 }

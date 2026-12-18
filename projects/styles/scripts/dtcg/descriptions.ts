@@ -57,6 +57,15 @@ export const globalDescriptions: Record<string, string> = {
     'The gap of the ring without focus, wider than the focus one: the focus ring closes in from it, or pulses out to it.',
   'magma.outline.animation-duration': 'How long one pulse of the focus ring takes.',
 
+  'magma.density':
+    'The density (#691): the multiplier of the spaces of each group of components, 1 the values of Magma; a theme, a product or a region of the page sets it.',
+  'magma.density.container':
+    'The multiplier of the spaces of the containers (card, modal, table, toast): their insets, gaps and the rhythm between them.',
+  'magma.density.control':
+    'The multiplier of the spaces of the controls (button, input, select, tab): their padding and their height, a field keeping its line of text whole.',
+  'magma.density.marker':
+    'The multiplier of the sizes of the markers (badge, chip, checkbox, switch, avatar) and of the space between them.',
+
   'magma.disabled': 'How disabled components fade.',
   'magma.disabled.opacity': 'The opacity of disabled components.',
   'magma.selection': 'The colours of selected text.',
