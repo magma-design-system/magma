@@ -313,6 +313,21 @@ describe('mds-card', () => {
       expect(dense.inset).toBeCloseTo(24, 0);
       expect(dense.actions).toBeCloseTo(6, 0);
     });
+
+    // the minimum of the media column is a width of the layout, which stays at every density
+    it('keeps the minimum of its media column, 240px, at every density', async () => {
+      const mediaColumn = async (style: string) => {
+        const { root } = await render(
+          `<div style="${style}"><mds-card style="width: 40rem"><mds-card-media><div style="height: 8rem"></div></mds-card-media>${content}</mds-card></div>`,
+        );
+        const card = root.querySelector('mds-card')!;
+        const layout = card.shadowRoot!.querySelector('.layout')!;
+        return parseFloat(getComputedStyle(layout).gridTemplateColumns);
+      };
+
+      expect(await mediaColumn('')).toBeCloseTo(240, 0);
+      expect(await mediaColumn('--magma-density-container: 0.5')).toBeCloseTo(240, 0);
+    });
   });
 
   it('paints the card and its regions with its background', async () => {
