@@ -218,6 +218,9 @@ jobs:
       # The States story of each component (#1440): fails on a component with a stories file of
       # its own and no States story. Reads the sources only.
       - run: npx nx run stencil:check.states-stories
+      # The density of the sheets (#691): every space of a component multiplied by the density
+      # of its group (@density), the exceptions noted on their line. Reads the sources only.
+      - run: npx nx run stencil:check.density
       # The patterns of docs/agents/patterns (#1174): their format, every combination of their
       # variables in one case, a gap or not applicable, every component, attribute, lint rule
       # and link they name, their generated sections up to date. Reads dist/documentation.json.

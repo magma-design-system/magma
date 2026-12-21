@@ -13,14 +13,14 @@
   align-items: center;
   color: rgb(var(--magma-accent-fg));
   display: inline-flex;
-  height: --spacing(1200);
+  height: calc(--spacing(1200) * var(--magma-density-marker));
   justify-content: center;
   opacity: 0;
   overflow: hidden;
   transform: scale(0);
   transition-duration: var(--duration-300);
   transition-property: opacity, transform;
-  width: --spacing(1200);
+  width: calc(--spacing(1200) * var(--magma-density-marker));
 }
 
 :host([running]) {

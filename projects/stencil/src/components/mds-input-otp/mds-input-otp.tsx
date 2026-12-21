@@ -15,6 +15,7 @@ export interface MdsInputOtpInterface {
 
 /**
  * @category forms
+ * @density control
  */
 @Component({
   tag: 'mds-input-otp',

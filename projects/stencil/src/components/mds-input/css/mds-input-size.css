@@ -1,35 +1,38 @@
-/* The size of the field, with the heights of mds-button: md 36px and sm 28px here, lg 48px in
- * the base sheet. The icons, the controls of a number, and the buttons inside the field (the
- * password and microphone toggles, mds-button sm in both sizes) scale with it. A textarea keeps
- * its own height, --mds-input-textarea-min-height. */
+/* The size of the field, with the heights of mds-button, which the two read from the height of
+ * each size (tailwind/control-height.css, #691): md 36px and sm 28px here, lg 48px in the base
+ * sheet, at the density of Magma. The icons, the controls of a number, and the buttons inside
+ * the field (the password and microphone toggles, mds-button sm in both sizes) scale with it. A
+ * textarea keeps its own height, --mds-input-textarea-min-height. */
 
 :host([size='md']) {
-  --private-input-height: --spacing(900);
-  --private-input-padding-block: --spacing(150);
-  --private-input-padding-inline: --spacing(300);
-  --private-input-icon-offset-block: --spacing(150);
-  --private-input-icon-offset-inline: --spacing(200);
-  --private-input-control-size: --spacing(900);
-  --private-input-counter-width: --spacing(600);
-  --private-input-counter-height: --spacing(450);
-  --private-input-toggle-offset: --spacing(100);
-  --private-input-toggle-padding: --spacing(900);
-  --private-input-toggle-area: --spacing(900);
+  --private-input-height: var(--private-control-height-md);
+  --private-input-padding-block: calc((var(--private-input-height) - 1lh) / 2);
+  --private-input-padding-inline: calc(--spacing(300) * var(--magma-density-control));
+  --private-input-icon-offset-block: calc(--spacing(150) * var(--magma-density-control));
+  --private-input-icon-offset-inline: calc(--spacing(200) * var(--magma-density-control));
+  --private-input-control-size: calc(--spacing(900) * var(--magma-density-control));
+  --private-input-counter-width: calc(--spacing(600) * var(--magma-density-control));
+  --private-input-counter-height: calc(--spacing(450) * var(--magma-density-control));
+  --private-input-toggle-offset: calc(--spacing(100) * var(--magma-density-control));
+  --private-input-toggle-padding: calc(--spacing(900) * var(--magma-density-control));
+  --private-input-toggle-area: calc(--spacing(900) * var(--magma-density-control));
 }
 
 :host([size='sm']) {
-  --private-input-height: --spacing(700);
-  --private-input-padding-block: --spacing(50);
-  --private-input-padding-inline: --spacing(200);
+  --private-input-height: var(--private-control-height-sm);
+
+  /* the rest of the height around the line, as for lg: a fixed 2px held it at 28px at every density */
+  --private-input-padding-block: calc((var(--private-input-height) - 1lh) / 2);
+  --private-input-padding-inline: calc(--spacing(200) * var(--magma-density-control));
   --private-input-icon-size: --spacing(400);
-  --private-input-icon-offset-block: --spacing(150);
-  --private-input-icon-offset-inline: --spacing(200);
-  --private-input-control-size: --spacing(700);
-  --private-input-counter-width: --spacing(500);
-  --private-input-counter-height: --spacing(350);
+  --private-input-icon-offset-block: calc(--spacing(150) * var(--magma-density-control));
+  --private-input-icon-offset-inline: calc(--spacing(200) * var(--magma-density-control));
+  --private-input-control-size: calc(--spacing(700) * var(--magma-density-control));
+  --private-input-counter-width: calc(--spacing(500) * var(--magma-density-control));
+  --private-input-counter-height: calc(--spacing(350) * var(--magma-density-control));
   --private-input-toggle-offset: 0;
-  --private-input-toggle-padding: --spacing(800);
-  --private-input-toggle-area: --spacing(800);
+  --private-input-toggle-padding: calc(--spacing(800) * var(--magma-density-control));
+  --private-input-toggle-area: calc(--spacing(800) * var(--magma-density-control));
 
   .icon {
     height: var(--private-input-icon-size);

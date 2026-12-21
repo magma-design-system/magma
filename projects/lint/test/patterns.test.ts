@@ -60,6 +60,7 @@ const data = {
   documentation: path.join(fixtures, 'documentation.json'),
   tokens: path.join(fixtures, 'design-tokens/base.tokens.json'),
   consumption: path.join(fixtures, 'styles/consumption.json'),
+  globals: path.join(fixtures, 'styles/globals.tokens.json'),
 };
 
 const SOURCES = path.join(import.meta.dirname, '../../../docs/agents/patterns');
@@ -493,7 +494,7 @@ describe('a domain of the design language', () => {
       components: loadComponents({ documentation: data.documentation }),
       styles: loadStyles({ documentation: data.documentation }),
       theme: loadThemeNames({ consumption: data.consumption }),
-      tokens: loadTokenNames({ tokens: data.tokens }),
+      tokens: loadTokenNames({ tokens: data.tokens, globals: data.globals }),
       lintRules: new Set(['magma/token-values']),
     };
     expect(carrierErrors(domain(), release)).toEqual([]);
@@ -513,6 +514,7 @@ describe('a domain of the design language', () => {
             '--spacing-md',
             '--magma-width-page',
             '--magma-width-dialog',
+            '--magma-density-control',
             '--magma-tint-accent-fg',
             '--nope',
             'gap-md',

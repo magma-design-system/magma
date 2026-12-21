@@ -7,7 +7,7 @@
 :host {
   background-color: var(--mds-card-background);
   display: grid;
-  gap: var(--magma-rhythm-title-content);
+  gap: calc(var(--magma-rhythm-title-content) * var(--magma-density-container));
   grid-template-columns: repeat(auto-fit, minmax(1px, 100%));
   min-width: 0;
 }

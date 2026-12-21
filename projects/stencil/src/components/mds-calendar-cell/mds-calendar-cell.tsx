@@ -8,6 +8,7 @@ import {
 
 /**
  * @parent mds-calendar
+ * @density control
  */
 @Component({
   tag: 'mds-calendar-cell',

@@ -18,8 +18,8 @@
 }
 
 .action {
-  margin-inline: --spacing(-200);
-  padding-inline: --spacing(200);
+  margin-inline: calc(--spacing(-200) * var(--magma-density-control)); /* density: control */
+  padding-inline: calc(--spacing(200) * var(--magma-density-control)); /* density: control */
 }
 
 :host([direction='ascending']) .action,
@@ -36,7 +36,7 @@
 .label {
   align-items: center;
   display: inline-flex;
-  height: --spacing(700);
+  height: calc(--spacing(700) * var(--magma-density-control)); /* density: control */
 }
 
 @import './css/mds-table-header-cell-pref-animation.css';

@@ -8,6 +8,7 @@ import { StrategyType } from './meta/types';
 
 /**
  * @category feedback
+ * @density marker
  */
 @Component({
   tag: 'mds-notification',

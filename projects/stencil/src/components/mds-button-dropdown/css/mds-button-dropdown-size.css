@@ -1,15 +1,15 @@
 :host([size='sm']) {
   --mds-button-dropdown-radius: min(
-    var(--magma-radius-md),
+    var(--magma-radius-control, var(--magma-radius-md)),
     var(--magma-corner-cap) * var(--private-button-dropdown-height)
   );
-  --private-button-dropdown-height: --spacing(700);
+  --private-button-dropdown-height: var(--private-control-height-sm);
 }
 
 :host([size='lg']) {
-  --private-button-dropdown-height: --spacing(1200);
+  --private-button-dropdown-height: var(--private-control-height-lg);
 }
 
 :host([size='xl']) {
-  --private-button-dropdown-height: --spacing(1300);
+  --private-button-dropdown-height: var(--private-control-height-xl);
 }

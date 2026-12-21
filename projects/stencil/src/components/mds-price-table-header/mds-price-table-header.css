@@ -2,6 +2,6 @@
 
 :host {
   display: grid;
-  gap: --spacing(600);
+  gap: calc(--spacing(600) * var(--magma-density-container));
   grid-template-columns: repeat(auto-fit, minmax(1px, 1fr));
 }

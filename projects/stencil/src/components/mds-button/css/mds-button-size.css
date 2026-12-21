@@ -1,11 +1,11 @@
 :host([size='sm']) {
   --mds-button-radius: min(
-    var(--magma-radius-md),
+    var(--magma-radius-control, var(--magma-radius-md)),
     var(--magma-corner-cap) * var(--private-button-height)
   );
-  --private-button-height: --spacing(700);
+  --private-button-height: var(--private-control-height-sm);
 
-  padding: 0 --spacing(300);
+  padding: 0 calc(--spacing(300) * var(--magma-density-control));
 
   .icon {
     height: --spacing(400);
@@ -21,40 +21,40 @@
 }
 
 :host([size='md']) {
-  --private-button-height: --spacing(900);
+  --private-button-height: var(--private-control-height-md);
 
-  padding-left: --spacing(400);
-  padding-right: --spacing(400);
+  padding-left: calc(--spacing(400) * var(--magma-density-control));
+  padding-right: calc(--spacing(400) * var(--magma-density-control));
 
   &:host([icon][icon-position='left']) {
-    padding-left: --spacing(300);
+    padding-left: calc(--spacing(300) * var(--magma-density-control));
   }
 
   &:host([icon][icon-position='right']) {
-    padding-right: --spacing(300);
+    padding-right: calc(--spacing(300) * var(--magma-density-control));
   }
 }
 
 :host([size='lg']) {
-  --private-button-height: --spacing(1200);
+  --private-button-height: var(--private-control-height-lg);
 
-  padding-left: --spacing(500);
-  padding-right: --spacing(500);
+  padding-left: calc(--spacing(500) * var(--magma-density-control));
+  padding-right: calc(--spacing(500) * var(--magma-density-control));
 
   &:host([icon][icon-position='left']) {
-    padding-left: --spacing(400);
+    padding-left: calc(--spacing(400) * var(--magma-density-control));
   }
 
   &:host([icon][icon-position='right']) {
-    padding-right: --spacing(400);
+    padding-right: calc(--spacing(400) * var(--magma-density-control));
   }
 }
 
 :host([size='xl']) {
-  --private-button-height: --spacing(1300);
+  --private-button-height: var(--private-control-height-xl);
 
-  padding-left: --spacing(600);
-  padding-right: --spacing(600);
+  padding-left: calc(--spacing(600) * var(--magma-density-control));
+  padding-right: calc(--spacing(600) * var(--magma-density-control));
 
   .icon {
     height: --spacing(800);

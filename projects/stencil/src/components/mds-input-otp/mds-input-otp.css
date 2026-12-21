@@ -1,12 +1,15 @@
 @import './css/mds-input-otp-fouc.css';
+@import '../../tailwind/control-height.css';
 
 :host {
   display: inline-flex;
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-control));
 }
 
 .input {
-  width: --spacing(1200);
+
+  /* square: as wide as the height of its field, lg */
+  width: var(--private-control-height-lg);
 }
 
 .input::part(field) {

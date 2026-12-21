@@ -25,7 +25,7 @@
 */
 
 :host {
-  --mds-keyboard-key-illumination-dark-size: --spacing(150);
+  --mds-keyboard-key-illumination-dark-size: calc(--spacing(150) * var(--magma-density-marker));
   --mds-keyboard-key-illumination-light-size: --spacing(50);
   --mds-keyboard-key-illumination-dark: 0 calc(var(--mds-keyboard-key-illumination-dark-size) * -1)
     0 0 rgb(var(--magma-shadow-ink) / var(--mds-keyboard-key-illumination-dark-opacity, 0.05)) inset;
@@ -35,7 +35,7 @@
     rgb(255 255 255 / var(--mds-keyboard-key-illumination-light-opacity, 0.5)) inset;
 
   /* stylelint-enable magma/token-values */
-  --mds-keyboard-key-padding: --spacing(100);
+  --mds-keyboard-key-padding: calc(--spacing(100) * var(--magma-density-marker));
   --mds-keyboard-key-transition-duration: var(--duration-300);
 
   /* internal */
@@ -71,7 +71,7 @@
   flex-shrink: 0;
   height: var(--key-size-default);
   justify-content: center;
-  min-width: --spacing(1000);
+  min-width: calc(--spacing(1000) * var(--magma-density-marker));
   padding: calc(var(--mds-keyboard-key-illumination-light-size) + var(--mds-keyboard-key-padding))
     var(--mds-keyboard-key-padding)
     calc(var(--mds-keyboard-key-illumination-dark-size) + var(--mds-keyboard-key-padding))

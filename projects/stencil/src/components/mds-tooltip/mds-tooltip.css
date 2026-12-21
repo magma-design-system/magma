@@ -35,22 +35,22 @@
   --mds-tooltip-duration: var(--duration-500);
   --private-tooltip-duration: var(--mds-tooltip-duration);
   --mds-tooltip-ease: var(--ease-out-expo);
-  --mds-tooltip-dot-padding: --spacing(100);
-  --mds-tooltip-transform-from: scale(0.9) translateY(calc(--spacing(400) * -1));
+  --mds-tooltip-dot-padding: calc(--spacing(100) * var(--magma-density-container));
+  --mds-tooltip-transform-from: scale(0.9) translateY(calc(calc(--spacing(400) * var(--magma-density-container)) * -1));
   --mds-tooltip-transform-to: scale(1) translate(0, 0);
   --mds-tooltip-z-index: var(--magma-tooltip-z-index);
 
   background-color: var(--mds-tooltip-background);
-  border-radius: var(--magma-radius-3xs);
+  border-radius: var(--magma-radius-container, var(--magma-radius-3xs));
   box-sizing: border-box;
   corner-shape: var(--magma-corner-shape);
   display: grid;
   filter: var(--mds-tooltip-drop-shadow);
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-container));
   max-width: --spacing(6400);
   opacity: 0;
-  padding-block: --spacing(100);
-  padding-inline: --spacing(200);
+  padding-block: calc(--spacing(100) * var(--magma-density-container));
+  padding-inline: calc(--spacing(200) * var(--magma-density-container));
   pointer-events: none;
   position: fixed;
   transform: var(--mds-tooltip-transform-from);
@@ -93,7 +93,7 @@
   fill: var(--mds-tooltip-arrow-background);
   pointer-events: none;
   position: fixed;
-  top: --spacing(-225);
+  top: calc(--spacing(-225) * var(--magma-density-container));
   transition-duration: var(--duration-300);
   transition-property: fill;
   z-index: -1;

@@ -1,0 +1,55 @@
+{
+  "magma": {
+    "$description": "The semantic layer: the roles UI code paints with. The colour roles follow the mode, the named theme and the contrast preference; rhythm and width are the spaces and the widths of the design language.",
+    "density": {
+      "$description": "The density (#691): the multiplier of the spaces of each group of components, 1 the values of Magma; a theme, a product or a region of the page sets it.",
+      "container": {
+        "$type": "number",
+        "$value": 1,
+        "$description": "The multiplier of the spaces of the containers (card, modal, table, toast): their insets, gaps and the rhythm between them.",
+        "$extensions": {
+          "it.maggioli.magma": {
+            "css": "--magma-density-container",
+            "tier": "semantic"
+          }
+        }
+      },
+      "control": {
+        "$type": "number",
+        "$value": 1,
+        "$description": "The multiplier of the spaces of the controls (button, input, select, tab): their padding and their height, a field keeping its line of text whole.",
+        "$extensions": {
+          "it.maggioli.magma": {
+            "css": "--magma-density-control",
+            "tier": "semantic"
+          }
+        }
+      },
+      "marker": {
+        "$type": "number",
+        "$value": 1,
+        "$description": "The multiplier of the sizes of the markers (badge, chip, checkbox, switch, avatar) and of the space between them.",
+        "$extensions": {
+          "it.maggioli.magma": {
+            "css": "--magma-density-marker",
+            "tier": "semantic"
+          }
+        }
+      }
+    },
+    "disabled": {
+      "$description": "How disabled components fade.",
+      "opacity": {
+        "$type": "number",
+        "$value": 0.5,
+        "$description": "The opacity of disabled components.",
+        "$extensions": {
+          "it.maggioli.magma": {
+            "css": "--magma-disabled-opacity",
+            "tier": "semantic"
+          }
+        }
+      }
+    }
+  }
+}

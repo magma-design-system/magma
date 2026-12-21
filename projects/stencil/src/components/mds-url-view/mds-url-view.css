@@ -40,7 +40,7 @@
   flex-direction: column;
   height: 100vh;
   margin: 0;
-  padding: --spacing(400);
+  padding: calc(--spacing(400) * var(--magma-density-container));
 }
 
 .window {
@@ -68,9 +68,9 @@
   color: var(--mds-url-view-color);
   display: flex;
   flex-shrink: 0;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-container));
   justify-content: space-between;
-  padding: --spacing(200);
+  padding: calc(--spacing(200) * var(--magma-density-container));
   position: relative;
   transition-duration: var(--private-url-view-transition-duration);
   transition-property: background-color, box-shadow;

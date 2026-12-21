@@ -16,24 +16,33 @@
     transform, visibility, width;
 }
 
+/* The gap from the edge the toast comes in on follows the density of the containers, and here
+   the multiplier writes its fallback by hand: the build writes the fallback of a --magma-*
+   token into the text of a component sheet before Tailwind runs (scripts/
+   postcss-token-fallbacks.ts), and this file reaches the sheet only later, through
+   `@reference` and `@apply`, so the build never sees it. Bare, the multiplier is undefined on a
+   page without the styles package, the whole transform is dropped and the toast sits against
+   the edge (#691). `density: manual` keeps `nx run stencil:density` from writing it bare. */
+
 @utility animate-bottom-intro {
-  transform: translate(0, calc(--spacing(400) * -1));
+  transform: translate(0, calc(calc(--spacing(400) * var(--magma-density-container, 1)) * -1)); /* density: manual */
 }
 
 /* The toast leaves by its own height plus enough to take its shadow with it: `100%` of a
    transform is the element, which is what the `full` of the class this was ported from
    meant. Spelled --spacing(full) it compiled to nothing, the declaration was dropped, and a
    toast that was not visible sat painted against the edge of the screen instead of being
-   parked outside it. The 48px is --shadow-xl, which reaches some 40px past the box. */
+   parked outside it. The 48px is --shadow-xl, which reaches some 40px past the box: the
+   shadows do not follow the density (#691, decision 6), so neither does this distance. */
 
 @utility animate-bottom-outro {
-  transform: translate(0, calc(100% + --spacing(1200)));
+  transform: translate(0, calc(100% + --spacing(1200))); /* density: none */
 }
 
 @utility animate-top-intro {
-  transform: translate(0, calc(--spacing(400)));
+  transform: translate(0, calc(calc(--spacing(400) * var(--magma-density-container, 1)))); /* density: manual */
 }
 
 @utility animate-top-outro {
-  transform: translate(0, calc(-100% - --spacing(1200)));
+  transform: translate(0, calc(-100% - --spacing(1200))); /* density: none */
 }

@@ -24,7 +24,7 @@
   align-items: center;
   cursor: pointer;
   display: flex;
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-control));
 
   /* the previews line up at the end of the row, whatever the length of the labels */
   justify-content: space-between;
@@ -35,5 +35,5 @@
   flex: none;
 
   /* a row of markers of one group: the colours of one theme */
-  gap: var(--magma-rhythm-between-markers);
+  gap: calc(var(--magma-rhythm-between-markers) * var(--magma-density-marker));
 }

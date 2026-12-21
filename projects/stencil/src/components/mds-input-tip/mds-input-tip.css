@@ -16,11 +16,11 @@
   --mds-input-tip-background: rgb(var(--magma-surface-inverse-muted));
   --mds-input-tip-field-radius: 0px;
   --mds-input-tip-horizontal-offset-focused: 0px;
-  --mds-input-tip-horizontal-offset: --spacing(400);
-  --mds-input-tip-vertical-offset: --spacing(100);
+  --mds-input-tip-horizontal-offset: calc(--spacing(400) * var(--magma-density-container));
+  --mds-input-tip-vertical-offset: calc(--spacing(100) * var(--magma-density-container));
 
   display: flex;
-  gap: --spacing(100);
+  gap: calc(--spacing(100) * var(--magma-density-container));
   justify-content: flex-end;
   left: var(--mds-input-tip-horizontal-offset);
   pointer-events: none;
@@ -43,9 +43,9 @@
  * on the straight part of the border (vittorio 2026-11-11, #1368). */
 
 :host([position='top']) {
-  left: calc(var(--mds-input-tip-field-radius) + --spacing(200));
-  right: calc(var(--mds-input-tip-field-radius) + --spacing(200));
-  top: calc(--spacing(300) / -2);
+  left: calc(var(--mds-input-tip-field-radius) + calc(--spacing(200) * var(--magma-density-container)));
+  right: calc(var(--mds-input-tip-field-radius) + calc(--spacing(200) * var(--magma-density-container)));
+  top: calc(calc(--spacing(300) * var(--magma-density-container)) / -2);
 }
 
 :host([position='bottom']) {

@@ -109,13 +109,14 @@ keep in step.
 
 ## The DTCG globals and the consumption map of styles
 
-- **What**: `dist/dtcg/globals.tokens.json` (the `--magma-*` globals, the corner and depth
-  axes, in the shape of design-tokens) and `dist/tailwind/consumption.json` (how Tailwind reads
+- **What**: `dist/dtcg/globals.tokens.json` (the `--magma-*` globals, the multipliers of the
+  density among them, the corner and depth axes, in the shape of design-tokens) and `dist/tailwind/consumption.json` (how Tailwind reads
   each token: its namespace and key, the utilities of each namespace, the keywords).
 - **Produced by**: the styles build.
 - **Contract**: [`projects/styles/README.md`](../projects/styles/README.md), "Token data" and
   "consumption.json"; [`projects/styles/SPEC.md`](../projects/styles/SPEC.md).
-- **Read by**: the lint core (the colour utilities of `no-raw-palette-classes`; the spacing
+- **Read by**: the lint core (the globals that are not internal, carriers of the patterns as the
+  tokens of design-tokens are, `loadTokenNames`; the colour utilities of `no-raw-palette-classes`; the spacing
   multiplier, the spacing utilities and the keys of the spacing namespace of
   `rhythm-relations`, `spacing.value`, `spacing.utilities` and `spacing.keys`), the token tools
   of the MCP server (`explain_class`; `suggest_role`, whose `USE_OF_UTILITY` says what each
@@ -151,6 +152,25 @@ keep in step.
   the Tailwind namespaces); `test/roles.test.mts` (the values of the roles and their bridges);
   `test/dtcg-export.test.mts` (the scale and motion of the DTCG export equal the sheet); the
   `render_preview` tests (the widths from the installed styles).
+
+## The group of the density of each relation of the rhythm (design-tokens)
+
+- **What**: the `density` of each relation of `role.rhythm` in `tokens/sizing/role.json`:
+  `container`, `control` or `marker`, the group of what the relation separates, whose
+  multiplier `--magma-density-<group>` it is multiplied by where it is used (#691). A source
+  key: it does not reach DTCG.
+- **Produced by**: the maintainers, in design-tokens' source; the build writes it into the
+  Tailwind bridges of the rhythm (`src/formats/css-tailwind-theme-typography/template.hbs`,
+  the `@theme inline` block).
+- **Contract**: [`projects/design-tokens/SPEC.md`](../projects/design-tokens/SPEC.md),
+  "Design language roles", Density; [`projects/stencil/SPEC.md`](../projects/stencil/SPEC.md),
+  "Density".
+- **Read by**: the density of the component sheets (`projects/stencil/scripts/density-lib.ts`,
+  `RHYTHM_GROUPS`, a copy), the rooms of the bars in `projects/styles/tailwind/base.css` and
+  the field group of `utilities.css`, written by hand.
+- **Held by**: `scripts/density-lib.spec.ts` of stencil holds `RHYTHM_GROUPS` equal to
+  `role.json`; `test/roles.test.mts` of design-tokens holds each bridge to the group of its
+  relation; `nx run stencil:check.density` holds the sheets to the copy.
 
 ## The mode of a theme
 

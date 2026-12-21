@@ -34,7 +34,7 @@
   display: flex;
   gap: 0;
   overflow: auto;
-  padding: --spacing(200);
+  padding: calc(--spacing(200) * var(--magma-density-control));
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
   width: 100%;

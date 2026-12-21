@@ -38,9 +38,14 @@ first, and every proposal of a look is shown rendered before it is kept.
 ## 2. The scaffold
 
 ```bash
-npx nx run stencil:generate <tag> --category <id>     # a component that stands alone
+npx nx run stencil:generate <tag> --category <id> --density <group>  # a component that stands alone
 npx nx run stencil:generate <tag> --parent <tag>      # a part of a compound
 ```
+
+The group of the density is the one of what the component is: `container` if it holds content,
+`control` if it takes a click or a value, `marker` if it marks content, `none` if it has no
+room of its own; a part takes the group of its parent and writes `--density` only when it
+differs (`projects/stencil/SPEC.md`, "Density").
 
 It writes the component, its sheet with the design decisions on `:host`, the fouc and `pref-*`
 sheets, a Vitest e2e, the stories file with its States story (the MDX page for a part) and the

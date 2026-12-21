@@ -26,10 +26,10 @@
   container-type: inline-size;
   */
   display: grid;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-container));
   grid-auto-rows: min-content;
   grid-template-columns: minmax(0, 100%);
-  padding: --spacing(400);
+  padding: calc(--spacing(400) * var(--magma-density-container));
   padding-top: 0;
   position: relative;
   transition-duration: var(--private-usage-transition-duration);

@@ -16,6 +16,7 @@ import localeIt from './meta/locale.it.json';
  * @part link - The element that carries the link and the focus: an anchor with `href`, an inline button without it
  * @part icon - The icon of the link
  * @category actions
+ * @density none
  */
 
 @Component({

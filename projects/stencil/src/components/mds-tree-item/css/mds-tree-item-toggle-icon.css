@@ -16,7 +16,7 @@
 }
 
 .toggle-icon mds-button {
-  --size: --spacing(600);
+  --size: calc(--spacing(600) * var(--magma-density-control));
 
   align-self: center;
   background-color: var(--mds-tree-item-icon-background-color);

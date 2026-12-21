@@ -12,6 +12,7 @@ import localeIt from './meta/locale.it.json';
 
 /**
  * @category tags
+ * @density marker
  */
 @Component({
   tag: 'mds-mention',

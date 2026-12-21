@@ -168,7 +168,11 @@ describe('what Tailwind compiles', () => {
           return
         }
         expect(out, label).not.toBeNull()
-        if (!INLINED.has(namespace!)) expect(published.some((form) => out!.includes(form)), label).toBe(true)
+        // a variable of an inline @theme block is written into the class whole: the relations of
+        // the rhythm, times the density of their group where the class is used (#691)
+        const inline = themeVariables.get(theme!)
+        const inlined = inline !== undefined && inline.includes('--magma-density-') && out!.includes(inline)
+        if (!INLINED.has(namespace!)) expect(published.some((form) => out!.includes(form)) || inlined, label).toBe(true)
       })
     }
   })

@@ -28,6 +28,7 @@ import localeIt from './meta/locale.it.json';
 /**
  * @part cover - The native `<img>` that shows the front cover
  * @category content
+ * @density none
  */
 @Component({
   tag: 'mds-book',

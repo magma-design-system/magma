@@ -20,6 +20,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { RADIUS_ROLES } from './density-lib';
 import { PROJECT_DIR } from './meta';
 
 const REPO = join(PROJECT_DIR, '../..');
@@ -76,7 +77,7 @@ for (const f of componentCss) {
   const css = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/var\(\s*(--[\w-]+)/g)) {
     const name = m[1];
-    if (OWN.test(name) || defined.has(name)) continue;
+    if (OWN.test(name) || RADIUS_ROLES.has(name) || defined.has(name)) continue;
     const key = `${name}|${f}`;
     const hit = dangling.get(key) ?? { file: relative(REPO, f), name, count: 0 };
     hit.count += 1;

@@ -20,13 +20,13 @@
   --mds-label-button-background: transparent;
   --mds-label-button-background-hover: rgb(var(--label-yellow-07));
   --mds-label-button-icon-color: rgb(var(--label-yellow-03));
-  --private-bevel-size: --spacing(900);
+  --private-bevel-size: calc(--spacing(900) * var(--magma-density-marker));
 
   @apply ease-in-out;
 
   align-items: center;
   background-color: var(--mds-label-background);
-  border-radius: var(--magma-radius-full);
+  border-radius: var(--magma-radius-marker, var(--magma-radius-full));
   color: var(--mds-label-color);
   corner-shape: var(--magma-corner-shape);
   display: flex;
@@ -39,8 +39,8 @@
    * into as min-content, a single letter under the overflow-wrap: anywhere of the styles reset,
    * and it capped the width the label was given down to a column of letters (#1008). */
   max-width: fit-content;
-  min-height: --spacing(700);
-  padding: 0 --spacing(200);
+  min-height: calc(--spacing(700) * var(--magma-density-marker));
+  padding: 0 calc(--spacing(200) * var(--magma-density-marker));
   transition-duration: var(--duration-200);
   transition-property: color, background-color, fill;
 }
@@ -75,7 +75,7 @@
   flex-grow: 1;
 
   &:last-child {
-    padding-right: --spacing(200);
+    padding-right: calc(--spacing(200) * var(--magma-density-marker));
   }
 }
 

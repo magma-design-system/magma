@@ -2,7 +2,7 @@
 
 :host {
   display: grid;
-  gap: --spacing(400);
+  gap: calc(--spacing(400) * var(--magma-density-control));
 }
 
 /* label and tab, laid out as on the host of the other mds-pref-* (#927): the host gap only
@@ -10,12 +10,12 @@
 
 .menu {
   display: grid;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-control));
 }
 
 .mds-pref-theme-dropdown {
-  gap: --spacing(100);
-  padding: --spacing(400);
+  gap: calc(--spacing(100) * var(--magma-density-control));
+  padding: calc(--spacing(400) * var(--magma-density-control));
 }
 
 .item {

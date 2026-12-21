@@ -4,7 +4,7 @@
 
 :host {
   display: grid;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-control));
 }
 
 .item {

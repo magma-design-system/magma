@@ -30,7 +30,7 @@ The `<mds-input-select>` web component is the Magma Design System single- and mu
 
 The `variant` prop applies a status appearance drawn from the shared status ladder in [`docs/agents/variants.md`](../../../../../../docs/agents/variants.md) - use it to reflect validation outcome (`'error'`, `'success'`, `'warning'`, `'info'`) rather than decorative styling. This component exposes no separate `tone` prop.
 
-- **`size`** sets the height of the field, the same as [`<mds-button>`](../../mds-button): `sm` 28px, `md` 36px, `lg` 48px (default). Match it to the buttons next to the field, or go smaller in dense layouts (filter bars, table toolbars); the text style stays the same, the padding and the inner arrow scale with it.
+- **`size`** sets the height of the field, the same as [`<mds-button>`](../../mds-button): `sm` 28px, `md` 36px, `lg` 48px (default). Match it to the buttons next to the field, or go smaller in dense layouts (filter bars, table toolbars); the text style stays the same, the padding and the inner arrow scale with it. At every density it stays as high as the button of its size: the two read one height per size, which follows the density of the controls and never goes under the line of the field (pattern `density`, "The height of a size").
 
 #### Other behavioral props
 

@@ -34,6 +34,7 @@ import fileDescriptionLocaleIt from '@meta/file-format/locale.it.json';
 
 /**
  * @category content
+ * @density container
  */
 @Component({
   tag: 'mds-file',

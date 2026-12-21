@@ -13,6 +13,7 @@ import localeIt from './meta/locale.it.json';
  * edge that keeps it visible on any surface, whatever its colour.
  *
  * @category tags
+ * @density marker
  */
 @Component({
   tag: 'mds-swatch',

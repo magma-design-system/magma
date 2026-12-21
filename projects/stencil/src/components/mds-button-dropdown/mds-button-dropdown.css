@@ -1,4 +1,5 @@
 @import './css/mds-button-dropdown-fouc.css';
+@import '../../tailwind/control-height.css';
 
 /**
  * @prop --mds-button-dropdown-radius: Public. Sets the border-radius of the component
@@ -10,12 +11,12 @@
   /* the corner of an mds-button of the same size: the radius of the shape-aware scale, capped at
      the part of the height the shape allows (#913); a raw --radius-2xl followed no shape (#828) */
   --mds-button-dropdown-radius: min(
-    var(--magma-radius-2xl),
+    var(--magma-radius-control, var(--magma-radius-2xl)),
     var(--magma-corner-cap) * var(--private-button-dropdown-height)
   );
 
   /* the min-height of the size, as mds-button's */
-  --private-button-dropdown-height: --spacing(900);
+  --private-button-dropdown-height: var(--private-control-height-md);
 
   align-self: flex-start;
   border-radius: var(--mds-button-dropdown-radius);
@@ -30,7 +31,7 @@
 mds-dropdown {
   border-radius: var(--mds-button-dropdown-window-radius);
   gap: --spacing(50);
-  padding: --spacing(200);
+  padding: calc(--spacing(200) * var(--magma-density-control));
 }
 
 mds-button {

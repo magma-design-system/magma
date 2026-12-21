@@ -270,6 +270,66 @@ describe('mds-card', () => {
   });
 
   // #824: the property coloured only the regions, the card kept its own surface around them
+  // #691: the card is a container; its inset and the rhythm inside it follow the density of
+  // the containers of its region, the actions of its footer (rhythm/inline) the controls one
+  describe('the density', () => {
+    const rect = (element: Element): DOMRect => element.getBoundingClientRect();
+    const header = '<mds-card-header><mds-text typography="h6">Titolo</mds-text></mds-card-header>';
+    const content = '<mds-card-content><mds-text>Testo</mds-text></mds-card-content>';
+    const footer =
+      '<mds-card-footer><mds-button label="Annulla"></mds-button><mds-button label="Apri"></mds-button></mds-card-footer>';
+    const inRegion = async (style: string) => {
+      const { root } = await render(
+        `<div style="${style}"><mds-card style="width: 30rem">${header}${content}${footer}</mds-card></div>`,
+      );
+      const card = root.querySelector('mds-card')!;
+      const [first, second] = Array.from(card.querySelectorAll('mds-button')).map(rect);
+      return {
+        inset: rect(card.querySelector('mds-card-header')!).top - rect(card).top,
+        titleContent:
+          rect(card.querySelector('mds-card-content')!).top -
+          rect(card.querySelector('mds-card-header')!).bottom,
+        actions: second.left - first.right,
+      };
+    };
+
+    it('moves nothing at the density of Magma, 1', async () => {
+      expect(await inRegion('--magma-density-container: 1; --magma-density-control: 1')).toEqual(
+        await inRegion(''),
+      );
+    });
+
+    it('scales its inset and its title by the density of the containers of its region', async () => {
+      const dense = await inRegion('--magma-density-container: 0.5');
+
+      expect(dense.inset).toBeCloseTo(12, 0);
+      expect(dense.titleContent).toBeCloseTo(6, 0);
+      expect(dense.actions).toBeCloseTo(12, 0);
+    });
+
+    it('sets its actions apart by the density of the controls, not of the containers', async () => {
+      const dense = await inRegion('--magma-density-control: 0.5');
+
+      expect(dense.inset).toBeCloseTo(24, 0);
+      expect(dense.actions).toBeCloseTo(6, 0);
+    });
+
+    // the minimum of the media column is a width of the layout, which stays at every density
+    it('keeps the minimum of its media column, 240px, at every density', async () => {
+      const mediaColumn = async (style: string) => {
+        const { root } = await render(
+          `<div style="${style}"><mds-card style="width: 40rem"><mds-card-media><div style="height: 8rem"></div></mds-card-media>${content}</mds-card></div>`,
+        );
+        const card = root.querySelector('mds-card')!;
+        const layout = card.shadowRoot!.querySelector('.layout')!;
+        return parseFloat(getComputedStyle(layout).gridTemplateColumns);
+      };
+
+      expect(await mediaColumn('')).toBeCloseTo(240, 0);
+      expect(await mediaColumn('--magma-density-container: 0.5')).toBeCloseTo(240, 0);
+    });
+  });
+
   it('paints the card and its regions with its background', async () => {
     const { root } = await render(`
       <mds-card style="--mds-card-background: rgb(1 2 3)">

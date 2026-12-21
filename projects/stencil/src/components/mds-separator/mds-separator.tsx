@@ -4,6 +4,7 @@ import { ToneMinimalVariantType } from '@type/tone';
 
 /**
  * @category structure
+ * @density none
  */
 @Component({
   tag: 'mds-separator',

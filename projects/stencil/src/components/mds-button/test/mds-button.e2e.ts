@@ -889,6 +889,56 @@ describe('mds-button', () => {
 
       expect(radii(root)).toEqual(['4px']);
     });
+
+    // #691: a theme rounds every control with --magma-radius-control; unset, each size keeps
+    // its own step, and the cap of its height still holds
+    it('takes the radius of the controls a theme sets, under the cap of its height', async () => {
+      const { root } = await render(
+        `<div style="--magma-corner-cap: 0.25; --magma-radius-control: 6px">
+           <mds-button size="sm" label="sm"></mds-button>
+           <mds-button size="lg" label="lg"></mds-button>
+         </div>`,
+      );
+
+      expect(radii(root)).toEqual(['6px', '6px']);
+    });
+  });
+
+  // #691: a button is a control: its padding times the density of the controls of its region,
+  // its height the one of its size (src/tailwind/control-height.css): never under the line of a
+  // field, so level with the field beside it (density.md: the compact button 825, the
+  // comfortable one 1125)
+  describe('the density', () => {
+    const box = async (style: string, size = 'md') => {
+      const { root } = await render(
+        `<div style="${style}"><mds-button size="${size}" label="Apri"></mds-button></div>`,
+      );
+      const button = root.querySelector('mds-button')!;
+      return {
+        height: button.getBoundingClientRect().height,
+        padding: getComputedStyle(button).paddingLeft,
+      };
+    };
+
+    it('moves nothing at the density of Magma, 1', async () => {
+      expect(await box('--magma-density-control: 1')).toEqual(await box(''));
+      expect((await box('')).height).toBeCloseTo(36, 0);
+    });
+
+    it('scales its height and its padding by the density of the controls', async () => {
+      const compact = await box('--magma-density-control: 0.75');
+      const comfortable = await box('--magma-density-control: 1.25');
+
+      // the line of a field, 24px, plus 12px times 0.75
+      expect(compact.height).toBeCloseTo(33, 0);
+      expect(compact.padding).toBe('12px');
+      // 1125, over the 44px target of WCAG 2.5.5 (AAA)
+      expect(comfortable.height).toBeCloseTo(45, 0);
+    });
+
+    it('does not follow the density of the containers', async () => {
+      expect(await box('--magma-density-container: 0.5')).toEqual(await box(''));
+    });
   });
 
   // #923: an mds-tooltip with relation="label" names an icon-only button, and the name taken

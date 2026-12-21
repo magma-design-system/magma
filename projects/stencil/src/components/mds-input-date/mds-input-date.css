@@ -1,3 +1,5 @@
+@import '../../tailwind/control-height.css';
+
 /**
  * @prop --mds-input-date-icon-color: The color of the date input icon
  * @prop --mds-input-date-background: Public. The background of the date input
@@ -28,14 +30,14 @@
 
   /* the size of the field, lg by default: its height and its padding; the calendar button sits
      in a square as tall as the field */
-  --private-input-date-height: --spacing(1200);
-  --private-input-date-padding-inline: --spacing(400);
-  --private-input-date-calendar-area: --spacing(1200);
+  --private-input-date-height: var(--private-control-height-lg);
+  --private-input-date-padding-inline: calc(--spacing(400) * var(--magma-density-control));
+  --private-input-date-calendar-area: calc(--spacing(1200) * var(--magma-density-control));
 
   /* capped at a part of the height of the field like mds-button's (#913); the top tip keeps clear
      of the corner by it (#1368) */
   --private-input-date-radius: min(
-    var(--magma-radius-2xl),
+    var(--magma-radius-control, var(--magma-radius-2xl)),
     var(--magma-corner-cap) * var(--private-input-date-height)
   );
   --mds-input-date-icon-color: rgb(var(--magma-accent-fg));
@@ -63,7 +65,7 @@
   container-type: inline-size;
   corner-shape: var(--magma-corner-shape);
   display: flex;
-  gap: --spacing(200);
+  gap: calc(--spacing(200) * var(--magma-density-control));
   overflow: visible;
   position: relative;
 }

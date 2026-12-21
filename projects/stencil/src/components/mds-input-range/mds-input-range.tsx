@@ -74,6 +74,7 @@ interface Thumb {
  * @slot - The label of the range, as text. Add an `mds-input-range-value` per value to hold
  * several values, a thumb each, on one track
  * @category forms
+ * @density control
  */
 @Component({
   tag: 'mds-input-range',

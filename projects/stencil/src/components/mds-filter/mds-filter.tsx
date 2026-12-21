@@ -24,6 +24,7 @@ import localeIt from './meta/locale.it.json';
 /**
  * @slot - Add `mds-filter-item` element/s.
  * @category forms
+ * @density control
  */
 
 @Component({

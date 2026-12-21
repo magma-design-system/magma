@@ -33,8 +33,8 @@
   flex-direction: column;
   flex-grow: 1;
   flex-shrink: 0;
-  gap: --spacing(100);
-  padding: --spacing(200);
+  gap: calc(--spacing(100) * var(--magma-density-control));
+  padding: calc(--spacing(200) * var(--magma-density-control));
   text-align: center;
   transition-duration: var(--private-tab-bar-item-transition-duration);
   transition-property: color, background-color, fill;

@@ -17,7 +17,7 @@
   align-items: center;
   display: flex;
   justify-content: space-between;
-  padding: --spacing(300);
+  padding: calc(--spacing(300) * var(--magma-density-container));
 }
 
 .batch-actions {

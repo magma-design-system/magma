@@ -4,6 +4,7 @@ import { ListMarkerType } from './meta/types';
 /**
  * @slot - Add `mds-list-item` element/s.
  * @category data
+ * @density container
  */
 
 @Component({

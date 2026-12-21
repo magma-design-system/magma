@@ -16,6 +16,7 @@ export type MdsLabelVariantType = ThemeLabelVariantType | ThemeStatusVariantType
 
 /**
  * @category tags
+ * @density marker
  */
 @Component({
   tag: 'mds-label',

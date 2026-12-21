@@ -6,6 +6,7 @@ import { preferenceStore } from '@common/preference';
 /**
  * @slot - Add `mds-accordion-item` element/s.
  * @category structure
+ * @density container
  */
 
 @Component({
