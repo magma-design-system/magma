@@ -18,5 +18,7 @@
 
   display: grid;
   gap: calc(--spacing(400) * var(--magma-density-container));
-  grid-template-columns: repeat(auto-fit, minmax(calc(--spacing(4500) * var(--magma-density-container)), 1fr));
+
+  /* the minimum of a column is a width of the layout: it stays at every density (#691) */
+  grid-template-columns: repeat(auto-fit, minmax(--spacing(4500), 1fr)); /* density: none */
 }
