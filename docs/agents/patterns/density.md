@@ -30,7 +30,7 @@ variables:
 cases:
   - id: compact
     level: compact
-    where: "the three multipliers at 0.75: between fields 450, the inset of a card 450, a button (size md) 675 high, an input (size lg) 1050, a checkbox 450"
+    where: "the three multipliers at 0.75: between fields 450, the inset of a card 450, a button (size md) 825 high, level with a field of its size, an input (size lg) 1050, a checkbox 450"
     serves: flexible
     carried-by: [--magma-density-container, --magma-density-control, --magma-density-marker]
     carried-by-planned: [mds-pref-density]
@@ -41,7 +41,7 @@ cases:
     carried-by: [--magma-density-container, --magma-density-control, --magma-density-marker]
   - id: comfortable
     level: comfortable
-    where: "the three multipliers at 1.25: between fields 750, a button (size md) 1125 high, an input (size lg) 1350, a checkbox 750; the level where the default button passes 1100, the target of WCAG 2.5.5 (AAA)"
+    where: "the three multipliers at 1.25: between fields 750, a button (size md) 1125 high, an input (size lg) 1500, a checkbox 750; the level where the default button passes 1100, the target of WCAG 2.5.5 (AAA)"
     serves: [inclusive, flexible]
     carried-by: [--magma-density-container, --magma-density-control, --magma-density-marker]
     carried-by-planned: [mds-pref-density]
@@ -63,7 +63,7 @@ always-true:
     serves: flexible
     checked-by: review
   - id: controls
-    rule: "The controls follow the multiplier of the controls. A button scales its height and its padding; a field is one line of text plus its padding, and only the padding follows: the text keeps its size."
+    rule: "The controls follow the multiplier of the controls. Those that stand in one row (button, button dropdown, the fields, tab, paginator, radial menu) share one height per size, the same in each at every density: the greater of the whole height times the multiplier and the line of a field (600) plus the rest of the height times the multiplier. A field never goes under its line, the text keeps its size, and a button stands level with the field of its size; the padding follows the multiplier."
     serves: [intuitive, flexible]
     checked-by: review
   - id: markers
@@ -132,9 +132,9 @@ A case that leaves a variable out holds for any of its values.
 
 | Case | When | Where | Use | Serves | Carried by |
 | --- | --- | --- | --- | --- | --- |
-| `compact` | level: compact | the three multipliers at 0.75: between fields 450, the inset of a card 450, a button (size md) 675 high, an input (size lg) 1050, a checkbox 450 |  | flexible | `--magma-density-container`, `--magma-density-control`, `--magma-density-marker`; planned: mds-pref-density |
+| `compact` | level: compact | the three multipliers at 0.75: between fields 450, the inset of a card 450, a button (size md) 825 high, level with a field of its size, an input (size lg) 1050, a checkbox 450 |  | flexible | `--magma-density-container`, `--magma-density-control`, `--magma-density-marker`; planned: mds-pref-density |
 | `standard` | level: standard | the three multipliers at 1, the default: between fields 600, a button (size md) 900 high, an input (size lg) 1200, a checkbox 600; the values of Magma as they are |  | flexible | `--magma-density-container`, `--magma-density-control`, `--magma-density-marker` |
-| `comfortable` | level: comfortable | the three multipliers at 1.25: between fields 750, a button (size md) 1125 high, an input (size lg) 1350, a checkbox 750; the level where the default button passes 1100, the target of WCAG 2.5.5 (AAA) |  | inclusive, flexible | `--magma-density-container`, `--magma-density-control`, `--magma-density-marker`; planned: mds-pref-density |
+| `comfortable` | level: comfortable | the three multipliers at 1.25: between fields 750, a button (size md) 1125 high, an input (size lg) 1500, a checkbox 750; the level where the default button passes 1100, the target of WCAG 2.5.5 (AAA) |  | inclusive, flexible | `--magma-density-container`, `--magma-density-control`, `--magma-density-marker`; planned: mds-pref-density |
 
 No gaps: every combination has a case or is not applicable.
 
@@ -152,13 +152,35 @@ them (the other two):
 | `rhythm/between-fields`, `rhythm/inset` | 450 | 600 | 750 |
 | `rhythm/between-groups` | 750 | 1000 | 1250 |
 | `rhythm/between-sections` | 1200 | 1600 | 2000 |
-| `mds-button` (size `md`), height | 675 | 900 | 1125 |
-| `mds-input` (size `lg`), height: a line of 600 and its padding | 1050 | 1200 | 1350 |
+| `mds-button` (size `md`), height | 825 | 900 | 1125 |
+| `mds-input` (size `lg`), height: the one of `lg`, as `mds-button` | 1050 | 1200 | 1500 |
 | Checkbox icon | 450 | 600 | 750 |
 | Badge padding, block / inline | 75 / 150 | 100 / 200 | 125 / 250 |
 
 The steps of `compact` and `comfortable` are not steps of the sizing scale (225, 450, 750):
 that is expected, a space is measured at its density (`rhythm/ladder-only`).
+
+### The height of a size
+
+The controls that stand in one row share one height per size, so that a field and a button of
+the same size stand level at every density (`controls`, decided on 2026-12-21): `mds-button` and
+what renders one (`mds-tab-item`, `mds-radial-menu`), `mds-button-dropdown`, the fields
+(`mds-input`, `mds-input-select`, `mds-input-date`, `mds-input-date-range`, the cells of
+`mds-input-otp`) and `mds-paginator-item`. Each reads it from one sheet of the components instead
+of computing it: the greater of the whole height times the multiplier of the controls and the
+line of a field (600) plus the rest of the height times the multiplier. Under 1 the line wins,
+so a field never goes under its text; over 1 the whole height, so `comfortable` keeps the
+default button past 1100 (`levels`).
+
+| Size | `compact` | `standard` | `comfortable` |
+| --- | --- | --- | --- |
+| `sm` | 675 | 700 | 875 |
+| `md` | 825 | 900 | 1125 |
+| `lg` | 1050 | 1200 | 1500 |
+| `xl` | 1125 | 1300 | 1625 |
+
+A chip and a filter item are not in the family: a chip is a piece of metadata, not a control of
+the row, and neither has the height of a size.
 
 The groups, the multiplier each follows, and what it moves:
 
@@ -193,7 +215,7 @@ These hold in every product: a product layer cannot change them.
 | `groups` | Three groups, each with its multiplier: container (cards, dialogs, tables, notes: their insets and the spaces around their content), control (buttons, fields, tabs: their height and their padding), marker (badges, chips, checkboxes, switches, avatars: their size and their padding). Each component names its group; a part takes the one of its parent unless it names its own; what follows the text or is sized by its author (text, links, images, icons) follows none. | intuitive, flexible | the guide | review |
 | `scale` | A component multiplies each of its spaces by the multiplier of its group, where it uses it: at 1 not a pixel moves. The same multiplier on the three groups keeps the proportions of the standard density, and rhythm/step-ratio holds; a different one per group is a choice of the product, so that no group is too large or too small next to the others. | intuitive, flexible | the guide | review |
 | `rhythm` | Each relation of the rhythm follows the group of what it separates: inset, title-content, content-actions, between-containers, between-groups and between-sections the containers; between-fields, label-control and inline the controls; between-markers the markers. The rhythm tokens stay literals, so a product that changes --spacing does not move them, and the multiplier applies where a relation is used, so a region follows its own. | flexible | the guide | review |
-| `controls` | The controls follow the multiplier of the controls. A button scales its height and its padding; a field is one line of text plus its padding, and only the padding follows: the text keeps its size. | intuitive, flexible | the guide | review |
+| `controls` | The controls follow the multiplier of the controls. Those that stand in one row (button, button dropdown, the fields, tab, paginator, radial menu) share one height per size, the same in each at every density: the greater of the whole height times the multiplier and the line of a field (600) plus the rest of the height times the multiplier. A field never goes under its line, the text keeps its size, and a button stands level with the field of its size; the padding follows the multiplier. | intuitive, flexible | the guide | review |
 | `markers` | The markers (a checkbox, a switch, a badge, the space between two markers) follow the multiplier of the markers; a marker stays centred on the first line of its label at every level. | inclusive, intuitive | the guide | review |
 | `levels` | Three named levels give the same multiplier to the three groups: compact 0.75, standard 1 (the default), comfortable 1.25. A product may set other values, and one per group; the names are not sm, md and lg, which belong to the size of a component. | inclusive, flexible | the guide | review |
 | `scope` | Three layers choose the density, in the order system < theme < person: the product for all of it (the multipliers on :root, in its overrides layer), a region for a part of the page (the multipliers on any element), the person with mds-pref-density (pref-density-<level> on html). | inclusive, flexible | the guide | review |
@@ -229,6 +251,8 @@ Situations every application has, each with its case: they give the examples, th
   1100, the target of WCAG 2.5.5 (AAA), and the smallest targets of the screen grow with it.
 - The choice of the person wins over the product (`region`): a compact table becomes
   comfortable for whoever asked for room.
+- At `compact` the smallest control, `size="sm"`, stays at 675, over the 600 of WCAG 2.5.8:
+  the height of a size never goes under the line of a field.
 - At `compact` the checkbox is under the 600 of WCAG 2.5.8 and passes by its spacing
   exception (`dense-targets`): in a compact form two checkboxes stand 1050 apart (a line of
   label plus 450).
@@ -258,3 +282,4 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-12-18 | Each relation of the rhythm follows the group of what it separates, multiplied where it is used (`rhythm`). | The space between two fields belongs to the fields, the inset of a card to the card: a compact form tightens with its controls. Multiplied where it is used, a region follows its own density, which a token multiplied on `:root` would not. Rejected: the whole rhythm on the containers; the rhythm out of the density. Replaces "the rhythm is measured in the container unit" of 2026-10-30. https://github.com/magma-design-system/magma/issues/691 |
 | 2026-12-18 | The group of a component is its `@density` tag, next to `@category`; a part takes the one of its parent; the sheets are rewritten by `nx run stencil:density`, held by `nx run stencil:check.density`, and the exception of a part is a note on its line. | The tag reaches documentation.json, where the script, the check, the guides and the studio read it, and the scaffold asks it, so a new component cannot forget it. https://github.com/magma-design-system/magma/issues/691 |
 | 2026-12-18 | The shadows and the radii stay out of the density: the depth is its own axis (#1711), and the radius of a group is a theme's `--magma-radius-<group>`, unset by default so that each component keeps its own step. | A denser screen is about room, not about depth or shape; a radius per group with a value would move every component not on that step today. https://github.com/magma-design-system/magma/issues/691 |
+| 2026-12-21 | The controls of a row share one height per size, read from one sheet: the greater of the whole height times the multiplier and the line of a field (600) plus the rest times the multiplier (`controls`). | Measured on the built components, each computing its own height, a size had up to four heights at 0.75 (the `md` ones at 675, 700, 800 and 825), and a field no longer stood level with the button of its size. Under 1 a field cannot shrink its line, as the density never touches the type; over 1 nothing holds the height back, and `comfortable` keeps its reason, the default button at 1125. Rejected: a sensitivity per component (1 + (d - 1) × k, k the height over 1200), which left the button 100 off the field and its heights at half pixels; the line and its padding at every level, which took the default button under the AAA target at `comfortable`. Replaces, for the heights, "the controls shrink by the same factor as the rhythm" of 2026-10-30. https://github.com/magma-design-system/magma/issues/691 |

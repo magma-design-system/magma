@@ -196,7 +196,9 @@ The rhythm utilities and the components already multiply; a space in your own CS
 should follow the density multiplies by the group of what it separates, where it is used:
 `padding: calc(var(--magma-rhythm-inset) * var(--magma-density-container))`.
 
-A compact control is 27px high: keep `1` or more where it is touched, `1.25` puts a
+A field and a button of the same size stay level at every density: they read one height per
+size, which never goes under the line of a field. A compact default button is 33px high, the
+smallest (`size="sm"`) 27px: keep `1` or more where it is touched, `1.25` puts the default
 button over the 44px of a large target. Which density for which context:
 [`patterns/density.md`](patterns/density.md).
 

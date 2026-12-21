@@ -138,17 +138,30 @@ of a `container`, which are the layout's. A component of group `none` keeps ever
 **An exception of a part** is a comment on the line of the declaration:
 `/* density: none */` keeps it, `/* density: <group> */` gives it another group (a control drawn
 by the sheet of a container, for example), `/* density: manual */` marks a formula that reads a multiplier itself.
-The fields are manual: the line stays and only the padding around it scales, so the text never
-gets clipped.
+
+**The height of a size** is one, shared by the controls that stand in one row: `mds-button`
+and what renders one (`mds-tab-item`, `mds-radial-menu`), `mds-button-dropdown`, the fields
+(`mds-input`, `mds-input-select`, `mds-input-date`, `mds-input-date-range`, the cells of
+`mds-input-otp`) and `mds-paginator-item`. Their sheets import `src/tailwind/control-height.css`,
+which declares `--private-control-height-sm`, `-md`, `-lg` and `-xl` on the host, and read the
+one of each size instead of computing it, so that a field and a button of one size stand level
+at every density. It is the greater of the whole height times the multiplier and the line of a
+field, 24px, plus the rest times the multiplier: under 1 a field never goes under its text, over
+1 the default button reaches the 44px of the larger target (WCAG 2.5.5). sm, md, lg and xl are
+27, 33, 42 and 45px at 0.75, 28, 36, 48 and 52px at 1, 35, 45, 60 and 65px at 1.25.
+`mds-input` takes its padding from its height, `calc((height - 1lh) / 2)`: its typography sets
+`min-height: auto`.
 
 ```css
---private-input-height: calc(1lh + (--spacing(1200) - 1lh) * var(--magma-density-control)); /* density: manual */
+@import '../../tailwind/control-height.css';
+
+:host([size='sm']) {
+  --private-button-height: var(--private-control-height-sm);
+}
 ```
 
-`mds-button`, `mds-button-dropdown` and `mds-tab-item` scale their height whole instead: at
-0.75 a medium button is 27px, at 1.25 it is 45px, over the 44px of the larger target (WCAG
-2.5.5); [`density.md`](../../docs/agents/patterns/density.md) says which density is for which
-context.
+[`density.md`](../../docs/agents/patterns/density.md), "The height of a size", gives the
+reasons, and says which density is for which context.
 
 **The radius** does not follow the density: a theme sets it per group through three roles
 Magma does not declare, `--magma-radius-container`, `-control` and `-marker`. A component reads
@@ -164,7 +177,8 @@ rules in `scripts/density-lib.ts`): a space that misses its multiplier gets it, 
 by another group is moved to its own, one that stays loses it. It is idempotent, so it runs
 again after a component changes group, and on the branch of Magma 3.
 `nx run stencil:check.density` (CI) is the same rewrite that fails instead of writing, and
-fails on a component with no group and on a `manual` declaration that reads no multiplier;
+fails on a component with no group, on a `manual` declaration that reads no multiplier, and on
+a control of a row that computes the height of its size instead of reading it (`CONTROL_HEIGHT`);
 `-- --report` lists every space with what it does and why. The scaffold writes the spaces of a
 new component already multiplied (`--density <group>`, [Scaffolding](#scaffolding-a-new-component)).
 

@@ -30,6 +30,8 @@ This child exposes only three props, none of which a consumer normally sets dire
 - **`selected`**: Marks the cell as the current page. Set by the parent only; it switches the item to its selected visual treatment and makes it inert.
 - **`disabled`**: Marks the cell as unavailable (e.g. the back arrow on page 1, the forward arrow on the last page). Set by the parent only; it blocks activation and applies the disabled styling.
 
+Its height is the one of size `md`, as `<mds-button>` and the fields, at every density, so a paginator stands level with the select of the rows per page beside it; `--mds-paginator-item-size` sets another.
+
 Visual appearance (size, radius, colors, shadows for the default, hover, selected, and disabled states) is set through the `--mds-paginator-item-*` CSS custom properties listed in [`readme.md`](../readme.md) rather than through props. The items live in the shadow DOM of `mds-paginator`, so set them on the paginator (or a parent selector): the items inherit them.
 
 
