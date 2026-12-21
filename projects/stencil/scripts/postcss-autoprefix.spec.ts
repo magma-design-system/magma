@@ -8,7 +8,7 @@ describe('autoprefixPlugin', () => {
   it('reads the browsers of the root .browserslistrc, without the comments', () => {
     const browsers = readSupportedBrowsers();
 
-    expect(browsers).toContain('Safari >= 16.5');
+    expect(browsers).toContain('Safari >= 17.5');
     expect(browsers.some((query) => query.includes('#'))).toBe(false);
   });
 
