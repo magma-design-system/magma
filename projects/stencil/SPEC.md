@@ -85,6 +85,13 @@ A bare `var(--magma-*)` the injector cannot resolve FAILS the build (`failOnMiss
 `--magma-*` by `checkPrefixes`): it is a typo or a token that does not exist yet. Component-private
 names (`--mds-*`, `--private-*`) are not checked.
 
+The one exception: a file of `@utility` rules that reaches the sheet only through `@reference`
+and `@apply` (`mds-toast/css/animate/utilities.css`). The injector reads the text of the sheet
+before Tailwind runs, and Tailwind brings those declarations in afterwards, so the build never
+sees them: there the fallback is written by hand, the line noted `/* density: manual */` when it
+is a multiplier of the [density](#density) (#691). A sheet pulled in with `@import` is not an
+exception: it reaches the injector with the sheet.
+
 The chain keeps only the links that can resolve: a role declared on the `:root` of
 `semantic.css` is defined wherever that sheet is loaded, so the indirection it points to in the
 same sheet (`--magma-tint-*`) is skipped for the design token behind it, which a consumer may
