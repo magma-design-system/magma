@@ -110,9 +110,9 @@
 
   html:has(mds-status-bar[visible]) {
     --magma-status-bar-room: calc(
-      (--spacing(800) + 2 * --spacing(600) + --spacing(400)) * var(--magma-density-container) +
-        var(--text-size-info-caption--line-height) + --spacing(900) * var(--magma-density-control) +
-        var(--magma-rhythm-between-fields) * var(--magma-density-control)
+      (--spacing(800) + 2 * --spacing(600) + --spacing(400)) * var(--magma-density-container, 1) +
+        var(--text-size-info-caption--line-height) + --spacing(900) * var(--magma-density-control, 1) +
+        var(--magma-rhythm-between-fields) * var(--magma-density-control, 1)
     );
 
     scroll-padding-bottom: var(--magma-status-bar-room);
@@ -127,17 +127,17 @@
   @media (width <= 480px) {
     html:has(mds-status-bar[visible] > :nth-child(2)) {
       --magma-status-bar-room: calc(
-        (--spacing(800) + 2 * --spacing(600) + --spacing(400)) * var(--magma-density-container) +
-          var(--text-size-info-caption--line-height) + 2 * --spacing(900) * var(--magma-density-control) +
-          var(--magma-rhythm-inline) * var(--magma-density-control) + var(--magma-rhythm-between-fields) * var(--magma-density-control)
+        (--spacing(800) + 2 * --spacing(600) + --spacing(400)) * var(--magma-density-container, 1) +
+          var(--text-size-info-caption--line-height) + 2 * --spacing(900) * var(--magma-density-control, 1) +
+          var(--magma-rhythm-inline) * var(--magma-density-control, 1) + var(--magma-rhythm-between-fields) * var(--magma-density-control, 1)
       );
     }
 
     html:has(mds-status-bar[visible] > :nth-child(3)) {
       --magma-status-bar-room: calc(
-        (--spacing(800) + 2 * --spacing(600) + --spacing(400)) * var(--magma-density-container) +
-          var(--text-size-info-caption--line-height) + 3 * --spacing(900) * var(--magma-density-control) +
-          2 * var(--magma-rhythm-inline) * var(--magma-density-control) + var(--magma-rhythm-between-fields) * var(--magma-density-control)
+        (--spacing(800) + 2 * --spacing(600) + --spacing(400)) * var(--magma-density-container, 1) +
+          var(--text-size-info-caption--line-height) + 3 * --spacing(900) * var(--magma-density-control, 1) +
+          2 * var(--magma-rhythm-inline) * var(--magma-density-control, 1) + var(--magma-rhythm-between-fields) * var(--magma-density-control, 1)
       );
     }
   }
@@ -163,8 +163,8 @@
     html:has(mds-preview:not([dock='none'])) {
       --magma-preview-room: calc(
         (--spacing(200) + --spacing(600) + 2 * --spacing(400) + --spacing(1200) +
-          var(--magma-rhythm-title-content)) * var(--magma-density-container) +
-          --theme(--container-2xs) / (--theme(--aspect-video)) + var(--magma-rhythm-between-fields) * var(--magma-density-control)
+          var(--magma-rhythm-title-content)) * var(--magma-density-container, 1) +
+          --theme(--container-2xs) / (--theme(--aspect-video)) + var(--magma-rhythm-between-fields) * var(--magma-density-control, 1)
       );
 
       scroll-padding-bottom: max(var(--magma-preview-room), var(--magma-status-bar-room, 0px));
@@ -187,40 +187,40 @@
 
   html:has(mds-header) {
     scroll-padding-top: calc(
-      2 * --spacing(400) * var(--magma-density-container) + --spacing(900) * var(--magma-density-control) + var(--magma-rhythm-between-fields) * var(--magma-density-control)
+      2 * --spacing(400) * var(--magma-density-container, 1) + --spacing(900) * var(--magma-density-control, 1) + var(--magma-rhythm-between-fields) * var(--magma-density-control, 1)
     );
   }
 
   html:has(mds-header[appearance='inline']) {
     scroll-padding-top: calc(
-      (--spacing(600) + 2 * --spacing(400)) * var(--magma-density-container) + --spacing(900) * var(--magma-density-control) + var(--magma-rhythm-between-fields) * var(--magma-density-control)
+      (--spacing(600) + 2 * --spacing(400)) * var(--magma-density-container, 1) + --spacing(900) * var(--magma-density-control, 1) + var(--magma-rhythm-between-fields) * var(--magma-density-control, 1)
     );
   }
 
   @media (width <= 767px) {
     html:has(mds-header[appearance='inline']) {
       scroll-padding-top: calc(
-        (--spacing(400) + 2 * --spacing(400)) * var(--magma-density-container) + --spacing(900) * var(--magma-density-control) + var(--magma-rhythm-between-fields) * var(--magma-density-control)
+        (--spacing(400) + 2 * --spacing(400)) * var(--magma-density-container, 1) + --spacing(900) * var(--magma-density-control, 1) + var(--magma-rhythm-between-fields) * var(--magma-density-control, 1)
       );
     }
   }
 
   html:has(mds-header mds-header-bar[size='sm']) {
     scroll-padding-top: calc(
-      2 * --spacing(300) * var(--magma-density-container) + --spacing(900) * var(--magma-density-control) + var(--magma-rhythm-between-fields) * var(--magma-density-control)
+      2 * --spacing(300) * var(--magma-density-container, 1) + --spacing(900) * var(--magma-density-control, 1) + var(--magma-rhythm-between-fields) * var(--magma-density-control, 1)
     );
   }
 
   html:has(mds-header[appearance='inline'] mds-header-bar[size='sm']) {
     scroll-padding-top: calc(
-      (--spacing(600) + 2 * --spacing(300)) * var(--magma-density-container) + --spacing(900) * var(--magma-density-control) + var(--magma-rhythm-between-fields) * var(--magma-density-control)
+      (--spacing(600) + 2 * --spacing(300)) * var(--magma-density-container, 1) + --spacing(900) * var(--magma-density-control, 1) + var(--magma-rhythm-between-fields) * var(--magma-density-control, 1)
     );
   }
 
   @media (width <= 767px) {
     html:has(mds-header[appearance='inline'] mds-header-bar[size='sm']) {
       scroll-padding-top: calc(
-        (--spacing(400) + 2 * --spacing(300)) * var(--magma-density-container) + --spacing(900) * var(--magma-density-control) + var(--magma-rhythm-between-fields) * var(--magma-density-control)
+        (--spacing(400) + 2 * --spacing(300)) * var(--magma-density-container, 1) + --spacing(900) * var(--magma-density-control, 1) + var(--magma-rhythm-between-fields) * var(--magma-density-control, 1)
       );
     }
   }
