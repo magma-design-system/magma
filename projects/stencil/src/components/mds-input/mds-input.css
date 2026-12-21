@@ -1,4 +1,5 @@
 @import './css/mds-input-fouc.css';
+@import '../../tailwind/control-height.css';
 
 /**
  * @prop --mds-input-background: Public. The background color of the input field.
@@ -71,8 +72,11 @@
   --private-input-transition-duration: var(--mds-input-transition-duration);
 
   /* the size of the field, lg by default: what makes up its height and its density */
-  --private-input-height: calc(1lh + (--spacing(1200) - 1lh) * var(--magma-density-control)); /* density: manual */
-  --private-input-padding-block: calc(--spacing(300) * var(--magma-density-control));
+  --private-input-height: var(--private-control-height-lg);
+
+  /* the rest of the height around the line: the typography of the field sets min-height: auto,
+   * so its padding, not its min-height, makes it as high as its size */
+  --private-input-padding-block: calc((var(--private-input-height) - 1lh) / 2);
   --private-input-padding-inline: calc(--spacing(400) * var(--magma-density-control));
   --private-input-icon-size: --spacing(600);
   --private-input-icon-offset-block: calc(--spacing(300) * var(--magma-density-control));

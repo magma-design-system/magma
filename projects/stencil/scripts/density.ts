@@ -6,7 +6,9 @@
  *
  *   nx run stencil:density            rewrite the sheets
  *   nx run stencil:check.density      fail on a sheet the rewrite would change, a component
- *                                     without a group or a manual note that reads none
+ *                                     without a group, a manual note that reads none, or a
+ *                                     control of a row that computes the height of its size
+ *                                     instead of reading it (CONTROL_HEIGHT)
  *   ... -- --report                   one line per space of the sheets: what it does and why
  *
  * Reads the sources only: the group of each component from the `@density` of its class
@@ -16,7 +18,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import postcss from 'postcss';
 import { densityOf, readTaxonomy, taxonomyErrors } from './agent-docs-lib';
-import { densify, verdictOf } from './density-lib';
+import { CONTROL_HEIGHT, controlHeightErrors, densify, verdictOf } from './density-lib';
 import { COMPONENTS_DIR, PROJECT_DIR } from './meta';
 
 const check = process.argv.includes('--check');
@@ -47,6 +49,13 @@ for (const tag of tags) {
       problems.push(`${tag}: no group of the density, its own or of a parent`);
     }
     continue;
+  }
+  if (tag in CONTROL_HEIGHT) {
+    const sheets = sheetsOf(join(COMPONENTS_DIR, tag)).map((file) => ({
+      name: relative(PROJECT_DIR, file),
+      css: readFileSync(file, 'utf8'),
+    }));
+    problems.push(...controlHeightErrors(tag, sheets));
   }
   for (const file of sheetsOf(join(COMPONENTS_DIR, tag))) {
     const name = relative(PROJECT_DIR, file);

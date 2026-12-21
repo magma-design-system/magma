@@ -1,15 +1,17 @@
-/* The size of the field, with the heights of mds-button: md 36px and sm 28px here, lg 48px in
- * the base sheet. The arrow keeps its distance from the edge in proportion. A number in `size` (the deprecated row count, now
- * `rows`) matches neither, so the field stays lg. */
+/* The size of the field, with the heights of mds-button, which the two read from the height of
+ * each size (tailwind/control-height.css, #691): md 36px and sm 28px here, lg 48px in the base
+ * sheet, at the density of Magma. The arrow keeps its distance from the edge in proportion. A
+ * number in `size` (the deprecated row count, now `rows`) matches neither, so the field stays
+ * lg. */
 
 :host([size='md']) {
-  --private-input-select-height: calc(1lh + (--spacing(900) - 1lh) * var(--magma-density-control)); /* density: manual */
+  --private-input-select-height: var(--private-control-height-md);
   --private-input-select-padding-inline: calc(--spacing(300) * var(--magma-density-control));
   --private-input-select-arrow-area: calc(--spacing(1000) * var(--magma-density-control));
 }
 
 :host([size='sm']) {
-  --private-input-select-height: calc(1lh + (--spacing(700) - 1lh) * var(--magma-density-control)); /* density: manual */
+  --private-input-select-height: var(--private-control-height-sm);
   --private-input-select-padding-inline: calc(--spacing(200) * var(--magma-density-control));
   --private-input-select-arrow-area: calc(--spacing(800) * var(--magma-density-control));
 

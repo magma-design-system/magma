@@ -904,8 +904,10 @@ describe('mds-button', () => {
     });
   });
 
-  // #691: a button is a control, its height and its padding times the density of the controls
-  // of its region (density.md: the compact button 675, the comfortable one 1125)
+  // #691: a button is a control: its padding times the density of the controls of its region,
+  // its height the one of its size (src/tailwind/control-height.css): never under the line of a
+  // field, so level with the field beside it (density.md: the compact button 825, the
+  // comfortable one 1125)
   describe('the density', () => {
     const box = async (style: string, size = 'md') => {
       const { root } = await render(
@@ -927,7 +929,8 @@ describe('mds-button', () => {
       const compact = await box('--magma-density-control: 0.75');
       const comfortable = await box('--magma-density-control: 1.25');
 
-      expect(compact.height).toBeCloseTo(27, 0);
+      // the line of a field, 24px, plus 12px times 0.75
+      expect(compact.height).toBeCloseTo(33, 0);
       expect(compact.padding).toBe('12px');
       // 1125, over the 44px target of WCAG 2.5.5 (AAA)
       expect(comfortable.height).toBeCloseTo(45, 0);

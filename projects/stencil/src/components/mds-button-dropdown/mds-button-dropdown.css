@@ -1,4 +1,5 @@
 @import './css/mds-button-dropdown-fouc.css';
+@import '../../tailwind/control-height.css';
 
 /**
  * @prop --mds-button-dropdown-radius: Public. Sets the border-radius of the component
@@ -15,7 +16,7 @@
   );
 
   /* the min-height of the size, as mds-button's */
-  --private-button-dropdown-height: calc(--spacing(900) * var(--magma-density-control));
+  --private-button-dropdown-height: var(--private-control-height-md);
 
   align-self: flex-start;
   border-radius: var(--mds-button-dropdown-radius);

@@ -1,0 +1,23 @@
+/* The height of each size of the controls that stand in one row (#691): mds-button and what
+ * renders one (mds-tab-item, mds-radial-menu), mds-button-dropdown, the fields (mds-input,
+ * mds-input-select, mds-input-date, mds-input-date-range, the cells of mds-input-otp) and
+ * mds-paginator-item. One value per size, read by all of them, so that a field and a button of
+ * the same size stand level at every density.
+ *
+ * The greater of two heights: the whole height times the density of the controls, and the line
+ * of text of a field, 24px, plus the rest of the height times the density. Under 1 the second
+ * wins, so a field never goes under its line (the density never touches the type); over 1 the
+ * first, so the comfortable level keeps the default button at 45px, past the 44px target of
+ * WCAG 2.5.5 (AAA, the decision of 2026-10-30 in the pattern). sm 28px, md 36px, lg 48px, xl
+ * 52px at the density of Magma; 27, 33, 42 and 45px at 0.75; 35, 45, 60 and 65px at 1.25.
+ *
+ * Declared on the host of each component that imports it, not on :root: a region that sets
+ * its own density moves the components inside it. docs/agents/patterns/density.md, "The
+ * height of a size"; check.density fails on a member of the family that computes its own. */
+
+:host {
+  --private-control-height-sm: max(calc(--spacing(700) * var(--magma-density-control)), calc(--spacing(600) + (--spacing(700) - --spacing(600)) * var(--magma-density-control))); /* density: manual */
+  --private-control-height-md: max(calc(--spacing(900) * var(--magma-density-control)), calc(--spacing(600) + (--spacing(900) - --spacing(600)) * var(--magma-density-control))); /* density: manual */
+  --private-control-height-lg: max(calc(--spacing(1200) * var(--magma-density-control)), calc(--spacing(600) + (--spacing(1200) - --spacing(600)) * var(--magma-density-control))); /* density: manual */
+  --private-control-height-xl: max(calc(--spacing(1300) * var(--magma-density-control)), calc(--spacing(600) + (--spacing(1300) - --spacing(600)) * var(--magma-density-control))); /* density: manual */
+}

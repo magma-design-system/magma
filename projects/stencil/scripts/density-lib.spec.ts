@@ -1,7 +1,15 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { densify, densityVar, RADIUS_ROLES, RHYTHM_GROUPS, scaleValue } from './density-lib';
+import {
+  CONTROL_HEIGHT,
+  controlHeightErrors,
+  densify,
+  densityVar,
+  RADIUS_ROLES,
+  RHYTHM_GROUPS,
+  scaleValue,
+} from './density-lib';
 
 const control = densityVar('control');
 
@@ -193,5 +201,89 @@ describe('RADIUS_ROLES', () => {
   it('holds names globals.css does not declare', () => {
     const globals = readFileSync(join(__dirname, '../../styles/css/globals.css'), 'utf8');
     for (const role of RADIUS_ROLES) expect(globals).not.toMatch(new RegExp(`${role}\\s*:`));
+  });
+});
+
+describe('controlHeightErrors', () => {
+  const shared = "@import '../../tailwind/control-height.css';\n";
+  const sheet = (body: string) => [{ name: 'mds-button.css', css: shared + body }];
+
+  it('accepts a member that reads the height of each of its sizes', () => {
+    expect(
+      controlHeightErrors(
+        'mds-button',
+        sheet(
+          ':host { --private-button-height: var(--private-control-height-md); }\n' +
+            ":host([size='sm']) { --private-button-height: var(--private-control-height-sm); }",
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it('accepts a public property in front of the height of its size', () => {
+    expect(
+      controlHeightErrors(
+        'mds-paginator-item',
+        sheet(
+          ':host { --private-paginator-item-size: var(--mds-paginator-item-size, var(--private-control-height-md)); }',
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it('fails on a height computed by the member itself', () => {
+    const errors = controlHeightErrors(
+      'mds-button',
+      sheet(
+        ":host([size='sm']) { --private-button-height: calc(--spacing(700) * var(--magma-density-control)); }",
+      ),
+    );
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('computes the height of a size by itself');
+  });
+
+  it('fails on a member that never imports the sheet of the heights', () => {
+    expect(
+      controlHeightErrors('mds-button', [
+        {
+          name: 'mds-button.css',
+          css: ':host { --private-button-height: var(--private-control-height-md); }',
+        },
+      ]),
+    ).toEqual([
+      'mds-button: no sheet imports src/tailwind/control-height.css, the height of each size',
+    ]);
+  });
+
+  it('fails on a member that declares no height', () => {
+    expect(controlHeightErrors('mds-input', sheet(':host { color: red; }'))[0]).toContain(
+      'declares no --private-input-height',
+    );
+  });
+
+  it('leaves alone a component out of the family, and one whose height comes from what it renders', () => {
+    expect(controlHeightErrors('mds-chip', sheet(':host { height: --spacing(800); }'))).toEqual([]);
+    expect(controlHeightErrors('mds-tab-item', sheet(':host { height: --spacing(900); }'))).toEqual(
+      [],
+    );
+  });
+
+  /* the real sheets: every member of the family reads the height of its sizes */
+  it('finds nothing to fix in the sheets of the family', () => {
+    const components = join(__dirname, '../src/components');
+    const sheetsOf = (dir: string): string[] =>
+      readdirSync(dir).flatMap((entry) => {
+        const at = join(dir, entry);
+        if (statSync(at).isDirectory()) return entry === 'test' ? [] : sheetsOf(at);
+        return entry.endsWith('.css') ? [at] : [];
+      });
+    for (const tag of Object.keys(CONTROL_HEIGHT)) {
+      const sheets = sheetsOf(join(components, tag)).map((file) => ({
+        name: file,
+        css: readFileSync(file, 'utf8'),
+      }));
+      expect(controlHeightErrors(tag, sheets)).toEqual([]);
+    }
   });
 });

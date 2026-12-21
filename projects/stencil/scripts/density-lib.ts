@@ -236,3 +236,65 @@ export function densify(css: string, group: DensityGroup, from = 'sheet.css'): D
   });
   return { css: moved ? root.toString() : css, moved, errors };
 }
+
+/**
+ * The controls that stand in one row with a field of their size (#691, decided on 2026-12-21):
+ * each reads the height of its size from src/tailwind/control-height.css instead of computing
+ * it, so that a field and a button of one size stand level at every density. For each, the
+ * custom property that holds its height; `null` for one whose height comes from what it
+ * renders: mds-tab-item and mds-radial-menu render an mds-button, the cells of mds-input-otp
+ * are mds-input of size lg (the OTP reads the shared height for the width of a cell only).
+ * docs/agents/patterns/density.md, "The height of a size".
+ */
+export const CONTROL_HEIGHT: Readonly<Record<string, string | null>> = {
+  'mds-button': '--private-button-height',
+  'mds-button-dropdown': '--private-button-dropdown-height',
+  'mds-input': '--private-input-height',
+  'mds-input-select': '--private-input-select-height',
+  'mds-input-date': '--private-input-date-height',
+  'mds-input-date-range': '--private-input-date-range-height',
+  'mds-paginator-item': '--private-paginator-item-size',
+  'mds-input-otp': null,
+  'mds-tab-item': null,
+  'mds-radial-menu': null,
+};
+
+/** The height of a size, as a member of the family reads it. */
+const SHARED_HEIGHT = /var\(--private-control-height-(sm|md|lg|xl)\)/;
+
+/** The sheet that declares the height of each size. */
+const SHARED_SHEET = /@import\s+['"][^'"]*tailwind\/control-height\.css['"]/;
+
+/**
+ * What breaks the height of a size in the sheets of a member of the family (CONTROL_HEIGHT):
+ * a declaration of its height that computes it instead of reading the one of its size, a
+ * member that declares no height, or sheets that never import the one that declares it.
+ */
+export function controlHeightErrors(
+  tag: string,
+  sheets: readonly { name: string; css: string }[],
+): string[] {
+  const prop = CONTROL_HEIGHT[tag];
+  if (prop === undefined || prop === null) return [];
+  const errors: string[] = [];
+  let declared = false;
+  for (const { name, css } of sheets) {
+    postcss.parse(css, { from: name }).walkDecls(prop, (decl) => {
+      declared = true;
+      const raw = decl.raws.value?.raw ?? decl.value;
+      if (!SHARED_HEIGHT.test(raw) || /--spacing\(|\dpx|1lh/.test(raw)) {
+        errors.push(
+          `${name}: ${prop} computes the height of a size by itself (${raw.replace(/\s+/g, ' ')}); ` +
+            'read var(--private-control-height-<size>) (src/tailwind/control-height.css, #691)',
+        );
+      }
+    });
+  }
+  if (!declared) errors.push(`${tag}: declares no ${prop}, the height of its size (#691)`);
+  if (!sheets.some(({ css }) => SHARED_SHEET.test(css))) {
+    errors.push(
+      `${tag}: no sheet imports src/tailwind/control-height.css, the height of each size`,
+    );
+  }
+  return errors;
+}

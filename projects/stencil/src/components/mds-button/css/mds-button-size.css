@@ -3,7 +3,7 @@
     var(--magma-radius-control, var(--magma-radius-md)),
     var(--magma-corner-cap) * var(--private-button-height)
   );
-  --private-button-height: calc(--spacing(700) * var(--magma-density-control));
+  --private-button-height: var(--private-control-height-sm);
 
   padding: 0 calc(--spacing(300) * var(--magma-density-control));
 
@@ -21,7 +21,7 @@
 }
 
 :host([size='md']) {
-  --private-button-height: calc(--spacing(900) * var(--magma-density-control));
+  --private-button-height: var(--private-control-height-md);
 
   padding-left: calc(--spacing(400) * var(--magma-density-control));
   padding-right: calc(--spacing(400) * var(--magma-density-control));
@@ -36,7 +36,7 @@
 }
 
 :host([size='lg']) {
-  --private-button-height: calc(--spacing(1200) * var(--magma-density-control));
+  --private-button-height: var(--private-control-height-lg);
 
   padding-left: calc(--spacing(500) * var(--magma-density-control));
   padding-right: calc(--spacing(500) * var(--magma-density-control));
@@ -51,7 +51,7 @@
 }
 
 :host([size='xl']) {
-  --private-button-height: calc(--spacing(1300) * var(--magma-density-control));
+  --private-button-height: var(--private-control-height-xl);
 
   padding-left: calc(--spacing(600) * var(--magma-density-control));
   padding-right: calc(--spacing(600) * var(--magma-density-control));

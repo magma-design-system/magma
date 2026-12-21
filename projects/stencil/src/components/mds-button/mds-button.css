@@ -1,4 +1,5 @@
 @import '~@maggioli-design-system/styles/dist/css/animations.css';
+@import '../../tailwind/control-height.css';
 @import './css/mds-button-fouc.css';
 
 /**
@@ -45,7 +46,7 @@
   );
 
   /* the min-height of the size */
-  --private-button-height: calc(--spacing(900) * var(--magma-density-control));
+  --private-button-height: var(--private-control-height-md);
 
   @apply focus-bounce;
 
