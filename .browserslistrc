@@ -1,16 +1,19 @@
-# Current support baseline (~ Baseline "widely available", browsers from 2023+).
-# Floors are driven by the modern CSS actually used in the codebase, so each
-# version below is "the oldest browser where that feature is guaranteed":
+# Current support baseline: Baseline "widely available" on 2026-12-21, as
+# `browserslist "baseline widely available"` gave it that day (baseline-browser-mapping
+# 2.11.39), raised from the browsers of 2023 for round() (#1716). Written as versions,
+# not as that query, so the floor rises only when someone decides it.
+# The modern CSS used in the codebase, and the oldest browser where each is guaranteed:
+#   round(), mod(), rem() -> Chrome/Edge 125, Safari 17.2, Firefox 118 (the density, #691)
 #   CSS Nesting        -> Chrome/Edge 112, Safari 16.5, Firefox 117
-#   :has()             -> Safari 15.4, Firefox 121  (Firefox is the binding floor)
+#   :has()             -> Safari 15.4, Firefox 121
 #   Container queries  -> Chrome 105, Safari 16, Firefox 110
 #   dvh/svh units      -> Chrome 108, Safari 15.4, Firefox 101
 # NOT included: container style queries (Safari 18 / Firefox 128) - intentionally avoided.
-Chrome >= 112
-Edge >= 112
-Firefox >= 121
-Safari >= 16.5
-iOS >= 16.5
+Chrome >= 125
+Edge >= 125
+Firefox >= 127
+Safari >= 17.5
+iOS >= 17.5
 Firefox ESR
 last 2 years
 not dead
