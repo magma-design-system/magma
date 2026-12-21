@@ -36,6 +36,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { RADIUS_ROLES } from './density-lib';
 import { PROJECT_DIR } from './meta';
 import {
   checkUsageDoc,
@@ -98,6 +99,10 @@ for (const rel of TOKEN_SOURCES) {
 for (const f of walk(COMPONENTS, /\.css$/)) {
   for (const m of readFileSync(f, 'utf8').matchAll(/(--magma-[\w-]+)\s*:/g)) tokens.add(m[1]);
 }
+
+/* the radius of each group of the density (#691), which a theme sets and Magma declares
+ * nowhere (density-lib, RADIUS_ROLES): theming.md and the pattern of the density show it set */
+for (const role of RADIUS_ROLES) tokens.add(role);
 
 const privateVars = new Set<string>();
 for (const f of walk(COMPONENTS, /\.css$/)) {

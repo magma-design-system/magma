@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { densify, densityVar, RHYTHM_GROUPS, scaleValue } from './density-lib';
+import { densify, densityVar, RADIUS_ROLES, RHYTHM_GROUPS, scaleValue } from './density-lib';
 
 const control = densityVar('control');
 
@@ -176,5 +176,22 @@ describe('RHYTHM_GROUPS', () => {
         Object.entries(role.role.rhythm).map(([relation, token]) => [relation, token.density]),
       ),
     );
+  });
+});
+
+describe('RADIUS_ROLES', () => {
+  it('names the radius of each group that scales, and nothing else', () => {
+    expect([...RADIUS_ROLES].sort()).toEqual([
+      '--magma-radius-container',
+      '--magma-radius-control',
+      '--magma-radius-marker',
+    ]);
+  });
+
+  /* the checks accept these names without a declaration: if globals.css, where the
+   * defaults of the token layer are, declared one, a theme would no longer be its source */
+  it('holds names globals.css does not declare', () => {
+    const globals = readFileSync(join(__dirname, '../../styles/css/globals.css'), 'utf8');
+    for (const role of RADIUS_ROLES) expect(globals).not.toMatch(new RegExp(`${role}\\s*:`));
   });
 });

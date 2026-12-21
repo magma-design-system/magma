@@ -48,6 +48,17 @@ export const RHYTHM_GROUPS: Readonly<Record<string, ScalingGroup>> = {
 export const densityVar = (group: ScalingGroup): string => `var(--magma-density-${group})`;
 
 /**
+ * The radius of each group (#691, decision 5): `--magma-radius-container`, `-control` and
+ * `-marker`, which a theme sets and Magma does not declare. A component reads one with its
+ * own step as fallback, so unset it keeps its own radius. Being declared nowhere, they are
+ * the names the checks of the token layer accept without a declaration: check-dangling-tokens
+ * on the sheets, check-usage-docs on the docs that show a theme setting them.
+ */
+export const RADIUS_ROLES: ReadonlySet<string> = new Set(
+  DENSITY_GROUPS.filter((g) => g !== 'none').map((g) => `--magma-radius-${g}`),
+);
+
+/**
  * Below one step of the spacing (100, 4px at the standard density) a value is a hairline:
  * the width of a border or of a ring, the nudge of an optical alignment. It stays.
  */

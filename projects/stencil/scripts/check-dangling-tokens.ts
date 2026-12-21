@@ -20,6 +20,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { RADIUS_ROLES } from './density-lib';
 import { PROJECT_DIR } from './meta';
 
 const REPO = join(PROJECT_DIR, '../..');
@@ -37,9 +38,6 @@ const TOKEN_SOURCES = [
 ];
 /* names a component owns, or that come from the runtime rather than a token */
 const OWN = /^--(mds|private|magma-pref|tw|swiper|storybook)-/;
-/* the radius of each group of the density (#691), which a theme sets and Magma does not
- * declare: a component reads it with its own step as fallback, so unset it keeps its own */
-const THEME_HOOK = /^--magma-radius-(container|control|marker)$/;
 
 const walk = (dir: string, ext: RegExp): string[] => {
   let out: string[] = [];
@@ -79,7 +77,7 @@ for (const f of componentCss) {
   const css = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(/var\(\s*(--[\w-]+)/g)) {
     const name = m[1];
-    if (OWN.test(name) || THEME_HOOK.test(name) || defined.has(name)) continue;
+    if (OWN.test(name) || RADIUS_ROLES.has(name) || defined.has(name)) continue;
     const key = `${name}|${f}`;
     const hit = dangling.get(key) ?? { file: relative(REPO, f), name, count: 0 };
     hit.count += 1;
