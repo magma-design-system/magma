@@ -493,7 +493,11 @@ With Claude Code on this repository:
 - `/magma-dev:pattern-preview <id>`: for each case with no preview, shows two options live and saves the
   one the maintainer chooses; its drafts and the saved previews open in `mcp:serve.previews`,
   for the maintainer to adjust by hand;
-- `/magma-dev:pattern-list`: the list, read only.
+- `/magma-dev:pattern-list`: the list, read only;
+- `/magma-dev:reference-images <id>`: reads the example layouts of other products the maintainer
+  collected (`.claude/research/shots/<id>/`, git-ignored) or attaches, only the subject, each
+  finding confirming, contradicting or adding a case; the change it proposes goes through
+  `pattern-change` or `pattern-new`.
 
 Without Claude:
 

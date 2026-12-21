@@ -24,7 +24,8 @@ first, and every proposal of a look is shown rendered before it is kept.
    `## Decisions`, the case whose `use` names it), and its prototype: the markup the previews
    draw with `data-prototype="<tag>"` (`docs/PATTERNS.md`, "A prototype"), which
    `render_preview` names in `prototypes`. Note the role, the API it implies (props, events,
-   slots, parts) and the states the cases show.
+   slots, parts) and the states the cases show. Example layouts of other products for it are
+   read with `/magma-dev:reference-images <tag>`, against the prototype.
 2. **One component per role.** Check that none holds the role already: the catalogue
    (`docs/COMPONENTS.md`, the "Native analogue" column) and `find_component` of the MCP server
    with the role in words. One that holds it, even badly, is changed, not doubled: say so and

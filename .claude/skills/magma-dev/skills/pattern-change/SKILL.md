@@ -54,6 +54,8 @@ moves from `carried-by-planned` to `carried-by` (the check asks for it), with no
   `npx nx run mcp:serve.previews`, the page of `render_preview`). A correction goes into the
   proposal and is shown again. A change with nothing to show (an id, a keyword, a source in
   `## Decisions`) says so instead.
+- **Example layouts**: images of other products the maintainer collected or attaches for the
+  change are read with `/magma-dev:reference-images <id>` before the change is written.
 - A decision the sources do not settle: a multiple-choice question, recommended option first,
   its options rendered side by side.
 - Add a row to `## Decisions`: the date, the decision, why.
