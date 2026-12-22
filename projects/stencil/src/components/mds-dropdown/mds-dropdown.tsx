@@ -488,7 +488,9 @@ export class MdsDropdown implements FloatingElement {
         pref-mode={preferenceStore.state.mode}
         pref-theme-scheme={preferenceStore.state['theme-scheme']}
       >
-        <div class="arrow" innerHTML={arrowSvg} />
+        {/* the arrow only points at the caller: hidden from assistive technologies, its inline
+         * SVG was an unnamed image in every panel (#1729) */}
+        <div aria-hidden="true" class="arrow" innerHTML={arrowSvg} />
         <slot />
       </Host>
     );

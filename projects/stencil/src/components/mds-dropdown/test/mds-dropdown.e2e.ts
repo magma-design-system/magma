@@ -237,6 +237,22 @@ describe('mds-dropdown', () => {
       expect(caller).not.toHaveAttribute('aria-controls');
       expect(caller).not.toHaveAttribute('aria-expanded');
     });
+
+    // #1729: the arrow is an inline SVG. Left in the accessibility tree, it is an unnamed image
+    // that a screen reader meets in every panel, before the entries. `equal` fails on any child
+    // the snapshot does not list, where the default match would let one more through
+    it('exposes its entries alone, the arrow hidden from assistive technologies', async () => {
+      const { root } = await stage(
+        '<mds-dropdown id="panel" target="#caller" visible><button>Edit</button></mds-dropdown>',
+      );
+      const panel = root.querySelector('#panel') as HTMLElement;
+
+      await expect.element(panel).toMatchAriaInlineSnapshot(`
+        - menu "Open":
+          - /children: equal
+          - menuitem "Edit"
+      `);
+    });
   });
 
   describe('changing the target', () => {
