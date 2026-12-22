@@ -25,6 +25,7 @@ import {
   TAILWIND,
   tailwindOf,
   themesOf,
+  VIEWPORT_META,
 } from '../src/render.js';
 import {
   EDITOR_ENTRY,
@@ -183,6 +184,36 @@ describe('serve.previews', () => {
       rmSync(file);
     }
   });
+
+  test('a stage opened by a browser that emulates a phone is laid out on the phone, as a product page is', async () => {
+    const page = await (await get('/stage/previews/message-placement/region-info')).text();
+    // in the head, after the charset, as a product page has it
+    expect(page).toContain(`<head>\n<meta charset="utf-8">\n${VIEWPORT_META}\n`);
+    // without the tag a phone lays the page out on 980 px and the media queries of a narrow
+    // screen never apply (#1730): a visual audit at 360 px measured the layout of a desktop
+    const { tablet } = breakpointsOf(serveContext);
+    const browser = await launch();
+    try {
+      const phone = await browser.newContext({
+        viewport: { width: 360, height: 640 },
+        isMobile: true,
+        hasTouch: true,
+      });
+      const tab = await phone.newPage();
+      await tab.goto(`${server.url}stage/previews/message-placement/region-info`);
+      expect(
+        await tab.evaluate(
+          (below) => ({
+            width: window.innerWidth,
+            narrow: matchMedia(`(max-width: ${below}px)`).matches,
+          }),
+          tablet! - 0.02,
+        ),
+      ).toEqual({ width: 360, narrow: true });
+    } finally {
+      await browser.close();
+    }
+  }, 30_000);
 
   test('serves what the page loads, from where render_preview takes it, and nothing else', async () => {
     const component = await get('/components/magma-components.esm.js');

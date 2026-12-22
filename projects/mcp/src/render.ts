@@ -410,6 +410,15 @@ export const stylesheetImports = (context: ToolContext, base = '/node_modules/')
     return [`@import url('${url}') layer(${layer});`];
   });
 
+/**
+ * The viewport of a product page: as wide as the screen, at scale 1. Without it a browser that
+ * emulates a phone lays the page out on a virtual viewport of 980 px and the media queries of a
+ * narrow screen never apply (MDN, `<meta name="viewport">`): a visual audit at a phone width
+ * measured the layout of a desktop (#1730). The render emulates no phone (`isMobile` of
+ * Playwright, false by default, is what takes the tag into account), so its images are the same.
+ */
+export const VIEWPORT_META = '<meta name="viewport" content="width=device-width, initial-scale=1">';
+
 /** The page: the stylesheets of a consumer, the loader of the components, the markup. */
 export const pageOf = (context: ToolContext, options: PageOptions): string => {
   const imports = stylesheetImports(context);
@@ -420,6 +429,7 @@ export const pageOf = (context: ToolContext, options: PageOptions): string => {
 <html${lang}${theme}${pref}>
 <head>
 <meta charset="utf-8">
+${VIEWPORT_META}
 <style>
 ${LAYERS}
 ${imports.join('\n')}

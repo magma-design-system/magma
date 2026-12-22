@@ -270,7 +270,13 @@ answer comes from".
   when a relation writes it in `use`; not the `components` of a domain, which name what it
   speaks of, a component it says lacks a rule among them (`mds-card` in the rhythm).
 - **What a render loads, and when it is ready** (`render_preview`, #1180): the page a consumer
-  writes, not one of the tool's own. The stylesheets are the import block of
+  writes, not one of the tool's own. Its head has the viewport of a product page
+  (`VIEWPORT_META`, `width=device-width, initial-scale=1`, #1730): a browser that emulates a
+  phone lays a page without it out on a viewport of 980 px, where the media queries of a narrow
+  screen never apply (MDN, `<meta name="viewport">`), and a visual audit of a stage at 360 px
+  measured the layout of a desktop. The render emulates no phone (`isMobile` of Playwright,
+  false by default, is what takes the tag into account), so its images are the same with it.
+  The stylesheets are the import block of
   `agents/assets.md`, "Import order (mandatory)", in its order and layers (a test holds
   `STYLESHEETS` to the block), each resolved from the project as Node resolves it, and left
   out when the project did not install it; the components, the lazy loader of the dist
@@ -457,7 +463,8 @@ on save. What it shows is what the agents compare their markup with:
   again on its own `change`, and itself on a `list`; nothing to install in the editor.
 
 `test/serve-previews.test.ts` holds it: on the fixtures, the page of a stage equals `pageOf`
-with the same options, the files are the ones of `fileOf` and nothing outside, the frame
+with the same options, a browser that emulates a phone lays a stage out on the width of the
+phone, the files are the ones of `fileOf` and nothing outside, the frame
 honours the header and the view, and a save, an added and a removed stage are told; on the
 build, a mode set in the page gives the image of the emulated mode both ways, and Chrome loads
 a saved stage again without reloading the page around it.
