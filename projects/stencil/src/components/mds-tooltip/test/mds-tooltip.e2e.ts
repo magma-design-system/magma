@@ -56,6 +56,22 @@ describe('mds-tooltip', () => {
     expect(caller).not.toHaveAttribute('aria-controls');
   });
 
+  // #1729: the arrow is an inline SVG. Left in the accessibility tree, it is an unnamed image
+  // that a screen reader meets in every tooltip, before the text. `equal` fails on any child the
+  // snapshot does not list, where the default match would let one more through
+  it('exposes its text alone, the arrow hidden from assistive technologies', async () => {
+    const { root } = await render(
+      '<mds-tooltip target="#caller" visible>Hint</mds-tooltip><button id="caller">Open</button>',
+    );
+
+    // a text that is the only child of a node and says its name is folded into the name, as
+    // Playwright's ariaSnapshot does: the arrow left in the tree read `- img` then `- text: Hint`
+    await expect.element(root).toMatchAriaInlineSnapshot(`
+      - tooltip "Hint":
+        - /children: equal
+    `);
+  });
+
   it('does not look for a caller once the target attribute is removed', async () => {
     const { root, waitForChanges } = await render(
       `<div style="position: relative; height: 200px">

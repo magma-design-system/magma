@@ -258,7 +258,9 @@ export class MdsTooltip implements FloatingElement {
         pref-mode={preferenceStore.state.mode}
         pref-theme-scheme={preferenceStore.state['theme-scheme']}
       >
-        <div class="arrow" innerHTML={arrowSvg} />
+        {/* the arrow only points at the caller: hidden from assistive technologies, its inline
+         * SVG was an unnamed image in every tooltip (#1729) */}
+        <div aria-hidden="true" class="arrow" innerHTML={arrowSvg} />
         <mds-text class="text" typography={this.typography} part="text">
           <slot />
         </mds-text>
