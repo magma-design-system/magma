@@ -72,6 +72,10 @@
       "dialog": {
         "value": "calc(var(--magma-width-form) + 2 * var(--magma-rhythm-inset))",
         "description": "widths/dialog: the window of a dialog, the column of a form plus its inset."
+      },
+      "side-column": {
+        "value": "{sizing.primitive.6000}",
+        "description": "widths/side-column: a column beside the page, at the start edge of the window: the sections of an application, the list of list-and-detail (w-side-column)."
       }
     },
     "container": {

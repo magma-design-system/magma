@@ -3,7 +3,7 @@ try: Five areas in the rail at the start, each its icon named by its tooltip (ho
 height: 640
 whole-page: true
 -->
-<div class="grid h-dvh overflow-hidden tablet:grid-cols-[calc(var(--spacing)*1600)_calc(var(--spacing)*6000)_minmax(0,1fr)]" style="--magma-width-page: none">
+<div class="grid h-dvh overflow-hidden tablet:grid-cols-[calc(var(--spacing)*1600)_var(--magma-width-side-column)_minmax(0,1fr)]" style="--magma-width-page: none">
   <div class="contents" data-prototype="mds-side-nav">
     <nav class="hidden min-h-0 tablet:grid w-[calc(var(--spacing)*1600)] grid-rows-[auto_minmax(0,1fr)] border-e border-border-muted" aria-label="Aree">
       <div class="h-[calc(var(--spacing)*1700)]"></div>
@@ -15,7 +15,7 @@ whole-page: true
         <mds-list-item><mds-button id="area-statistiche" href="#" icon="mi/outline/insert-chart" icon-current="mi/baseline/insert-chart" variant="dark" tone="text"></mds-button><mds-tooltip target="#area-statistiche" relation="label" placement="right" disable-auto-placement>Statistiche</mds-tooltip></mds-list-item>
       </mds-list>
     </nav>
-    <div id="colonna" class="hidden min-h-0 w-[calc(var(--spacing)*6000)] grid-rows-[auto_minmax(0,1fr)] border-e border-border-muted tablet:grid">
+    <div id="colonna" class="hidden min-h-0 w-side-column grid-rows-[auto_minmax(0,1fr)] border-e border-border-muted tablet:grid">
       <div class="flex h-[calc(var(--spacing)*1700)] items-center px-inset"><mds-text typography="h6" tag="p">Servizi demografici</mds-text></div>
       <nav class="grid min-h-0 content-start gap-between-fields overflow-y-auto py-inset" aria-label="Pagine di Anagrafe">
         <div class="grid gap-inline">
