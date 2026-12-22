@@ -337,6 +337,10 @@ They read the role tokens of design-tokens (`typography.css`), with their value 
 - **`max-w-form`**: the column of a form, the reading measure (`--container-form` bridges
   `--magma-width-form`). Tailwind makes no `@form:` container variant from it, since its value is
   a `var()`; `consumption.json` records the variants as reading nothing.
+- **`w-side-column`**: the column beside the page, 240px (`--container-side-column` bridges
+  `--magma-width-side-column`, #1719): the sections of `app-shell` and the list of
+  `list-and-detail`. As `max-w-form`, no `@side-column:` variant, since its value is a `var()`;
+  a grid writes the role, `grid-cols-[var(--magma-width-side-column)_minmax(0,1fr)]`.
 - **`@max-actions:`**: the threshold of a row of actions (`actions/stacked`). `--container-actions`
   bridges `--magma-container-actions` with its literal, 23.75rem, since a container query reads
   no `var()`; `consumption.json` gives the bridge its role. The box of the row is a container

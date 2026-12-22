@@ -67,6 +67,11 @@ Generated at {{ date }}
   block at the end --}}
   --container-form: var(--magma-width-form, {{properties.role.width.reading.value}});
 
+{{!-- the column beside the page (widths/side-column, #1719), a container key as the column of a
+  form (w-side-column); its value is a var(), so Tailwind makes no @side-column: variant from it.
+  A grid writes the role itself, grid-cols-[var(--magma-width-side-column)_minmax(0,1fr)] --}}
+  --container-side-column: var(--magma-width-side-column, {{properties.role.width.[side-column].value}});
+
 {{!-- the bridge of --magma-container-actions, the threshold of a row of actions
   (actions/stacked): a container size, so Tailwind makes @actions: and @max-actions: from it, and
   its literal, not a var() of the role, since a container query reads no var(); the sheets of the

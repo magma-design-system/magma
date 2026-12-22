@@ -116,6 +116,13 @@ describe('widths', () => {
     expect(vars.get('--magma-width-dialog')).toBe('calc(var(--magma-width-form) + 2 * var(--magma-rhythm-inset))')
   })
 
+  // #1719: the sections of app-shell and the list of list-and-detail, one width
+  test('the column beside the page: 240px, w-side-column in the theme', () => {
+    expect(px(vars.get('--magma-width-side-column'))).toBe(240)
+    expect(theme.get('--container-side-column')).toMatch(/^var\(--magma-width-side-column, [^)]+\)$/)
+    expect(px(theme.get('--container-side-column')!.replace(/^var\(--magma-width-side-column, (.+)\)$/, '$1'))).toBe(240)
+  })
+
   // #1204: max-w-text, the cap of the reset on p, li and figcaption, is the reading measure
   test('the measure of text points at the reading measure, in both sheets', () => {
     expect(vars.get('--spacing-text')).toBe('var(--magma-width-reading, 56ch)')
@@ -181,9 +188,10 @@ describe('the roles in the DTCG export', () => {
     expect(token.$extensions[NAMESPACE]).toEqual({ css: `--magma-rhythm-${id}`, tier: 'semantic' })
   })
 
-  test('the widths: page and gutter as dimensions, the others with no DTCG type on their group', () => {
+  test('the widths: page, gutter and side column as dimensions, the others with no DTCG type on their group', () => {
     expect(at('magma.width.page').$value).toBe('{size.32000}')
     expect(at('magma.width.page-gutter').$value).toBe('{size.600}')
+    expect(at('magma.width.side-column').$value).toBe('{size.6000}')
     const cssOnly = at('magma.width').$extensions[NAMESPACE].cssOnly!
     expect(cssOnly.map(({ css }) => css)).toEqual(['--magma-width-reading', '--magma-width-form', '--magma-width-dialog'])
     for (const { css, value } of cssOnly) expect(vars.get(css)).toBe(value)

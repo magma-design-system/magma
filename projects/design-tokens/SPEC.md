@@ -301,6 +301,7 @@ bridges them in `tailwind-theme-typography.css`.
 | `widths/form` | `--magma-width-form` | `var(--magma-width-reading)` | `--container-form`: `max-w-form` |
 | `widths/page` | `--magma-width-page`, `--magma-width-page-gutter` | 1280px, 24px | the `page-frame` utility of styles |
 | `widths/dialog` | `--magma-width-dialog` | `calc(var(--magma-width-form) + 2 * var(--magma-rhythm-inset))` | none: the default of `mds-modal` |
+| `widths/side-column` | `--magma-width-side-column` | 240px (`sizing.primitive.6000`) | `--container-side-column`: `w-side-column`, the column beside the page of `app-shell` and the list of `list-and-detail` (#1719) |
 | `actions/stacked` | `--magma-container-actions` | `23.75rem` (380px) | `--container-actions`, its literal: `@actions:`, `@max-actions:` |
 | `titles/<role>` | `--text-size-title-<role>` and its three companions | `var()` of the level (page `h3`, section and dialog `h5`, part and group `h6`) | `text-title-<role>` utilities of styles |
 
@@ -411,7 +412,7 @@ Tailwind needs what plain CSS does not, and only there:
   of the property it names as fallback (the titles by role: a sheet that only references the
   theme, as the components do, gets the literal, #1200).
 - **The theme alone declares what only Tailwind reads**: the bridges of the roles, `var()` of the
-  role with its value as fallback (`--container-form`; `--spacing-<rhythm>`, inline and times
+  role with its value as fallback (`--container-form`, `--container-side-column`; `--spacing-<rhythm>`, inline and times
   its density, above), or its literal
   where Tailwind reads no `var()` (`--container-actions`, a container query); and the size
   namespaces `--width-*`, `--min-width-*`, `--max-width-*`, `--flex-basis-*`, which point at a
