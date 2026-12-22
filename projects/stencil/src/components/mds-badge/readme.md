@@ -284,6 +284,7 @@ mds-badge {
 
  - [mds-file](../mds-file)
  - [mds-file-preview](../mds-file-preview)
+ - [mds-side-nav-item](../mds-side-nav-item)
  - [mds-stepper-bar-item](../mds-stepper-bar-item)
  - [mds-table](../mds-table)
 
@@ -297,6 +298,7 @@ graph TD;
   mds-badge --> mds-text
   mds-file --> mds-badge
   mds-file-preview --> mds-badge
+  mds-side-nav-item --> mds-badge
   mds-stepper-bar-item --> mds-badge
   mds-table --> mds-badge
   style mds-badge fill:#f9f,stroke:#333,stroke-width:4px

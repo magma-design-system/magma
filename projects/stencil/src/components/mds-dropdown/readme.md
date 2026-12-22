@@ -431,6 +431,7 @@ mds-dropdown {
  - [mds-policy-ai](../mds-policy-ai)
  - [mds-pref-language](../mds-pref-language)
  - [mds-pref-theme](../mds-pref-theme)
+ - [mds-side-nav-item](../mds-side-nav-item)
 
 ### Graph
 ```mermaid
@@ -441,6 +442,7 @@ graph TD;
   mds-policy-ai --> mds-dropdown
   mds-pref-language --> mds-dropdown
   mds-pref-theme --> mds-dropdown
+  mds-side-nav-item --> mds-dropdown
   style mds-dropdown fill:#f9f,stroke:#333,stroke-width:4px
 ```
 

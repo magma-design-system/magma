@@ -1,0 +1,12 @@
+@import '../../../tailwind/fouc.css';
+
+mds-badge,
+mds-button,
+mds-dropdown,
+mds-icon,
+mds-text,
+mds-tooltip {
+  &:not(:is([hydrated], .hydrated)) {
+    @apply not-hydrated;
+  }
+}

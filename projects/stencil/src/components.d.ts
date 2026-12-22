@@ -78,6 +78,9 @@ import { MdsPushNotificationEventDetail } from "./components/mds-push-notificati
 import { NotificationItemDateFormatType, NotificationItemPreviewType } from "./components/mds-push-notification-item/meta/types";
 import { MdsPushNotificationItemEventDetail } from "./components/mds-push-notification-item/meta/event-detail";
 import { Direction, Interaction } from "./components/mds-radial-menu/meta/types";
+import { SideNavMemoryType } from "./components/mds-side-nav/meta/types";
+import { MdsSideNavNarrowChangeEventDetail } from "./components/mds-side-nav/meta/event-detail";
+import { MdsSideNavItemEventDetail } from "./components/mds-side-nav-item/meta/event-detail";
 import { StatusBarPositionType } from "./components/mds-status-bar/meta/types";
 import { StepperBarNavigationType } from "./components/mds-stepper-bar/meta/meta";
 import { MdsStepperBarEventDetail } from "./components/mds-stepper-bar/meta/event-detail";
@@ -174,6 +177,9 @@ export { MdsPushNotificationEventDetail } from "./components/mds-push-notificati
 export { NotificationItemDateFormatType, NotificationItemPreviewType } from "./components/mds-push-notification-item/meta/types";
 export { MdsPushNotificationItemEventDetail } from "./components/mds-push-notification-item/meta/event-detail";
 export { Direction, Interaction } from "./components/mds-radial-menu/meta/types";
+export { SideNavMemoryType } from "./components/mds-side-nav/meta/types";
+export { MdsSideNavNarrowChangeEventDetail } from "./components/mds-side-nav/meta/event-detail";
+export { MdsSideNavItemEventDetail } from "./components/mds-side-nav-item/meta/event-detail";
 export { StatusBarPositionType } from "./components/mds-status-bar/meta/types";
 export { StepperBarNavigationType } from "./components/mds-stepper-bar/meta/meta";
 export { MdsStepperBarEventDetail } from "./components/mds-stepper-bar/meta/event-detail";
@@ -3051,6 +3057,108 @@ export namespace Components {
         "tone"?: ToneMinimalVariantType;
     }
     /**
+     * The sections of an application in a column beside the page, at the start edge of the window:
+     * groups of links, the one of the page marked as current, that narrows to its icons when the
+     * product lets it and becomes a drawer under the width of a tablet, closed when a link is chosen.
+     * @category navigation
+     * @density control
+     */
+    interface MdsSideNav {
+        /**
+          * Whether the column can narrow to its icons: a button at its head narrows it and widens it again. The drawer is always wide
+          * @default false
+         */
+        "collapsible"?: boolean;
+        /**
+          * The name of the navigation, read by the assistive technology; without it, "Sections" in the language of the page
+         */
+        "label"?: string;
+        /**
+          * Where the choice of the narrow column is remembered: `local`, in the storage of the browser, restored over `narrow` on the next visit; `none`, nowhere: the product keeps it, sets `narrow` and listens to `mdsSideNavNarrowChange`
+          * @default 'local'
+         */
+        "memory"?: SideNavMemoryType;
+        /**
+          * Whether the column is narrowed to its icons, the name of each link in its tooltip; only with `collapsible`. The button at the head sets it, and with `memory="local"` the choice of the person is restored on the next visit
+          * @default false
+         */
+        "narrow"?: boolean;
+        /**
+          * Whether the drawer is open, under the width of a tablet: the button of the bar of the page sets it, and the column sets it back when the drawer closes (Esc, the backdrop, a link chosen). From the width of a tablet the column stands beside the page and the drawer is closed
+          * @default false
+         */
+        "opened"?: boolean;
+    }
+    /**
+     * A group of the sections of `mds-side-nav`, its links under a label; while the column is narrow
+     * the label is read and not shown, and a line parts the group from the one before it.
+     * @parent mds-side-nav
+     */
+    interface MdsSideNavGroup {
+        /**
+          * The label of the group, a heading that names its list; a group without one is a plain list, as the links of the foot
+         */
+        "label"?: string;
+        /**
+          * @default false
+         */
+        "narrow"?: boolean;
+        /**
+          * @default false
+         */
+        "separated"?: boolean;
+        /**
+          * The level of the heading of `label` in the outline of the page
+          * @default 'h2'
+         */
+        "tag"?: TypographyHeadingTagType;
+    }
+    /**
+     * A link of `mds-side-nav`, with its icon, marked as current when it leads to the page on screen;
+     * one that holds other `mds-side-nav-item` is a section with pages beneath, a button that opens
+     * them under it, or in a menu beside its icon while the column is narrow.
+     * @parent mds-side-nav-group mds-side-nav-item mds-side-nav
+     */
+    interface MdsSideNavItem {
+        /**
+          * The number of things waiting in the section, as the badge shows it (`12`, `99+`): a dot while the column is narrow, and part of the name of the link
+         */
+        "count"?: string;
+        /**
+          * What the number counts, read after it in the name of the link: `count="12"` and `count-label="da lavorare"` name it "Pratiche, 12 da lavorare"
+         */
+        "countLabel"?: string;
+        /**
+          * Whether the link leads to the page on screen (`current` or `"page"`), in the accent, or to the section that holds it (`"section"`), in the tone of the others, as `mds-button`
+         */
+        "current"?: ButtonCurrentType;
+        /**
+          * Whether the pages beneath the section are open; they open by themselves when one of them is current
+          * @default false
+         */
+        "expanded"?: boolean;
+        /**
+          * The address the link leads to; a section with pages beneath follows none, it opens them
+         */
+        "href"?: string;
+        /**
+          * The icon of the link, outline (`mi/outline/...`): a row of the sections has one, a page beneath a section none
+         */
+        "icon"?: string;
+        /**
+          * The icon of the link when it is current, filled (`mi/baseline/...`); without it, `icon`
+         */
+        "iconCurrent"?: string;
+        /**
+          * The name of the link
+         */
+        "label": string;
+        /**
+          * @default false
+         */
+        "narrow"?: boolean;
+    }
+    /**
      * @category feedback
      * @density marker
      */
@@ -3967,6 +4075,14 @@ export interface MdsPushNotificationCustomEvent<T> extends CustomEvent<T> {
 export interface MdsPushNotificationItemCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLMdsPushNotificationItemElement;
+}
+export interface MdsSideNavCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLMdsSideNavElement;
+}
+export interface MdsSideNavItemCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLMdsSideNavItemElement;
 }
 export interface MdsStepperBarCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -5451,6 +5567,67 @@ declare global {
         prototype: HTMLMdsSeparatorElement;
         new (): HTMLMdsSeparatorElement;
     };
+    interface HTMLMdsSideNavElementEventMap {
+        "mdsSideNavOpen": void;
+        "mdsSideNavClose": void;
+        "mdsSideNavNarrowChange": MdsSideNavNarrowChangeEventDetail;
+    }
+    /**
+     * The sections of an application in a column beside the page, at the start edge of the window:
+     * groups of links, the one of the page marked as current, that narrows to its icons when the
+     * product lets it and becomes a drawer under the width of a tablet, closed when a link is chosen.
+     * @category navigation
+     * @density control
+     */
+    interface HTMLMdsSideNavElement extends Components.MdsSideNav, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLMdsSideNavElementEventMap>(type: K, listener: (this: HTMLMdsSideNavElement, ev: MdsSideNavCustomEvent<HTMLMdsSideNavElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLMdsSideNavElementEventMap>(type: K, listener: (this: HTMLMdsSideNavElement, ev: MdsSideNavCustomEvent<HTMLMdsSideNavElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLMdsSideNavElement: {
+        prototype: HTMLMdsSideNavElement;
+        new (): HTMLMdsSideNavElement;
+    };
+    /**
+     * A group of the sections of `mds-side-nav`, its links under a label; while the column is narrow
+     * the label is read and not shown, and a line parts the group from the one before it.
+     * @parent mds-side-nav
+     */
+    interface HTMLMdsSideNavGroupElement extends Components.MdsSideNavGroup, HTMLStencilElement {
+    }
+    var HTMLMdsSideNavGroupElement: {
+        prototype: HTMLMdsSideNavGroupElement;
+        new (): HTMLMdsSideNavGroupElement;
+    };
+    interface HTMLMdsSideNavItemElementEventMap {
+        "mdsSideNavItemExpand": MdsSideNavItemEventDetail;
+        "mdsSideNavItemCollapse": MdsSideNavItemEventDetail;
+    }
+    /**
+     * A link of `mds-side-nav`, with its icon, marked as current when it leads to the page on screen;
+     * one that holds other `mds-side-nav-item` is a section with pages beneath, a button that opens
+     * them under it, or in a menu beside its icon while the column is narrow.
+     * @parent mds-side-nav-group mds-side-nav-item mds-side-nav
+     */
+    interface HTMLMdsSideNavItemElement extends Components.MdsSideNavItem, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLMdsSideNavItemElementEventMap>(type: K, listener: (this: HTMLMdsSideNavItemElement, ev: MdsSideNavItemCustomEvent<HTMLMdsSideNavItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLMdsSideNavItemElementEventMap>(type: K, listener: (this: HTMLMdsSideNavItemElement, ev: MdsSideNavItemCustomEvent<HTMLMdsSideNavItemElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLMdsSideNavItemElement: {
+        prototype: HTMLMdsSideNavItemElement;
+        new (): HTMLMdsSideNavItemElement;
+    };
     /**
      * @category feedback
      * @density marker
@@ -5923,6 +6100,9 @@ declare global {
         "mds-radial-menu-item": HTMLMdsRadialMenuItemElement;
         "mds-radial-progress": HTMLMdsRadialProgressElement;
         "mds-separator": HTMLMdsSeparatorElement;
+        "mds-side-nav": HTMLMdsSideNavElement;
+        "mds-side-nav-group": HTMLMdsSideNavGroupElement;
+        "mds-side-nav-item": HTMLMdsSideNavItemElement;
         "mds-spinner": HTMLMdsSpinnerElement;
         "mds-status-bar": HTMLMdsStatusBarElement;
         "mds-stepper-bar": HTMLMdsStepperBarElement;
@@ -9014,6 +9194,128 @@ declare namespace LocalJSX {
         "tone"?: ToneMinimalVariantType;
     }
     /**
+     * The sections of an application in a column beside the page, at the start edge of the window:
+     * groups of links, the one of the page marked as current, that narrows to its icons when the
+     * product lets it and becomes a drawer under the width of a tablet, closed when a link is chosen.
+     * @category navigation
+     * @density control
+     */
+    interface MdsSideNav {
+        /**
+          * Whether the column can narrow to its icons: a button at its head narrows it and widens it again. The drawer is always wide
+          * @default false
+         */
+        "collapsible"?: boolean;
+        /**
+          * The name of the navigation, read by the assistive technology; without it, "Sections" in the language of the page
+         */
+        "label"?: string;
+        /**
+          * Where the choice of the narrow column is remembered: `local`, in the storage of the browser, restored over `narrow` on the next visit; `none`, nowhere: the product keeps it, sets `narrow` and listens to `mdsSideNavNarrowChange`
+          * @default 'local'
+         */
+        "memory"?: SideNavMemoryType;
+        /**
+          * Whether the column is narrowed to its icons, the name of each link in its tooltip; only with `collapsible`. The button at the head sets it, and with `memory="local"` the choice of the person is restored on the next visit
+          * @default false
+         */
+        "narrow"?: boolean;
+        /**
+          * Emitted when the drawer closes: Esc, the backdrop, a link chosen, `opened` set back, or the window grown to the width of a tablet
+         */
+        "onMdsSideNavClose"?: (event: MdsSideNavCustomEvent<void>) => void;
+        /**
+          * Emitted when the person narrows or widens the column with the button at its head
+         */
+        "onMdsSideNavNarrowChange"?: (event: MdsSideNavCustomEvent<MdsSideNavNarrowChangeEventDetail>) => void;
+        /**
+          * Emitted when the drawer opens
+         */
+        "onMdsSideNavOpen"?: (event: MdsSideNavCustomEvent<void>) => void;
+        /**
+          * Whether the drawer is open, under the width of a tablet: the button of the bar of the page sets it, and the column sets it back when the drawer closes (Esc, the backdrop, a link chosen). From the width of a tablet the column stands beside the page and the drawer is closed
+          * @default false
+         */
+        "opened"?: boolean;
+    }
+    /**
+     * A group of the sections of `mds-side-nav`, its links under a label; while the column is narrow
+     * the label is read and not shown, and a line parts the group from the one before it.
+     * @parent mds-side-nav
+     */
+    interface MdsSideNavGroup {
+        /**
+          * The label of the group, a heading that names its list; a group without one is a plain list, as the links of the foot
+         */
+        "label"?: string;
+        /**
+          * @default false
+         */
+        "narrow"?: boolean;
+        /**
+          * @default false
+         */
+        "separated"?: boolean;
+        /**
+          * The level of the heading of `label` in the outline of the page
+          * @default 'h2'
+         */
+        "tag"?: TypographyHeadingTagType;
+    }
+    /**
+     * A link of `mds-side-nav`, with its icon, marked as current when it leads to the page on screen;
+     * one that holds other `mds-side-nav-item` is a section with pages beneath, a button that opens
+     * them under it, or in a menu beside its icon while the column is narrow.
+     * @parent mds-side-nav-group mds-side-nav-item mds-side-nav
+     */
+    interface MdsSideNavItem {
+        /**
+          * The number of things waiting in the section, as the badge shows it (`12`, `99+`): a dot while the column is narrow, and part of the name of the link
+         */
+        "count"?: string;
+        /**
+          * What the number counts, read after it in the name of the link: `count="12"` and `count-label="da lavorare"` name it "Pratiche, 12 da lavorare"
+         */
+        "countLabel"?: string;
+        /**
+          * Whether the link leads to the page on screen (`current` or `"page"`), in the accent, or to the section that holds it (`"section"`), in the tone of the others, as `mds-button`
+         */
+        "current"?: ButtonCurrentType;
+        /**
+          * Whether the pages beneath the section are open; they open by themselves when one of them is current
+          * @default false
+         */
+        "expanded"?: boolean;
+        /**
+          * The address the link leads to; a section with pages beneath follows none, it opens them
+         */
+        "href"?: string;
+        /**
+          * The icon of the link, outline (`mi/outline/...`): a row of the sections has one, a page beneath a section none
+         */
+        "icon"?: string;
+        /**
+          * The icon of the link when it is current, filled (`mi/baseline/...`); without it, `icon`
+         */
+        "iconCurrent"?: string;
+        /**
+          * The name of the link
+         */
+        "label": string;
+        /**
+          * @default false
+         */
+        "narrow"?: boolean;
+        /**
+          * Emitted when the pages beneath the section close
+         */
+        "onMdsSideNavItemCollapse"?: (event: MdsSideNavItemCustomEvent<MdsSideNavItemEventDetail>) => void;
+        /**
+          * Emitted when the pages beneath the section open
+         */
+        "onMdsSideNavItemExpand"?: (event: MdsSideNavItemCustomEvent<MdsSideNavItemEventDetail>) => void;
+    }
+    /**
      * @category feedback
      * @density marker
      */
@@ -10405,6 +10707,30 @@ declare namespace LocalJSX {
     interface MdsSeparatorAttributes {
         "tone": ToneMinimalVariantType;
     }
+    interface MdsSideNavAttributes {
+        "label": string;
+        "opened": boolean;
+        "collapsible": boolean;
+        "narrow": boolean;
+        "memory": SideNavMemoryType;
+    }
+    interface MdsSideNavGroupAttributes {
+        "label": string;
+        "tag": TypographyHeadingTagType;
+        "narrow": boolean;
+        "separated": boolean;
+    }
+    interface MdsSideNavItemAttributes {
+        "label": string;
+        "href": string;
+        "icon": string;
+        "iconCurrent": string;
+        "current": string;
+        "count": string;
+        "countLabel": string;
+        "expanded": boolean;
+        "narrow": boolean;
+    }
     interface MdsSpinnerAttributes {
         "running": boolean;
     }
@@ -10675,6 +11001,9 @@ declare namespace LocalJSX {
         "mds-radial-menu-item": Omit<MdsRadialMenuItem, keyof MdsRadialMenuItemAttributes> & { [K in keyof MdsRadialMenuItem & keyof MdsRadialMenuItemAttributes]?: MdsRadialMenuItem[K] } & { [K in keyof MdsRadialMenuItem & keyof MdsRadialMenuItemAttributes as `attr:${K}`]?: MdsRadialMenuItemAttributes[K] } & { [K in keyof MdsRadialMenuItem & keyof MdsRadialMenuItemAttributes as `prop:${K}`]?: MdsRadialMenuItem[K] };
         "mds-radial-progress": Omit<MdsRadialProgress, keyof MdsRadialProgressAttributes> & { [K in keyof MdsRadialProgress & keyof MdsRadialProgressAttributes]?: MdsRadialProgress[K] } & { [K in keyof MdsRadialProgress & keyof MdsRadialProgressAttributes as `attr:${K}`]?: MdsRadialProgressAttributes[K] } & { [K in keyof MdsRadialProgress & keyof MdsRadialProgressAttributes as `prop:${K}`]?: MdsRadialProgress[K] };
         "mds-separator": Omit<MdsSeparator, keyof MdsSeparatorAttributes> & { [K in keyof MdsSeparator & keyof MdsSeparatorAttributes]?: MdsSeparator[K] } & { [K in keyof MdsSeparator & keyof MdsSeparatorAttributes as `attr:${K}`]?: MdsSeparatorAttributes[K] } & { [K in keyof MdsSeparator & keyof MdsSeparatorAttributes as `prop:${K}`]?: MdsSeparator[K] };
+        "mds-side-nav": Omit<MdsSideNav, keyof MdsSideNavAttributes> & { [K in keyof MdsSideNav & keyof MdsSideNavAttributes]?: MdsSideNav[K] } & { [K in keyof MdsSideNav & keyof MdsSideNavAttributes as `attr:${K}`]?: MdsSideNavAttributes[K] } & { [K in keyof MdsSideNav & keyof MdsSideNavAttributes as `prop:${K}`]?: MdsSideNav[K] };
+        "mds-side-nav-group": Omit<MdsSideNavGroup, keyof MdsSideNavGroupAttributes> & { [K in keyof MdsSideNavGroup & keyof MdsSideNavGroupAttributes]?: MdsSideNavGroup[K] } & { [K in keyof MdsSideNavGroup & keyof MdsSideNavGroupAttributes as `attr:${K}`]?: MdsSideNavGroupAttributes[K] } & { [K in keyof MdsSideNavGroup & keyof MdsSideNavGroupAttributes as `prop:${K}`]?: MdsSideNavGroup[K] };
+        "mds-side-nav-item": Omit<MdsSideNavItem, keyof MdsSideNavItemAttributes> & { [K in keyof MdsSideNavItem & keyof MdsSideNavItemAttributes]?: MdsSideNavItem[K] } & { [K in keyof MdsSideNavItem & keyof MdsSideNavItemAttributes as `attr:${K}`]?: MdsSideNavItemAttributes[K] } & { [K in keyof MdsSideNavItem & keyof MdsSideNavItemAttributes as `prop:${K}`]?: MdsSideNavItem[K] } & OneOf<"label", MdsSideNavItem["label"], MdsSideNavItemAttributes["label"]>;
         "mds-spinner": Omit<MdsSpinner, keyof MdsSpinnerAttributes> & { [K in keyof MdsSpinner & keyof MdsSpinnerAttributes]?: MdsSpinner[K] } & { [K in keyof MdsSpinner & keyof MdsSpinnerAttributes as `attr:${K}`]?: MdsSpinnerAttributes[K] } & { [K in keyof MdsSpinner & keyof MdsSpinnerAttributes as `prop:${K}`]?: MdsSpinner[K] };
         "mds-status-bar": Omit<MdsStatusBar, keyof MdsStatusBarAttributes> & { [K in keyof MdsStatusBar & keyof MdsStatusBarAttributes]?: MdsStatusBar[K] } & { [K in keyof MdsStatusBar & keyof MdsStatusBarAttributes as `attr:${K}`]?: MdsStatusBarAttributes[K] } & { [K in keyof MdsStatusBar & keyof MdsStatusBarAttributes as `prop:${K}`]?: MdsStatusBar[K] };
         "mds-stepper-bar": Omit<MdsStepperBar, keyof MdsStepperBarAttributes> & { [K in keyof MdsStepperBar & keyof MdsStepperBarAttributes]?: MdsStepperBar[K] } & { [K in keyof MdsStepperBar & keyof MdsStepperBarAttributes as `attr:${K}`]?: MdsStepperBarAttributes[K] } & { [K in keyof MdsStepperBar & keyof MdsStepperBarAttributes as `prop:${K}`]?: MdsStepperBar[K] };
@@ -11173,6 +11502,27 @@ declare module "@stencil/core" {
              * @density none
              */
             "mds-separator": LocalJSX.IntrinsicElements["mds-separator"] & JSXBase.HTMLAttributes<HTMLMdsSeparatorElement>;
+            /**
+             * The sections of an application in a column beside the page, at the start edge of the window:
+             * groups of links, the one of the page marked as current, that narrows to its icons when the
+             * product lets it and becomes a drawer under the width of a tablet, closed when a link is chosen.
+             * @category navigation
+             * @density control
+             */
+            "mds-side-nav": LocalJSX.IntrinsicElements["mds-side-nav"] & JSXBase.HTMLAttributes<HTMLMdsSideNavElement>;
+            /**
+             * A group of the sections of `mds-side-nav`, its links under a label; while the column is narrow
+             * the label is read and not shown, and a line parts the group from the one before it.
+             * @parent mds-side-nav
+             */
+            "mds-side-nav-group": LocalJSX.IntrinsicElements["mds-side-nav-group"] & JSXBase.HTMLAttributes<HTMLMdsSideNavGroupElement>;
+            /**
+             * A link of `mds-side-nav`, with its icon, marked as current when it leads to the page on screen;
+             * one that holds other `mds-side-nav-item` is a section with pages beneath, a button that opens
+             * them under it, or in a menu beside its icon while the column is narrow.
+             * @parent mds-side-nav-group mds-side-nav-item mds-side-nav
+             */
+            "mds-side-nav-item": LocalJSX.IntrinsicElements["mds-side-nav-item"] & JSXBase.HTMLAttributes<HTMLMdsSideNavItemElement>;
             /**
              * @category feedback
              * @density marker

@@ -625,6 +625,8 @@ mds-button::part(icon) {
  - [mds-push-notification-item](../mds-push-notification-item)
  - [mds-radial-menu](../mds-radial-menu)
  - [mds-radial-menu-item](../mds-radial-menu-item)
+ - [mds-side-nav](../mds-side-nav)
+ - [mds-side-nav-item](../mds-side-nav-item)
  - [mds-tab-item](../mds-tab-item)
  - [mds-table-header-cell](../mds-table-header-cell)
  - [mds-toast](../mds-toast)
@@ -672,6 +674,8 @@ graph TD;
   mds-push-notification-item --> mds-button
   mds-radial-menu --> mds-button
   mds-radial-menu-item --> mds-button
+  mds-side-nav --> mds-button
+  mds-side-nav-item --> mds-button
   mds-tab-item --> mds-button
   mds-table-header-cell --> mds-button
   mds-toast --> mds-button

@@ -330,6 +330,7 @@ Type: `Promise<void>`
  - [mds-paginator-item](../mds-paginator-item)
  - [mds-policy-ai](../mds-policy-ai)
  - [mds-radial-progress](../mds-radial-progress)
+ - [mds-side-nav-item](../mds-side-nav-item)
  - [mds-stepper-bar-item](../mds-stepper-bar-item)
  - [mds-tab-bar-item](../mds-tab-bar-item)
  - [mds-url-view](../mds-url-view)
@@ -360,6 +361,7 @@ graph TD;
   mds-paginator-item --> mds-icon
   mds-policy-ai --> mds-icon
   mds-radial-progress --> mds-icon
+  mds-side-nav-item --> mds-icon
   mds-stepper-bar-item --> mds-icon
   mds-tab-bar-item --> mds-icon
   mds-url-view --> mds-icon

@@ -388,6 +388,8 @@ A paragraph (the tag `p`, the default of `detail` and `paragraph`) stops at the 
  - [mds-push-notification-item](../mds-push-notification-item)
  - [mds-quote](../mds-quote)
  - [mds-radial-progress](../mds-radial-progress)
+ - [mds-side-nav-group](../mds-side-nav-group)
+ - [mds-side-nav-item](../mds-side-nav-item)
  - [mds-status-bar](../mds-status-bar)
  - [mds-stepper-bar-item](../mds-stepper-bar-item)
  - [mds-tab-bar-item](../mds-tab-bar-item)
@@ -443,6 +445,8 @@ graph TD;
   mds-push-notification-item --> mds-text
   mds-quote --> mds-text
   mds-radial-progress --> mds-text
+  mds-side-nav-group --> mds-text
+  mds-side-nav-item --> mds-text
   mds-status-bar --> mds-text
   mds-stepper-bar-item --> mds-text
   mds-tab-bar-item --> mds-text

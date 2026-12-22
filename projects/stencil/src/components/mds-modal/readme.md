@@ -460,6 +460,7 @@ Type: `Promise<void>`
 ### Used by
 
  - [mds-header](../mds-header)
+ - [mds-side-nav](../mds-side-nav)
  - [mds-status-bar](../mds-status-bar)
 
 ### Depends on
@@ -474,6 +475,7 @@ graph TD;
   mds-button --> mds-spinner
   mds-button --> mds-text
   mds-header --> mds-modal
+  mds-side-nav --> mds-modal
   mds-status-bar --> mds-modal
   style mds-modal fill:#f9f,stroke:#333,stroke-width:4px
 ```

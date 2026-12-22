@@ -1,0 +1,139 @@
+@import '../../tailwind/control-height.css';
+@import './css/mds-side-nav-fouc.css';
+
+/**
+ * @prop --mds-side-nav-border-color: The colour of the line between the column and the page, and of the line over the foot
+ * @prop --mds-side-nav-transition-duration: The duration of the narrowing and the widening of the column
+ * @prop --mds-side-nav-transition-timing-function: The easing of the narrowing and the widening of the column
+ */
+
+/* The design decisions the Magma tokens feed into the component, in one place
+   (projects/stencil/SPEC.md, "The design decisions on :host"). The width of the column is the
+   role widths/side-column (#1719), which a theme sets; the narrow column and the head are
+   computed here (decision 3 of #1719): see --private-side-nav-bar */
+
+:host {
+  --mds-side-nav-border-color: rgb(var(--magma-border-muted));
+  --mds-side-nav-transition-duration: var(--duration-300);
+  --mds-side-nav-transition-timing-function: var(--ease-out);
+
+  /* the height of the bar of the page, as mds-header-bar draws it: 400 above and under a row of
+     controls of size md, 68px at the density of Magma. The head of the column is as tall, so its
+     line meets the one of the bar, and the narrow column as wide, so the button at its head
+     stands in a square and the icons under it on its axis */
+  --private-side-nav-bar: calc(--spacing(400) * var(--magma-density-container) * 2 + var(--private-control-height-md)); /* density: manual */
+
+  /* the duration the transition reads: pref-animation sets it to 0s */
+  --private-side-nav-transition-duration: var(--mds-side-nav-transition-duration);
+
+  display: grid;
+  min-height: 0;
+}
+
+/* under the width of a tablet the column is a drawer, in the top layer: the host takes no room
+   in the grid of the page */
+
+:host([drawer]) {
+  display: contents;
+}
+
+.column {
+  border-inline-end: --spacing(25) solid var(--mds-side-nav-border-color);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  transition-duration: var(--private-side-nav-transition-duration);
+  transition-property: width;
+  transition-timing-function: var(--mds-side-nav-transition-timing-function);
+  width: var(--magma-width-side-column);
+}
+
+.column.narrow {
+  width: var(--private-side-nav-bar);
+}
+
+.column.drawer {
+  border-inline-end: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.head {
+  align-items: center;
+  display: flex;
+  gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+  justify-content: space-between;
+  min-height: var(--private-side-nav-bar);
+  padding-inline: calc(var(--magma-rhythm-inset) * var(--magma-density-container));
+}
+
+.head:has(> .toggle) {
+  padding-inline-end: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+}
+
+.name {
+  display: flex;
+  min-width: 0;
+}
+
+.narrow .head {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.narrow .name {
+  display: none;
+}
+
+.toggle {
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.sections {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.scroll {
+  align-content: start;
+  display: grid;
+  gap: calc(var(--magma-rhythm-between-fields) * var(--magma-density-control));
+  overflow-y: auto;
+  padding-block: calc(var(--magma-rhythm-inset) * var(--magma-density-container));
+}
+
+.platform,
+.foot {
+  display: none;
+}
+
+.platform.filled {
+  display: grid;
+  gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+  padding-inline: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+}
+
+.platform-list {
+  display: grid;
+}
+
+.narrow .platform-list {
+  justify-items: center;
+}
+
+.groups {
+  align-content: start;
+  display: grid;
+  gap: calc(var(--magma-rhythm-between-fields) * var(--magma-density-control));
+}
+
+.foot.filled {
+  border-block-start: --spacing(25) solid var(--mds-side-nav-border-color);
+  display: grid;
+  padding-block: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+}
+
+@import './css/mds-side-nav-pref-animation.css';

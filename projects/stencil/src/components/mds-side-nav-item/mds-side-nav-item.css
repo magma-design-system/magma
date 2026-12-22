@@ -1,0 +1,122 @@
+@import '../../tailwind/control-height.css';
+@import './css/mds-side-nav-item-fouc.css';
+
+/**
+ * @prop --mds-side-nav-item-arrow-color: The colour of the arrow of a section with pages beneath, the one of the name of its row
+ * @prop --mds-side-nav-item-dot-color: The colour of the dot that stands for the count while the column is narrow
+ * @prop --mds-side-nav-item-dot-radius: The radius of the dot that stands for the count, a circle
+ * @prop --mds-side-nav-item-pages-border-color: The colour of the line beside the pages beneath a section
+ */
+
+/* The row is an mds-button, tone text: dark at rest, primary when it leads to the page on
+   screen, as the prototype of app-shell drew it (#1718); the button carries the colours, the
+   radius, the focus and the icons of each state. The item adds what the button does not draw:
+   the count, its dot, the arrow of the pages beneath, and their line. The arrow takes the ink of
+   the text tone of the dark mds-button, the one of the row, or it would take the colour of what
+   holds the column (a drawer, a panel) */
+
+:host {
+  --mds-side-nav-item-arrow-color: rgb(var(--magma-text-default));
+  --mds-side-nav-item-dot-color: rgb(var(--magma-accent-emphasis));
+  --mds-side-nav-item-dot-radius: var(--magma-radius-full);
+  --mds-side-nav-item-pages-border-color: rgb(var(--magma-border-muted));
+
+  /* the room at the end of the row the badge or the arrow stand in, so the name stops before */
+  --private-side-nav-item-end: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+
+  display: block;
+}
+
+.row {
+  display: grid;
+  position: relative;
+}
+
+.link {
+  justify-content: flex-start;
+  justify-self: stretch;
+}
+
+.row:has(> .count) .link,
+.row:has(> .arrow) .link {
+  padding-inline-end: calc(var(--private-side-nav-item-end) + var(--private-control-height-sm));
+}
+
+.count,
+.arrow {
+  inset-inline-end: var(--private-side-nav-item-end);
+  pointer-events: none;
+  position: absolute;
+}
+
+.count {
+  top: 50%;
+  translate: 0 -50%;
+}
+
+/* on the axis of the first line of the row, which the pages beneath do not move */
+
+.arrow {
+  color: var(--mds-side-nav-item-arrow-color);
+  fill: var(--mds-side-nav-item-arrow-color);
+  top: calc(var(--private-control-height-md) / 2);
+  translate: 0 -50%;
+}
+
+/* a section with pages beneath and a count: the badge before the arrow */
+
+.row:has(> .arrow) .count {
+  inset-inline-end: calc(var(--private-side-nav-item-end) + var(--private-control-height-sm));
+}
+
+.pages {
+  border-inline-start: --spacing(25) solid var(--mds-side-nav-item-pages-border-color);
+  display: grid;
+  margin-inline-start: calc(var(--magma-rhythm-inset) * var(--magma-density-container));
+  padding-inline-start: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+}
+
+.pages[hidden] {
+  display: none;
+}
+
+/* narrow: the icon alone, centred in the column, the count a dot at its corner */
+
+:host([narrow]) .row {
+  justify-items: center;
+}
+
+/* the icon alone, in the middle of its button: the wide row lays its icon and its name at the start */
+
+:host([narrow]) .link {
+  justify-content: center;
+  justify-self: center;
+}
+
+/* the dot is a marker, as the badge it stands for: its size follows the markers, its place the
+   icon of the button, which follows the controls */
+
+.dot {
+  background-color: var(--mds-side-nav-item-dot-color);
+  border-radius: var(--mds-side-nav-item-dot-radius);
+  height: calc(--spacing(150) * var(--magma-density-marker)); /* density: marker */
+  inset-inline-end: calc(--spacing(250) * var(--magma-density-control));
+  pointer-events: none;
+  position: absolute;
+  top: calc(--spacing(150) * var(--magma-density-control));
+  width: calc(--spacing(150) * var(--magma-density-marker)); /* density: marker */
+}
+
+.menu-content {
+  display: grid;
+  gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+  padding: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+}
+
+.menu-name {
+  padding-inline: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+}
+
+.menu-pages {
+  display: grid;
+}

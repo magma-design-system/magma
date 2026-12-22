@@ -4,135 +4,36 @@ height: 640
 whole-page: true
 -->
 <div class="grid h-dvh overflow-hidden tablet:grid-cols-[auto_minmax(0,1fr)]" style="--magma-width-page: none">
-  <div class="contents" data-prototype="mds-side-nav">
-    <div id="colonna" class="hidden min-h-0 w-side-column grid-rows-[auto_minmax(0,1fr)_auto] border-e border-border-muted">
-      <div class="flex h-[calc(var(--spacing)*1700)] items-center justify-between gap-inline ps-inset pe-inline">
-        <mds-text typography="h6" tag="p">Servizi demografici</mds-text>
-        <mds-button id="riduci" type="button" icon="mgg/action-hide-sidebar-left" variant="dark" tone="text" class="self-center" aria-expanded="true" aria-controls="colonna colonna-stretta"></mds-button>
-      </div>
-      <mds-tooltip target="#riduci" relation="label" placement="right" disable-auto-placement>Riduci la colonna</mds-tooltip>
-      <nav class="grid min-h-0 content-start gap-between-fields overflow-y-auto py-inset" aria-label="Sezioni">
-        <div class="grid gap-inline">
-          <mds-text id="gruppo-0" typography="part" tag="h2" class="px-inline">Sportello</mds-text>
-          <mds-list marker="none" class="grid gap-0 px-inline" aria-labelledby="gruppo-0">
-            <mds-list-item class="relative"><mds-button href="#" icon="mi/outline/assignment" icon-current="mi/baseline/assignment" variant="dark" tone="text" class="w-full justify-start" aria-label="Pratiche, 12 da lavorare">Pratiche</mds-button><mds-badge label="12" variant="dark" tone="weak" aria-hidden="true" class="pointer-events-none absolute end-inline top-1/2 -translate-y-1/2"></mds-badge></mds-list-item>
-            <mds-list-item class="relative"><mds-button href="#" icon="mi/outline/event" icon-current="mi/baseline/event" variant="dark" tone="text" class="w-full justify-start" aria-label="Scadenze, 3 in arrivo">Scadenze</mds-button><mds-badge label="3" variant="dark" tone="weak" aria-hidden="true" class="pointer-events-none absolute end-inline top-1/2 -translate-y-1/2"></mds-badge></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/verified-user" icon-current="mi/baseline/verified-user" variant="primary" tone="text" class="w-full justify-start" current>Certificati</mds-button></mds-list-item>
-          </mds-list>
-        </div>
-        <div class="grid gap-inline">
-          <mds-text id="gruppo-1" typography="part" tag="h2" class="px-inline">Registri</mds-text>
-          <mds-list marker="none" class="grid gap-0 px-inline" aria-labelledby="gruppo-1">
-            <mds-list-item><mds-button href="#" icon="mi/outline/badge" icon-current="mi/baseline/badge" variant="dark" tone="text" class="w-full justify-start">Anagrafe</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/family-restroom" icon-current="mi/baseline/family-restroom" variant="dark" tone="text" class="w-full justify-start">Stato civile</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/how-to-vote" icon-current="mi/baseline/how-to-vote" variant="dark" tone="text" class="w-full justify-start">Elettorale</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/flag" icon-current="mi/baseline/flag" variant="dark" tone="text" class="w-full justify-start">Cittadinanze</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/park" icon-current="mi/baseline/park" variant="dark" tone="text" class="w-full justify-start">Cimiteri</mds-button></mds-list-item>
-          </mds-list>
-        </div>
-        <div class="grid gap-inline">
-          <mds-text id="gruppo-2" typography="part" tag="h2" class="px-inline">Strumenti</mds-text>
-          <mds-list marker="none" class="grid gap-0 px-inline" aria-labelledby="gruppo-2">
-            <mds-list-item><mds-button href="#" icon="mi/outline/contacts" icon-current="mi/baseline/contacts" variant="dark" tone="text" class="w-full justify-start">Contatti</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/description" icon-current="mi/baseline/description" variant="dark" tone="text" class="w-full justify-start">Modelli</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/insert-chart" icon-current="mi/baseline/insert-chart" variant="dark" tone="text" class="w-full justify-start">Statistiche</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/archive" icon-current="mi/baseline/archive" variant="dark" tone="text" class="w-full justify-start">Archivio</mds-button></mds-list-item>
-          </mds-list>
-        </div>
-      </nav>
-      <nav class="border-t border-border-muted py-inline" aria-label="Altro">
-        <mds-list marker="none" class="grid gap-0 px-inline">
-          <mds-list-item><mds-button href="#" icon="mi/outline/settings" icon-current="mi/baseline/settings" variant="dark" tone="text" class="w-full justify-start">Impostazioni</mds-button></mds-list-item>
-          <mds-list-item><mds-button href="#" icon="mi/outline/help-outline" icon-current="mi/baseline/help-outline" variant="dark" tone="text" class="w-full justify-start">Assistenza</mds-button></mds-list-item>
-        </mds-list>
-      </nav>
-    </div>
-    <div id="colonna-stretta" class="hidden min-h-0 w-[calc(var(--spacing)*1700)] grid-rows-[auto_minmax(0,1fr)_auto] border-e border-border-muted tablet:grid">
-      <div class="flex h-[calc(var(--spacing)*1700)] items-center justify-center">
-        <mds-button id="allarga" type="button" icon="mgg/action-show-sidebar-left" variant="dark" tone="text" class="self-center" aria-expanded="false" aria-controls="colonna colonna-stretta"></mds-button>
-      </div>
-      <mds-tooltip target="#allarga" relation="label" placement="right" disable-auto-placement>Allarga la colonna</mds-tooltip>
-      <nav class="grid min-h-0 content-start gap-between-fields overflow-y-auto py-inset" aria-label="Sezioni">
-        <div class="grid gap-inline">
-          <mds-text id="stretta-gruppo-0" typography="part" tag="h2" class="sr-only">Sportello</mds-text>
-          <mds-list marker="none" class="grid justify-items-center gap-0" aria-labelledby="stretta-gruppo-0">
-            <mds-list-item class="relative"><mds-button id="stretta-pratiche" href="#" icon="mi/outline/assignment" icon-current="mi/baseline/assignment" variant="dark" tone="text"></mds-button><span aria-hidden="true" class="pointer-events-none absolute end-[calc(var(--spacing)*250)] top-[calc(var(--spacing)*150)] size-[calc(var(--spacing)*150)] rounded-full bg-accent-emphasis"></span><mds-tooltip target="#stretta-pratiche" relation="label" placement="right" disable-auto-placement>Pratiche, 12 da lavorare</mds-tooltip></mds-list-item>
-            <mds-list-item class="relative"><mds-button id="stretta-scadenze" href="#" icon="mi/outline/event" icon-current="mi/baseline/event" variant="dark" tone="text"></mds-button><span aria-hidden="true" class="pointer-events-none absolute end-[calc(var(--spacing)*250)] top-[calc(var(--spacing)*150)] size-[calc(var(--spacing)*150)] rounded-full bg-accent-emphasis"></span><mds-tooltip target="#stretta-scadenze" relation="label" placement="right" disable-auto-placement>Scadenze, 3 in arrivo</mds-tooltip></mds-list-item>
-            <mds-list-item><mds-button id="stretta-certificati" href="#" icon="mi/outline/verified-user" icon-current="mi/baseline/verified-user" variant="primary" tone="text" current></mds-button><mds-tooltip target="#stretta-certificati" relation="label" placement="right" disable-auto-placement>Certificati</mds-tooltip></mds-list-item>
-          </mds-list>
-        </div>
-        <mds-separator class="mx-inline"></mds-separator>
-        <div class="grid gap-inline">
-          <mds-text id="stretta-gruppo-1" typography="part" tag="h2" class="sr-only">Registri</mds-text>
-          <mds-list marker="none" class="grid justify-items-center gap-0" aria-labelledby="stretta-gruppo-1">
-            <mds-list-item><mds-button id="stretta-anagrafe" href="#" icon="mi/outline/badge" icon-current="mi/baseline/badge" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-anagrafe" relation="label" placement="right" disable-auto-placement>Anagrafe</mds-tooltip></mds-list-item>
-            <mds-list-item><mds-button id="stretta-stato-civile" href="#" icon="mi/outline/family-restroom" icon-current="mi/baseline/family-restroom" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-stato-civile" relation="label" placement="right" disable-auto-placement>Stato civile</mds-tooltip></mds-list-item>
-            <mds-list-item><mds-button id="stretta-elettorale" href="#" icon="mi/outline/how-to-vote" icon-current="mi/baseline/how-to-vote" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-elettorale" relation="label" placement="right" disable-auto-placement>Elettorale</mds-tooltip></mds-list-item>
-            <mds-list-item><mds-button id="stretta-cittadinanze" href="#" icon="mi/outline/flag" icon-current="mi/baseline/flag" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-cittadinanze" relation="label" placement="right" disable-auto-placement>Cittadinanze</mds-tooltip></mds-list-item>
-            <mds-list-item><mds-button id="stretta-cimiteri" href="#" icon="mi/outline/park" icon-current="mi/baseline/park" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-cimiteri" relation="label" placement="right" disable-auto-placement>Cimiteri</mds-tooltip></mds-list-item>
-          </mds-list>
-        </div>
-        <mds-separator class="mx-inline"></mds-separator>
-        <div class="grid gap-inline">
-          <mds-text id="stretta-gruppo-2" typography="part" tag="h2" class="sr-only">Strumenti</mds-text>
-          <mds-list marker="none" class="grid justify-items-center gap-0" aria-labelledby="stretta-gruppo-2">
-            <mds-list-item><mds-button id="stretta-contatti" href="#" icon="mi/outline/contacts" icon-current="mi/baseline/contacts" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-contatti" relation="label" placement="right" disable-auto-placement>Contatti</mds-tooltip></mds-list-item>
-            <mds-list-item><mds-button id="stretta-modelli" href="#" icon="mi/outline/description" icon-current="mi/baseline/description" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-modelli" relation="label" placement="right" disable-auto-placement>Modelli</mds-tooltip></mds-list-item>
-            <mds-list-item><mds-button id="stretta-statistiche" href="#" icon="mi/outline/insert-chart" icon-current="mi/baseline/insert-chart" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-statistiche" relation="label" placement="right" disable-auto-placement>Statistiche</mds-tooltip></mds-list-item>
-            <mds-list-item><mds-button id="stretta-archivio" href="#" icon="mi/outline/archive" icon-current="mi/baseline/archive" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-archivio" relation="label" placement="right" disable-auto-placement>Archivio</mds-tooltip></mds-list-item>
-          </mds-list>
-        </div>
-      </nav>
-      <nav class="border-t border-border-muted py-inline" aria-label="Altro">
-        <mds-list marker="none" class="grid justify-items-center gap-0">
-          <mds-list-item><mds-button id="stretta-impostazioni" href="#" icon="mi/outline/settings" icon-current="mi/baseline/settings" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-impostazioni" relation="label" placement="right" disable-auto-placement>Impostazioni</mds-tooltip></mds-list-item>
-          <mds-list-item><mds-button id="stretta-assistenza" href="#" icon="mi/outline/help-outline" icon-current="mi/baseline/help-outline" variant="dark" tone="text"></mds-button><mds-tooltip target="#stretta-assistenza" relation="label" placement="right" disable-auto-placement>Assistenza</mds-tooltip></mds-list-item>
-        </mds-list>
-      </nav>
-    </div>
-    <mds-modal id="sezioni-cassetto" position="left" class="tablet:hidden">
-      <nav class="grid content-start gap-between-fields py-inset" aria-label="Sezioni">
-        <div class="grid gap-inline">
-          <mds-text id="cassetto-gruppo-0" typography="part" tag="h2" class="px-inline">Sportello</mds-text>
-          <mds-list marker="none" class="grid gap-0 px-inline" aria-labelledby="cassetto-gruppo-0">
-            <mds-list-item class="relative"><mds-button href="#" icon="mi/outline/assignment" icon-current="mi/baseline/assignment" variant="dark" tone="text" class="w-full justify-start" aria-label="Pratiche, 12 da lavorare">Pratiche</mds-button><mds-badge label="12" variant="dark" tone="weak" aria-hidden="true" class="pointer-events-none absolute end-inline top-1/2 -translate-y-1/2"></mds-badge></mds-list-item>
-            <mds-list-item class="relative"><mds-button href="#" icon="mi/outline/event" icon-current="mi/baseline/event" variant="dark" tone="text" class="w-full justify-start" aria-label="Scadenze, 3 in arrivo">Scadenze</mds-button><mds-badge label="3" variant="dark" tone="weak" aria-hidden="true" class="pointer-events-none absolute end-inline top-1/2 -translate-y-1/2"></mds-badge></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/verified-user" icon-current="mi/baseline/verified-user" variant="primary" tone="text" class="w-full justify-start" current>Certificati</mds-button></mds-list-item>
-          </mds-list>
-        </div>
-        <div class="grid gap-inline">
-          <mds-text id="cassetto-gruppo-1" typography="part" tag="h2" class="px-inline">Registri</mds-text>
-          <mds-list marker="none" class="grid gap-0 px-inline" aria-labelledby="cassetto-gruppo-1">
-            <mds-list-item><mds-button href="#" icon="mi/outline/badge" icon-current="mi/baseline/badge" variant="dark" tone="text" class="w-full justify-start">Anagrafe</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/family-restroom" icon-current="mi/baseline/family-restroom" variant="dark" tone="text" class="w-full justify-start">Stato civile</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/how-to-vote" icon-current="mi/baseline/how-to-vote" variant="dark" tone="text" class="w-full justify-start">Elettorale</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/flag" icon-current="mi/baseline/flag" variant="dark" tone="text" class="w-full justify-start">Cittadinanze</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/park" icon-current="mi/baseline/park" variant="dark" tone="text" class="w-full justify-start">Cimiteri</mds-button></mds-list-item>
-          </mds-list>
-        </div>
-        <div class="grid gap-inline">
-          <mds-text id="cassetto-gruppo-2" typography="part" tag="h2" class="px-inline">Strumenti</mds-text>
-          <mds-list marker="none" class="grid gap-0 px-inline" aria-labelledby="cassetto-gruppo-2">
-            <mds-list-item><mds-button href="#" icon="mi/outline/contacts" icon-current="mi/baseline/contacts" variant="dark" tone="text" class="w-full justify-start">Contatti</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/description" icon-current="mi/baseline/description" variant="dark" tone="text" class="w-full justify-start">Modelli</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/insert-chart" icon-current="mi/baseline/insert-chart" variant="dark" tone="text" class="w-full justify-start">Statistiche</mds-button></mds-list-item>
-            <mds-list-item><mds-button href="#" icon="mi/outline/archive" icon-current="mi/baseline/archive" variant="dark" tone="text" class="w-full justify-start">Archivio</mds-button></mds-list-item>
-          </mds-list>
-        </div>
-      </nav>
-      <nav class="border-t border-border-muted py-inline" aria-label="Altro">
-        <mds-list marker="none" class="grid gap-0 px-inline">
-          <mds-list-item><mds-button href="#" icon="mi/outline/settings" icon-current="mi/baseline/settings" variant="dark" tone="text" class="w-full justify-start">Impostazioni</mds-button></mds-list-item>
-          <mds-list-item><mds-button href="#" icon="mi/outline/help-outline" icon-current="mi/baseline/help-outline" variant="dark" tone="text" class="w-full justify-start">Assistenza</mds-button></mds-list-item>
-        </mds-list>
-      </nav>
-    </mds-modal>
-  </div>
+  <mds-side-nav id="sezioni" collapsible narrow>
+    <mds-text slot="head" typography="h6" tag="p">Servizi demografici</mds-text>
+    <mds-side-nav-group label="Sportello">
+      <mds-side-nav-item href="#" icon="mi/outline/assignment" icon-current="mi/baseline/assignment" label="Pratiche" count="12" count-label="da lavorare"></mds-side-nav-item>
+      <mds-side-nav-item href="#" icon="mi/outline/event" icon-current="mi/baseline/event" label="Scadenze" count="3" count-label="in arrivo"></mds-side-nav-item>
+      <mds-side-nav-item href="#" icon="mi/outline/verified-user" icon-current="mi/baseline/verified-user" label="Certificati" current></mds-side-nav-item>
+    </mds-side-nav-group>
+    <mds-side-nav-group label="Registri">
+      <mds-side-nav-item href="#" icon="mi/outline/badge" icon-current="mi/baseline/badge" label="Anagrafe"></mds-side-nav-item>
+      <mds-side-nav-item href="#" icon="mi/outline/family-restroom" icon-current="mi/baseline/family-restroom" label="Stato civile"></mds-side-nav-item>
+      <mds-side-nav-item href="#" icon="mi/outline/how-to-vote" icon-current="mi/baseline/how-to-vote" label="Elettorale"></mds-side-nav-item>
+      <mds-side-nav-item href="#" icon="mi/outline/flag" icon-current="mi/baseline/flag" label="Cittadinanze"></mds-side-nav-item>
+      <mds-side-nav-item href="#" icon="mi/outline/park" icon-current="mi/baseline/park" label="Cimiteri"></mds-side-nav-item>
+    </mds-side-nav-group>
+    <mds-side-nav-group label="Strumenti">
+      <mds-side-nav-item href="#" icon="mi/outline/contacts" icon-current="mi/baseline/contacts" label="Contatti"></mds-side-nav-item>
+      <mds-side-nav-item href="#" icon="mi/outline/description" icon-current="mi/baseline/description" label="Modelli"></mds-side-nav-item>
+      <mds-side-nav-item href="#" icon="mi/outline/insert-chart" icon-current="mi/baseline/insert-chart" label="Statistiche"></mds-side-nav-item>
+      <mds-side-nav-item href="#" icon="mi/outline/archive" icon-current="mi/baseline/archive" label="Archivio"></mds-side-nav-item>
+    </mds-side-nav-group>
+    <mds-side-nav-group slot="foot">
+      <mds-side-nav-item href="#" icon="mi/outline/settings" icon-current="mi/baseline/settings" label="Impostazioni"></mds-side-nav-item>
+      <mds-side-nav-item href="#" icon="mi/outline/help-outline" icon-current="mi/baseline/help-outline" label="Assistenza"></mds-side-nav-item>
+    </mds-side-nav-group>
+  </mds-side-nav>
   <div class="grid min-h-0 grid-rows-[auto_minmax(0,1fr)]">
     <mds-header menu="none" nav="all">
       <mds-header-bar>
         <div class="flex items-center gap-inline">
-          <mds-button id="apri-sezioni" type="button" icon="mi/baseline/menu" variant="dark" tone="text" class="tablet:hidden" aria-label="Apri le sezioni" aria-controls="sezioni-cassetto"></mds-button>
+          <mds-button id="apri-sezioni" type="button" icon="mi/baseline/menu" variant="dark" tone="text" class="tablet:hidden" aria-label="Apri le sezioni" aria-controls="sezioni"></mds-button>
           <mds-text typography="h6" tag="p" class="tablet:hidden">Servizi demografici</mds-text>
         </div>
         <mds-button id="persona" slot="nav" icon="mi/baseline/account-circle" variant="dark" tone="text" aria-label="Account di Mario Rossi"></mds-button>
@@ -163,22 +64,9 @@ whole-page: true
   </div>
 </div>
 <script>
-  const drawer = document.getElementById('sezioni-cassetto');
-  document.getElementById('apri-sezioni').addEventListener('click', () => { drawer.opened = true; });
-  // a row closes the drawer, the current one too, which takes no pointer: the row, not its link;
-  // the button of a section with pages only opens them
-  const chosen = (event) => event.target.closest('mds-list-item') && !event.target.closest('mds-button[type="button"]');
-  drawer.addEventListener('click', (event) => { if (chosen(event)) drawer.opened = false; });
-  drawer.addEventListener('keydown', (event) => { if (event.key === 'Enter' && chosen(event)) drawer.opened = false; });
-  // the column narrows and widens; a product keeps the choice of the person between pages and
-  // visits (#1721 will): the preview starts in its own state
-  const wide = document.getElementById('colonna');
-  const narrow = document.getElementById('colonna-stretta');
-  const show = (on) => {
-    wide.classList.toggle('tablet:grid', !on);
-    narrow.classList.toggle('tablet:grid', on);
-    document.getElementById(on ? 'allarga' : 'riduci').focus();
-  };
-  document.getElementById('riduci').addEventListener('click', () => show(true));
-  document.getElementById('allarga').addEventListener('click', () => show(false));
+  // under the width of a tablet the column is a drawer: the button of the bar opens it, and the
+  // column closes it when a row is chosen
+  document.getElementById('apri-sezioni').addEventListener('click', () => {
+    document.getElementById('sezioni').opened = true;
+  });
 </script>

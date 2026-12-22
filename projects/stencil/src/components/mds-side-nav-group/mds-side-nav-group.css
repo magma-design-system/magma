@@ -1,0 +1,44 @@
+@import './css/mds-side-nav-group-fouc.css';
+
+/* The group takes no colour of its own: its label is an mds-text part, its links are
+   mds-side-nav-item. Its spaces follow the column (app-shell, "areas"): the label and the links
+   are inset by the rhythm inline, a line parts the groups while the column is narrow */
+
+:host {
+  display: grid;
+  gap: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+}
+
+.label {
+  padding-inline: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+}
+
+.list {
+  display: grid;
+  padding-inline: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+}
+
+.separator {
+  display: none;
+}
+
+/* narrow, the label is still read: it names the list */
+
+:host([narrow]) {
+  gap: calc(var(--magma-rhythm-between-fields) * var(--magma-density-control));
+}
+
+:host([narrow]) .label {
+  @apply sr-only;
+}
+
+:host([narrow]) .list {
+  justify-items: center;
+  padding-inline: 0;
+}
+
+:host([narrow][separated]) .separator {
+  display: block;
+  margin-inline: calc(var(--magma-rhythm-inline) * var(--magma-density-control));
+}
+

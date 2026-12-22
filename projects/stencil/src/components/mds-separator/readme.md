@@ -278,11 +278,15 @@ mds-separator {
 ### Used by
 
  - [mds-price-table-list](../mds-price-table-list)
+ - [mds-side-nav](../mds-side-nav)
+ - [mds-side-nav-group](../mds-side-nav-group)
 
 ### Graph
 ```mermaid
 graph TD;
   mds-price-table-list --> mds-separator
+  mds-side-nav --> mds-separator
+  mds-side-nav-group --> mds-separator
   style mds-separator fill:#f9f,stroke:#333,stroke-width:4px
 ```
 
