@@ -8,24 +8,24 @@ title: Widths and alignment
 layer: magma
 status: decided
 need: >-
-  Give text, forms, pages and dialogs a width that keeps them readable at every size of window
-  and of text, and line them up on one edge.
+  Give text, forms, pages, dialogs and the column beside a page a width that keeps them
+  readable at every size of window and of text, and line them up on one edge.
 principle: >-
   A box is as wide as its role: text and forms at the reading measure, the page in the frame of
-  the bar, a dialog the column of a form plus its inset; whatever is capped starts at the start
-  edge.
-keywords: [width, max-width, measure, line length, column, container, alignment, frame, gutter, half field, dialog width]
+  the bar, a dialog the column of a form plus its inset, a column beside the page one width in
+  every application; whatever is capped starts at the start edge.
+keywords: [width, max-width, measure, line length, column, container, alignment, frame, gutter, half field, dialog width, side column, sidebar width, navigation width]
 assumptions:
   - "The text is set at 16 px in Karla; the measures in ch grow with the text when the person enlarges it."
   - "The rhythm is at the standard density: the dialog adds the inset of its density."
 components: [mds-text, mds-input-field, mds-modal, mds-banner]
-related: [rhythm, actions, surfaces, page-header, edit-with-preview, workspace]
+related: [rhythm, actions, surfaces, page-header, edit-with-preview, workspace, app-shell, list-and-detail]
 validated-on: []
 
 variables:
   box:
-    values: [text, form, short-field, page, collection, dialog, workspace]
-    means: "The box to size: text to be read (paragraphs, list items, captions); the column of a form; a field whose answer is short (a street number, a postcode, a tax code, a date); the page; a table or a list; the window of a dialog; the workspace of an editor whose result is a page, its controls and the result side by side."
+    values: [text, form, short-field, page, collection, dialog, workspace, side-column]
+    means: "The box to size: text to be read (paragraphs, list items, captions); the column of a form; a field whose answer is short (a street number, a postcode, a tax code, a date); the page; a table or a list; the window of a dialog; the workspace of an editor whose result is a page, its controls and the result side by side; a column beside the page at the start edge of the window, the sections of an application or the list of list-and-detail."
 
 cases:
   - id: reading
@@ -60,6 +60,11 @@ cases:
     where: "the whole window under the bar, the gutter of `600` at its sides: `--magma-width-page: none` on the element that holds the bar and the page, so `page-frame` and the content of `mds-header-bar` follow the window together and start on one edge; the controls in the column of a form at the start edge, the result in the rest (the layout `workspace`, the pattern `edit-with-preview`)"
     serves: [intuitive, enabling]
     carried-by: [page-frame, --magma-width-page, --magma-width-page-gutter]
+  - id: side-column
+    box: side-column
+    where: "`w-side-column` on the column, `--magma-width-side-column` (240 px), one width for the sections of an application (`app-shell`) and the list of `list-and-detail`; in a grid the role itself, `grid-cols-[var(--magma-width-side-column)_minmax(0,1fr)]`; the narrow forms of the column (the rail of the areas, the column narrowed to its icons) are the component's, and under the width of a tablet the column leaves the page as its layout says"
+    serves: [intuitive, enabling]
+    carried-by: [w-side-column, --magma-width-side-column]
 
 gaps: []
 not-applicable: []
@@ -74,7 +79,7 @@ always-true:
     serves: inclusive
     checked-by: review
   - id: by-role
-    rule: "A width is written by its role, never by its value: max-w-form, page-frame, short with field-group, the default of mds-modal; never container-sm, a max-w of a value of your own, or the threshold of the halves and the sum of the dialog copied by hand."
+    rule: "A width is written by its role, never by its value: max-w-form, page-frame, w-side-column, short with field-group, the default of mds-modal; never container-sm, a max-w or a w of a value of your own, or the threshold of the halves and the sum of the dialog copied by hand."
     serves: [intuitive, flexible]
     checked-by: review
 
@@ -90,17 +95,19 @@ situations:
   - { situation: "The dialog New contact, a form with two short fields", case: dialog }
   - { situation: "The confirmation of a deletion", case: dialog, note: "the same width as every dialog" }
   - { situation: "The editor of the theme of an application, with one of its pages beside the controls", case: workspace, note: "the bar follows the window" }
+  - { situation: "The twelve sections of a back-office application, beside the page", case: side-column }
+  - { situation: "The requests of a desk listed beside the one on screen", case: side-column, note: "the list of list-and-detail, the same width" }
 ---
 
 # Widths and alignment
 
-**A box is as wide as its role: text and forms at the reading measure, the page in the frame of the bar, a dialog the column of a form plus its inset; whatever is capped starts at the start edge.**
+**A box is as wide as its role: text and forms at the reading measure, the page in the frame of the bar, a dialog the column of a form plus its inset, a column beside the page one width in every application; whatever is capped starts at the start edge.**
 
 ## When to use it
 
 Every time a box could run as wide as its container: a paragraph, a form, a short field, the
-content of a page, a table, the window of a dialog. The role picks the width; the edge is
-always the start edge of the frame.
+content of a page, a table, the window of a dialog, a column beside the page. The role picks the
+width; the edge is always the start edge of the frame.
 
 Not here: the space between the elements (the rhythm), and the width of a column of a table,
 which the table sets from its content.
@@ -109,7 +116,7 @@ which the table sets from its content.
 
 One question: what is the box? Text to be read; the column of a form; a field whose answer has
 a known, short length; the page; a table or a list, which use the whole frame; the window of a
-dialog. A form in a dialog is the same column as a form in a page, so it moves between the two
+dialog; a column beside the page, the sections of an application or a list beside its detail. A form in a dialog is the same column as a form in a page, so it moves between the two
 without changing shape.
 
 ## Cases
@@ -118,7 +125,7 @@ without changing shape.
 
 | Variable | Values | Means |
 | --- | --- | --- |
-| `box` | `text`, `form`, `short-field`, `page`, `collection`, `dialog`, `workspace` | The box to size: text to be read (paragraphs, list items, captions); the column of a form; a field whose answer is short (a street number, a postcode, a tax code, a date); the page; a table or a list; the window of a dialog; the workspace of an editor whose result is a page, its controls and the result side by side. |
+| `box` | `text`, `form`, `short-field`, `page`, `collection`, `dialog`, `workspace`, `side-column` | The box to size: text to be read (paragraphs, list items, captions); the column of a form; a field whose answer is short (a street number, a postcode, a tax code, a date); the page; a table or a list; the window of a dialog; the workspace of an editor whose result is a page, its controls and the result side by side; a column beside the page at the start edge of the window, the sections of an application or the list of list-and-detail. |
 
 A case that leaves a variable out holds for any of its values.
 
@@ -130,6 +137,7 @@ A case that leaves a variable out holds for any of its values.
 | `page` | box: page or collection | `page-frame` on the page: at most 1280 px, centred in the window, a gutter of `600` outside it, the column the bar gives its own content; everything inside starts at the start edge of the frame, and a table or a list takes the whole frame |  | intuitive | `page-frame`, `--magma-width-page`, `--magma-width-page-gutter` |
 | `dialog` | box: dialog | at most the column of a form plus its inset, `--magma-width-dialog` (580 px at 16 px), one width for every dialog, confirmations included; on a phone the window takes the screen, as mds-modal does under 480 px; mds-modal gives it to its window | `mds-modal`, `mds-banner slot=window` | enabling, intuitive | `--magma-width-dialog` |
 | `workspace` | box: workspace | the whole window under the bar, the gutter of `600` at its sides: `--magma-width-page: none` on the element that holds the bar and the page, so `page-frame` and the content of `mds-header-bar` follow the window together and start on one edge; the controls in the column of a form at the start edge, the result in the rest (the layout `workspace`, the pattern `edit-with-preview`) |  | intuitive, enabling | `page-frame`, `--magma-width-page`, `--magma-width-page-gutter` |
+| `side-column` | box: side-column | `w-side-column` on the column, `--magma-width-side-column` (240 px), one width for the sections of an application (`app-shell`) and the list of `list-and-detail`; in a grid the role itself, `grid-cols-[var(--magma-width-side-column)_minmax(0,1fr)]`; the narrow forms of the column (the rail of the areas, the column narrowed to its icons) are the component's, and under the width of a tablet the column leaves the page as its layout says |  | intuitive, enabling | `w-side-column`, `--magma-width-side-column` |
 
 No gaps: every combination has a case or is not applicable.
 
@@ -144,10 +152,16 @@ The widths at 16 px, and what an agent writes:
 | `field` | half the column; the whole column under `28rem` | `short` on `mds-input-field`, `field-group` on the group | none: `28rem` lives in the utility |
 | `page` | at most 1280 px, gutter `600` outside | `page-frame` on the page | `--magma-width-page`, `--magma-width-page-gutter` |
 | `dialog` | `56ch` plus twice the inset, 580 px | nothing: `mds-modal` carries it | `--magma-width-dialog` |
+| `side-column` | 240 px, at the start edge of the window | `w-side-column` on the column; in a grid `grid-cols-[var(--magma-width-side-column)_minmax(0,1fr)]` | `--magma-width-side-column` |
 
 Why `56ch`: the zero of Karla is 9.5 px at 16 px, wider than an average character, so a measure
 in `ch` holds fewer characters than its number says. `56ch` is the one value whose full lines
 stay inside 60 to 80 characters, under the 80 of WCAG 1.4.8.
+
+Why 240 px for a column beside the page: the width the list of `list-and-detail` already had,
+chosen for the sections of `app-shell` on renders in both modes over the 300 px of a product
+(#1718), so the two columns are one role. It is a width of the window, in px like the frame of
+the page, not a measure of text in `ch`.
 
 Why `28rem`: a half has to hold the longest short answer `mds-input` knows, the tax code (16
 characters, a control of 203 px); two halves and the gap need about 430 px.
@@ -165,7 +179,7 @@ These hold in every product: a product layer cannot change them.
 | --- | --- | --- | --- | --- |
 | `start-edge` | Capped content (text, forms) stands at the start edge of its frame, never centred inside it: the title, the text, the form and the table of a page start on the edge of the content of the bar. | intuitive | the guide | review |
 | `reflow` | Every view works on a window 320 CSS px wide, as WCAG 2.2, 1.4.10 Reflow (AA) asks: no sideways scroll of the page, no content nor function lost; what needs two dimensions to be used or understood (a wide table, the preview of a page at its own width) scrolls inside its own region. A layout says what each of its regions becomes there, and a product layer cannot drop it. | inclusive | the guide | review |
-| `by-role` | A width is written by its role, never by its value: max-w-form, page-frame, short with field-group, the default of mds-modal; never container-sm, a max-w of a value of your own, or the threshold of the halves and the sum of the dialog copied by hand. | intuitive, flexible | the guide | review |
+| `by-role` | A width is written by its role, never by its value: max-w-form, page-frame, w-side-column, short with field-group, the default of mds-modal; never container-sm, a max-w or a w of a value of your own, or the threshold of the halves and the sum of the dialog copied by hand. | intuitive, flexible | the guide | review |
 
 ## Situations
 
@@ -184,6 +198,8 @@ Situations every application has, each with its case: they give the examples, th
 | The dialog New contact, a form with two short fields | `dialog` |
 | The confirmation of a deletion | `dialog`: the same width as every dialog |
 | The editor of the theme of an application, with one of its pages beside the controls | `workspace`: the bar follows the window |
+| The twelve sections of a back-office application, beside the page | `side-column` |
+| The requests of a desk listed beside the one on screen | `side-column`: the list of list-and-detail, the same width |
 
 ## Accessibility
 
@@ -216,3 +232,4 @@ Situations every application has, each with its case: they give the examples, th
 | 2026-11-23 | The workspace of an editor whose result is a page takes the whole window under the bar, and the bar follows it (`workspace`). | The result is a page judged at the widths of a window, and does not fit beside the controls in 1280 px (`edit-with-preview`, #1488); with the bar left in the frame, the name of the application started 135 px after the title at 1600 px, against `start-edge`. Carried by the token the bar and `page-frame` already read, `--magma-width-page`, set to `none` on the element that holds both. The maintainer's choice on #1488, shown live. |
 | 2026-11-05 | The kind of the domain is `design-language`, no longer `foundation`. | Named after what the file is, a domain of the design language, not after the item of the docs site that holds it: Foundation there is the umbrella of the decisions Magma stands on (principles, accessibility, color, typography, illustration, content), and the design language is one group of it. The design language, the building blocks and the patterns together are Behavior, as the header of the studio names them (#1253). |
 | 2026-11-30 | Every view works on a narrow window, 320 CSS px, without a sideways scroll of the page (`reflow`), a rule a product layer cannot drop. | vittorio, on the screenshots of the studio of #1397: "la compatibilita' a schermo stretto deve essere un requirement predefinito per ogni prodotto" (#1487, "The studio's own choices"; #1624); the width and the exception for what needs two dimensions are those of WCAG 2.2, 1.4.10 Reflow (https://www.w3.org/TR/WCAG22/#reflow). Written with the pilot of the layouts on 2026-12-02. |
+| 2026-12-22 | A column beside the page is `--magma-width-side-column`, 240 px (`w-side-column`), one width for the sections of an application and the list of `list-and-detail`; its narrow forms are the component's (`side-column`, `by-role`). | Both wrote the step `6000` by hand, waiting for a role (`app-shell`, `list-and-detail`); one role, so a theme moves the two together. Named after the region of `app-shell`: `column` alone is the column of a form, `aside` the element of the list and not of the navigation. The rail of the areas and the column narrowed to its icons stay with the component of the side navigation (#1721), so they follow the density of its controls. The maintainer's choices on #1719. https://github.com/magma-design-system/magma/issues/1719 |

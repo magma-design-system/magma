@@ -3,9 +3,9 @@ try: Look at the head of the column: under the name of the application, Torna a 
 height: 640
 whole-page: true
 -->
-<div class="grid h-dvh overflow-hidden tablet:grid-cols-[calc(var(--spacing)*6000)_minmax(0,1fr)]" style="--magma-width-page: none">
+<div class="grid h-dvh overflow-hidden tablet:grid-cols-[var(--magma-width-side-column)_minmax(0,1fr)]" style="--magma-width-page: none">
   <div class="contents" data-prototype="mds-side-nav">
-    <div id="colonna" class="hidden min-h-0 w-[calc(var(--spacing)*6000)] grid-rows-[auto_minmax(0,1fr)] border-e border-border-muted tablet:grid">
+    <div id="colonna" class="hidden min-h-0 w-side-column grid-rows-[auto_minmax(0,1fr)] border-e border-border-muted tablet:grid">
       <div class="flex h-[calc(var(--spacing)*1700)] items-center px-inset"><mds-text typography="h6" tag="p">Servizi demografici</mds-text></div>
       <nav class="grid min-h-0 content-start gap-between-fields overflow-y-auto py-inset" aria-label="Sezioni">
         <div class="grid gap-inline px-inline">
