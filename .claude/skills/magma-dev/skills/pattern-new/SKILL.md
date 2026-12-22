@@ -100,8 +100,9 @@ Read the sources before asking anything: the docs site (`agents/patterns.md` and
 `plan/DIRECTION.md` of magma-design-system/docs, with `gh api`), the usage files of the
 components involved (`projects/stencil/src/components/<tag>/usage/`), their API
 (`projects/stencil/dist/documentation.json`, or the readme), the patterns it touches (their
-`not-for` and `related`), the high-stakes rule of epic #1083. Then fill in the template, every
-field a question that defines a pattern:
+`not-for` and `related`), the high-stakes rule of epic #1083, and the example layouts of other
+products the maintainer collected or attaches, read with `/magma-dev:reference-images <id>`. Then
+fill in the template, every field a question that defines a pattern:
 
 - **the variables**: the few questions about the situation that decide the case, never a
   domain (no municipality, no product); each with its values and what it means;

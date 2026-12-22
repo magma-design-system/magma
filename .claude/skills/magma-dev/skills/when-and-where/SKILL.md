@@ -98,19 +98,12 @@ pair apart, write their answer in the dossier as `[Magma]`, and give the pairs t
 ## 3. Reference images
 
 The maintainer collects images of other products, models done well, in
-`.claude/research/shots/<tag>/`. One component at a time:
-
-1. **Read only that component**: the view and the region it sits in, its container, its width
-   and orientation, what sits around it as position, what it holds, how many, the narrow screen,
-   the need it serves. The rest of the page is context and is never judged: no remark on its
-   buttons, forms or text.
-2. **Classify each finding** against the drafts: confirms, contradicts, or a new case; flag an
-   image where the same name is another concept, and for a pair of look-alikes say which one the
-   image shows and by which criterion.
-3. **Write `<tag>-images.md`**, as `modal-images.md`: what the images show and what counts, a
-   short summary, example by example, then the changes to the drafts of files 4 and 5.
-4. The maintainer confirms; apply the changes to the dossier; decide the open choices with them,
-   one at a time, a look shown rendered before it is kept. Update the state table.
+`.claude/research/shots/<tag>/`. One component at a time, read with `/magma-dev:reference-images
+<tag>` (`.claude/skills/magma-dev/skills/reference-images/SKILL.md`, the method, #1723): only
+that component, each finding classified against the drafts of files 4 and 5 of the dossier, the
+reading written in `<tag>-images.md`. The maintainer confirms; apply the changes to the dossier;
+decide the open choices with them, one at a time, a look shown rendered before it is kept. Update
+the state table.
 
 ## 4. The files
 
