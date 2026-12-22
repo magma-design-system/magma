@@ -209,7 +209,7 @@
     "handlebars": "4.7.10",
     "normalize.css": "8.0.1",
     "p-queue": "6.6.2",
-    "parse5": "7.3.0",
+    "parse5": "8.1.1",
     "postcss": "8.5.35",
     "postcss-combine-duplicated-selectors": "poimen/postcss-combine-duplicated-selectors#duplicated-keyframes-fix",
     "postcss-combine-media-query": "2.1.0",
