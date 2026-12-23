@@ -62,19 +62,35 @@
   gap: calc(--spacing(600) * var(--magma-density-container));
 }
 
+/* every control of the row at its own height, in its middle, as the content of the bar (#1696):
+   the nav is as tall as the hamburger beside it, and a field would stretch to it */
+
 .nav {
+  align-items: center;
   display: inline-flex;
   flex-shrink: 0;
   gap: calc(--spacing(400) * var(--magma-density-container));
+}
+
+/* the host of mds-button goes to the start of a flex row of its own (align-self), which the
+   align-items of the nav does not move. A rule of the bar for what it slots comes from a context
+   outer to the :host rule of the button, so it wins whatever their specificity, and a rule of the
+   page wins over it in turn (measured in Chromium) */
+
+::slotted([slot='nav']) {
+  align-self: center;
 }
 
 .nav--hidden {
   display: none;
 }
 
+/* in the middle of the row beside a taller nav, a field lg, as the controls of the nav are */
+
 .menu {
   --mds-button-border-opacity: 0;
 
+  align-self: center;
   fill: var(--mds-header-bar-hamburger-color);
   padding: 0;
 }
